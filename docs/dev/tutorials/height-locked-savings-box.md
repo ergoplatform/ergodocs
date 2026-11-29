@@ -238,8 +238,8 @@ This tutorial uses generated test keys on a mock chain. Before locking real ERG:
 
 - Compile the contract with your own public key and double-check the unlock height against the current chain height.
 - Try the full deposit and withdrawal on [Testnet](testnet.md) first, using the `Network.Testnet` address.
-- Remember that nothing can unlock the box early. If you lose the owner's key, the funds are lost too.
-- Boxes that stay unspent for about four years pay [storage rent](rent.md); keep lock periods well below that.
+- Remember that the owner's signature cannot unlock the box early. If you lose the owner's key, the funds are lost too.
+- The lock does not protect against [storage rent](rent.md): once a box has been unspent for about four years, miners can collect rent from it without the owner's signature, or spend it entirely if its value does not cover the rent. Keep lock periods well below four years.
 
 ## Related Documentation
 
