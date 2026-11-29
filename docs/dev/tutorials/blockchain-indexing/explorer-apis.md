@@ -32,21 +32,43 @@ Below are examples of common endpoints available from the main Ergo Explorer API
 
 | Endpoint                                      | Description                      | Example URL                                                                                                |
 | :-------------------------------------------- | :------------------------------- | :--------------------------------------------------------------------------------------------------------- |
-| `/api/v1/addresses/{address}`                 | Get address summary info         | `https://api.ergoplatform.com/api/v1/addresses/9iMoHi8FUVh2RdFv3YD6xjjfxZ6nPqEjQbmxQzHbpBFE6hWxouq`          |
-| `/api/v1/addresses/{address}/transactions`    | Get address transactions         | `https://api.ergoplatform.com/api/v1/addresses/9iMoHi8FUVh2RdFv3YD6xjjfxZ6nPqEjQbmxQzHbpBFE6hWxouq/transactions` |
-| `/api/v1/addresses/{address}/balance/confirmed` | Get confirmed balance            | `https://api.ergoplatform.com/api/v1/addresses/9iMoHi8FUVh2RdFv3YD6xjjfxZ6nPqEjQbmxQzHbpBFE6hWxouq/balance/confirmed` |
-| `/api/v1/boxes/unspent/byAddress/{address}`   | Get unspent boxes by address     | `https://api.ergoplatform.com/api/v1/boxes/unspent/byAddress/9iMoHi8FUVh2RdFv3YD6xjjfxZ6nPqEjQbmxQzHbpBFE6hWxouq` |
+| `/api/v1/addresses/{address}/transactions`    | Get address transactions         | `https://api.ergoplatform.com/api/v1/addresses/9fp7UamXjd9hT9emTNAPPWSi7egUkbE69yFSxvGx5aE5qr1y1Wn/transactions` |
+| `/api/v1/addresses/{address}/balance/confirmed` | Get confirmed balance            | `https://api.ergoplatform.com/api/v1/addresses/9fp7UamXjd9hT9emTNAPPWSi7egUkbE69yFSxvGx5aE5qr1y1Wn/balance/confirmed` |
+| `/api/v1/boxes/unspent/byAddress/{address}`   | Get unspent boxes by address     | `https://api.ergoplatform.com/api/v1/boxes/unspent/byAddress/9fp7UamXjd9hT9emTNAPPWSi7egUkbE69yFSxvGx5aE5qr1y1Wn` |
 | `/api/v1/boxes/unspent/byErgoTree/{ergoTree}` | Get unspent boxes by ErgoTree    | `https://api.ergoplatform.com/api/v1/boxes/unspent/byErgoTree/{ergoTreeHex}`                               |
 | `/api/v1/boxes/unspent/byTokenId/{tokenId}`   | Get unspent boxes containing token | `https://api.ergoplatform.com/api/v1/boxes/unspent/byTokenId/03faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04` |
-| `/api/v1/boxes/{boxId}`                       | Get box by ID                    | `https://api.ergoplatform.com/api/v1/boxes/851dd1bdd06a0f0f8e7a0e0a8e7a0e0a8e7a0e0a8e7a0e0a8e7a0e0a8e7a0e0a` |
-| `/api/v1/transactions/{txId}`                 | Get transaction by ID            | `https://api.ergoplatform.com/api/v1/transactions/851dd1bdd06a0f0f8e7a0e0a8e7a0e0a8e7a0e0a8e7a0e0a8e7a0e0a8e7a0e0a` |
+| `/api/v1/boxes/{boxId}`                       | Get box by ID                    | `https://api.ergoplatform.com/api/v1/boxes/a49076f75e8446fec018d5d32cddf6e05575ef1273232e680f4cd5d716f4e78b` |
+| `/api/v1/transactions/{txId}`                 | Get transaction by ID            | `https://api.ergoplatform.com/api/v1/transactions/695f7249f70e4d7ec6239694e1cc720f3e37c217bd54fbad74e7fdfbaf9415f9` |
 | `/api/v1/tokens/{tokenId}`                    | Get token information            | `https://api.ergoplatform.com/api/v1/tokens/03faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04` |
-| `/api/v1/blocks/{blockId}`                    | Get block by ID                  | `https://api.ergoplatform.com/api/v1/blocks/851dd1bdd06a0f0f8e7a0e0a8e7a0e0a8e7a0e0a8e7a0e0a8e7a0e0a8e7a0e0a` |
+| `/api/v1/blocks/{blockId}`                    | Get block by ID                  | `https://api.ergoplatform.com/api/v1/blocks/b5d445e439a552ecb8ad61d41b8308607ae1e1c7c0d2551a57ea0da0ad9a630c` |
 | `/api/v1/info`                                | Get blockchain info              | `https://api.ergoplatform.com/api/v1/info`                                                                 |
 
 *(Note: Replace placeholders like `{address}`, `{ergoTreeHex}`, `{tokenId}`, `{boxId}`, `{txId}`, `{blockId}` with actual values.)*
 
 ## Code Examples
+
+### Follow a token from its ID to its issuance block
+
+A token ID, box ID, transaction ID and block ID are all 32-byte values, but the API does not use them interchangeably. Start with the SigUSD token in the table and follow fields from one response to the next. This Python 3 example uses only the standard library and reads public mainnet data. It does not need a wallet.
+
+```python
+import json
+from urllib.request import urlopen
+
+api = "https://api.ergoplatform.com/api/v1"
+token_id = "03faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04"
+
+def read(path):
+    with urlopen(api + path, timeout=15) as response:
+        return json.load(response)
+
+token = read("/tokens/" + token_id)
+box = read("/boxes/" + token["boxId"])
+tx = read("/transactions/" + box["transactionId"])
+print(tx["id"], tx["blockId"], tx["inclusionHeight"])
+```
+
+For this token, the transaction ID starts with `695f7249` and its inclusion height is `453051`. To inspect the containing block, use the returned **blockId**, not the transaction ID, with `/api/v1/blocks/{blockId}`. These are historical records: they show issuance, not the current holder or balance of SigUSD.
 
 ### JavaScript/TypeScript (with Axios)
 
@@ -82,18 +104,6 @@ explorerClient.interceptors.response.use(
     return Promise.reject(error); // Propagate the error
   }
 );
-
-// Get address information
-async function getAddressInfo(address: string) {
-  try {
-    const response = await explorerClient.get(`/addresses/${address}`);
-    return response.data;
-  } catch (error) {
-    console.error(`Failed to get info for address ${address}`);
-    // Optionally return null or a default object instead of throwing
-    return null; 
-  }
-}
 
 // Get address balance (confirmed)
 async function getAddressBalance(address: string) {
@@ -131,10 +141,7 @@ async function getTokenInfo(tokenId: string) {
 
 // Example usage
 async function main() {
-  const address = '9iMoHi8FUVh2RdFv3YD6xjjfxZ6nPqEjQbmxQzHbpBFE6hWxouq'; // Example address
-  
-  const addressInfo = await getAddressInfo(address);
-  if (addressInfo) console.log('Address Info:', addressInfo);
+  const address = '9fp7UamXjd9hT9emTNAPPWSi7egUkbE69yFSxvGx5aE5qr1y1Wn'; // Example address
   
   const balance = await getAddressBalance(address);
   if (balance) console.log('Balance:', balance);
@@ -227,7 +234,7 @@ class ErgoExplorerClient:
 # Example usage
 if __name__ == "__main__":
     client = ErgoExplorerClient()
-    address = "9iMoHi8FUVh2RdFv3YD6xjjfxZ6nPqEjQbmxQzHbpBFE6hWxouq" # Example address
+    address = "9fp7UamXjd9hT9emTNAPPWSi7egUkbE69yFSxvGx5aE5qr1y1Wn" # Example address
 
     info = client.get_blockchain_info()
     if info:
