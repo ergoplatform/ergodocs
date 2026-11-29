@@ -118,3 +118,48 @@ val res = if (tagOpt.isDefined) { // Check if `tagOpt` is not empty
 // Context Variables used: SELF (See blockchain-context.md)
 // Functions used: sigmaProp, PK (See sigma.md)
 ```
+
+## Inspect optional registers in a confirmed block
+
+Suppose you are writing an indexer and want to count how many newly created boxes use R4–R9. The [Explorer API](explorer-apis.md) exposes registers in two forms. A block response gives the serialized hex for each output register. A box detail response adds its Sigma type and a rendered value. You can compare the two using the same box ID.
+
+Download this mainnet block at height 1,922,882 and one of its outputs. Save the responses so you can rerun the analysis offline.
+
+```sh
+curl -fL https://api.ergoplatform.com/api/v1/blocks/a0fc67fba521bfab2e0dd5da07fbdc280e67d5e9ff0fca5f3d50ecdaa2db3e33 -o block.json
+curl -fL https://api.ergoplatform.com/api/v1/boxes/f612b2255483edd282bb70a167881823e931308409e4c5114bdc672cb4b2f9f6 -o box.json
+```
+
+Run the following with Python 3 in the directory containing both files.
+
+```python
+import json
+from collections import Counter
+from pathlib import Path
+
+block = json.loads(Path("block.json").read_bytes())["block"]
+box = json.loads(Path("box.json").read_bytes())
+outputs = [out for tx in block["blockTransactions"] for out in tx["outputs"]]
+
+register_counts = Counter(len(out["additionalRegisters"]) for out in outputs)
+for count, boxes in sorted(register_counts.items()):
+    print(f"{count} optional registers: {boxes} boxes")
+
+output = next(out for out in outputs if out["id"] == box["boxId"])
+for slot, encoded in output["additionalRegisters"].items():
+    assert encoded == box["additionalRegisters"][slot]["serializedValue"]
+
+r5 = box["additionalRegisters"]["R5"]
+print(r5["serializedValue"], r5["sigmaType"], r5["renderedValue"])
+```
+
+For this block, the output is
+
+```text
+0 optional registers: 49 boxes
+3 optional registers: 4 boxes
+5 optional registers: 9 boxes
+0416 SInt 11
+```
+
+Here, 13 of the 62 outputs carry optional registers. They contain 57 register entries in total. A collection stored in one slot counts once, regardless of how many elements it contains. In the selected box, R5 holds the integer 11. The hex `0416` includes its type and value encoding. For another box, inspect its own `sigmaType` before interpreting R5.
