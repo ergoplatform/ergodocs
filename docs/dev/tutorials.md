@@ -14,6 +14,7 @@ For SDK setup and transaction examples, see the [Starter Tutorial](basics.md).
 
 | Task | Start here | Related |
 | --- | --- | --- |
+| Write your first contract | [Height-Locked Savings Box](height-locked-savings-box.md) | [ErgoScript](ergoscript.md), [Testing Contracts with MockChain](mockchain-contract-testing.md) |
 | Build transactions | [Fleet SDK Recipes](fleet-sdk-recipes.md) | [Chained Transactions](chained-tx.md), [Sign Transactions](sign-tx.md) |
 | Integrate wallets | [Wallet Integration](wallets.md) | [dApp Connector](dApp.md), [ErgoPay](ergo-pay.md), [Hardware Wallets](hardware-wallet-integration.md) |
 | Write contracts | [ErgoScript](ergoscript.md) | [Contracts & Patterns Library](contracts-library.md), [ErgoScript Concepts](ergoscript-key-concepts.md) |
