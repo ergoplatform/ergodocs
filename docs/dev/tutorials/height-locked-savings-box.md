@@ -9,7 +9,7 @@ tags:
   - height-lock
   - tutorial
 owner: docs
-last_reviewed: 2026-11-30
+last_reviewed: 2026-11-29
 ---
 
 # Your First Contract: a Height-Locked Savings Box
