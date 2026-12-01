@@ -151,6 +151,81 @@ Choose the database that best matches your indexer's data structure and query pa
 * **Selective Indexing:** Indexing *everything* can lead to massive storage requirements. Carefully define *only* the data points your application truly needs to query (e.g., only boxes matching specific script templates, only certain register values, only specific token IDs).
 * **Infrastructure:** Running the indexer service, the database, and potentially your own Ergo node requires server resources and maintenance.
 
+### Rehearse a chain reorganization in SQLite
+
+What should your index return if the node replaces two blocks? Use Python 3 and its built-in `sqlite3` module to rehearse that change offline. This index stores a block ID and height for each block, plus the transaction IDs found in it. A transaction row belongs to its block, so removing a block also removes its indexed transactions.
+
+The checkpoint below is [Ergo mainnet block 2](https://api.ergoplatform.com/api/v1/blocks/855fc5c9eed868b43ea2c3df99ec17dd9d903187d891e2365a89b98125c994b2). The two branches above it use short, invented IDs to make the fork visible. Each input tuple contains the header's `height`, `id` and `parentId`, followed by the transaction IDs from that block.
+
+Save this complete example as `reorg.py`.
+
+```python
+import sqlite3
+
+checkpoint = "855fc5c9eed868b43ea2c3df99ec17dd9d903187d891e2365a89b98125c994b2"
+db = sqlite3.connect(":memory:")
+db.execute("PRAGMA foreign_keys = ON")
+db.execute("CREATE TABLE blocks (height INTEGER PRIMARY KEY, id TEXT UNIQUE NOT NULL)")
+db.execute("""
+    CREATE TABLE txs (
+        id TEXT PRIMARY KEY,
+        block_id TEXT NOT NULL REFERENCES blocks(id) ON DELETE CASCADE
+    )
+""")
+with db:
+    db.execute("INSERT INTO blocks VALUES (?, ?)", (2, checkpoint))
+
+
+def replace_after(ancestor_id, branch):
+    with db:
+        row = db.execute("SELECT height FROM blocks WHERE id = ?", (ancestor_id,)).fetchone()
+        if row is None:
+            raise ValueError("unknown common ancestor")
+        height, parent_id = row[0], ancestor_id
+        db.execute("DELETE FROM blocks WHERE height > ?", (height,))
+        for new_height, block_id, parent, tx_ids in branch:
+            if new_height != height + 1 or parent != parent_id:
+                raise ValueError("branch does not extend its parent")
+            db.execute("INSERT INTO blocks VALUES (?, ?)", (new_height, block_id))
+            db.executemany(
+                "INSERT INTO txs VALUES (?, ?)", ((tx_id, block_id) for tx_id in tx_ids)
+            )
+            height, parent_id = new_height, block_id
+
+
+def indexed_transactions():
+    return [row[0] for row in db.execute("SELECT id FROM txs ORDER BY id")]
+
+
+old = [(3, "old-3", checkpoint, ["tx-A"]), (4, "old-4", "old-3", ["tx-B"])]
+new = [(3, "new-3", checkpoint, ["tx-C"]), (4, "new-4", "new-3", ["tx-D"])]
+replace_after(checkpoint, old)
+print(indexed_transactions())
+replace_after(checkpoint, new)
+print(indexed_transactions())
+```
+
+Run `python reorg.py`. Both branches end at height 4. The second query shows which transactions survived the switch.
+
+```text
+['tx-A', 'tx-B']
+['tx-C', 'tx-D']
+```
+
+To test an interrupted replacement, append the following code and run the script again. The second candidate block has the wrong parent. The `with db` transaction rolls back both the deletion and the first insert, so the previous index survives.
+
+```python
+try:
+    replace_after(checkpoint, [old[0], (4, "broken-4", "missing-parent", [])])
+except ValueError as error:
+    print(error)
+else:
+    raise AssertionError("inconsistent branch accepted")
+assert indexed_transactions() == ["tx-C", "tx-D"]
+```
+
+In a running indexer, obtain the selected tip from your node. Follow `parentId` backward until you find a stored block ID, then supply the replacement blocks oldest first to a single database writer. If the two branches share no retained checkpoint, rebuild from an earlier checkpoint. Each transaction row in this example belongs to the block that created it. An index that also records spends must undo changes to outputs created below the fork.
+
 ## Existing Solutions & Examples
 
 ### ErgoWatch
