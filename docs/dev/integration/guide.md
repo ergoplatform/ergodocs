@@ -72,6 +72,7 @@ Ergo data can be accessed through several public services or directly from an in
 * **Official Explorer (UI + REST)** — [https://explorer.ergoplatform.com](https://explorer.ergoplatform.com)
 * **Community Explorer** — [https://ergexplorer.com](https://ergexplorer.com)
 * **Community Explorer** — [https://sigmaspace.io](https://sigmaspace.io)
+* **Community Explorer** — [https://ergoscan.me](https://ergoscan.me) (REST API at [api.ergoscan.me](https://api.ergoscan.me/docs), compatible with the Explorer API `/api/v1` and `/api/v0`)
 * **Public GraphQL API** — `https://explore.sigmaspace.io/api/graphql`
 * **Self‑hosted Indexed Node** — enable indexing via [Indexed Node Setup](indexed-node.md) to expose explorer‑style REST **and** GraphQL endpoints directly from your own node—no separate explorer UI needed (recommended for exchanges & other high‑volume backends).
 

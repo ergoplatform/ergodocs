@@ -41,6 +41,7 @@ This page outlines the resources available on Ergo. Also check out the [dev-tool
 ### Explorer
 
 - [Mainnet explorer](https://explorer.ergoplatform.com/)
+- [ErgoScan](https://ergoscan.me/) (mainnet)
 
 ### Testnet
 
@@ -54,6 +55,7 @@ This page outlines the resources available on Ergo. Also check out the [dev-tool
   - [Node API](https://git.io/fjqwb)
   - [Explorer API](https://git.io/fjqwN)
   - [Ergo.Watch API](https://api.ergo.watch/docs)
+  - [ErgoScan API](https://api.ergoscan.me/docs) (Explorer API compatible)
 
 ### Test vectors
 

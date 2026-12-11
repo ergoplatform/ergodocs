@@ -572,7 +572,7 @@
 - **[Ergo Explorer (Official)](https://explorer.ergoplatform.com/)** – canonical chain explorer. [Frontend](https://github.com/ergoplatform/explorer-frontend) | [Backend](https://github.com/ergoplatform/explorer-backend)
 - [Sigmaspace](https://sigmaspace.io/) – alternative explorer with tools & charts. [GitHub](https://github.com/pulsarz/sigmaexplorer)
 - [eBiome](https://ebiome.cc/) – ecosystem analytics, explorer, and forensics dashboard.
-- [ErgoScan](https://ergoscan.me/) – beta explorer for blocks, transactions, tokens, mempool, and DeFi activity. [Public API](https://ergoscan.me/docs)
+- [ErgoScan](https://ergoscan.me/) – explorer for blocks, transactions, tokens, mempool, and DeFi activity. [Public API](https://api.ergoscan.me/docs) (Explorer API compatible) | [Public node](https://node.ergoscan.me/swagger)
 - [erg-explorer](https://github.com/AcoSmrkas/ErgExplorer) – community-built explorer. [`JS/TS`] [Telegram](https://t.me/ErgExplorer)
 - [uexplorer](https://github.com/pragmaxim/ergo-uexplorer) – minimalist UTXO set explorer. [`Scala`]
 - [Indexed Node Explorer](https://github.com/Luivatra/indexed-node-explorer) – simple UI for indexed node. [`JS/TS`]

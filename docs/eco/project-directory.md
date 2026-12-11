@@ -93,6 +93,7 @@ BlockHost provisions VMs from on-chain subscriptions and uses NFTs for access cr
 | [BoxWallet](https://github.com/richardltc/boxwallet) | [Ergo backend](https://github.com/richardltc/boxwallet/blob/main/src/coins/ergo.zig) | Community multi-coin node manager; Ergo backend exposes node status | 2026-10-20 |
 | [Matrix Pulse](matrix-pulse.md) | [GitHub](https://github.com/odiseusme/matrix-pulse) | Active Matrix tooling | 2026-07-01 |
 | [Lumen](https://github.com/from-ufa/lumen) | [ergolumen.net](https://ergolumen.net/) | Live node/oracle dashboard | 2026-08-15 |
+| [ErgoScan](https://ergoscan.me/) | [ergoscan.me](https://ergoscan.me/), [API](https://api.ergoscan.me/docs) | Live explorer, public API and node | 2026-12-10 |
 | [Reputation System](reputation-system.md) | [Sigma Reputation System](https://reputation-systems.github.io/reputation-system/) | Active | 2026-04-07 |
 | [Ergo Proxy](ergo-proxy.md) | - | Active | 2026-03-31 |
 | [Ergo Knowledge Base](ergo-knowledge-base.md) | [transcripts](https://ergo-transcripts.vercel.app/), [knowledge base](https://ergo-knowledge-base.vercel.app/) | Active | 2026-03-10 |
