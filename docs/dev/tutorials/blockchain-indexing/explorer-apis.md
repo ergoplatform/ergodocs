@@ -15,18 +15,19 @@ One of the simplest ways to access indexed Ergo blockchain data for your dApp or
 
 ## Concept
 
-Public explorers like [explorer.ergoplatform.com](https://explorer.ergoplatform.com/en/), [ergexplorer.com](https://ergexplorer.com/), and [sigmaspace.io](https://sigmaspace.io/) maintain their own indexed databases of the Ergo blockchain. They expose this data through public APIs, often RESTful, allowing developers to query for information programmatically.
+Public explorers like [explorer.ergoplatform.com](https://explorer.ergoplatform.com/en/), [ergexplorer.com](https://ergexplorer.com/), [sigmaspace.io](https://sigmaspace.io/), and [ergoscan.me](https://ergoscan.me/) maintain their own indexed databases of the Ergo blockchain. They expose this data through public APIs, often RESTful, allowing developers to query for information programmatically.
 
 ## How It Works
 
 1. **Identify Explorer & API Docs:** Choose an explorer whose API provides the endpoints you need. Review their API documentation carefully to understand available queries, request/response formats, authentication (if any), and usage limitations (especially rate limits).
     * Ergo Explorer API Docs: [api.ergoplatform.com/api/v1/docs/](https://api.ergoplatform.com/api/v1/docs/)
+    * ErgoScan API Docs: [api.ergoscan.me/docs](https://api.ergoscan.me/docs) (Explorer API `/api/v1` and `/api/v0` paths; rate limits listed)
 2. **Make API Requests:** Your application makes standard HTTP requests (GET, POST, etc.) to the explorer's API endpoints using libraries like `axios` (JS/TS), `requests` (Python), or built-in fetch functions.
 3. **Process Response:** Your application parses the JSON (or other format) response from the API and uses the data. Implement robust error handling for network issues, API errors (like 404 Not Found or 429 Too Many Requests), and unexpected response formats.
 
 ## Common API Endpoints
 
-Below are examples of common endpoints available from the main Ergo Explorer API (`api.ergoplatform.com`). Other explorers often provide similar functionality, but check their specific documentation.
+Below are examples of common endpoints available from the main Ergo Explorer API (`api.ergoplatform.com`). Other explorers often provide similar functionality, but check their specific documentation. The ErgoScan API (`api.ergoscan.me`) is compatible with these paths, so the examples below also work there after changing the host.
 
 ### Ergo Explorer API (`api.ergoplatform.com`)
 

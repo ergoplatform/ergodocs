@@ -397,7 +397,7 @@ Most repositories are also categories on [Grist](https://ergo.getgrist.com/jf9KP
 
 ### Explorers
 
-- **Public Explorers** can be accessed at [explorer.ergoplatform.com](https://explorer.ergoplatform.com/) and [testnet.ergoplatform.com](https://testnet.ergoplatform.com/).
+- **Public Explorers** can be accessed at [explorer.ergoplatform.com](https://explorer.ergoplatform.com/) and [testnet.ergoplatform.com](https://testnet.ergoplatform.com/). More mainnet explorers and their APIs are listed on the [Explorers](explorer.md) page.
 
 - Delve deeper into blockchain data with **[GraphQL](graphql.md)**.
 

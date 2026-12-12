@@ -22,7 +22,7 @@ There are several public explorer available:
 - [explorer.ergoplatform.com](https://explorer.ergoplatform.com/)
 - [ergexplorer.com](https://ergexplorer.com/)
 - [sigmaspace.io](https://sigmaspace.io/)
-- [ErgoScan](https://ergoscan.me/) — beta explorer covering blocks, transactions, addresses, tokens, mempool, and DeFi activity, with a [public API](https://api.ergoscan.me/docs).
+- [ErgoScan](https://ergoscan.me/) — explorer covering blocks, transactions, addresses, tokens, NFTs, mempool, DeFi protocols, oracle pools, the Rosen bridge, and storage rent, with statistics charts (CSV download). Its [public API](https://api.ergoscan.me/docs) is compatible with the Ergo Explorer API (`/api/v1` and `/api/v0`), and [node.ergoscan.me](https://node.ergoscan.me/swagger) is a public node with indexed `/blockchain/...` routes ([limits](https://api.ergoscan.me/docs#limits)).
 
 ## Kadia Explorer
 
