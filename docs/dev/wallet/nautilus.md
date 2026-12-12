@@ -1,6 +1,6 @@
 ---
 owner: docs
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-12
 source_repos:
   - repo: nautls/nautilus-wallet
     branch: master
@@ -10,8 +10,9 @@ source_repos:
       - src/extension/content-scripts/injected.ts
       - docs/dapp-connector/wallet-interaction.md
 source_of_truth:
-  - https://github.com/nautls/nautilus-wallet/releases/tag/v1.4.0
-  - https://github.com/nautls/nautilus-wallet/releases/tag/v2.0.0-beta.3
+  - https://github.com/nautls/nautilus-wallet/releases/tag/v2.2.0
+  - https://github.com/nautls/nautilus-wallet/releases/tag/v2.1.0
+  - https://github.com/nautls/nautilus-wallet/blob/v2.2.0/docs/dapp-connector/wallet-interaction.md
   - https://github.com/nautls/nautilus-wallet
   - https://github.com/nautls/nautilus-wallet/releases/tag/v1.3.6
   - https://github.com/nautls/nautilus-wallet/blob/master/docs/dapp-connector/wallet-interaction.md
@@ -31,7 +32,7 @@ source_of_truth:
 
 - `May 9`: [Nautilus v1.3.3](https://github.com/nautls/nautilus-wallet/releases/tag/v1.3.3) added Crux and HOF token metadata, switched token-rate fetching to the Sigmaspace DEX API, added Javanese and Malaysian translations, bumped dependencies, and kept package-manager hardening through dependency overrides and explicit built-dependency allowlists.
 - `Mar 7`: [Nautilus v1.3.2](https://github.com/nautls/nautilus-wallet/releases/tag/v1.3.2) shipped with `USE`, `CLB USE`, and `DORT` additions.
-- `Jan 7`: the Android guide noted that Nautilus `0.9.4` is the last release with a working mobile dApp connector; later mobile connector support is broken.
+- On Android and other browsers without popup windows, Nautilus 2.1 opens dApp requests in a tab.
 - `Apr 8`: Javanese translation work was submitted for the wallet app.
 - Keystone hardware-wallet integration remains unfinished; supply-chain review is important because that path introduced a large transient dependency set.
 - `Aug 13` to `Aug 20` 2025: dev updates said Keystone integration work was nearing Nautilus review, while Nautilus research also covered passwordless transaction signing and a mempool tracker. Treat these as development tracks until Nautilus release notes mark them shipped.
@@ -39,15 +40,19 @@ source_of_truth:
 
 ## Current Release
 
-The latest checked stable source release is [v1.4.0](https://github.com/nautls/nautilus-wallet/releases/tag/v1.4.0). It migrates wallet data from IndexedDB to extension-local storage, adds password-change and secret-backup screens, permits deferring wallet backup, and requires typing the wallet name before removal. Preserve recovery material before upgrading and check the browser-store version actually installed.
+[Nautilus v2.2.0](https://github.com/nautls/nautilus-wallet/releases/tag/v2.2.0) puts **Send**, **Swap** and **Receive** on the home screen. Read-only wallets show **Receive**. Use **Swap** to mint or redeem SigUSD and SigRSV and inspect the reserve ratio. The separate SigmaUSD app, dApps tab and token minting tool have been removed. Token burning is under **Send** in developer mode.
 
-[v2.0.0-beta.3](https://github.com/nautls/nautilus-wallet/releases/tag/v2.0.0-beta.3) is a separate prerelease line. The 2.0 alphas introduce optional master passwords, configurable signing-session timeouts, upgraded secret encryption on unlock, multi-recipient transactions, token mint/burn tools, stronger connector-origin handling and approval delays. Beta.3 adds ErgoTree v3 signing with validation by the configured GraphQL server, and per-input `signers` selection. Ledger and partial signing do not support v3 transactions in this prerelease. These changes do not establish browser-store availability.
+Wallet avatars change once with this upgrade. Check the wallet address when selecting an account. On the review screen, check the signed amount changes and destinations before approving a transaction.
+
+Since [v2.1.0](https://github.com/nautls/nautilus-wallet/releases/tag/v2.1.0), a [hergmes relay](https://github.com/nautls/hergmes) supplies balances, transaction history and block height. The relay setting replaces the GraphQL server setting. Testnet builds need a relay configured to sign and send transactions.
+
+When upgrading from [v1.4.0](https://github.com/nautls/nautilus-wallet/releases/tag/v1.4.0), preserve recovery material and check the installed extension version. Browser store rollouts can lag behind source releases.
 
 The earlier [v1.3.6](https://github.com/nautls/nautilus-wallet/releases/tag/v1.3.6) queues and deduplicates dApp Connector window-opening requests, keeps the service worker alive while requests are pending, and checks transaction well-formedness in `submit_tx`. Its [connector implementation](https://github.com/nautls/nautilus-wallet/blob/v1.3.6/src/extension/content-scripts/injected.ts) exposes partial signing as `sign_tx_inputs(unsignedTransaction, indexes)`, returning signed inputs in the requested order. It also improves QR rendering, updates Indonesian, Malay, and Javanese translations, and fixes a Ledger Buffer-polyfill override.
 
 Earlier [v1.3.4](https://github.com/nautls/nautilus-wallet/releases/tag/v1.3.4) added wallet search during dApp connection, Tab selection for mnemonic words, MEOW metadata and a LIT icon, plus form-validation, bundle and dependency changes. [v1.3.5](https://github.com/nautls/nautilus-wallet/releases/tag/v1.3.5) fixed Windows build-output filename sanitization. A published source release and browser-store rollout are separate; check the version actually installed before relying on a new interaction.
 
-The current [`master` connector guide](https://github.com/nautls/nautilus-wallet/blob/master/docs/dapp-connector/wallet-interaction.md) documents an optional `signers` map for `sign_tx`, allowing zero-based input indexes to be assigned wallet-owned addresses or `null`. It also documents Ledger and ErgoTree-v3 signing caveats and `InvalidRequest` validation. The option is described in the `v2.0.0-beta.3` prerelease notes; it is not a `v1.3.6` capability. Check the installed version and channel before using it.
+The [v2.2.0 connector guide](https://github.com/nautls/nautilus-wallet/blob/v2.2.0/docs/dapp-connector/wallet-interaction.md) describes the optional `signers` map for `sign_tx`. For transactions containing ErgoTree v3 or later, Nautilus asks a node to validate the signed transaction before returning it. Ledger wallets cannot sign these transactions in this version. See [wallet connector examples](eip-standards.md) for input selection.
 
 ## Installation
 

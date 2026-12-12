@@ -2,7 +2,7 @@
 tags:
   - JavaScript
 owner: docs
-last_reviewed: 2026-09-07
+last_reviewed: 2026-12-12
 source_repos:
   - repo: fleet-sdk/fleet
     branch: master
@@ -42,6 +42,10 @@ Fleet handles Ergo wallet keys and transaction construction. If your JavaScript 
 September 2025 dev updates noted a Fleet build-tooling migration from `tsup` to `tsdown`, with IIFE browser bundles exported for direct browser use. For production apps, still prefer the package entrypoints documented by Fleet unless you specifically need a no-build browser integration.
 
 July 2025 dev updates said Fleet `v0.10.0` added `AvlTree` serialization support. Later that month, Fleet added ErgoTree construction from `ergoc` JSON output in [fleet#202](https://github.com/fleet-sdk/fleet/pull/202).
+
+## Testing a first contract
+
+Start with the [height-locked savings box](height-locked-savings-box.md) to compile a script with named constants and test the blocks just before and at the unlock height. The example uses local mock keys.
 
 ## Requiring a Specific Input
 

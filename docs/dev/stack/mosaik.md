@@ -7,7 +7,7 @@ tags:
   - kotlin
   - wallet
 owner: docs
-last_reviewed: 2026-05-28
+last_reviewed: 2026-12-12
 source_repos:
   - repo: MrStahlfelge/mosaik
     branch: develop
@@ -34,6 +34,14 @@ For current hands-on material, use the maintained tutorial pages:
 | Run in web browsers | [Web UI](tutorial5.md) |
 | Dockerize and deploy | [Deployment](mosaik-docker-flux.md) |
 | Study examples | Example Apps page in this section |
+
+## Choose a compatible view
+
+Read the `Mosaik-mosaikVersion` request header and set `targetMosaikVersion` in the response manifest. The [Mosaik version guide](https://github.com/MrStahlfelge/mosaik#mosaik-versions) lists Ergo Wallet App through 2.5.1 as a version 2 executor. [SigmaSwap](https://github.com/andrehafner/SigmaSwap) provides examples of wallet-rendered forms that prepare transactions for review.
+
+Older executors ignore optional card tints and searchable or segmented dropdown settings. Reserve version 3 status colors, new icons, text styles and destructive buttons for executors that support them. An unknown enum can prevent the whole view from opening.
+
+For a status display that polls the backend, use `LazyLoadBox.loadDelay` only on version 3 or later. An older wallet ignores the delay and can request the next view immediately in a loop. Test both versions with the repository’s `:desktop-demo:preview` task.
 
 ## When to Use It
 

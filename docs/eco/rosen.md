@@ -7,7 +7,7 @@ tags:
   - dApp
   - dApp-Beta
 owner: docs
-last_reviewed: 2026-10-14
+last_reviewed: 2026-12-12
 source_repos:
   - repo: rosen-bridge/watcher
     branch: master
@@ -122,10 +122,10 @@ Please see [this video](https://www.youtube.com/watch?v=Xsiy-yPJQ6w) for a visua
 
 ## Recent updates
 
+- [Watcher 6.4.1](https://github.com/rosen-bridge/watcher/releases/tag/6.4.1) and [guard service 12.0.1](https://github.com/rosen-bridge/guard-service/releases/tag/12.0.1) correct Handshake lock address detection. Use the [Handshake configuration](watcher.md#handshake-watchers) for watchers observing that chain.
+- [rosen-service 5.1.1](https://github.com/rosen-bridge/ui/releases/tag/rosen-service-5.1.1) skips invalid EIP-7702 authorization tuples so a malformed entry no longer prevents the entire block from loading. [Watcher app](https://github.com/rosen-bridge/ui/releases/tag/watcher-app-4.5.5) and [guard app 4.5.5](https://github.com/rosen-bridge/ui/releases/tag/guard-app-4.5.5) update Next.js to 16.4.6.
 - [rosen-service 5.0.0](https://github.com/rosen-bridge/ui/releases/tag/rosen-service-5.0.0) changes service lifecycle and configuration: service-manager startup, an on-chain TokenMap with Redis caching, per-chain activation/endpoints and cleanup, and per-extractor initialization controls. [5.1.0](https://github.com/rosen-bridge/ui/releases/tag/rosen-service-5.1.0) adds Handshake integration. Reconcile configuration before upgrading across the major version.
 - [Watcher](https://github.com/rosen-bridge/ui/releases/tag/watcher-app-4.5.3) and [guard app 4.5.3](https://github.com/rosen-bridge/ui/releases/tag/guard-app-4.5.3) change Next.js/static-export and Nginx setup, validate environment variables, make `API_BASE_URL` optional, and remove Tauri desktop support. Their 4.5.4 releases update dependencies.
-
-
 - [Watcher 6.4.0](https://github.com/rosen-bridge/watcher/releases/tag/6.4.0) integrates the Handshake watcher, adds Firo ElectrumX TLS selection, optional permit/commitment initial synchronization with bounded parallel requests, and configurable old-block cleanup. [Guard service 12.0.0](https://github.com/rosen-bridge/guard-service/releases/tag/12.0.0) integrates Handshake, adds commitment initialization and matching cleanup/TLS controls, and hardens event synchronization and cross-network response checks. These releases establish component support, not by themselves a live public bridge route.
 - [Guard service 11.0.2](https://github.com/rosen-bridge/guard-service/releases/tag/11.0.2) fixes nonce reuse in the Ergo multisig package and removes `maxPriorityFeePerGas` verification from EVM transaction-fee validation.
 - [Watcher 6.3.2](https://github.com/rosen-bridge/watcher/releases/tag/6.3.2) changes the RSN token configuration for Binance, Ethereum, and Cardano and fixes forked-transaction validation. [rosen-service 4.4.2](https://github.com/rosen-bridge/ui/releases/tag/rosen-service-4.4.2) applies the same RSN token configuration change; [rosen-service 4.4.1](https://github.com/rosen-bridge/ui/releases/tag/rosen-service-4.4.1) removed the redundant Bitcoin Runes `initialHeight` setting.

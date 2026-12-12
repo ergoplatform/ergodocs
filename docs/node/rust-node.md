@@ -5,7 +5,7 @@ tags:
   - Infrastructure
   - Experimental
 owner: docs
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-12
 source_repos:
   - repo: mwaddip/ergo-node-rust
     branch: main
@@ -96,6 +96,8 @@ Related Rust-node references include [Luivatra/ergo-rust-node](https://github.co
 
 [SANTA](https://github.com/mwaddip/santa) is a related cross-implementation conformance suite for Ergo consensus behavior. It keeps shared test vectors and runner contracts so independent implementations can compare wire, evaluation, transaction, block, and chain behavior against canonical expected outputs. Related runners include [Blitzen](https://github.com/mwaddip/santa-blitzen) for `sigma-rust`, [Vixen](https://github.com/mwaddip/santa-vixen) for the `arkadianet/ergo` Rust node, and [Donner](https://github.com/mwaddip/santa-donner) for block-tier validation in `mwaddip/ergo-node-rust`.
 
+SANTA uses `ergo-core` 6.0.8 for its JVM reference calculations. Record the reference version, test tier and runner revision when comparing results. [hexless](https://github.com/mwaddip/hexless) uses JVM serializers to build and inspect transactions and other binary fixtures.
+
 SANTA's [`santa-pr`](https://github.com/mwaddip/santa/tree/main/santa-pr) workflow can grade an implementation's base and head (or working tree) using a runner owned by that implementation, as long as it satisfies the self-contained runner contract. Tier results are checked against the machine-readable actuals schema, and runner children can report peak resource measurements. These improve reproducibility and review evidence; they are still scoped vector/tier checks, not a proof of full-node consensus correctness or production readiness.
 
 Recent release highlights:
@@ -136,6 +138,10 @@ Current development areas include mining endpoint support, NiPoPoW bootstrapping
 - Memory work focused on reducing database cache pressure after the node reaches tip. The `v0.4.0` release reopened the runtime AVL state database with a smaller redb cache once chain sync completed.
 - NiPoPoW work included bootstrapping and proof-serving gaps. One noted difference was that the sigma-rust `NipopowProof` structure lacked a `continuous` field present in the JVM node.
 - Use the Rust node for testing, differential validation, and implementation research unless release notes explicitly mark a version as production-ready. SANTA runner results are useful evidence for implementation parity, but they do not by themselves turn an experimental node into a production reference client.
+
+### Checking an arkadianet node
+
+[Version 0.14.0](https://github.com/arkadianet/ergo/releases/tag/v0.14.0) adds `ergo-node revalidate` for checking a stopped node’s stored chain. [Version 0.15.0](https://github.com/arkadianet/ergo/releases/tag/v0.15.0) adds two mempool lookups by box ID. Use `GET /transactions/unconfirmed/inputs/byBoxId/{boxId}` to find a pending spend and `GET /transactions/unconfirmed/outputs/byBoxId/{boxId}` to find a pending output. [Version 0.16.0](https://github.com/arkadianet/ergo/releases/tag/v0.16.0) reduces sync memory use and changes wallet spending against large mempools.
 
 ## arkadianet Wallet Migration
 

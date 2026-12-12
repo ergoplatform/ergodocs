@@ -11,7 +11,7 @@ It is ideal for developers because it provides access to the ErgoMixer, a transa
 
 ## Storing Ergo with SAFEW
 
-Learn more about storing Ergo with SAFEW in this [blog post](https://ergoplatform.org/en/blog/2022-03-25-storing-ergo-safew/).
+Learn more about storing Ergo with SAFEW in this [blog post](https://old.ergoplatform.com/en/blog/2022-03-25-storing-ergo-safew/).
 /// details | Comprehensive Video Guide
     {type: info, open: true}
 For a visual and detailed guide on how to use SAFEW, watch the comprehensive video tutorial available [here](https://www.youtube.com/watch?v=DFf-dDlCpzM).

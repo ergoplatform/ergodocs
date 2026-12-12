@@ -11,7 +11,7 @@ tags:
   - secp256k1
   - k256
 owner: docs
-last_reviewed: 2026-05-27
+last_reviewed: 2026-12-12
 source_repos:
   - repo: ergoplatform/sigma-rust
     branch: develop
@@ -72,6 +72,8 @@ This guide provides developers with pointers and strategies for adapting `sigma-
 Upstream `ergo-lib` uses `#![cfg_attr(not(feature = "std"), no_std)]`. Disable its default features with `default-features = false`; there is no upstream feature named `no_std` to enable. The defaults enable `std`, `json`, `nipopow`, and `merkle`. Select compatible features for the version and target you use: the current library has an explicit compile-time guard rejecting `nipopow` or `merkle` without `std`.
 
 The historical [sigma-rust-mini fork](https://github.com/Alesfatalis/sigma-rust-mini/tree/no_std) is additional integration context. A successful `no_std` build alone does not establish that an application fits a device's memory limits or uses its secure key storage correctly.
+
+Pin the source revision along with the feature set. The [development manifest](https://github.com/ergoplatform/sigma-rust/blob/develop/ergo-lib/Cargo.toml) says `0.29.0` while the [changelog](https://github.com/ergoplatform/sigma-rust/blob/develop/ergo-lib/CHANGELOG.md) still groups those changes under Unreleased. Check the manifest at your chosen [release tag](https://github.com/ergoplatform/sigma-rust/releases/tag/ergo-lib-v0.28.0) before sizing a firmware build.
 
 ### 2. Replacing Cryptographic Backends (k256 vs. secp256k1)
 

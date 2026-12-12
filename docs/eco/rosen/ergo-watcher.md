@@ -1,6 +1,6 @@
 ---
 owner: docs
-last_reviewed: 2026-09-07
+last_reviewed: 2026-12-12
 source_repos:
   - repo: rosen-bridge/operation
     branch: dev
@@ -13,6 +13,8 @@ source_of_truth:
 # Ergo Rosen Bridge Watcher Setup
 
 Watchers are integral to Rosen Bridge, serving as cross-chain oracles. They observe and report deposit events on their network to Ergo, contributing to the network's security and expansion.
+
+Keep `network: ergo` for a watcher observing Ergo. The [Handshake RPC settings](watcher.md#handshake-watchers) apply only to a separate watcher observing Handshake.
 
 /// admonition | This section is adapted from the [deploy-docker.md](https://github.com/rosen-bridge/operation/blob/dev/docs/watcher/deploy-docker.md) section on the Rosen Bridge documentation.
     type: info

@@ -21,7 +21,7 @@ DeCo offers the following courses and resources:
 - **Introduction, Layman, and ErgoScript Courses**: Available on the [DeCo Education YouTube channel](https://www.youtube.com/channel/UCyOIxD7YSHN5QwLIulOWrew/playlists).
 - **The ErgoScript Developer Course**: A comprehensive course on developing with ErgoScript, available on [GitHub](https://github.com/DeCo-Education/ErgoScript-Developer-Course).
 - **Discord Server**: A hub for community engagement, support, and discussions, accessible via [this link](https://discord.gg/PQPyFbKZ9z).
-- **Blog Post**: "DeCo and the Power of Community Initiatives on Ergo" provides insights into the initiative and its impact on the Ergo ecosystem ([link](https://ergoplatform.org/en/blog/2022-04-21-deco-and-the-power-of-community-initiatives-on-ergo/)).
+- **Blog Post**: "DeCo and the Power of Community Initiatives on Ergo" provides insights into the initiative and its impact on the Ergo ecosystem ([link](https://old.ergoplatform.com/en/blog/2022-04-21-deco-and-the-power-of-community-initiatives-on-ergo/)).
 
 ## Course Curriculum
 

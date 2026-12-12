@@ -79,6 +79,8 @@ NIPoPoWs have been a crucial part of the Ergo blockchain since its inception. Er
 
 For implementation research, [sdaveas/nipopow-verifier](https://github.com/sdaveas/nipopow-verifier) is a compact verifier reference. It is external research code, not an official Ergo client component.
 
+[Ergo NiPoPoW V2](https://github.com/a-shannon/ergo-nipopow-v2) explores sampling and incremental proofs of header history. The proposed [EIP-0054](https://github.com/ergoplatform/eips/pull/111) describes optional, read-only transport for precomputed certificates and continuation data. The [node implementation](https://github.com/ergoplatform/ergo/pull/3010) is under review. Clients must still verify downloaded data and should not assume a public node serves `/nipopow/v2/*`.
+
 ## Conclusion
 
 Non-interactive Proof-of-Proof-of-Work (NIPoPoWs) is a groundbreaking technology that enables efficient verification of blockchain events without requiring direct network access or full block header downloads. Its applications span light clients, light miners, sidechains, and cross-chain communication, offering enhanced accessibility, scalability, and interoperability for blockchain networks.

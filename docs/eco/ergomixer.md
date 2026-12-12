@@ -46,8 +46,8 @@ ErgoMixer utilises Ergo's [**Sigma protocols**](sigma.md) to enable efficient, t
   
 **Introductory**
 
-- [Ergo: What are *'Mixers'* ?](https://ergoplatform.org/en/blog/2021-05-19-ergo-what-are-bitcoin-mixers/)
-- [ErgoMixer ELI5](https://ergoplatform.org/en/blog/2021-05-12-ergomixer/)
+- [Ergo: What are *'Mixers'* ?](https://old.ergoplatform.com/en/blog/2021-05-19-ergo-what-are-bitcoin-mixers/)
+- [ErgoMixer ELI5](https://old.ergoplatform.com/en/blog/2021-05-12-ergomixer/)
 
 **Video Tutorials**
 

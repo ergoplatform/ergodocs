@@ -37,7 +37,7 @@ Oracles form the critical infrastructure in a decentralized financial system, co
 
 ## Oracle Pools on Ergo
 
-Ergo has pioneered [Oracle Pools](https://ergoplatform.org/en/blog/2020-08-31-ergos-oracle-pools-and-what-they-mean-for-the-ecosystem/) to sustain a resilient DeFi ecosystem. Utilizing the Extended UTXO (eUTXO) model and the powerful ErgoScript programming language, Ergo facilitates highly decentralized oracle networks. Oracle Pools serve as an abstraction layer over the Oracle data, allowing scalable benefits while managing trade-offs between cost and speed. An example of this is the operational [ERG/USD oracle pool](https://explorer.ergoplatform.com/en/oracle-pools-list) on the Ergo Blockchain.
+Ergo has pioneered [Oracle Pools](https://old.ergoplatform.com/en/blog/2020-08-31-ergos-oracle-pools-and-what-they-mean-for-the-ecosystem/) to sustain a resilient DeFi ecosystem. Utilizing the Extended UTXO (eUTXO) model and the powerful ErgoScript programming language, Ergo facilitates highly decentralized oracle networks. Oracle Pools serve as an abstraction layer over the Oracle data, allowing scalable benefits while managing trade-offs between cost and speed. An example of this is the operational [ERG/USD oracle pool](https://explorer.ergoplatform.com/en/oracle-pools-list) on the Ergo Blockchain.
 
 External oracle data, when posted on-chain, must be precisely encoded within a transaction. Oracle pools, which consist of various interconnected components, require specific transactions to transition through the pool protocol's different stages. [Oracle Core](https://github.com/ergoplatform/oracle-core) handles these complex transactions, which include data posting and executing the on-chain oracle pool protocol (like data point averaging). It is packaged with the [Oracle Pool Bootstrap](https://github.com/ergoplatform/oracle-core/tree/master/oracle-pool-bootstrap) and a [Connector Library](https://github.com/ergoplatform/oracle-core/tree/master/connectors/connector-lib). You can refer to the [ada-usd-oracle](https://github.com/ergoplatform/oracle-core/blob/master/scripts/ada-usd-oracle/oracle-config.yaml) source for an illustration. For a comprehensive perspective, see this [overview](https://github.com/Emurgo/Emurgo-Research/blob/master/oracles/Oracle-Pools.md) by Robert Kornacki.
 
@@ -68,9 +68,9 @@ For an easy docker setup see [easy-ergo-oracle](https://github.com/reqlez/ergo-e
 
 ### Articles
 
-- [Chainlink Oracles vs. Ergo Oracle Pools](https://ergoplatform.org/en/blog/2021-04-27-chainlink-oracles-vs-ergo-oracle-pools/)
+- [Chainlink Oracles vs. Ergo Oracle Pools](https://old.ergoplatform.com/en/blog/2021-04-27-chainlink-oracles-vs-ergo-oracle-pools/)
 - [Oracle Pools - A New Oracle Model](https://www.ergoforum.org/t/oracle-pools-a-new-oracle-model/263)
-- [Interoperability with Cardano Oracles](https://ergoplatform.org/en/blog/2020-11-09-first-steps-towards-interoperability-with-cardano-oracles/)
+- [Interoperability with Cardano Oracles](https://old.ergoplatform.com/en/blog/2020-11-09-first-steps-towards-interoperability-with-cardano-oracles/)
 - [Ergo Blockchain: Oracle Pool Governance Update](https://curiaregiscrypto.medium.com/ergo-blockchain-oracle-pool-governance-update-d078d58571b0)
 - [The Role of Ergo Oracles](https://veriumfellow.medium.com/oracle-special-4e36cfa6a852)
 

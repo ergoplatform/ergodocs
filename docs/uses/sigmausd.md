@@ -143,7 +143,7 @@ SigmaUSD still lacks a mature DeFi ecosystem, but with 1% of each transaction go
 
 - The design was inspired by **StatiCoin**
   - [Documentation](https://github.com/Emurgo/age-usd)
-- You can read the official [Emurgo announcement blog post here](https://ergoplatform.org/en/blog/2021_02_26-sigmausd-released/).
+- You can read the official [Emurgo announcement blog post here](https://old.ergoplatform.com/en/blog/2021_02_26-sigmausd-released/).
 ///
 
 /// details | How does SigmaUSD compare against other stablecoins?
@@ -175,8 +175,8 @@ This guide introduces key methods for developers to interact with the SigmaUSD s
 /// details | Related Articles
      {type: info, open: false}
 
-- [Building Ergo: How the AgeUSD stablecoin works](https://ergoplatform.org/en/blog/2021-02-05-building-ergo-how-the-ageusd-stablecoin-works/)
-- [AgeUSD Protocol: SigRSV and SigUSD](https://ergoplatform.org/en/blog/2021-07-30-ergos-ageusd-protocol-sigrsv-and-sigusd/)
+- [Building Ergo: How the AgeUSD stablecoin works](https://old.ergoplatform.com/en/blog/2021-02-05-building-ergo-how-the-ageusd-stablecoin-works/)
+- [AgeUSD Protocol: SigRSV and SigUSD](https://old.ergoplatform.com/en/blog/2021-07-30-ergos-ageusd-protocol-sigrsv-and-sigusd/)
 - [SigmaUSD vs the competition.](https://curiaregiscrypto.medium.com/sigmausd-vs-the-competition-e70b23fe37a3)
 - [SigmaUSD on Ergo - Privacy, Stability and Governance](https://curiaregiscrypto.medium.com/sigmausd-on-ergo-a36e0cdff743)
 - [Risk and reward mechanism](https://veriumfellow.medium.com/introduction-to-ergos-sigmausd-stablecoin-risk-and-reward-mechanism-18690b52d672)

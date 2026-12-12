@@ -19,7 +19,7 @@ If you are new to blockchain, terms like scalability and costing might seem comp
 
 The release of Reference Client 5.0.0 introduced several network improvements, including a more efficient hybrid costing model ([EIP-39](https://github.com/ergoplatform/eips/pull/79)). This enhances the network's user experience (UX) by allowing more efficient transaction processing within blocks, benefiting miners, developers, and users.
 
-As mentioned, Ergo previously relied mainly on AOT costing. Reference Client 5.0.0 introduced a hybrid model combining AOT and JIT costing. For a detailed explanation, refer to the blog post: "[Ergo's Hybrid Method for Counting Costs](https://ergoplatform.org/en/blog/2022-02-09-ergos-hybrid-method-for-counting-costs/)".
+As mentioned, Ergo previously relied mainly on AOT costing. Reference Client 5.0.0 introduced a hybrid model combining AOT and JIT costing. For a detailed explanation, refer to the blog post: "[Ergo's Hybrid Method for Counting Costs](https://old.ergoplatform.com/en/blog/2022-02-09-ergos-hybrid-method-for-counting-costs/)".
 
 The hybrid costing model operates in two stages during transaction validation:
 

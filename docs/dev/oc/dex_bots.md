@@ -5,7 +5,7 @@ tags:
   - Off-chain
   - Spectrum
 owner: docs
-last_reviewed: 2026-10-21
+last_reviewed: 2026-12-12
 source_repos:
   - repo: spectrum-finance/ergo-dex-backend
     branch: master
@@ -168,6 +168,10 @@ Do not treat the sample seed or public node value as production configuration.
 
 The [`v0.1.0`](https://github.com/machinafi/sdk/releases/tag/v0.1.0) release supports token-to-token grid orders and ERG-to-token limit orders, adds grid performance getters, and recompiles all bundled contracts to ErgoTree v1. Every bundled contract address changes; default wrappers reject older v2 order boxes. Retain the matching contract/version when servicing existing orders.
 
+## Hummingbot on Ergo
+
+The community [Hummingbot fork](https://github.com/YOLO-Sigmachain/hummingbot) pairs with an [Ergo Gateway fork](https://github.com/YOLO-Sigmachain/gateway). Its `ergodex` connector trades against Spectrum-style and LithosDex pools by spending a pool box directly. Gateway reads from an Ergo node with the extra index enabled. The testnet configuration has no pool contracts, so selecting that network alone will not enable swaps. These changes are specific to the forks.
+
 ## Operations checklist
 
 - Run the node and bot host on the same LAN or host network where practical.
@@ -185,5 +189,7 @@ The [`v0.1.0`](https://github.com/machinafi/sdk/releases/tag/v0.1.0) release sup
 - [Node API Reference](swagger.md)
 
 ## Machina SDK Compatibility
+
+The [grid order implementation](https://github.com/machinafi/sdk/blob/master/src/grid-order.ts) exposes `initialAmounts` and `delta` in base and quote units. Older orders may lack the starting balances. In that case treat the delta and volume as unknown. Check the [ErgoTree v1 recompilation](https://github.com/machinafi/sdk/commit/ef87b04a) before matching orders against a pinned script template.
 
 Machina `v0.1.0` grid construction uses owner-side `prices: { bid, ask }`; `order.price`, `buy()` and `sell()` retain taker-side semantics. Both prices must be positive and `bid <= ask`. New R5 values are `[ask, bid, initialBase, initialQuote]`; the initial amounts are creator-declared, so derived volume/profit getters do not prove historical performance. ERG/token limit orders are supported; token/token limit creation throws. Pin the SDK and inspect supported fill/owner-box rules before composing bot transactions. See [Machina Finance](machina-finance.md).

@@ -63,7 +63,7 @@ Ergo not only allows for trustless coin or custom token swaps across any Bitcoin
 
 ## The Importance of 'Optional' Privacy
 
-> Privacy must remain an option to protect the individual. It does not have to be forced; let people make their own choices. Privacy is the ability to create barriers and erect boundaries to create a space for the individual. It is up to each what borders and boundaries they choose to make. - [*The Ergo Manifesto*](https://ergoplatform.org/en/blog/2021-04-26-the-ergo-manifesto/)
+> Privacy must remain an option to protect the individual. It does not have to be forced; let people make their own choices. Privacy is the ability to create barriers and erect boundaries to create a space for the individual. It is up to each what borders and boundaries they choose to make. - [*The Ergo Manifesto*](https://old.ergoplatform.com/en/blog/2021-04-26-the-ergo-manifesto/)
 
 Ergo prioritizes a rich [smart-contract](ergoscript.md) language, and with non-optional privacy, efficient and powerful contracts are not possible. Formalising leakage is challenging for simple payments, and arbitrary contracts are not feasible.
 

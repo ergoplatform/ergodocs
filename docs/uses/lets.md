@@ -41,5 +41,5 @@ Ergo's blockchain offers unique capabilities to implement a LETS system without 
 
 - **Draft Contracts**: For a basic implementation of LETS, check out our [basic implementation guide](basic-imp.md).
 - **Trustless LETS**: Learn more about creating a fully autonomous LETS system with [Trustless LETS](trustless-lets.md).
-- **Community Insights**: Read our [blog post](https://ergoplatform.org/en/blog/2021-07-01-lets-start-the-discussion/) for a deeper introduction to LETS.
+- **Community Insights**: Read our [blog post](https://old.ergoplatform.com/en/blog/2021-07-01-lets-start-the-discussion/) for a deeper introduction to LETS.
 - **Latest Developments**: Join the ongoing discussion in the [LETS Discussion Summary on ErgoForum](https://www.ergoforum.org/t/lets-discussion-summary/3492) to stay updated on the latest developments.

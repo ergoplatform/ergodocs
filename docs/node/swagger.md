@@ -40,7 +40,7 @@ The Swagger UI allows you to perform advanced operations that might not be avail
 
 Once the node is running, the API endpoints are typically accessible at `127.0.0.1:9053` (the default API port, distinct from the P2P port 9030).
 
-To explore the API methods without setting up your own node, you can use the Swagger UI of public nodes, such as [http://213.239.193.208:9053/swagger](http://213.239.193.208:9053/swagger) or [http://159.65.11.55:9053/swagger](http://159.65.11.55:9053/swagger), or over HTTPS at [https://node.ergoscan.me/swagger](https://node.ergoscan.me/swagger) (wallet routes closed; [rate limits](https://api.ergoscan.me/docs#limits)). (Note: Public node availability may vary).
+For read-only examples, [ErgoScan’s public Swagger UI](https://node.ergoscan.me/swagger) exposes node endpoints over HTTPS. Wallet routes are disabled and [rate limits](https://api.ergoscan.me/docs#limits) apply. Keep API keys and wallet operations on your own trusted node.
 
 To access protected API routes (like wallet operations), you must provide your API key (the secret phrase/password you set in the node configuration) in the `api_key` HTTP header of your requests. Alternatively, you can authorize your session directly within the Swagger UI interface by clicking the `Authorize` button and entering your API key there.
 

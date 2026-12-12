@@ -17,8 +17,8 @@ This guide helps new Ergonauts navigate wallets, dApps, protocol basics, mining,
 
 A few years ago, there was not much offered in terms of wallets on Ergo. With relentless development as is done consistently on Ergo, the ecosystem boasts a plethora of wallets that suit individualized needs.
 
-1. [Nautilus Wallet](https://ergoplatform.org/en/blog/2022-03-10-storing-crypto-on-ergo-nautilus-wallet/) - Web-based extension wallet
-2. [SAFEW Wallet](https://ergoplatform.org/en/blog/2022-03-25-storing-ergo-safew/) - Web-based wallet
+1. [Nautilus Wallet](https://old.ergoplatform.com/en/blog/2022-03-10-storing-crypto-on-ergo-nautilus-wallet/) - Web-based extension wallet
+2. [SAFEW Wallet](https://old.ergoplatform.com/en/blog/2022-03-25-storing-ergo-safew/) - Web-based wallet
 3. [Minotaur Wallet](https://github.com/minotaur-ergo/minotaur-wallet) - Multi-sig wallet
 4. [Satergo Wallet](https://satergo.com/) - Desktop node wallet
 5. [Ergo Mobile Wallet](https://ergoplatform.org/en/ergo-wallet-app/) - Mobile wallet
@@ -45,7 +45,7 @@ A few years ago, there was not much offered in terms of wallets on Ergo. With re
 6. [Spectrum Finance](https://spectrum.fi/) - Decentralized exchange infrastructure on Ergo. The legacy `ergodex.io` domain now redirects to Crux Finance.
 7. [MewFinance](https://mewfinance.com/) - A decentralized marketplace on Ergo.
 8. [Skyharbor](https://www.skyharbor.io/) and the [Ergo Auction House](https://ergoauctions.org/) - NFT platforms on Ergo.
-9. [ErgoMixer](https://ergoplatform.org/en/blog/2020_03_20_ergo_mixer/) - A privacy-based dApp on Ergo.
+9. [ErgoMixer](https://old.ergoplatform.com/en/blog/2020_03_20_ergo_mixer/) - A privacy-based dApp on Ergo.
 10. [Ergo tutorials](https://ergotutorials.com/) - A video-centric tutorial website helping newcomers on Ergo to complete different sorts of actions within the ecosystem.
 11. [ErgoRaffle](https://ergoraffle.com/) - A smart contract-based crowdfunding dApp on Ergo.
 12. [CruxFinance](https://cruxfinance.io/) - A trading analytics and portfolio tracker dApp.

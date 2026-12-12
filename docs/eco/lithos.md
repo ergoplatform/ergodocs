@@ -7,7 +7,7 @@ tags:
   - dApp
   - dApp-InDev
 owner: docs
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-12
 source_repos:
   - repo: Lithos-Protocol/Lithos-Client
     branch: master
@@ -18,7 +18,8 @@ source_repos:
 source_of_truth:
   - https://github.com/Lithos-Protocol/Lithos-Client/releases/tag/v1.0.7
   - https://github.com/Lithos-Protocol/Lithos-Client/releases/tag/v1.0.8
-  - https://github.com/Lithos-Protocol/Lithos-Client/releases/tag/v1.0.9-optional-beta
+  - https://github.com/Lithos-Protocol/Lithos-Client/releases/tag/v1.0.10
+  - https://github.com/Lithos-Protocol/Lithos-Client/releases/tag/v1.0.9
   - https://github.com/Lithos-Protocol/Lithos-Client/releases/tag/v1.0.6
   - https://github.com/Lithos-Protocol/Lithos-Client
   - https://github.com/Lithos-Protocol/Lithos-Client/releases/tag/v1.0.0-prerelease
@@ -45,15 +46,17 @@ Recently, Lithos has completed collateral contracts, and the ability of miners t
 
 ## Current Client Status
 
-The [Lithos Client](https://github.com/Lithos-Protocol/Lithos-Client) is the reference client for the Lithos Protocol. Stable mainnet releases now include [v1.0.7](https://github.com/Lithos-Protocol/Lithos-Client/releases/tag/v1.0.7) and [v1.0.8](https://github.com/Lithos-Protocol/Lithos-Client/releases/tag/v1.0.8). The optional [v1.0.9-beta](https://github.com/Lithos-Protocol/Lithos-Client/releases/tag/v1.0.9-optional-beta) is a prerelease, not the stable baseline. Follow release-specific configuration and migration notes; the client requires a fully synced, indexed Ergo node and Java 11.
+The [Lithos Client](https://github.com/Lithos-Protocol/Lithos-Client) requires Java 11 and a fully synced, indexed Ergo node. Follow the migration notes for the mainnet version you run.
+
+[v1.0.10](https://github.com/Lithos-Protocol/Lithos-Client/releases/tag/v1.0.10) can settle a rollup for up to 128 miners in a single fee-free transaction in a Lithos block. The upgrade backfills miner propositions. The client also recognizes the new SigmaFi `LendOffer` contract while retaining support for matching, cancelling and refunding legacy offers.
+
+[v1.0.9](https://github.com/Lithos-Protocol/Lithos-Client/releases/tag/v1.0.9) includes the SigmaFi zero-coupon API at `/sigmafi/zc/*`, the web panel and fill history from the first ZC block. The earlier optional beta lacked that history. First-generation endpoints moved to `/sigmafi/old/*`.
 
 v1.0.7 added LithosDex pool creation/verification, token/token pools, additional order sources, NiceHash stratum mode, and wallet API route changes. Migrate callers from `/collateral/rewards` to `/wallet/rewards`, `/collateral/rewards/claim` to `/wallet/rewards/claim`, and the removed `collateral` balance field to `/collateral/wallet`.
 
 v1.0.8 enabled candidate arbitrage when the wallet has at least 20 ERG, transferring 10 ERG to the operator's configured arbitrage address, and added SigmaFi V2 zero-coupon bond workflows. Review release notes and wallet state before enabling these services.
 
-v1.0.9-optional-beta adds SigmaFi ZC routes and batching/liquidation flows for ERG and SigUSD. It moves first-generation routes under `/sigmafi/old/*` without aliases and disables ZC fill history until the full 1.0.9 release. Treat it as optional testing software.
-
-The current README describes Lithos as requiring a fully synced Ergo node and Java 11. Miners connect through the Lithos Stratum server, with Rigel Miner recommended. Lithos evaluates Non-Interactive Share Proofs rather than ordinary pool shares, so the miner address and worker name used by the Stratum client are not payout identifiers in the same way they are for a conventional pool.
+Miners connect through the Lithos Stratum server, with Rigel Miner recommended. Lithos evaluates Non-Interactive Share Proofs rather than ordinary pool shares, so the miner address and worker name used by the Stratum client are not payout identifiers in the same way they are for a conventional pool.
 
 August 2025 dev updates said the difficulty contract and off-chain work for multiple fraud-proof contracts were finished, Stratum was being adjusted for TRM users and lower resource use, and shares were persisted across Stratum shutdowns. The same update framed this as testnet preparation rather than a production release.
 
@@ -76,6 +79,10 @@ Open testnet issue: [`#8`](https://github.com/Lithos-Protocol/Lithos-Client/issu
 - [Telegram](https://t.me/LITHOS_Protocol)
 - [GitHub](https://github.com/Lithos-Protocol)
 - [Litepaper](https://github.com/Lithos-Protocol/LitePaper)
+
+### Payouts and order execution
+
+A rollup payout distributes mining rewards. The separate [declarative batching proposal](https://ergoforum.org/t/improving-order-execution-on-ergo-with-lithos-via-declarative-batching/5434) explores how to order and settle DEX trades. Support for batched payouts in the client does not establish that the proposed execution rules are active.
 
 ## Miner Setup and Commitments
 

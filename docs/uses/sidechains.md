@@ -4,7 +4,7 @@ tags:
   - NiPoPoWs
   - Sigma Chains
 owner: docs
-last_reviewed: 2026-08-21
+last_reviewed: 2026-12-12
 source_repos:
   - repo: BetterMoneyLabs/braid
     branch: master
@@ -42,13 +42,15 @@ Explore recent advancements in sidechain technology through the [ErgoHack VII pr
 
 Adjacent research also includes [Braid](braid.md), a double merged-mined Bitcoin and Ergo sidechain design. Treat it as research material rather than a deployed Ergo sidechain.
 
-### Ergo-Substrate bridge research alpha
+### Ergo–Frontier bridge testnet prototype
 
-The public [Ergo-Substrate Sidechain Bridge](https://github.com/a-shannon/ergo-sidechain-bridge) is a reference implementation for settling an EVM-compatible Substrate/Frontier sidechain on Ergo. It includes deterministic peg transaction construction, restart and reorganisation handling, explicit transport authorization, AVL-based replay protection, and an audit-first evidence manifest.
+The [Ergo–Frontier bridge](https://github.com/a-shannon/ergo-sidechain-bridge) links Ergo to a Substrate EVM sidechain. The project reports an Ergo testnet round trip at blocks 669454–669470, including deposit, mint, burn, a two-of-three committee decision and payout. The Ergo side tracks claims and reserves with authenticated AVL+ structures. Finality still depends on the signing committee.
 
-This repository is a local research candidate, not a deployed or trustless bridge. Its authenticated path still relies on federated sidechain-finality authority, and its release gate remains blocked on an activated Ergo-verifiable finality profile, exact target-node acceptance, recovery evidence, and independent security review. Do not treat public source or passing local audit checks as mainnet readiness.
+The implementation separates signers across hosts, supports mutual TLS, exposes health and Prometheus endpoints and includes a timelock for committee changes on the EVM side. Its audit package is material for reviewers. The testnet exercise does not establish independent custody or readiness for mainnet funds.
 
-The open [WP-06-FED implementation PR](https://github.com/a-shannon/ergo-sidechain-bridge/pull/7) reports a fresh local federated lifecycle: Ergo deposit, sidechain mint, native burn, runtime event-root commitment, checkpoint attestation, tracker inclusion, and canonical Ergo payout. This is local research evidence only; the PR does not establish source finality, trustless burn verification, production readiness, public-network operation, independent custody, or safety for real funds.
+### Other peg designs
+
+The [YOLO peg draft](https://github.com/YOLO-Sigmachain/yolo-peg) proposes verifying each chain’s headers on the other chain, with separate emergency pause keys. [Bitcoin–Ergo composition](https://github.com/ergo-bitcoin-interop/btc-composition) explores combining a Bitcoin relay and transaction parser in an rsBTC vault predicate. Both are research references.
 
 ### Aegis-USE research prototype
 

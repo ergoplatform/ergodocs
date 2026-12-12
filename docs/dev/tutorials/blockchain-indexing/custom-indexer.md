@@ -14,7 +14,7 @@ tags:
   - RocksDB
   - PostgreSQL
 owner: docs
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-12
 source_repos:
   - repo: ergoplatform/explorer-backend
     branch: master
@@ -251,6 +251,12 @@ In a running indexer, obtain the selected tip from your node. Follow `parentId` 
 * [sigmalok-indexer](https://github.com/4EYESLabs/sigmalok-indexer) is a Go indexer for SigmaLok-style mempool and rollback handling. July 2025 dev updates said the SigmaLok contract and contract review were finished, the indexer was complete, and the interface was close to complete. The indexer was described as handling mempool transactions, replacement transactions, non-confirming mempool transactions, and normal rollbacks.
 * [hergmes](https://github.com/nautls/hergmes) is a Rust real-time Ergo blockchain data relay that sits in front of an indexed node. It tracks addresses, small-supply tokens and contract templates, serves confirmed boxes through REST (`/v1/addresses/{address}/boxes` and similar routes), and streams new boxes, spends, mempool activity, balance changes and reorgs over WebSocket. It needs a node with `extraIndex = true` and UTXO state (not digest mode), is configured with `hergmes.toml` or the `ERGO_NODE_URL`, `HERGMES_LISTEN_ADDR` and `HERGMES_METRICS_ADDR` environment variables, and can expose Prometheus metrics. It is an independent project, so check its current release before depending on it.
 * [Ergo Streaming](https://github.com/mgpai22/ergo-streaming) is a Rust/Kafka service for streaming block, transaction, and mempool events from an Ergo node. Its README is a useful reference for event-topic design, rollback sequencing, RocksDB-backed chain and mempool caches, and operational knobs such as batch size and mempool polling interval.
+
+### Tracking spends with hergmes
+
+Use [`GET /v1/boxes/{boxId}`](https://github.com/nautls/hergmes) for a known box, including a spent one. A `null` value in `spentBy` means the relay sees no spend. Otherwise `spentBy.transactionId` identifies the spending transaction and `spentBy.pending` distinguishes a mempool spend from one included in a block. After a reorganization, retry `503 not_ready` once the relay has rebuilt its mempool view. Do not treat it as a missing box.
+
+Token metadata marked `pending: true` can change if the mint is replaced. Fetch it again after confirmation. Large address histories can be slower on nodes without the proposed [address-specific input and output filters](https://github.com/ergoplatform/ergo/pull/2964). For browser clients, `allow_origins` accepts exact origins and patterns such as `http://localhost:*` for development.
 
 ## Alternative: Node API Scanning
 

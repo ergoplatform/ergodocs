@@ -74,7 +74,7 @@ This script reads the first data input, expects a `Long` in `R4`, and checks tha
 
 ### Comparison with Traditional Models
 
-Data inputs in ErgoScript provide a significant advancement over traditional UTXO models, particularly in how they facilitate more complex and interactive smart contracts. For a more detailed comparison between eUTXO and account-based models, refer to the [Off Chain Logic & eUTXO](https://ergoplatform.org/en/blog/2021-10-04-off-chain-logic-and-eutxo/) article.
+Data inputs in ErgoScript provide a significant advancement over traditional UTXO models, particularly in how they facilitate more complex and interactive smart contracts. For a more detailed comparison between eUTXO and account-based models, refer to the [Off Chain Logic & eUTXO](https://old.ergoplatform.com/en/blog/2021-10-04-off-chain-logic-and-eutxo/) article.
 
 ## Best Practices and Considerations
 

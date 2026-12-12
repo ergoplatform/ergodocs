@@ -47,6 +47,6 @@ Ergo believes that SmartPools represent a necessary and essential step towards f
 
 ## Resources
 
-- [What are smart pools?](https://ergoplatform.org/en/blog/2021-11-19-ergo-smartpools-and-decentralized-mining/)
+- [What are smart pools?](https://old.ergoplatform.com/en/blog/2021-11-19-ergo-smartpools-and-decentralized-mining/)
 - [Smart Pools](https://github.com/WilfordGrimley/ErgoSmartPools)
 - [SmartPools - the Future of PoW Mining](https://www.youtube.com/watch?v=pc3GEqMik48)

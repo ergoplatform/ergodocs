@@ -5,7 +5,7 @@ tags:
   - Asset Trading
   - dApp
 owner: docs
-last_reviewed: 2026-10-14
+last_reviewed: 2026-12-12
 source_repos:
   - repo: AcoSmrkas/mewfinance-ui
     branch: master
@@ -67,6 +67,8 @@ Mew Finance launched with six core products in Q4 2024:
 ## Published Contract Sources
 
 The [smart-contract repository](https://github.com/AcoSmrkas/mew-smart-contracts) publishes individual ErgoScript sources, deployed addresses and compiler settings in `deployed.json`, and verification commands for recompiling each source and comparing its bytes with the published deployment. It distinguishes current Mart/Lend versions from legacy contracts and includes MEOW staking and Lithos Lock campaign/position contracts.
+
+The repository lists Mew V2 full-range pools for ERG/token and token/token trades. A V2 swap order names a single pool and sets the minimum the trader will accept. MewPayments v2 instead fixes the amount due for each accepted asset. For names, use Registrar V6 and Name Record V3 when checking new registrations, renewal or release after expiry. Older records have separate sources under `legacy/`.
 
 Existing boxes remain governed by the contract version at their address. Read the matching current or legacy source before relying on fees, cancellation, lending, tier staking, or lock terms. Recompilation and byte matching establish source-to-address correspondence; they do not establish an independent security audit or guarantee returns.
 

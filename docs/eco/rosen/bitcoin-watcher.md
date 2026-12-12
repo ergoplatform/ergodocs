@@ -1,6 +1,6 @@
 ---
 owner: docs
-last_reviewed: 2026-09-07
+last_reviewed: 2026-12-12
 source_repos:
   - repo: rosen-bridge/operation
     branch: dev
@@ -20,6 +20,8 @@ source_of_truth:
 To participate as a watcher in the Rosen Bridge, you need to deploy a watcher app that observes one of the supported networks. Each supported network has its own set of watchers responsible for reporting users' actions on that specific network.
 
 ## Docker Setup
+
+Keep `network: bitcoin` for a watcher observing Bitcoin. The [Handshake RPC settings](watcher.md#handshake-watchers) apply only to a separate watcher observing Handshake.
 
 /// admonition | This section is adapted from the [deploy-docker.md](https://github.com/rosen-bridge/operation/blob/dev/docs/watcher/deploy-docker.md) section on the Rosen Bridge documentation.
     type: info

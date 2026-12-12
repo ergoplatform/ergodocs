@@ -3,7 +3,7 @@ tags:
   - ErgoScript
   - Contracts
 owner: docs
-last_reviewed: 2026-08-20
+last_reviewed: 2026-12-12
 source_repos:
   - repo: BetterMoneyLabs/basis-tracker
     branch: master
@@ -240,6 +240,9 @@ The [ergo-contracts](https://github.com/ergoplatform/ergo-contracts) repository 
 ### In Development
 
 - ChainCash/Basis active contracts live in [BetterMoneyLabs/basis-tracker](https://github.com/BetterMoneyLabs/basis-tracker/tree/master/contract). [PR #16](https://github.com/BetterMoneyLabs/basis-tracker/pull/16) merged replay/merge protections, tracker-bound signatures, and regenerated artifacts; old deployed scripts require separate refund or migration. The later [multi-collateral change](https://github.com/BetterMoneyLabs/basis-tracker/commit/8638a29f014cff6b39819a1c78ba7506d2c10127) separates token-denominated debt keys and changes the token reserve address. Pin contracts and clients together; see [ChainCash deployment and collateral notes](chaincash.md).
+
+    When composing a redemption, check `uniqueReserveInput` in [the ERG reserve](https://github.com/BetterMoneyLabs/basis-tracker/blob/master/contract/basis.es) and [the token reserve](https://github.com/BetterMoneyLabs/basis-tracker/blob/master/contract/basis-token.es). The transaction must have exactly one input with the reserve script and the same owner key in R4. Two distinct box IDs can share both the script and owner key, so check all inputs.
+
 - [Dexy](https://github.com/ergoplatform/ergo-jde/blob/main/kiosk/src/test/scala/kiosk/dexy/DexySpec.scala)
 - [Bitdomains](https://github.com/bitdomains/contracts)
 - [ErgoNames](https://github.com/ergonames/ergonames/blob/master/src/main/scala/)

@@ -6,7 +6,7 @@ tags:
   - Explorer
   - API
 owner: docs
-last_reviewed: 2026-10-21
+last_reviewed: 2026-12-12
 source_repos:
   - repo: ergoplatform/ergo
     branch: master
@@ -103,6 +103,10 @@ Useful public entry points:
 - Ergo Explorer alternatives: [ergexplorer.com](https://ergexplorer.com/), [sigmaspace.io](https://sigmaspace.io/), [ergoscan.me](https://ergoscan.me/)
 - Public node with indexed `/blockchain/...` routes: [node.ergoscan.me](https://node.ergoscan.me/swagger) (wallet routes closed; [rate limits](https://api.ergoscan.me/docs#limits))
 - Peer discovery and connection management: [Peer Management](peer-management.md)
+
+For a [Rosen watcher](watcher.md), choose the observed network first. Handshake watchers need [Handshake RPC](watcher.md#handshake-watchers) as well as the Ergo connection used for reporting.
+
+For [Celaut deployments](celaut.md#canonical-service-identity), compare the requested service ID with the hash of the received canonical specification. Nodo’s [encoding rules](https://github.com/celaut-project/nodo/blob/stable/docs/CANONICAL_ENCODING.md) cover the service and filesystem. Re-encoding a message before verification can change the bytes you are checking.
 
 ## Baseline Hardening
 

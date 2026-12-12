@@ -118,3 +118,34 @@ val res = if (tagOpt.isDefined) { // Check if `tagOpt` is not empty
 // Context Variables used: SELF (See blockchain-context.md)
 // Functions used: sigmaProp, PK (See sigma.md)
 ```
+
+## Count optional registers in a block
+
+To distinguish the number of boxes from the number of populated slots, download [mainnet block 1,922,882](https://api.ergoplatform.com/api/v1/blocks/a0fc67fba521bfab2e0dd5da07fbdc280e67d5e9ff0fca5f3d50ecdaa2db3e33) as `block.json`. Run this Python example in the same directory.
+
+```python
+import json
+from collections import Counter
+
+with open("block.json", encoding="utf-8") as source:
+    block = json.load(source)["block"]
+
+slots = Counter()
+boxes = populated = 0
+for transaction in block["blockTransactions"]:
+    for output in transaction["outputs"]:
+        registers = output["additionalRegisters"]
+        boxes += 1
+        if registers:
+            populated += 1
+            slots.update(registers.keys())
+
+print(boxes, populated, sum(slots.values()))
+print(sorted(slots.items()))
+```
+
+Of 62 outputs, 13 have optional registers. R4, R5 and R6 occur 13 times each, R7 and R8 occur nine times each and R9 is absent. That gives 57 populated slots. A collection occupies one slot regardless of the number of elements in it.
+
+In the [box detail response](https://api.ergoplatform.com/api/v1/boxes/f612b2255483edd282bb70a167881823e931308409e4c5114bdc672cb4b2f9f6), compare `additionalRegisters.R5.serializedValue` with the raw `0416` in the block. The [Explorer API](explorer-apis.md) reports `sigmaType` as `SInt` and `renderedValue` as `11` for this box. Another box can use R5 for a different type.
+
+For a range of blocks, [ergo-register-census](https://github.com/odiseusme/ergo-register-census) also examines input context extensions. It uses the node decoder for expressions that the first pass cannot classify as plain constants. Its type and opcode counts answer a different question from the slot count above.

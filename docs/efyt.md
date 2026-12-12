@@ -44,5 +44,5 @@ The project avoided a traditional ICO, opting for minimal private investment and
 Additional information and resources are included:
 
 - [Kushti discussing EFYT in 2018](https://t.me/ergoplatform/3354).
-- The team's hot wallet: [3P3yFxqAeFGnTDvCjeCEyMnMZevJxurKZne](https://wavesexplorer.com/assets/3P3yFxqAeFGnTDvCjeCEyMnMZevJxurKZne).
-- Background on EFYT: [The Ergo Emission Schedule (2019)](https://ergoplatform.org/en/blog/2019_05_20-curve/).
+- The team's hot wallet: `3P3yFxqAeFGnTDvCjeCEyMnMZevJxurKZne`.
+- Background on EFYT: [The Ergo Emission Schedule (2019)](https://old.ergoplatform.com/en/blog/2019_05_20-curve/).

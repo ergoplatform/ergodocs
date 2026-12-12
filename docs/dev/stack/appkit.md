@@ -95,4 +95,4 @@ Recent merged development work allows an [empty token list in `OutBoxBuilder.tok
 
 ## References
 
-- [ErgoTool](https://github.com/aslesarenko/ergo-tool) | A Command Line Interface for Ergo based on Appkit and [GraalVM](https://www.graalvm.org/) native-image. Read the [introduction and overview](https://ergoplatform.org/en/blog/2019_12_31_ergo_tool/).
+- [ErgoTool](https://github.com/aslesarenko/ergo-tool) | A Command Line Interface for Ergo based on Appkit and [GraalVM](https://www.graalvm.org/) native-image. Read the [introduction and overview](https://old.ergoplatform.com/en/blog/2019_12_31_ergo_tool/).

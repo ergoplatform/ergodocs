@@ -1,6 +1,6 @@
 ---
 owner: docs
-last_reviewed: 2026-09-22
+last_reviewed: 2026-12-12
 source_repos:
   - repo: ergoplatform/sigma-rust
     branch: develop

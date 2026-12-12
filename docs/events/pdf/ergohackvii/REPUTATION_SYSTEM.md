@@ -54,7 +54,7 @@ and to do so, they should assign a good reputation only to those they consider b
 
 This way, in, for example, an application like Airbnb, the cost of accommodation for a user will be inversely proportional to the reputation assigned to them by the tenant, which may be different from what other tenants assign (they don't have to reach a consensus, so they can rely on different ways to evaluate each other - giving more importance to punctuality than cleanliness, for example).
 
-## **Aligment with the [Ergo Manifiesto](https://ergoplatform.org/en/blog/2021-04-26-the-ergo-manifesto/):**
+## **Aligment with the [Ergo Manifiesto](https://old.ergoplatform.com/en/blog/2021-04-26-the-ergo-manifesto/):**
 
 Why is this an *ergonomic system*?
 

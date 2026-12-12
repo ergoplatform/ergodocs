@@ -15,7 +15,7 @@ tags:
   - Ruby
   - Python
 owner: docs
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-12
 source_repos:
   - repo: ergoplatform/bounded-vec
     branch: develop
@@ -111,6 +111,8 @@ Additional compiler details:
 - Byte-identical output matters because a byte mismatch produces a different P2S address, which can make funds unreachable if a contract was compiled by the wrong implementation.
 - WASM/browser targets were mentioned as a roadmap item, not a completed feature.
 - Community editor tooling includes [ergoscript-compiler-lsp](https://github.com/Luivatra/ergoscript-compiler-lsp) and a matching [Zed extension](https://github.com/Luivatra/ergoscript-zed-extension). Treat these as experimental until their repositories document stable releases.
+
+For cross-implementation tests, [SANTA](https://github.com/mwaddip/santa) uses `ergo-core` 6.0.8 as its JVM reference. Record that dependency separately from the version of `ergo-lib` being tested.
 
 Compatibility notes:
 

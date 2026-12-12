@@ -14,4 +14,4 @@ One way to implement this on Ergo is by combining it with ErgoFund. ErgoFund is 
 For more information on how this can be implemented, refer to the following resources:
 
 - [Discussion on combining global mutual credit system with ErgoFund](https://discord.com/channels/668903786361651200/669143871758008321/850130154948919336)
-- [Trustless Local Exchange Trading Systems (LETS) on Ergo](https://ergoplatform.org/en/blog/2019_05_29-exchange/)
+- [Trustless Local Exchange Trading Systems (LETS) on Ergo](https://old.ergoplatform.com/en/blog/2019_05_29-exchange/)

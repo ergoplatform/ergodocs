@@ -14,14 +14,7 @@ Docs contributions are part of developer contribution too. Start with [Contribut
 
 ### Submitting Payment Requests
 
-If you've completed a bounty, you can submit a payment request. Here's how:
-
-1. **Draft an Email:** Write an email detailing your claim and send it to team@ergoplatform.org.
-2. **Include Relevant Details:** Make sure to include all necessary details in your email, such as the platform where the bounty was announced or a reference to the bounty page.
-3. **Attach Evidence:** Attach any documents, files, or links that showcase your completed work.
-4. **Provide Your Ergo Address:** This is where we will send your bounty reward.
-
-We appreciate your contributions and look forward to working with you!
+Follow the [bounty submission process](bounties.md) for your program. Link the original task and your merged work in the submission.
 
 ### Development
 

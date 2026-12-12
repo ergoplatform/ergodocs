@@ -34,8 +34,8 @@ You can see a comparison between Ergo's eUTXO model and the Account-Based model 
 ### Articles
 
 - [Learning Ergo 101 : eUTXO explained for human beings](https://dav009.medium.com/learning-ergo-101-blockchain-paradigm-eutxo-c90b0274cf5e)
-- [Off-chain logic & eUTXO](https://ergoplatform.org/en/blog/2021-10-04-off-chain-logic-and-eutxo/)
-- [The UTXO Alliance Announcement](https://ergoplatform.org/en/blog/2021-09-26-the-utxo-alliance/)
+- [Off-chain logic & eUTXO](https://old.ergoplatform.com/en/blog/2021-10-04-off-chain-logic-and-eutxo/)
+- [The UTXO Alliance Announcement](https://old.ergoplatform.com/en/blog/2021-09-26-the-utxo-alliance/)
 
 ### Documentation
 

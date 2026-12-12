@@ -190,8 +190,6 @@ Explore the history of innovation. Click any event name to jump to its details o
 * 2nd Place: Bene: Fundraising Platform (Stable Benefaction Platform)
 * 3rd Place: Last Byte Bar
 
-[**Read the Announcement & Results**](https://ergoplatform.org/en/blog/ErgoHack-9-Advancing-Design-and-Mining-Solutions-on-Ergo/)
-
 ---
 
 ### ERGOHACK 9 Follow-up Ideas
@@ -344,8 +342,6 @@ Several ErgoHack IX ideas remain useful prompts for future builders. Treat this 
 * Special Prize (Ergo Foundation, 1000 SigUSD): snisp
 * (Additional prizes from Djed Alliance [DACAU] and Alephium [20k ALPH] were also part of the pool).
 
-[**Read the Announcement**](https://ergoplatform.org/en/blog/Ergo-Foundation-Announces-ErgoHack-5-Mining-and-Minting/)
-
 ---
 
 ### ERGOHACKFEST (IV)
@@ -420,7 +416,7 @@ Several ErgoHack IX ideas remain useful prompts for future builders. Treat this 
 * 2nd Place: SAFEW
 * 3rd Place: Nautilus
 
-[**Read the Announcement**](https://ergoplatform.org/en/blog/2021-12-21-ergohack-iii-privacy-security/)
+[**Read the Announcement**](https://old.ergoplatform.com/en/blog/2021-12-21-ergohack-iii-privacy-security/)
 
 ---
 
@@ -445,7 +441,7 @@ Several ErgoHack IX ideas remain useful prompts for future builders. Treat this 
 * 2nd Place: Ergo-Subpooling
 * 3rd Place: Quid Games (HYPO10USE)
 
-[**Read the Announcement**](https://ergoplatform.org/en/blog/2021-09-07-ergohack-ii/)
+[**Read the Announcement**](https://old.ergoplatform.com/en/blog/2021-09-07-ergohack-ii/)
 
 ---
 
@@ -470,7 +466,7 @@ Several ErgoHack IX ideas remain useful prompts for future builders. Treat this 
 * 2nd Place: SigmaStamp
 * 3rd Place: ErgoTeam (presumably the Simpler Joint Spending Tool)
 
-[**Read the Announcement**](https://ergoplatform.org/en/blog/2021-06-04-ergo-community-launches-its-first-hackathon-ergohack/)
+[**Read the Announcement**](https://old.ergoplatform.com/en/blog/2021-06-04-ergo-community-launches-its-first-hackathon-ergohack/)
 
 ---
 

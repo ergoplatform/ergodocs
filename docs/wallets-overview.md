@@ -12,8 +12,8 @@ source_repos:
     paths:
       - app/pubspec.yaml
 source_of_truth:
-  - https://github.com/nautls/nautilus-wallet/releases/tag/v1.4.0
-  - https://github.com/nautls/nautilus-wallet/releases/tag/v2.0.0-beta.3
+  - https://github.com/nautls/nautilus-wallet/releases/tag/v2.2.0
+  - https://github.com/nautls/nautilus-wallet/releases/tag/v2.1.0
   - https://github.com/epmw/epmw
   - https://github.com/arkadianet/ergo-vanitygen-rust
   - https://github.com/arkadianet/Argus
@@ -52,9 +52,10 @@ For broader comparison, see [Wallets Overview](wallets.md).
 
 ## Recent Wallet Releases
 
+- [Ergo Wallet App v2.5.0](https://github.com/ergoplatform/ergo-wallet-app/releases/tag/v2.5.0) uses Mosaik 2.0.2. The [v2.5.1 prerelease](https://github.com/ergoplatform/ergo-wallet-app/releases/tag/v2.5.1) moves to AppKit 6.0.1, parses reduced transactions with ErgoTree v3 outputs in the cold wallet and ErgoPay, and raises the Android minimum to 8.0 (API 26).
 - [Ergo Wallet App `v2.4.2313`](https://github.com/ergoplatform/ergo-wallet-app/releases/tag/v2.4.2313) updates the Android build for Android 15+ and fixes status-bar/camera cutout and gesture-bar UI overlap.
 - A May 2026 dev-wallet update identified chained mobile transactions as a mempool-awareness issue. [Draft PR #212](https://github.com/ergoplatform/ergo-wallet-app/pull/212) explored a local metadata-only pending-transaction WAL for hot wallet, cold wallet, and ErgoPay flows; treat it as development work unless release notes say it shipped.
-- [Nautilus `v1.4.0`](https://github.com/nautls/nautilus-wallet/releases/tag/v1.4.0) is the latest checked stable source release, adding extension-local wallet storage, password/backup screens and stronger removal confirmation. Its separate [2.0 beta.3](https://github.com/nautls/nautilus-wallet/releases/tag/v2.0.0-beta.3) line adds master-password sessions, encryption/origin hardening and GraphQL-checked ErgoTree-v3 signing; Ledger and partial signing do not support v3. Check browser-store availability and preserve recovery material before upgrading.
+- [Nautilus](nautilus.md) uses a hergmes relay from v2.1.0. [v2.2.0](https://github.com/nautls/nautilus-wallet/releases/tag/v2.2.0) moves SigmaUSD operations to Swap and token burning to developer mode in Send. Check which version your browser has installed.
 - [Satergo `v1.9.4`](https://github.com/Satergo/Satergo/releases/tag/v1.9.4) fixes node launching and improves send-option address labels.
 - [Argus `v1.0.0-beta.8`](https://github.com/arkadianet/Argus/releases/tag/v1.0.0-beta.8) is the current checked experimental Android build. It removes the Argus fee, so a transaction pays only its miner fee and the "Argus fee" row no longer appears on confirm screens, and it adds testnet wallet creation and restore using testnet nodes, explorers and addresses (legacy pre-1627 phrases on testnet need the Advanced derivation override). It also includes beta.7's mix repairs: mixes no longer lose track of their box, stuck mixes follow the box on chain, and *Find mixes from this seed* repairs known mixes. Earlier beta.6 validated recovery-phrase words and checksums before PIN setup, cleaned pasted phrases, accepted the ten official BIP-39 languages, and supported legacy pre-1627 Ergo derivation with history-based selection and an explicit advanced override. The beta releases use the same release signing key, so beta.8 installs over them. The earlier alpha.59 build resolves token names, decimals, and descriptions during ordinary wallet sync and caches them per wallet; automatic resolution requires an `extraIndex` node, never falls back to the explorer, and does not automatically resolve stealth-only holdings. Issuer metadata remains untrusted. Earlier alpha releases stopped automatic NFT artwork requests; remote previews require an IPFS gateway you choose and ordinary web URLs are not fetched automatically.
 - Recent alpha releases also make token-heavy transactions safer to construct: token change is split by the serialized box-size limit and funded at the required per-byte minimum, mixed-token boxes can be spent, and token change returns to the wallet for Dexy actions. Watch-only accounts and the initial EIP-19 offline-signing flow are available, but the upstream notes still describe the device and camera path as untested. The wallet remains experimental and unsuitable for production funds; a release signature identifies the publisher and does not constitute a security audit.

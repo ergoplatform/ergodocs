@@ -661,7 +661,7 @@
 - [Advanced ErgoScript Tutorial (PDF)](https://old.ergoplatform.com/docs/AdvancedErgoScriptTutorial.pdf) – in-depth PDF tutorial.
 - [Ergo with C# 101 (Video Playlist)](https://www.youtube.com/watch?v=aUuki-fAxwc&list=PLUWruihtE-HtL-JZk8Vb4Yn_H18aE3rb6) – YouTube playlist.
 - [A Quick Primer on ErgoScript (Wiki)](https://github.com/ergoplatform/ergo/wiki/ErgoScript-Overview) – wiki overview.
-- [Building Ergo: ErgoScript (Blog)](https://ergoplatform.org/en/blog/2021-06-09-building-ergo-ergoscript/) – blog post.
+- [Building Ergo: ErgoScript (Blog)](https://old.ergoplatform.com/en/blog/2021-06-09-building-ergo-ergoscript/) – blog post.
 - [Using Appkit from Python (Wiki)](https://github.com/ergoplatform/ergo-appkit/wiki/Using-Appkit-from-Python) – guide using JPype.
 - [Ergo Full Node on Raspberry Pi Guide](https://github.com/ccgarant/ergo-full-node-raspi) – community guide.
 - [Fleet SDK Documentation](https://fleet-sdk.github.io/docs/) – official Fleet SDK docs.

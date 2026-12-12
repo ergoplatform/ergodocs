@@ -6,32 +6,22 @@ tags:
 ---
 # Bounties
 
-Welcome to the Ergo Bounties page! This is your gateway to contributing to the Ergo community and being rewarded for your valuable efforts. We offer a variety of bounties across different programs, including educational and development initiatives, all aimed at fostering growth and innovation within the Ergo ecosystem.
+Check the [Ergo Bounties board](https://github.com/ErgoDevs/Ergo-Bounties) for open tasks, reservations and the rules for each program. A merged contribution alone does not guarantee payment.
 
 ## How to Claim a Bounty
 
-Have you completed a task or achieved a goal that aligns with our bounties? If so, you are eligible to claim your reward. Here's how you can do it:
+For a listed task, check the original issue and open submission PRs before starting. Follow the [submission guide](https://github.com/ErgoDevs/Ergo-Bounties/blob/main/docs/bounty-submission-guide.md) to reserve the task with an `in-progress` submission and an expected completion date. Once the upstream PR has merged, add the work link and change the submission to `awaiting-review`.
 
-1. Draft an email to team@ergoplatform.org detailing your claim.
-2. Make sure to include all relevant details in your email, such as the platform where the bounty was announced or a reference to this page for the mentioned bounties.
-3. Attach evidence of your completed work. This could be documents, files, or links that showcase your contributions.
-4. Remember to include your Ergo address. This is where we will send your bounty reward.
+## Educational Reward Program
 
-To streamline the processing of your bounty claim, we encourage you to include the estimated time it took you to complete the task. This helps us understand the effort you've put in and allows us to expedite the review and reward allocation process.
+The [ongoing programs guide](https://github.com/ErgoDevs/Ergo-Bounties/blob/main/docs/ongoing-programs.md) lists developer tutorials and guides. Search [ErgoDocs issues](https://github.com/ergoplatform/ergodocs/issues) for the topic and ask the bounty maintainers about eligibility and available funding before starting. For the documentation itself, follow [Contribute to the Docs](docs.md).
 
-## Active Bounties
+To claim for completed educational work, open a pull request in **ErgoDevs/Ergo-Bounties** using the program template. Add `submissions/<username>-educational-<topic>.json` with the work link, a description of its impact, `bounty_id` set to `program-edu`, `status` set to `awaiting-review` and `bounty_value` set to `0`. Title the PR `[EDUCATIONAL]` followed by the contribution title. Reviewers decide whether to approve a reward and its amount.
 
+Submission files are public. Use a public contact method and receiving address. Never include recovery words or private keys.
 
-### Educational Reward Program
+## Development Reward Program
 
-The Educational Reward Program is designed to stimulate the creation of educational content that benefits the Ergo community. We believe in the power of knowledge-sharing and empowerment as key drivers of growth. If you have educational content, even if it's not explicitly mentioned here, it could still be eligible for a reward. We invite you to contribute any educational materials that can enrich learning experiences.
+For significant contributions to Ergo repositories, link the merged upstream PR and use the development template in the [ongoing programs guide](https://github.com/ErgoDevs/Ergo-Bounties/blob/main/docs/ongoing-programs.md).
 
-At present, we are actively rewarding contributions to Developer Tutorials and Guides. These rewards are open to contributors of all skill levels. If you have valuable insights or knowledge to share, you can submit your educational contributions directly to our documentation repository. Visit [this link](https://github.com/glasgowm148/ergodocs) to make your valuable contributions.
-
-### Development Reward Program
-
-The Development Reward Program is our way of acknowledging and appreciating significant contributions to the Ergo repositories. If your contributions have significantly enhanced the development and improvement of the Ergo ecosystem, you could be eligible for a reward. You can find the details and guidelines for this program [here](https://github.com/ErgoDevs/Ergo-Bounties).
-
-Contribution-reward experiments also include [GitCircles](gitcircles.md), which tracks merged work and maps open-source contributions to on-chain rewards.
-
-We deeply appreciate the time, dedication, and expertise you invest in enhancing our ecosystem. By participating in our mission to improve educational materials and drive development within the Ergo community, you are playing a crucial role in the collective growth and success of the platform. 
+[GitCircles](gitcircles.md) is a separate experiment that maps merged contributions to on-chain rewards.

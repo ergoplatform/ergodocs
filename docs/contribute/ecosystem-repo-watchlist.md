@@ -25,6 +25,8 @@ Dedicated docs pages should use their own `source_repos` entries with narrow wat
 
 [Skunkyard](https://github.com/cafebedouin/skunkyard) is an Ergo research and measurement repository covering a Winternitz-signature verifier pilot and stealth-payment specification work. These are research artifacts, not activated mainnet features. The [Rosen Solana proposal](https://github.com/a-shannon/rosen-solana-proposal) publishes design and scoped implementation candidates for SOL and allowlisted original SPL tokens. Protocol decisions, upstream integration, independent review, and a complete operational bridge round trip remain open; it is not a supported live Rosen route.
 
+[Ergo Quantum Vault](https://github.com/a-shannon/ergo-quantum-vault) explores hash-based custody designs. The related [EIP-0055 proposal](https://github.com/ergoplatform/eips/pull/112) describes key derivation and wallet descriptor backups at the application layer. [Ergo Private eCash](https://github.com/a-shannon/ergo-private-ecash) experiments with linkable ring signatures and vouchers. These prototypes are useful for reviewing contract assumptions. Neither establishes wallet support or an activated protocol change.
+
 ## Reference Repositories
 
 These repositories are retained as a broad maintainer reference list. They are not active Source Watch inputs unless another docs page declares them in `source_repos`.

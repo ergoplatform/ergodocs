@@ -9,16 +9,16 @@ tags:
   - height-lock
   - tutorial
 owner: docs
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-12
 ---
 
 # Your First Contract: a Height-Locked Savings Box
 
 In this tutorial you write a small ErgoScript contract that locks ERG until a chosen block height, turn it into an address, and prove on a local mock chain that:
 
-1. Anyone can deposit ERG into it.
-2. Nobody, not even the owner, can withdraw before the unlock height.
-3. Only the owner can withdraw after the unlock height.
+1. Alice can deposit ERG into it.
+2. The owner cannot withdraw through the script before the unlock height.
+3. At or above the unlock height, the script still requires the owner’s signature.
 
 Everything runs on your machine with [Fleet SDK](fleet.md) and `@fleet-sdk/mock-chain`. You need no wallet, no node and no ERG. It takes about 20 minutes.
 
@@ -71,7 +71,7 @@ Add a `tsconfig.json`:
 
 ## 2. Write the Contract and the Tests
 
-Create `tests/savingsLock.spec.ts` with the full file below. The sections after it walk through each part.
+Create a `tests` directory and save `tests/savingsLock.spec.ts` with the full file below. The sections after it walk through each part.
 
 ```ts
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
@@ -181,7 +181,7 @@ const ergoTree = compile(SAVINGS_LOCK_SCRIPT, {
 
 `compile()` turns the script into an `ErgoTree`, the bytes the chain actually stores in a box. The `map` option fills in the named constants with typed values: Alice's public key as a `SigmaProp`, and the unlock height as an `Int`. This is safer than building the script with string interpolation.
 
-`ErgoAddress.fromErgoTree(..., Network.Testnet)` encodes the same tree as a pay-to-script (P2S) address. Sending ERG to that address creates a box guarded by your contract.
+`ErgoAddress.fromErgoTree(..., Network.Testnet)` encodes the same tree as a pay-to-script (P2S) address. The address printed by this example belongs to a temporary mock key. Do not send funds to it.
 
 ### Depositing
 
@@ -195,7 +195,7 @@ The test case "rejects Bob even after the unlock height" shows that the height a
 
 ### Off by one block: `HEIGHT` is the next block
 
-A transaction is validated as part of the block that will include it, so `HEIGHT` is the current chain height **plus one**. The tests reflect this:
+During block validation, `HEIGHT` is the height of the block containing the transaction. For a candidate extending the current tip, that is the tip height **plus one**. The tests reflect this:
 
 | Chain tip (`mockChain.height`) | `HEIGHT` seen by the script | Alice's withdrawal |
 | --- | --- | --- |

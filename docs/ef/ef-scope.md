@@ -59,7 +59,7 @@ Their efforts helped ensure ample information was available about ongoing develo
 
 /// details | Wen 'Marketing?'
      {type: warning}
-The Ergo Foundation takes a principled approach to marketing and promotion, focusing on empowering community-driven initiatives and fostering organic growth. For ethical and legal reasons, the Foundation does not directly control outward marketing efforts. Instead, it aims to support and enable community-driven innovation through initiatives like the [Ecosystem Grant Framework](https://ergoplatform.org/en/blog/Ergo-Foundation-Announces-New-Initiative-to-Accelerate-Ecosystem-Growth/) and donations to community-led projects like the Sigmanauts.
+The Ergo Foundation takes a principled approach to marketing and promotion, focusing on empowering community-driven initiatives and fostering organic growth. For ethical and legal reasons, the Foundation does not directly control outward marketing efforts. Instead, it aims to support and enable community-driven innovation through initiatives like [community grants](grants.md) and donations to community-led projects like the Sigmanauts.
 
 Network effects have been a significant driver of value creation in the tech industry, accounting for approximately 70% of value creation over the past 23 years. For a grassroots, third-generation blockchain like Ergo, this figure is likely even higher. While the Ergo Foundation strives to lay the foundations and help ignite community outreach and compounding growth, the ultimate promotion and adoption of Ergo rests principally on the shoulders of the community. The Foundation's role is to empower and support the community's efforts, fostering a self-sustaining and vibrant ecosystem. [(Get Involved!)](contribute.md)
 ///

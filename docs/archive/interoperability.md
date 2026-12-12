@@ -27,7 +27,7 @@ How might this look in practice? Here’s just one potential use case.
 
 Imagine a project that raises funds via a crowd sale. It makes sense that cash should be raised in BTC, among other currencies, since this is the largest community and pool of funds. But Bitcoin does not offer the optimal way to administrate and disburse the money.
 
-Using [Ergo’s ZK Treasury](https://ergoplatform.org/en/blog/2020-09-04-announcing-the-zk-treasury-on-ergo/), an address is created with bespoke conditions. A team of seven people needs to create a digital signature to access the funds. Five of seven accounts need to sign a transaction, or else the CEO, CTO and CFO together.
+Using [Ergo’s ZK Treasury](https://old.ergoplatform.com/en/blog/2020-09-04-announcing-the-zk-treasury-on-ergo/), an address is created with bespoke conditions. A team of seven people needs to create a digital signature to access the funds. Five of seven accounts need to sign a transaction, or else the CEO, CTO and CFO together.
 
 BTC is then locked in a bridge to the Ergo blockchain so that an equal amount of BTC proxy tokens on Ergo (much like RenBTC on Ethereum) are deposited to the treasury account. The team can disburse funds from this account and either use ErgBTC on the Ergo chain or unlock them on Bitcoin to pay for development and marketing.
 

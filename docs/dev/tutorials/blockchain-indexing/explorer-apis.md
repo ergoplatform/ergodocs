@@ -27,7 +27,7 @@ Public explorers like [explorer.ergoplatform.com](https://explorer.ergoplatform.
 
 ## Common API Endpoints
 
-Below are examples of common endpoints available from the main Ergo Explorer API (`api.ergoplatform.com`). Other explorers often provide similar functionality, but check their specific documentation. The ErgoScan API (`api.ergoscan.me`) is compatible with these paths, so the examples below also work there after changing the host.
+Below are examples of common endpoints available from the main Ergo Explorer API (`api.ergoplatform.com`). Other explorers often provide similar functionality, but check their specific documentation. The ErgoScan API (`api.ergoscan.me`) also supports the Explorer paths below. Check pagination, error handling and rate limits for the provider you choose.
 
 ### Ergo Explorer API (`api.ergoplatform.com`)
 
@@ -37,7 +37,7 @@ Below are examples of common endpoints available from the main Ergo Explorer API
 | `/api/v1/addresses/{address}/balance/confirmed` | Get confirmed balance            | `https://api.ergoplatform.com/api/v1/addresses/9fp7UamXjd9hT9emTNAPPWSi7egUkbE69yFSxvGx5aE5qr1y1Wn/balance/confirmed` |
 | `/api/v1/boxes/unspent/byAddress/{address}`   | Get unspent boxes by address     | `https://api.ergoplatform.com/api/v1/boxes/unspent/byAddress/9fp7UamXjd9hT9emTNAPPWSi7egUkbE69yFSxvGx5aE5qr1y1Wn` |
 | `/api/v1/boxes/unspent/byErgoTree/{ergoTree}` | Get unspent boxes by ErgoTree    | `https://api.ergoplatform.com/api/v1/boxes/unspent/byErgoTree/{ergoTreeHex}`                               |
-| `/api/v1/boxes/unspent/byTokenId/{tokenId}`   | Get unspent boxes containing token | `https://api.ergoplatform.com/api/v1/boxes/unspent/byTokenId/03faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04` |
+| `/api/v1/boxes/unspent/byTokenId/{tokenId}`   | Get unspent boxes containing token | `https://api.ergoplatform.com/api/v1/boxes/unspent/byTokenId/03faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04?limit=1` |
 | `/api/v1/boxes/{boxId}`                       | Get box by ID                    | `https://api.ergoplatform.com/api/v1/boxes/a49076f75e8446fec018d5d32cddf6e05575ef1273232e680f4cd5d716f4e78b` |
 | `/api/v1/transactions/{txId}`                 | Get transaction by ID            | `https://api.ergoplatform.com/api/v1/transactions/695f7249f70e4d7ec6239694e1cc720f3e37c217bd54fbad74e7fdfbaf9415f9` |
 | `/api/v1/tokens/{tokenId}`                    | Get token information            | `https://api.ergoplatform.com/api/v1/tokens/03faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04` |

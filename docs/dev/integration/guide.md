@@ -8,7 +8,7 @@ tags:
 
 # Ergo Platform Blockchain Integration Guide
 
-This guide explains every step required to connect software and services to the Ergo blockchain. It keeps all original detail while arranging information in a logical build‑order: **concepts → infrastructure → transactions → operations → reference**. Send questions or suggestions to **[team@ergoplatform.org](mailto:team@ergoplatform.org)** or join the [**`#development` Discord channel**](https://discord.gg/kj7s7nb).
+This guide explains every step required to connect software and services to the Ergo blockchain. It keeps all original detail while arranging information in a logical build‑order: **concepts → infrastructure → transactions → operations → reference**. For questions or suggestions, join the [**`#development` Discord channel**](https://discord.gg/kj7s7nb).
 
 ---
 

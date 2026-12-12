@@ -6,7 +6,7 @@ tags:
 - dApp
 - Celaut
 owner: docs
-last_reviewed: 2026-10-21
+last_reviewed: 2026-12-12
 source_repos:
   - repo: reputation-systems/reputation-system
     branch: master
@@ -31,7 +31,7 @@ ia_status: directory
 
 The Reputation System is a core component of [Celaut](celaut.md), providing a decentralized, user-driven mechanism for managing trust. It leverages the immutability of the Ergo blockchain and a UTXO-based model to create auditable, tamper-proof reputation proofs. This system replaces centralized reputation platforms with a transparent and verifiable trust layer for Web3 services, agents, and smart contracts.
 
-* [Sigma Reputation System on GitHub](https://github.com/sigma-rps)
+* [Sigma Reputation System on GitHub](https://github.com/reputation-systems/reputation-system)
 * [Explainer Post on ErgoForum](https://www.ergoforum.org/t/reputation-system/4782)
 
 ---
@@ -65,7 +65,7 @@ In a decentralized version of Airbnb, a host may charge lower prices to guests w
 
 ---
 
-## Alignment with the [Ergo Manifesto](https://ergoplatform.org/en/blog/2021-04-26-the-ergo-manifesto/)
+## Alignment with the [Ergo Manifesto](https://old.ergoplatform.com/en/blog/2021-04-26-the-ergo-manifesto/)
 
 * **Decentralization First**: No universal consensus or token is required.
 * **Open and Auditable**: All reputation assignments are stored on-chain and verifiable.
@@ -77,59 +77,30 @@ In a decentralized version of Airbnb, a host may charge lower prices to guests w
 
 ## System Design
 
-### Reputation Proof Lifecycle
+### Reading a reputation box
 
-* **Creation**: Generate from scratch or delegate from an existing proof.
-* **Delegation**: Assign a portion of reputation to a new proof using Ergo’s metadata fields.
-* **Assignment**: Reputation is assigned without transferring tokens, allowing flexible and non-linear trust graphs.
+The [proof contract](https://github.com/reputation-systems/reputation-system#22-the-reputation-proof-contract) uses the first token to identify the proof. Its amount is the weight assigned to this opinion. Opinion types are identified by a digest of the formal definition, so adding a type requires no separate NFT.
 
-Each Reputation Proof is stored as an Ergo Box, and its associated token represents the amount of assignable reputation.
+| Register | How to interpret it |
+| --- | --- |
+| R4 | Digest of the opinion type’s formal definition. Match it to a known descriptor before interpreting the object. |
+| R5 | Object described by that type. If it equals the proof’s own token ID, the box holds unassigned weight in reserve. |
+| R6 | Pair of flags `(locked, id)`. The second flag selects the encoding of R9. |
+| R7 | Owner’s `propositionBytes`. |
+| R8 | Polarity of the opinion. `true` means positive. |
+| R9 | Inline content when `id` is false, otherwise the BLAKE2b-256 digest of content stored separately. |
 
-### Example ErgoScript Smart Contract
+The [library](https://github.com/reputation-systems/reputation-system/blob/master/LIBRARY.md) recognizes a reference to another proof when the formal declares `object.kind=proof-id`. A 32-byte object on its own is ambiguous.
 
-```ergo
-// Reputation Token Smart Contract
-{
-  val isOwner = proveDlog(SELF.R7[GroupElement].get)
-  val isDelegated = (SELF.tokens.size == 1) && (OUTPUTS(0).tokens.exists { token => 
-    token._1 == SELF.tokens(0)._1 
-  })
-  val canSpend = isOwner && isDelegated && (SELF.R8[Boolean].getOrElse(false))
+### Updating a proof
 
-  sigmaProp(canSpend)
-}
-```
+To assign weight from a reserve, the owner spends an input guarded by the script in R7. The proof outputs must preserve the total proof-token amount and at least the original ERG and other tokens. A locked opinion must be recreated with its subject, flags, polarity and content intact. A separate public top-up path allows an output with the same script, tokens and registers and at least the original ERG.
 
-**Explanation:**
-
-* `R7`: Public key of the proof owner.
-* `R8`: Boolean indicating if delegation is allowed.
-* Tokens and metadata enforce the constraints on reputation transfer.
-
-This logic ensures:
-
-* Only the rightful owner can modify a proof.
-* Reputation can only be delegated to another valid proof.
-* Immutable reputation data remains securely linked to the owner’s public key.
-
----
+The [forum application](https://github.com/reputation-systems/forum-application) uses unlocked profiles so an author can edit a profile. Discussions, comments and spam flags use locked boxes. Clients build threads and apply moderation policies off-chain.
 
 ## Integration with [Celaut](celaut.md)
 
-This reputation system directly powers Celaut’s trust layer:
-
-* **Node and Service Evaluation**: Nodes and services build reputation through on-chain proofs, influencing their ranking and selection.
-* **Economic Incentives**: High-reputation services earn more by offering premium access and better positioning in Celaut’s orchestration layer.
-* **Delegation and Load Balancing**: Celaut nodes use reputation data to decide whether to execute tasks locally or delegate to trusted peers.
-
-**Example Workflow:**
-
-1. A Celaut user selects a service with a high on-chain reputation.
-2. The node executes the service and metering is tracked via smart contracts.
-3. Reputation tokens are updated based on performance outcomes.
-4. Future clients reference the reputation graph to make informed decisions.
-
----
+A Celaut client can use opinions about services and peers when choosing where to delegate work. The proof describes what its publisher recorded. Each client chooses which publishers to trust and how to weigh their opinions.
 
 ## User Interaction
 
@@ -139,30 +110,11 @@ This reputation system directly powers Celaut’s trust layer:
 
 The current library also documents `fetchProfileById`, which reconstructs a complete profile from the unspent boxes for a reputation token. Its Node entry adds a signer abstraction for the browser wallet, a standard BIP-39/BIP-32 mnemonic signer compatible with Nautilus derivation, and an unsigned transaction mode for external signing. The repository also includes an MCP server with read operations plus profile and opinion publishing; configure and review signer credentials before using it with real funds.
 
-* **Forum Application**: [reputation-systems/forum-application](https://github.com/reputation-systems/forum-application) provides a forum-style application and library around reputation-system interactions. Its README describes Svelte 4 forum components where profiles, topics, replies, spam flags, and profile-level blocks are represented as Ergo boxes with fixed register layouts.
-
-The forum application reconstructs threads off-chain by scanning reputation boxes, grouping them by type, and linking replies to parent `box_id` values. Spam and blocking are also expressed through immutable on-chain boxes, while clients decide how to filter, rank, and display content.
-
----
-
-## Marketplace Example: Reputation-Based Ratings
-
-In a decentralized Sigma Chains marketplace:
-
-* Bots evaluate product listings, analyze metadata, and provide trust scores.
-* Bots invest portions of their reputation tokens when making evaluations.
-* Accurate assessments improve a bot’s reputation and earning potential.
-* Poor or misleading evaluations result in reputation loss.
-
-Developers can fine-tune bot behavior to prioritize specific attributes, creating diverse evaluation strategies and a healthy competitive environment.
-
----
-
 ## Security Considerations
 
-* **Tamper-Proof Proofs**: Reputation proofs are cryptographically tied to their owners, ensuring no unauthorized changes.
+* Verify the proof token, contract and descriptor before displaying an opinion. Check externally retrieved content against R9 in digest mode.
 * **Subjective Trust**: Users independently define trust relationships without relying on centralized scoring algorithms.
-* **On-Chain Verification**: All reputation data is fully auditable via Ergo’s blockchain.
+* **Content availability**: A digest lets clients check a copy of external content. It cannot recover a missing copy.
 
 ---
 
