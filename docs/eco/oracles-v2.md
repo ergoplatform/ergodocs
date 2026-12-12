@@ -69,6 +69,62 @@ Version 2.0 aims to mitigate these issues.
 - **Updated Mechanism**: The update mechanism in v2.0 will remain similar to v1.0, requiring a threshold number of ballot token holders to vote for an update.
 - **Transferable Ballot Tokens**: Analogous to oracle tokens, ballot tokens can be freely transferred between public keys.
 
+### Measure the rewards from one USD pool refresh
+
+How many DORT reward tokens did the oracles receive in [this mainnet refresh](https://api.ergoplatform.com/api/v1/transactions/e54f0e31e087e928c5dee27af2ae8ad8b8379da3acb6386f5519e83d62398ebf)? The eight replacement oracle boxes hold 209,119 units. How much did they already hold?
+
+Save the following as `refresh.py` and run `python3 refresh.py`. It makes one read-only Explorer request. The script identifies boxes by token ID and reads the epoch from the pool’s R5 register. It matches oracle boxes by the public key in R4, so input and output order can differ.
+
+```python
+import json
+from urllib.request import urlopen
+
+tx_id = "e54f0e31e087e928c5dee27af2ae8ad8b8379da3acb6386f5519e83d62398ebf"
+pool_nft = "6a2b821b5727e85beb5e78b4efb9f0250d59cd48481d2ded2c23e91ba1d07c66"
+oracle_token = "74fa4aee3607ceb7bdefd51a856861b5dbfa434a8f6c93bfe967de8ed1a30a78"
+dort = "ae399fcb751e8e247d0da8179a2bcca2aa5119fff9c85721ffab9cdc9a3cb2dd"
+
+url = f"https://api.ergoplatform.com/api/v1/transactions/{tx_id}"
+with urlopen(url, timeout=30) as response:
+    tx = json.load(response)
+
+
+def amount(box, token):
+    return sum(a["amount"] for a in box["assets"] if a["tokenId"] == token)
+
+
+def snapshot(boxes):
+    pool, = [box for box in boxes if amount(box, pool_nft)]
+    oracles = [box for box in boxes if amount(box, oracle_token)]
+    epoch = pool["additionalRegisters"]["R5"]["renderedValue"]
+    balances = {}
+    for box in oracles:
+        key = box["additionalRegisters"]["R4"]["renderedValue"]
+        balances[key] = balances.get(key, 0) + amount(box, dort)
+    return epoch, amount(pool, dort), balances
+
+
+before, reserve_in, held_in = snapshot(tx["inputs"])
+after, reserve_out, held_out = snapshot(tx["outputs"])
+assert held_in.keys() == held_out.keys()
+gains = sorted(held_out[key] - held_in[key] for key in held_in)
+print(f"Epoch {before} -> {after}")
+print(f"Pool spent {reserve_in - reserve_out} DORT")
+print(f"Oracles gained {sum(gains)} DORT")
+print(gains)
+```
+
+You should see the epoch advance from 38401 to 38402. Check both sides of the transfer.
+
+| Boxes | DORT in inputs | DORT in outputs | Change |
+| --- | ---: | ---: | ---: |
+| Pool | 248,968,002 | 248,967,986 | −16 |
+| Oracles | 209,103 | 209,119 | +16 |
+
+Did each oracle gain two units? The last line prints `[1, 2, 2, 2, 2, 2, 2, 3]`. Dividing 16 by eight hides the difference. Summing the outputs alone would count 209,103 units from earlier epochs again.
+
+This example assumes the same oracle keys on both sides of the refresh. If the assertion fails on another transaction, check which keys entered or left before attributing the changes to rewards.
+
 ## Operator Resources
 
 - [Oracle Core](https://github.com/ergoplatform/oracle-core): source implementation.
