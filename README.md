@@ -91,6 +91,19 @@ GITHUB_TOKEN=... .venv/bin/python tools/source_watch.py scan \
 
 Discord and chat exports are leads only. Public docs should be updated from durable sources such as repositories, issues, releases, EIPs, or maintainer-confirmed references.
 
+### Check which changed pages need edits
+
+At the commit used for the scan, extract `source-watch.json` from the Source Watch run. Freeze the current filter before anyone reviews the pages. Use a new directory outside the checkout for each batch.
+
+```bash
+.venv/bin/python tools/evaluate_source_watch.py freeze /tmp/source-watch.json /tmp/review-01
+.venv/bin/python tools/evaluate_source_watch.py score /tmp/review-01
+```
+
+Give the reviewer only `review.json`. For each page, check the linked changes against the guide. Record `edit` for a needed content change or `no-edit` for a page that is still accurate. Add a reason or PR link in `evidence`. Leave unresolved decisions blank. A date change alone counts as `no-edit`.
+
+Run `score` again after review. It compares reviewing all changed pages, high-severity pages, and pages chosen by the candidate filter. `selected` covers the whole batch. Missed edits and reviews without an edit use only assessed pages with complete sources. Check pending pages and source errors before drawing conclusions. Both commands run locally and leave the issue queue unchanged.
+
 ## Automation
 
 ErgoDocs uses GitHub Actions for:
