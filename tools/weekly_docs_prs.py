@@ -163,13 +163,55 @@ def create_or_update_issue(repo: str, title: str, body: str, labels: list[str], 
     return {"title": title, "action": "created", "url": issue.get("html_url", "")}
 
 
-def close_stale_issues(repo: str, active_titles: set[str], token: str, dry_run: bool) -> list[dict[str, str]]:
+def closure_coverage(report: dict[str, Any]) -> tuple[set[str], list[str]]:
+    """Only a verified scan of this page can retire its previous review."""
+    pages = report.get("pages", [])
+    names = [page.get("page", "") for page in pages]
+    scope = report.get("scan_scope", {})
+    if (
+        scope.get("github") is not True
+        or scope.get("new_only") is not False
+        or not pages
+        or not all(names)
+        or len(set(names)) != len(pages)
+        or report.get("pages_watched") != len(pages)
+        or report.get("metadata_errors")
+        or report.get("path_errors")
+    ):
+        return set(), ["unverified-scan"]
+
+    eligible = set()
+    gaps = []
+    for page in pages:
+        sources = page.get("sources", [])
+        checked = sources and all(
+            source.get("paths") and all(isinstance(path.get("commits"), list) for path in source["paths"])
+            for source in sources
+        )
+        if (
+            not checked
+            or candidates.incomplete_sources(page)
+            or not isinstance(page.get("changes"), list)
+            or not isinstance(page.get("all_refs_selected"), bool)
+        ):
+            gaps.append(page["page"])
+        elif page["all_refs_selected"]:
+            eligible.add(page["page"])
+    return eligible, sorted(gaps)
+
+
+def close_stale_issues(
+    repo: str, active_titles: set[str], token: str, dry_run: bool, *, eligible_pages: set[str]
+) -> list[dict[str, str]]:
     results: list[dict[str, str]] = []
     for issue in source_watch_issues(repo, token):
         title = str(issue.get("title", ""))
         if title in active_titles:
             continue
-        if not (title.startswith("Docs review needed") or title.startswith("Add info on ")):
+        if not title.startswith(("Docs review needed: ", "Add info on ")):
+            continue
+        labels = {item.get("name") for item in issue.get("labels", []) if isinstance(item, dict)}
+        if "automated" not in labels or title.rpartition(": ")[2] not in eligible_pages:
             continue
         if dry_run:
             results.append({"title": title, "action": "dry-run-close-stale", "url": str(issue.get("html_url", ""))})
@@ -237,15 +279,28 @@ def main() -> int:
         except HTTPError as exc:
             results.append({"title": candidate.title, "action": "error", "url": format_http_error(exc)})
 
-    if args.close_stale and (token or args.dry_run):
-        try:
-            results.extend(close_stale_issues(args.repo, active_titles, token or "", args.dry_run))
-        except (HTTPError, URLError, TimeoutError) as exc:
-            action = "skipped-stale-check" if args.dry_run else "error"
-            message = format_http_error(exc) if isinstance(exc, HTTPError) else str(exc)
-            results.append({"title": "close stale source-watch issues", "action": action, "url": message})
+    eligible, gaps = closure_coverage(report)
+    if args.close_stale:
+        if args.dry_run or not eligible or any(result["action"] == "error" for result in results):
+            results.append({"title": "close stale source-watch issues", "action": "skipped-stale-check", "url": ""})
+        else:
+            try:
+                results.extend(close_stale_issues(args.repo, active_titles, token or "", False, eligible_pages=eligible))
+            except (HTTPError, URLError, TimeoutError) as exc:
+                message = format_http_error(exc) if isinstance(exc, HTTPError) else str(exc)
+                results.append({"title": "close stale source-watch issues", "action": "error", "url": message})
 
-    output = json.dumps({"issues": results, "candidates": [candidate.as_dict() for candidate in built]}, indent=2)
+    output = json.dumps({
+        "issues": results,
+        "candidates": [candidate.as_dict() for candidate in built],
+        "coverage": {
+            "eligible": len(eligible),
+            "gaps": gaps,
+            "filtered": sorted(
+                page["page"] for page in report["pages"] if page.get("all_refs_selected") is False
+            ),
+        },
+    }, indent=2)
     if args.output:
         args.output.write_text(output + "\n", encoding="utf-8")
     print(output)

@@ -91,6 +91,18 @@ class Candidate:
         }
 
 
+def incomplete_sources(page: dict[str, Any]) -> bool:
+    """A failed check cannot provide negative evidence about a page."""
+    return any(
+        source.get("release_error")
+        or any(
+            path.get("error") or path.get("skipped") or path.get("exists") is False
+            for path in source.get("paths", [])
+        )
+        for source in page.get("sources", [])
+    )
+
+
 def page_changes(page: dict[str, Any]) -> list[dict[str, Any]]:
     return [change for change in page.get("changes", []) if isinstance(change, dict)]
 
