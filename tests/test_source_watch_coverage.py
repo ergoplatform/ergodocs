@@ -38,6 +38,19 @@ def scan(*flags, release=False, mixed=False):
 
 
 class ScanCoverageTests(unittest.TestCase):
+    def test_strict_path_validation_fails_even_when_changes_are_allowed(self):
+        parser = argparse.ArgumentParser()
+        watch.add_scan_args(parser)
+        args = parser.parse_args(["--strict", "--validate-paths", "--no-fail-on-changes"])
+        with (
+            patch.object(watch, "run_scan") as run_scan,
+            patch.object(watch, "write_output"),
+        ):
+            run_scan.return_value = ({"metadata_errors": [], "path_errors": [{"error": "404"}]}, 0)
+            self.assertEqual(watch.scan_command(args), 1)
+            run_scan.return_value = ({"metadata_errors": [], "path_errors": []}, 1)
+            self.assertEqual(watch.scan_command(args), 0)
+
     def test_query_cap_still_serves_cache_hits(self):
         report, calls = scan("--github", "--max-queries", "1")
         paths = [page["sources"][0]["paths"][0] for page in report["pages"]]

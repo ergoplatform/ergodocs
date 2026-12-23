@@ -859,7 +859,7 @@ def add_scan_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--open-prs", action=argparse.BooleanOptionalAction, default=False, help="Query open pull requests for explicit roadmap/latest-work reviews.")
     parser.add_argument("--open-pr-owner", action="append", default=["ergoplatform"], help="GitHub owner whose watched repos should include open PR scans when --open-prs is set. Repeatable.")
     parser.add_argument("--release-owner", action="append", default=[], help="Only scan releases for repos under this GitHub owner. Repeatable. Defaults to all watched repos.")
-    parser.add_argument("--strict", action="store_true", help="Fail when metadata is invalid.")
+    parser.add_argument("--strict", action="store_true", help="Fail on invalid metadata or failed --validate-paths checks.")
     parser.add_argument("--since", help="Override source scan start date, YYYY-MM-DD.")
     parser.add_argument("--repo", action="append", default=[], help="Only scan this owner/repo. Repeatable.")
     parser.add_argument("--page", action="append", default=[], help="Only scan pages containing this path fragment. Repeatable.")
@@ -882,9 +882,9 @@ def add_scan_args(parser: argparse.ArgumentParser) -> None:
 
 def scan_command(args: argparse.Namespace) -> int:
     report, code = run_scan(args)
-    if args.strict and report["metadata_errors"]:
+    if args.strict and (report["metadata_errors"] or report["path_errors"]):
         code = 1
-    if args.no_fail_on_changes and code == 1 and not report["metadata_errors"]:
+    elif args.no_fail_on_changes and code == 1 and not report["metadata_errors"]:
         code = 0
     if args.pr_comment_file:
         Path(args.pr_comment_file).write_text(pr_comment(report), encoding="utf-8")

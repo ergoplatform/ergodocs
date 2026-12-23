@@ -61,6 +61,8 @@ Run metadata validation and print watched pages:
 
 ## GitHub Change Scan
 
+Use `--strict --validate-paths` with a GitHub token to check that each watched file or directory exists on its declared branch. A missing path or failed lookup returns a nonzero exit code even with `--no-fail-on-changes`. Without `--validate-paths`, the strict metadata check works offline.
+
 Run a GitHub scan for watched source paths and explicitly opted-in releases:
 
 ```bash
