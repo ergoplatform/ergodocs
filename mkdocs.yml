@@ -166,6 +166,7 @@ plugins:
   - mkdocs-simple-hooks:
       hooks:
         on_page_markdown: "tools.hooks:fix_lists"
+        on_page_content: "tools.hooks:preserve_code_references"
 
 markdown_extensions:
   - footnotes
