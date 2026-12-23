@@ -13,7 +13,7 @@ The Ergo Explorer is a tool that serves as an interface with the Ergo blockchain
 
 The backend changes keep the explorer syncing when it encounters old or unusual ErgoTree templates. The fallback path hashes raw bytes instead of crashing, and custom indexer support was added for unparsable trees.
 
-The DEX-related API removal reflects a split between general explorer indexing and DEX-specific services. DEX consumers should use current DEX/Sigmaspace APIs rather than relying on removed explorer endpoints.
+The DEX-related API removal reflects a split between general explorer indexing and DEX-specific services. For market data, check the API documentation of the DEX you use.
 
 Operator note: during the November 2025 infrastructure incident, API, GraphQL, and explorer traffic were temporarily redirected toward the p2p explorer pool. Heavy `/boxes/unspent/byErgoTree/...` calls were the fragile path. Public API operators should treat explorer failover as a capacity and query-shape problem, not only a DNS/redirect problem.
 
@@ -21,7 +21,6 @@ Public explorers include the following services.
 
 - [explorer.ergoplatform.com](https://explorer.ergoplatform.com/)
 - [ergexplorer.com](https://ergexplorer.com/)
-- [sigmaspace.io](https://sigmaspace.io/)
 - [ErgoScan](https://ergoscan.me/) covers blocks, transactions, addresses, tokens, mempool and DeFi activity. Its [public API](https://api.ergoscan.me/docs) supports Explorer API paths (`/api/v1` and `/api/v0`). The [public node](https://node.ergoscan.me/swagger) also exposes indexed `/blockchain/...` routes with [rate limits](https://api.ergoscan.me/docs#limits). API examples and the issue tracker are on [GitHub](https://github.com/ergoscan/ergoscan).
 
 ## Kadia Explorer

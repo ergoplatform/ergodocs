@@ -10,7 +10,7 @@ This page aims to provide some clarity around some common misconceptions that ha
 
 ### Ergo developers can manipulate the emission
 
-The emission process of Ergo is controlled by a transparent smart contract, which is accessible for public viewing in Ergo's source code. This contract restricts developers from arbitrarily extracting coins. Any modifications to the emission process, such as the [EIP-27](eip27.md) soft-fork, necessitate a consensus from the miners and are publicly visible on the blockchain. This capability, outlined in one of Ergo's [foundational papers](https://docs.ergoplatform.com/documents/#foundational-papers) [*'Soft Power: Upgrading Chain Macroeconomic Policy Through Soft Forks'*](https://eprint.iacr.org/2021/577.pdf), empowers miners to adjust the exact rate of emission reduction, facilitating a smooth transition to a self-sustaining network.  
+The emission process of Ergo is controlled by a transparent smart contract, which is accessible for public viewing in Ergo's source code. This contract restricts developers from arbitrarily extracting coins. Any modifications to the emission process, such as the [EIP-27](eip27.md) soft-fork, necessitate a consensus from the miners and are publicly visible on the blockchain. This capability, outlined in one of Ergo's [foundational papers](https://docs.ergoplatform.com/documents/#foundational-papers) [*'Soft Power: Upgrading Chain Macroeconomic Policy Through Soft Forks'*](https://eprint.iacr.org/2021/577), empowers miners to adjust the exact rate of emission reduction, facilitating a smooth transition to a self-sustaining network.
 
 ### All ERG was pre-mined
 

@@ -84,7 +84,7 @@ As the Ergo ecosystem continues to evolve, additional data structures may be int
 
 ## Hash-Based Accumulators
 
-For UTXO-based systems, simpler and well-studied hash-based accumulators are effective. Sparse Merkle Trees are sufficient for UTXO settings, though not the most efficient solution. More efficient alternatives include UTREEXO or the approaches described in [this paper](https://eprint.iacr.org/2021/340.pdf).
+For UTXO-based systems, simpler and well-studied hash-based accumulators are effective. Sparse Merkle Trees are sufficient for UTXO settings, though not the most efficient solution. More efficient alternatives include UTREEXO or the approaches described in [this paper](https://eprint.iacr.org/2021/340).
 
 ## UTREEXO
 
@@ -92,7 +92,7 @@ UTREEXO is a more efficient alternative for representing the UTXO set compared t
 
 ## Partially Stateless Clients
 
-Ergo currently employs an approach outlined in [this paper](https://eprint.iacr.org/2016/994.pdf) to support partially stateless clients. This approach balances security and efficiency, as fully stateless clients still depend on archival nodes for storing and updating client proofs.
+Ergo currently employs an approach outlined in [this paper](https://eprint.iacr.org/2016/994) to support partially stateless clients. This approach balances security and efficiency, as fully stateless clients still depend on archival nodes for storing and updating client proofs.
 
 ## Resources
 

@@ -109,5 +109,5 @@ For developers, these tools enable the creation of advanced decentralized applic
 For further reading, explore:
 
 - [MuSig paper](https://eprint.iacr.org/2018/068)
-- [Adaptor Signatures](https://eprint.iacr.org/2018/123.pdf)
+- [Adaptor Signatures](https://bitcoinops.org/en/topics/adaptor-signatures/)
 - [SigmaBoolean Documentation](sigmaboolean.md)

@@ -67,9 +67,8 @@ This guide details the recommended method for running an Ergo node on Android us
 
         scorex {
           restApi {
-            # Set your desired API key hash (generate one if needed)
-            # Example hash for password "hello":
-            apiKeyHash = "324dcf027dd4a30a932c441f365a25e86b173defa4b8e58948253471b81b72cf"
+            bindAddress = "127.0.0.1:9053"
+            apiKeyHash = "REPLACE_WITH_YOUR_API_KEY_HASH"
           }
           network {
             # Optional: Add known reliable peers if discovery is slow
@@ -77,6 +76,8 @@ This guide details the recommended method for running an Ergo node on Android us
           }
         }
         ```
+
+    *   Replace `REPLACE_WITH_YOUR_API_KEY_HASH` with a [locally generated API key hash](conf.md#rest-api-settings) before starting the node.
     *   **Explanation:**
         *   `stateType = "digest"`: Enables the lightweight digest mode.
         *   `blocksToKeep = 1440`: Keeps roughly the last day's worth of full blocks. Adjust based on storage/needs. Lower values save space but limit historical data access via API.

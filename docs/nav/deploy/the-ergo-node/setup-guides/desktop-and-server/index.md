@@ -18,7 +18,7 @@ The table links to the next useful page or sub-hub, keeping the sidebar staged i
 | Page | What you'll find |
 | --- | --- |
 | [Manual Setup](manual.md) | This guide covers the manual setup process for running an Ergo full node. |
-| [One-Liner Install](one-liner.md) | Simply run the following command |
+| [Node Quick Start](one-liner.md) | Verify the release, set up local API access and launch the node. |
 | [Linux](linux.md) | This page explains how to install and run a full Ergo node. |
 | [Windows](windows.md) | Windows installation steps for running an Ergo node. |
 | [Mac](mac.md) | To run an Ergo node you need Java installed on your system. |

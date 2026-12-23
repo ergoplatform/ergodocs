@@ -27,6 +27,7 @@ BlockHost provisions VMs from on-chain subscriptions and uses NFTs for access cr
 | --- | --- | --- | --- |
 | [ErgoDEX](dex.md) | [ergodex.io](https://ergodex.io/) | DEX aggregator and contract registry | 2026-12-23 |
 | [Gluon](gluon.md) | [Gold](https://gold.ergo.gluon.stability.nexus/), [Dollar](https://dollar.ergo.gluon.stability.nexus/) | Mainnet beta | 2026-12-23 |
+| [Etcha](etcha.md) | [Source](https://github.com/cannonQ/ergo-p2p-options-frontend) | Hosted options wizard timed out at last check | 2026-12-23 |
 | [OptionPools](optionPools.md) | - | Active | 2026-05-18 |
 | [Dexy](dexy.md) | - | Active | 2026-04-24 |
 | [DuckPools](duckpools.md) | [duckpools.io](https://duckpools.io/) | Live, usable | 2025-12-07 |
@@ -66,7 +67,6 @@ BlockHost provisions VMs from on-chain subscriptions and uses NFTs for access cr
 | --- | --- | --- | --- |
 | [Blitz TCG](blitz.md) | [blitztcg.com](https://blitztcg.com/home) | Active | 2026-05-28 |
 | [Game of Prompts](game-of-prompts.md) | [dev app](https://game-of-prompts.github.io/app/?env=dev) | Active org | 2026-05-28 |
-| [Etcha](etcha.md) | [app](https://ergo-p2p-options-frontend-web.vercel.app/app/wizard) | Active | 2026-04-10 |
 | [Ergo Auction House](ergo-auctions.md) | [Source](https://github.com/anon-real/ErgoAuctionHouse) | Hosted interface unavailable at last check | 2026-12-23 |
 | [Cyberverse](cyberverse.md) | [playcyberverse.com](https://playcyberverse.com/), [viewer](https://cyberverse-viewer.vercel.app/) | Unverified | None verified |
 | [NFT Races](nft-races.md) | [nft-races.vercel.app](https://nft-races.vercel.app/) | Alpha / Cyberverse family | 2026-05-29 |
@@ -101,7 +101,7 @@ BlockHost provisions VMs from on-chain subscriptions and uses NFTs for access cr
 | [Ergo Agent SDK](ergo-agent-sdk.md) | - | Active | 2026-03-01 |
 | [Vanity GPU](vanity-gpu.md) | - | Active | 2026-01-05 |
 | [Ergomempool Visualizer](mempool-vis.md) | [Source](https://github.com/2ndtlmining/Ergomempool) | Hosted demo unavailable at last check | 2026-12-23 |
-| [eBiome](ebiome.md) | [ebiome.cc](https://ebiome.cc/) | Dashboard timed out at last check | 2026-12-23 |
+| [eBiome](ebiome.md) | — | Dashboard timed out at last check | 2026-12-23 |
 | [ErgoNames](ergonames.md) | [app.ergonames.io](https://app.ergonames.io/) | Public beta / mainnet hardening | 2026-07-02 |
 | [ErgOne](ergone.md) | [GitHub](https://github.com/scruper/ergone) | Source available; hosted app unavailable | 2024-09-02 |
 | [GuapSwap](guapswap.md) | [guapswap.org](https://guapswap.org/) | Live, usable | 2024-01-20 |

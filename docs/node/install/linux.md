@@ -1,25 +1,17 @@
 ---
 owner: docs
-last_reviewed: 2026-05-26
+last_reviewed: 2026-12-23
 source_repos:
   - repo: ergoplatform/ergo
     branch: master
     paths:
       - ergo-installer.sh
 source_of_truth:
-  - https://github.com/ergoplatform/ergo/tree/master/ergo-installer.sh
+  - https://github.com/ergoplatform/ergo/blob/master/ergo-installer.sh
 ---
 
-## How to set up and configure a full Ergo node
+# How to set up and configure a full Ergo node
 
-This page explains how to install and run a full Ergo node. It does not cover mining.
+Use the [manual setup guide](manual.md) to verify the release JAR, configure local API access and start the node as an unprivileged user.
 
-Linux Systems can run [ergo-installer.sh](https://github.com/ergoplatform/ergo/blob/master/ergo-installer.sh)
-
-```bash
-curl -s https://raw.githubusercontent.com/ergoplatform/ergo/master/ergo-installer.sh | sh -s -- --api-key=<YOUR_API_KEY>
-```
-
-With this script you'll have the latest Ergo node installed without any hassle.
-
-If you'd prefer to get set up manually, here's a [step-by-step.](tutorial.md)
+The upstream [Linux installer](https://github.com/ergoplatform/ergo/blob/master/ergo-installer.sh) takes the API key as a command-line argument and prints it in the installation summary. Avoid running it in a shared terminal or a job that records output. If you have already exposed a key, generate a new one and [update the hash](conf.md#rest-api-settings) before restarting the node.

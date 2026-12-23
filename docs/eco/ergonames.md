@@ -26,7 +26,7 @@ source_repos:
 source_of_truth:
   - https://ergonames.io
   - https://app.ergonames.io
-  - https://www.npmjs.com/package/ergonames
+  - https://registry.npmjs.org/ergonames/latest
   - https://github.com/ergonames/ergonames-contracts
   - https://github.com/ergonames/ergonames-nextjs
   - https://github.com/ergonames/sdk
@@ -75,7 +75,7 @@ The live bot and API source are not fully represented in the public repositories
 
 ## Wallet and dApp Integration
 
-The [`ergonames`](https://www.npmjs.com/package/ergonames) SDK is intended for wallet and dApp resolution. The npm package is at `1.1.1` and supports `resolveAddress("~name")` for name-to-address lookup and `primaryName(address)` for reverse display labels.
+The [`ergonames`](https://www.jsdelivr.com/package/npm/ergonames) SDK is intended for wallet and dApp resolution. The npm package is at `1.1.1` and supports `resolveAddress("~name")` for name-to-address lookup and `primaryName(address)` for reverse display labels.
 
 There are two integration paths:
 

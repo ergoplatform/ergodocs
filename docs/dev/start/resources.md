@@ -86,6 +86,5 @@ Browse the resources below or use the **Dev** category in [ErgoLand](https://erg
 ## External
 
 - [awesome-ergo](https://github.com/ergoplatform/awesome-ergo)
-- [ergonaut.space](https://ergonaut.space/)
 - [ErgoWiki](https://github.com/ergoplatform/ergo/wiki) | The official ergoplatform GitHub wiki
 - [ergotutorials.com](https://ergotutorials.com/)

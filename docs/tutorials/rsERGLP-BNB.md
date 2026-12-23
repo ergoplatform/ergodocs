@@ -92,7 +92,7 @@ Providing liquidity means you supply two tokens (in this case, rsERG and USDT) t
 
 1. **Track Your LP Position:** View your position under PancakeSwap's **Liquidity** page. It will show your current pool share, value, and unclaimed fees. You can manage your position (add more, remove, or claim fees) from here. The position is represented by an NFT in your wallet; do not transfer this NFT unless you intend to transfer ownership of your liquidity.
 2. **Keep BNB for Fees:** Always maintain a small BNB balance in your wallet for transaction fees (closing positions, removing liquidity, claiming rewards, revoking approvals).
-3. **Revoke Unneeded Approvals:** Periodically visit the [BscScan Token Approval Checker](https://bscscan.com/tokenapprovalchecker) to review which dApps have spending permissions on your tokens. If you no longer plan to provide liquidity, you can revoke the approvals for rsERG and USDT from the PancakeSwap contract to enhance security.
+3. **Review token approvals.** Check the network, token and spender before revoking an allowance you no longer need. Disconnecting a wallet from a dApp leaves its token approvals in place. See [MetaMask’s guide to revoking approvals](https://support.metamask.io/more-web3/learn/how-to-revoke-smart-contract-allowances-token-approvals/).
 
 ---
 
@@ -122,4 +122,3 @@ Providing liquidity means you supply two tokens (in this case, rsERG and USDT) t
 - **rsERG/USDT Liquidity Pool:** [https://pancakeswap.finance/liquidity/pool/bsc/0x609fC7345C5F98ef610650CBa921A52A0ceA9291](https://pancakeswap.finance/liquidity/pool/bsc/0x609fC7345C5F98ef610650CBa921A52A0ceA9291)
 - **rsERG on DexTools:** [https://www.dextools.io/app/en/bnb/pair-explorer/0x609fc7345c5f98ef610650cba921a52a0cea9291](https://www.dextools.io/app/en/bnb/pair-explorer/0x609fc7345c5f98ef610650cba921a52a0cea9291)
 - **Rosen Bridge dApp:** [https://app.rosen.tech](https://app.rosen.tech)
-- **BscScan Token Approval Checker:** [https://bscscan.com/tokenapprovalchecker](https://bscscan.com/tokenapprovalchecker)

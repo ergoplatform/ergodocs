@@ -100,7 +100,7 @@ Public nodes and explorers are useful for experiments, but production services s
 Useful public entry points:
 
 - Ergo Explorer: [explorer.ergoplatform.com](https://explorer.ergoplatform.com/)
-- Ergo Explorer alternatives: [ergexplorer.com](https://ergexplorer.com/), [sigmaspace.io](https://sigmaspace.io/), [ergoscan.me](https://ergoscan.me/)
+- Ergo Explorer alternatives: [ergexplorer.com](https://ergexplorer.com/), [ergoscan.me](https://ergoscan.me/)
 - Public node with indexed `/blockchain/...` routes: [node.ergoscan.me](https://node.ergoscan.me/swagger) (wallet routes closed; [rate limits](https://api.ergoscan.me/docs#limits))
 - Peer discovery and connection management: [Peer Management](peer-management.md)
 

@@ -20,7 +20,7 @@ Ergo has a lively and diverse community made up of various sub-ecosystems. Hereâ
 
 ### Contribute to our wiki
 
-- **Ergonaut.space**: Help expand our comprehensive wiki at [ergonaut.space](https://ergonaut.space/en/home), available in over forty languages. Your contributions can make Ergo more accessible to a global audience.
+- **[Contribute to ErgoDocs](docs.md)** by improving a guide, adding an example or fixing an outdated reference.
 
 ### Create and share content
 

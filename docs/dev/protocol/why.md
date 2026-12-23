@@ -104,7 +104,7 @@ Ergo's UTXO-based programming model is **declarative**, specifying conditions fo
 | Poor security and frequent hacks costing billions                                                   | UTXO model and efficient onchain verification with most computation done off-chain                              |
 | Poor privacy tools due to Account ledger model                                                      | Combination of eUTXO model and Sigma protocols supports flexible opt-in privacy patterns                         |
 
-View [Comparisons](https://ergonaut.space/en/Community/Comparisons) with other projects.
+Compare [Ergo and Cardano](ergo_vs_cardano.md).
 
 ## Want to Learn More?
 
@@ -124,10 +124,10 @@ Stay ahead of Ergo's journey by visiting the 'Roadmap' section [on our website](
 
 Deepen your understanding of Ergo with these resources:
 
-- [The Ergo Manifesto](https://ergonaut.space/en/Ergo/manifesto)
-- [Explore Yield-Generating Strategies on Ergo](https://ergonaut.space/en/Guides/yield)
+- [The Ergo Manifesto](https://ergoplatform.org/en/blog/2021-04-26-the-ergo-manifesto/)
+- [Explore Yield-Generating Strategies on Ergo](yield.md)
 - Our comprehensive [FAQ](faq.md)
 - [cafebedouin.org: _Why Ergo_](https://cafebedouin.org/2021/12/09/why-ergo/)
-- Join our community chats across the web listed at [direct.me/ergo](https://direct.me/ergo)
+- [Find community chats and forums](engage-with-the-ergo-community.md)
 
 > _"Cryptocurrency should provide tools to enrich ordinary people. Small businesses struggling to make ends meet, not big depersonalised financial capital."_

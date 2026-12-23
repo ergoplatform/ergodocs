@@ -83,9 +83,9 @@ Use this section for miner onboarding, mining setup, pool operations, miner gove
     "url": "https://reddit.com/r/erg_miners"
   },
   {
-    "title": "Mining Guide",
-    "content": "Join us on Reddit.",
-    "url": "https://ergonaut.space/en/Mining"
+    "title": "Build a Mining Rig",
+    "content": "Choose the components for a GPU mining rig.",
+    "url": "setup/rig.md"
  }]
 
 ::/cards::

@@ -82,7 +82,7 @@ dependencies {
 }
 ```
 
-[AppKit `v6.0.0`](https://github.com/ergoplatform/ergo-appkit/releases/tag/v6.0.0) and its Scala 2.12 artifact are published for Sigma SDK 6.0.x. Keep the artifact suffix aligned with your project's Scala binary version and check [Maven Central](https://mvnrepository.com/artifact/org.ergoplatform/ergo-appkit) before changing a production dependency.
+[AppKit `v6.0.0`](https://github.com/ergoplatform/ergo-appkit/releases/tag/v6.0.0) and its Scala 2.12 artifact are published for Sigma SDK 6.0.x. Keep the artifact suffix aligned with your project's Scala binary version and check [Maven Central](https://central.sonatype.com/artifact/org.ergoplatform/ergo-appkit_2.12) before changing a production dependency.
 
 Furthermore, at runtime, Appkit/our application needs to connect with an Ergo Node via REST API. Often,
 the node will be running locally and made available at `http://localhost:9052/`. This is the standard scenario for anyone who has set up a full-node by following [these

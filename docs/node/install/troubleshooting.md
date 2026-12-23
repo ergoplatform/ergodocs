@@ -97,7 +97,7 @@ rm -rf .ergo/history
 
         ```bash
         # Example startup command with increased memory:
-        java -jar -Xmx6G ergo-*.jar --mainnet -c ergo.conf
+        java -Xmx6G -jar ergo-*.jar --mainnet -c ergo.conf
         ```
 
     - Restart the node after changing the `-Xmx` value.
@@ -191,7 +191,6 @@ While running your own node provides the most control and trust, many users rely
 - **Explorers (Often provide public API access):**
   - [explorer.ergoplatform.com](https://explorer.ergoplatform.com/en/) (Official)
   - [ergexplorer.com](https://ergexplorer.com/)
-  - [sigmaspace.io](https://sigmaspace.io/)
   - [ergoscan.me](https://ergoscan.me/) ([API](https://api.ergoscan.me/docs))
 - *(Note: This list is not exhaustive and uptime/reliability are not guaranteed. Always verify the trustworthiness and status of a public service before relying on it for critical operations.)*
 

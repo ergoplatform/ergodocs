@@ -36,19 +36,19 @@ This page contains links to documents with a general overview of Ergo platform, 
 ## Foundational papers
 
 - [On Contractual Money](https://pdfs.semanticscholar.org/d51b/51fd136b1b74ece7caa6a7cb9c8f74b1b829.pdf)
-- [Improving authenticated dynamic dictionaries, with applications to cryptocurrencies](https://eprint.iacr.org/2016/994.pdf)
+- [Improving authenticated dynamic dictionaries, with applications to cryptocurrencies](https://eprint.iacr.org/2016/994)
 - [Self-reproducing Coins as Universal Turing Machine](https://arxiv.org/pdf/1806.10116)
-- [Multi-mode Cryptocurrency Systems](https://eprint.iacr.org/2018/129.pdf)
+- [Multi-mode Cryptocurrency Systems](https://eprint.iacr.org/2018/129)
 - [Multi-stage Contracts in the UTXO Model](https://old.ergoplatform.com/docs/paper_26.pdf)
-- [EDRAX: A Cryptocurrency with Stateless Transaction Validation](https://eprint.iacr.org/2018/968.pdf)
-- [Revisiting Difficulty Control for Blockchain Systems](https://eprint.iacr.org/2017/731.pdf)
+- [EDRAX: A Cryptocurrency with Stateless Transaction Validation](https://eprint.iacr.org/2018/968)
+- [Revisiting Difficulty Control for Blockchain Systems](https://eprint.iacr.org/2017/731)
 - [Storage Rent](rent.md): [A Systematic Approach To Cryptocurrency Fees](https://fc18.ifca.ai/bitcoin/papers/bitcoin18-final18.pdf)
-- [ZeroJoin: Combining ZeroCoin and CoinJoin](https://eprint.iacr.org/2020/560.pdf)
-- [Soft Power: Upgrading Chain Macroeconomic Policy Through Soft Forks](https://eprint.iacr.org/2021/577.pdf)
+- [ZeroJoin: Combining ZeroCoin and CoinJoin](https://eprint.iacr.org/2020/560)
+- [Soft Power: Upgrading Chain Macroeconomic Policy Through Soft Forks](https://eprint.iacr.org/2021/577)
 
 ## Post-Mainnet
 
-- [Bypassing Non-Outsourceable Proof-of-Work Schemes Using Collateralized Smart Contracts](https://eprint.iacr.org/2020/044.pdf)
+- [Bypassing Non-Outsourceable Proof-of-Work Schemes Using Collateralized Smart Contracts](https://eprint.iacr.org/2020/044)
 - [Ergo Hackathon: Crowdfunded Smart Contract Pools Research and Conceptualization](https://eprint.iacr.org/2021/846)
 - [Succinct, Non-Interactive Share Proofs](https://docs.ergoplatform.com/events/pdf/SNISP_FINAL_NO_CITATIONS.pdf) (See [Lithos Protocol](lithos.md))
 - [Dexy](assets/pdf/dexy.pdf) (See [Dexy](dexy.md))

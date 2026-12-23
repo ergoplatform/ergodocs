@@ -36,11 +36,10 @@ If you're simply looking for a secure place to store your ERG, see the [Wallets]
     {type: warning, open: false}
 **Java**
 
-An Ergo node requires a **JDK/JRE version >= 9** installed on your system. We recommend using [Oracle Java SE](https://www.oracle.com/technetwork/java/javase/overview/index.html) or SDKMAN for Unix-based systems:
+Install a current Java 11 build from [Eclipse Temurin](https://adoptium.net/temurin/releases/?version=11) for your operating system and processor. Confirm the active version in a terminal.
 
 ```bash
-curl -s "https://get.sdkman.io" | bash
-sdk install java 11.0.13.8.1-amzn
+java -version
 ```
 
 **Hardware**
@@ -87,10 +86,7 @@ Run a node on a [Raspberry Pi](pi.md)!
 //// details | Developer Resources
     {type: notes, open: false}
 
-/// details | DeepWiki Documentation
-    {type: info, open: true}
-For an alternative and potentially more detailed documentation source generated from the repository, explore the [Ergo Node on DeepWiki](https://deepwiki.com/ergoplatform/ergo/1-ergo-node-overview)
-///
+To build the node from source, follow the [node repository instructions](https://github.com/ergoplatform/ergo#building-and-running-the-node-and-ui).
 
 /// details | Get setup on Testnet
     {type: tip, open: false}

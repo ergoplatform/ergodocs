@@ -40,9 +40,16 @@ Ergo's demurrage mechanism rewards miners uniquely by allowing them to claim val
 
 [TokenJay](token-jay.md) offers a convenient [Box consolidation tool](https://tokenjay.app/app/#boxconsolidation) that checks the number and age of boxes in your wallet and consolidates them when necessary. [Nautilus](nautilus.md) also features a built-in box consolidation tool that alerts you if your UTxO set requires consolidation. Alternatively, you can message [@ergoportbot](https://t.me/ergoportbot) on Telegram and use the command `/ep boxage ADDRESS` to check.
 
+## How to consolidate a wallet
+
+1. Use your wallet’s consolidation tool to select the old boxes you want to spend.
+2. Check the transaction before signing. The new boxes should return the ERG and tokens to addresses you control, less the transaction fee.
+3. After confirmation, verify that the selected boxes were spent and check the creation height of the new boxes. Boxes left out of the transaction retain their original age.
+
+See [Ergo’s storage rent explainer](https://ergoplatform.org/en/blog/2022-02-18-ergo-explainer-storage-rent/) for how spending a box affects its age.
+
 ## Additional Resources
 
-- [How to consolidate a wallet](https://ergonaut.space/en/Guides/how-to-consolidate-a-wallet)
 - [HF-4.0 Reduce storage rent period #1144](https://github.com/ergoplatform/ergo/issues/1144) - Rejected
 - [EIP-0045 Redistribution contracts for Storage Rent Fees #93](https://github.com/ergoplatform/eips/pull/93)
 - [EIP-39 Monotonic box creation height rule](https://github.com/ergoplatform/eips/blob/master/eip-0039.md)

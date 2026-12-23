@@ -15,7 +15,7 @@ One of the simplest ways to access indexed Ergo blockchain data for your dApp or
 
 ## Concept
 
-Public explorers like [explorer.ergoplatform.com](https://explorer.ergoplatform.com/en/), [ergexplorer.com](https://ergexplorer.com/), [sigmaspace.io](https://sigmaspace.io/), and [ergoscan.me](https://ergoscan.me/) maintain their own indexed databases of the Ergo blockchain. They expose this data through public APIs, often RESTful, allowing developers to query for information programmatically.
+Public explorers like [explorer.ergoplatform.com](https://explorer.ergoplatform.com/en/), [ergexplorer.com](https://ergexplorer.com/), and [ergoscan.me](https://ergoscan.me/) maintain their own indexed databases of the Ergo blockchain. They expose this data through public APIs, often RESTful, allowing developers to query for information programmatically.
 
 ## How It Works
 

@@ -2,20 +2,20 @@
 
 ## Steps
 
-1. [Install java runtime environment](https://www.oracle.com/java/technologies/javase-downloads.html)
-2. [Get the latest Ergo node](https://github.com/ergoplatform/ergo/releases/)
-3. Create the configuration files
+1. Install [Eclipse Temurin 11](https://adoptium.net/temurin/releases/?version=11) for Windows and confirm the runtime with `java -version`.
+2. Download the JAR and checksum from [Ergo releases](https://github.com/ergoplatform/ergo/releases/). [Verify the JAR](manual.md#preparing-your-environment) before launching it.
+3. Create `ergo.conf` in the folder with the JAR. The example uses `C:/ergo` as the data directory.
 
 ```
 ergo {
-    directory = "C:\ergo"
+    directory = "C:/ergo"
     node {
         mining = false
     }
 }
 ```
 
-You can now follow the steps in the [tutorial](tutorial.md)
+Before launching the node, add the [local REST API settings](manual.md#setting-up-your-node) to `ergo.conf` and follow the startup steps in that guide.
 
 ## WSL
 
@@ -25,7 +25,7 @@ See [this guide](https://www.windowscentral.com/install-windows-subsystem-linux-
 Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Windows-Subsystem-Linux 
 ```
 
-You can then follow the steps outlines in the [Linux](linux.md) page.
+You can then follow the [Linux instructions](linux.md).
 
 ## Resources
 

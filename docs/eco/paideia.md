@@ -22,11 +22,6 @@ source_of_truth:
   - https://github.com/paideiadao/paideia-sdk/commit/37b91e00a982e6a7ebd3a2bddfb57809b280850d
 ---
 
-/// details | DeepWiki Documentation
-    {type: info, open: true}
-For an alternative and potentially more detailed documentation source generated from the repository, explore the [paideiadao/paideia-app on DeepWiki](https://deepwiki.com/paideiadao/paideia-app)
-///
-
 # Paideia
 
 [Paideia](https://www.paideia.im) is a project from the [ergopad](ergopad.md) team whose purpose is to create a functional, secure, and well-documented DAO software suite that supports DAOs as they form and develop. It will make it easy for anyone to initiate a DAO, distribute tokens using various methods, create proposals, and collect votes. It will help various organizations share funds in a secure and fair way.
@@ -83,6 +78,8 @@ The Paideia team continues to work hard on improving the platform. Recent update
 - Adjusting the staking reward system to allow DAOs to change emission rates
 - Implementing generic refund and configuration logic in contracts
 - Planning a move to EIP-5 standard for contracts
+
+The [Paideia app README](https://github.com/paideiadao/paideia-app#getting-started) lists the prerequisites and steps for running the web app locally.
 
 The [paideia-sdk](https://github.com/paideiadao/paideia-sdk) repository contains the DAO contracts and immediate off-chain code. Its README documents the contract bug bounty scope, contract configuration serialization, AVL-tree-backed DAO configuration values, default DAO/staking/proposal configuration keys, and the versioned contracts under `src/main/resources/ergoscript`.
 

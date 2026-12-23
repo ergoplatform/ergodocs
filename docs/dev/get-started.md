@@ -496,7 +496,7 @@ To further explore and understand Ergo's concepts, you can interact with the fol
 
 ### Community Knowledge Base
 
-- **[Ergonaut Space](https://ergonaut.space/)**: Discover Ergo's community-driven wiki, filled with insights and information.
+- [Ergo glossary](glossary.md) explains common terms used in the protocol and developer guides.
 
 ### Explore the Ecosystem
 

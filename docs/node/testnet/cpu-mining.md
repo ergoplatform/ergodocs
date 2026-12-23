@@ -30,17 +30,18 @@ To CPU mine on the testnet, your `testnet.conf` should look like this.
     }
 
   restApi {
-      # Hex-encoded Blake2b256 hash of an API key. Should be 64-chars long Base16 string.
-      # Below is hash corresponding to API_KEY = "hello" (with no quotes)
-      apiKeyHash = "324dcf027dd4a30a932c441f365a25e86b173defa4b8e58948253471b81b72cf"
+      bindAddress = "127.0.0.1:9052"
+      apiKeyHash = "REPLACE_WITH_YOUR_API_KEY_HASH"
     }
   }
 ```
 
+Replace `REPLACE_WITH_YOUR_API_KEY_HASH` with a [locally generated API key hash](conf.md#rest-api-settings) before starting the node.
+
 Then run
 
 ```
-java -jar -Xmx4G ergo-*.jar --testnet -c testnet.conf
+java -Xmx4G -jar ergo-*.jar --testnet -c testnet.conf
 ```
 
 Make sure your wallet is initialised and unlocked, providing you're fully syncronised you should see an output like this indicating that you are mining.

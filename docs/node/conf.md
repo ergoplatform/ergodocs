@@ -138,7 +138,21 @@ Use the `bindAddress` parameter to select the network interface and port where t
 
 > **Warning!** For security reasons, avoid changing `bindAddress` from `"127.0.0.1"` (localhost) unless you fully understand the implications. Exposing the API directly to the internet is highly discouraged. For external access, use secure methods like [Nginx's `proxy_pass` module](http://nginx.org/en/docs/http/ngx_http_proxy_module.html) with HTTPS or [SSH port forwarding](http://blog.trackets.com/2014/05/17/ssh-tunnel-local-and-remote-port-forwarding-explained-with-examples.html).
 
-Use the `apiKeyHash` parameter to set the Blake2b hash of your chosen API key (password). This key protects access to sensitive API endpoints (like wallet operations). Note that you provide the *hash* in the configuration, but you must provide the *plain text API key* itself in the `api_key` HTTP header when making REST calls. You can use tools like `blake2b-cli` or online calculators to generate the hash of your chosen API key.
+Use a unique, randomly generated API key for each node and keep it in a password manager. The `scorex.restApi.apiKeyHash` setting holds the 64-character hexadecimal BLAKE2b-256 digest of that key. A client sends the original key in the `api_key` header for protected requests.
+
+Generate the hash locally. For example, save this snippet in a local file and run it with Python 3 in a terminal. Enter the key at the hidden prompt. Only the hash should go in the configuration file.
+
+```python
+from getpass import getpass
+from hashlib import blake2b
+
+key = getpass("Node API key: ")
+if not key:
+    raise ValueError("The API key cannot be empty")
+print(blake2b(key.encode("utf-8"), digest_size=32).hexdigest())
+```
+
+Replace the sample hash in `ergo.conf`, set `scorex.restApi.bindAddress` to `"127.0.0.1:9053"` for mainnet or `"127.0.0.1:9052"` for testnet, then restart the node. Keep the key out of online calculators, command history and logs.
 
 > **Warning!** The API key is transmitted as plain text in the HTTP header and can be intercepted if the connection is not secured (e.g., using HTTPS or SSH tunneling). An attacker intercepting the key could potentially access wallet functions and transfer your funds! Always protect API access.
 

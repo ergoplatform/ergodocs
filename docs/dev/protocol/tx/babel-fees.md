@@ -45,7 +45,7 @@ Here's how Babel fees work:
 
 For more information about the origin of the term and concepts behind "babel fees", please see the following articles:
 
-- [Babel fees - denominating transaction costs in native tokens](https://iohk.io/en/blog/posts/2021/02/25/babel-fees/)
+- [Babel fees - denominating transaction costs in native tokens](https://www.iog.io/news/babel-fees)
 - [Paying fee in ErgoMix in primary tokens](https://www.ergoforum.org/t/paying-fee-in-ergomix-in-primary-tokens/73)
 
 ///

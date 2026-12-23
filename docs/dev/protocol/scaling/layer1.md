@@ -77,7 +77,7 @@ Ergo is actively developing sub-block confirmation protocols that will:
 This development is guided by EIP-15 and builds upon established research from platforms like:
 
 - [Bitcoin-NG](https://www.usenix.org/system/files/conference/nsdi16/nsdi16-paper-eyal.pdf)
-- [Flux](https://www.usenix.org/system/files/atc20-li-chenxing.pdf)
+- [A Decentralized Blockchain with High Throughput and Fast Confirmation](https://www.usenix.org/conference/atc20/presentation/li-chenxing)
 
 ### Sharding
 
@@ -121,4 +121,4 @@ Ongoing research continues to explore:
 - Improved transaction ordering
 - Enhanced mempool management
 
-For the latest developments in these areas, refer to [Flux: Revisiting Near Blocks for Proof-of-Work Blockchains](https://eprint.iacr.org/2018/415.pdf).
+For the latest developments in these areas, refer to [Flux: Revisiting Near Blocks for Proof-of-Work Blockchains](https://eprint.iacr.org/2018/415).

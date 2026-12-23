@@ -40,7 +40,7 @@ implementation("org.ergoplatform:ergo-appkit_2.12:6.0.1")
 
 Choose the artifact suffix that matches the project's Scala binary version; the release is published for Scala 2.11, 2.12, and 2.13.
 
-It is a thin wrapper around core components provided by the ErgoScript interpreter and Ergo protocol implementations which are written in Scala. It is published on [maven repository](https://mvnrepository.com/artifact/org.ergoplatform/ergo-appkit) and cross-compiled to both Java 7 and Java 8+ jars.
+It is a thin wrapper around core components provided by the ErgoScript interpreter and Ergo protocol implementations which are written in Scala. The [Scala 2.12 build on Maven Central](https://central.sonatype.com/artifact/org.ergoplatform/ergo-appkit_2.12) uses the artifact name `ergo-appkit_2.12`.
 
 **AppKit provides methods for the following:**
 

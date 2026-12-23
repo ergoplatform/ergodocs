@@ -57,5 +57,5 @@ As research and development in this area continue, we can expect to see exciting
 
 ## Resources
 
-- [Non-Interactive Proofs of Proof-of-Work](https://eprint.iacr.org/2021/623.pdf): A research article published by IOHK on NIPoPoWs.
+- [Mining in Logarithmic Space](https://eprint.iacr.org/2021/623) by Aggelos Kiayias, Nikos Leonardos and Dionysis Zindros
 - [Video Explanation of NIPoPoWs](https://www.youtube.com/watch?v=s05ypkSC7gk): A video providing a visual explanation of Non-Interactive Proofs of Proof-of-Work.

@@ -4,20 +4,9 @@
 
 ### Prerequisites
 
-**Java**
+Install [Eclipse Temurin 11](https://adoptium.net/temurin/releases/?version=11) for macOS. Choose the build for Apple silicon or Intel. Check the runtime from a terminal with `java -version`.
 
-To run an Ergo node you need Java installed on your system. Version 9 or 11 is recommended.
-
-```
-curl -s "https://get.sdkman.io" | bash
-sdk install java 11.0.13.8.1-amzn
-```
-
-Then run the following script to download the node and setup your `API` password
-
-```
-bash -c "$(curl -s https://node.phenotype.dev)"
-```
+Download the JAR and follow [manual setup](manual.md) to configure local API access and start the node.
 
 You can track the status of the sync by comparing the heights found in [127.0.0.1:9053/info](http://127.0.0.1:9053/info) to the ones on the [explorer](https://explorer.ergoplatform.com/en/).
 

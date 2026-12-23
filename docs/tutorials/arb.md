@@ -17,7 +17,7 @@ Unlock the potential of arbitrage within the Ergo ecosystem, tapping into both d
 
 - **Simple Arbitrage**: This involves directly buying and selling the same asset (e.g., ERG) across different exchanges to take advantage of price differentials.
  	- **SigmaUSD Bank Arbitrage:** Occasionally, the price of SigUSD on ErgoDEX may diverge from its peg, creating arbitrage opportunities directly with the SigmaUSD bank, where SigUSD is minted and redeemed.
-  - **Low Liquidity Exchanges:** Platforms with low-liquidity like TradeOgre, Bitrue, and BitMart, often feature significant price variances for ERG and related tokens. These conditions are ideal for arbitrage, especially when large market movements prompt substantial price spikes. See a full list of all exchanges that support Ergo [here](https://ergoplatform.org/en/get-erg/#Exchanges).
+  - **Low-liquidity exchanges.** A large quoted spread can disappear once a trade consumes the available orders. Check market depth, fees and withdrawal availability on both venues.
 - **Triangular Arbitrage**: A more complex form, triangular arbitrage involves making three trades that exploit currency discrepancies on the same or multiple platforms. For example, you might start with ERG, exchange it for SigmaUSD, swap SigmaUSD for another token like SPF, and then convert SPF back to ERG at a profit.
 - **Cross-Chain Arbitrage**: Ergo's interoperability, notably through the Rosen bridge, opens opportunities for arbitrage across blockchains. You can exploit price differences for the same asset or related assets across different blockchain ecosystems. For example, you might start with ERG, exchange it for rsADA, unwrap rsADA using rosen.tech, and then convert rsADA back to ERG at a profit.
 

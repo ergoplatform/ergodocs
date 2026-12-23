@@ -238,13 +238,11 @@ In a running indexer, obtain the selected tip from your node. Follow `parentId` 
 * **Repository:** [github.com/pragmaxim-com/chain-indexer/tree/ergo-boxes](https://github.com/pragmaxim-com/chain-indexer/tree/ergo-boxes)
 * **Description:** An emerging, high-performance Rust-based indexer using RocksDB, known for speed even on low-power devices like Raspberry Pis. Demonstrates an alternative database approach.
 
+<span id="sigmaspace"></span>
+
 ### Explorer Backends
 
-* Source code for public explorers (e.g., `ergoplatform/explorer-backend`) contains complex indexing logic.
-
-### SigmaSpace
-
-* The [SigmaSpace.io](https://sigmaspace.io/) explorer project has developed its own indexing services, potentially with optimizations worth investigating if their code is available or described elsewhere.
+The [Ergo Explorer backend](https://github.com/ergoplatform/explorer-backend) is an example of a server-side indexer. To see how a browser client queries indexed data over GraphQL, see [SigmaExplorer](https://github.com/pulsarz/sigmaexplorer).
 
 ### dApp-Specific Indexers
 

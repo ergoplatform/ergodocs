@@ -25,8 +25,7 @@ ErgoScript is a language to write contracts for [Ergo blockchain](https://ergopl
 
 A good starting point to writing contracts is to use [ErgoScript by Example](https://github.com/ergoplatform/ergoscript-by-example) with [Ergo Playgrounds](https://github.com/ergoplatform/ergo-playgrounds) or [Appkit](https://github.com/ergoplatform/ergo-appkit).
 
-The ErgoScript compiler is [published](https://mvnrepository.com/artifact/org.scorexfoundation/sigma-state)
-as a library which is cross compiled for Java 7 and Java 8+ and can be used from any JVM lanugage, Android or JavaFX.
+The ErgoScript compiler is available as a JVM library on [Maven Central](https://central.sonatype.com/artifact/org.scorexfoundation/sigma-state_2.12). The `_2.12` suffix identifies the Scala 2.12 build. Choose the artifact that matches your project’s Scala binary version.
 
 The following example shows how source code of ErgoScript contract can be used to create new transaction using [Appkit](https://github.com/ergoplatform/ergo-appkit), see [FreezeCoin.java](https://github.com/aslesarenko/ergo-appkit-examples/blob/master/java-examples/src/main/java/org/ergoplatform/appkit/examples/FreezeCoin.java) for more details.
 

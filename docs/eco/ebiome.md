@@ -8,19 +8,19 @@ tags:
   - dashboard
 owner: docs
 last_reviewed: 2026-07-02
-source_of_truth:
-  - https://ebiome.cc
-  - https://ebiome.cc/explorer
-  - https://ebiome.cc/forensics
 ---
 
 # eBiome
 
-[eBiome](https://ebiome.cc) is an Ergo ecosystem analytics dashboard. It covers SigmaUSD, Spectrum DEX, Rosen Bridge, mining stats, and related network data.
+eBiome is an Ergo ecosystem analytics dashboard covering SigmaUSD, Spectrum DEX, Rosen Bridge and mining.
+
+## Status
+
+The hosted dashboard timed out at the latest check. For transaction, box and token lookups, use an [Ergo explorer](explorer.md).
 
 ## What It Covers
 
-The public site includes sections for:
+The dashboard has included the following views.
 
 - ecosystem overview;
 - explorer search for transactions, addresses, tokens, and blocks;
@@ -29,16 +29,12 @@ The public site includes sections for:
 - smart-money, rich-list, and forensics views;
 - mining and Rosen Bridge dashboards.
 
-The forensics section is heuristic analysis, not deterministic attribution. Treat grouped-address results as probability-based investigative signals rather than facts about ownership or control.
+The forensics view groups addresses using heuristics. A cluster can include addresses controlled by different people.
 
 A June 2026 project update described Forensics V2 as a daily-updated view over wallets above `0.5 ERG`, with all historical Ergo transactions analysed, address profiles, bot detection, round-trip transfer checks, cryptographically linked-wallet signals, and common deposit/spend/source/sink clustering. These remain heuristic signals, not proof of real-world identity.
 
-## Status
+<span id="links"></span>
 
-The hosted dashboard timed out during the latest availability check. For transaction and box lookups, use an [Ergo explorer](explorer.md). The dashboard’s implementation has no verified public source link.
+## Historical addresses
 
-## Links
-
-- [eBiome](https://ebiome.cc)
-- [Explorer](https://ebiome.cc/explorer)
-- [Forensics](https://ebiome.cc/forensics)
+The dashboard used `ebiome.cc`, with the explorer at `/explorer` and address analysis at `/forensics`. No public source repository has been verified for the dashboard.

@@ -53,7 +53,7 @@ These libraries form the foundation of Ergo's core logic and cryptography:
 Sigma-Rust provides bindings for various languages, allowing developers to leverage its core functionality:
 
 - **[ErgoLib](https://github.com/ergoplatform/sigma-rust/tree/develop/ergo-lib)**: High-level Rust abstractions built on top of `sigma-rust`. [Docs](https://docs.rs/ergo-lib/) [`Rust`]
-- **[ergo-lib-wasm](https://github.com/ergoplatform/sigma-rust/tree/develop/bindings/ergo-lib-wasm)**: WASM bindings for JavaScript/TypeScript (Browser & Node.js). [NPM (Browser)](https://www.npmjs.com/package/ergo-lib-wasm-browser) | [NPM (NodeJS)](https://www.npmjs.com/package/ergo-lib-wasm-nodejs) [`JS/TS`, `Rust`]
+- **[ergo-lib-wasm](https://github.com/ergoplatform/sigma-rust/tree/develop/bindings/ergo-lib-wasm)**: WASM bindings for JavaScript/TypeScript (Browser & Node.js). [NPM (Browser)](https://www.jsdelivr.com/package/npm/ergo-lib-wasm-browser) | [NPM (NodeJS)](https://www.jsdelivr.com/package/npm/ergo-lib-wasm-nodejs) [`JS/TS`, `Rust`]
 - [ergo-lib-jni](https://github.com/ergoplatform/sigma-rust/tree/develop/bindings/ergo-lib-jni): JNI bindings for JVM languages (Java, Scala, Kotlin). [Docs](https://docs.rs/ergo-lib-jni/) [`Java`, `Rust`]
 - **[ergo-lib-python](https://github.com/ergoplatform/sigma-rust/tree/develop/bindings/ergo-lib-python)**: Python bindings. [PyPI](https://pypi.org/project/ergo-lib/) [`Python`, `Rust`]
 - [ergo-lib-c](https://github.com/ergoplatform/sigma-rust/tree/develop/bindings/ergo-lib-c): C bindings, also used for Swift/iOS integration work. Recent binding updates include `UnsignedBigInt` support. [`C`, `Swift`, `Rust`]

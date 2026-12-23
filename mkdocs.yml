@@ -895,7 +895,7 @@ nav:
               - Desktop & Server:
                   - nav/deploy/the-ergo-node/setup-guides/desktop-and-server/index.md
                   - Manual Setup: node/install/manual.md
-                  - One-Liner Install: node/install/one-liner.md
+                  - Node Quick Start: node/install/one-liner.md
                   - Linux: node/install/linux.md
                   - Windows: node/install/windows.md
                   - Mac: node/install/mac.md

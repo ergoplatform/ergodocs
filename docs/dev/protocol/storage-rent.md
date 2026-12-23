@@ -16,5 +16,5 @@ For a more in-depth understanding of Ergo's storage rent system, please refer to
 /// admonition | Guide
     type: tip
 
-[How do I consolidate my wallet?](https://ergonaut.space/en/Guides/how-to-consolidate-a-wallet)
+[How do I consolidate my wallet?](rent.md#how-to-consolidate-a-wallet)
 ///

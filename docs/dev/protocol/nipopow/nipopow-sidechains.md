@@ -34,12 +34,12 @@ NiPoPoWs sidechains have a variety of applications, including:
 
 ### Academic Papers
 
-- [Proof of Work Sidechains](https://eprint.iacr.org/2018/1048.pdf)
+- [Proof of Work Sidechains](https://eprint.iacr.org/2018/1048)
 
 ### Articles
 
 - [Sidechains: Why These Researchers Think They Solved a Key Piece of the Puzzle](https://bitcoinmagazine.com/technical/sidechains-why-these-researchers-think-they-solved-key-piece-puzzle)
-- [The Sidechains Breakthrough Almost Everyone in Bitcoin Missed](https://www.coindesk.com/markets/2018/01/17/the-sidechains-breakthrough-almost-everyone-in-bitcoin-missed/)
+- CoinDesk, *The Sidechains Breakthrough Almost Everyone in Bitcoin Missed* (January 17, 2018)
 
 ### Videos
 

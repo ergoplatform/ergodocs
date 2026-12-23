@@ -52,7 +52,7 @@ If the data is textual, you can embed the text (using the appropriate entities o
 
 ## A Brief History
 
-During the spring and summer of 2021, there were several on-chain projects on Cardano. For instance, the [on-chain interactive NFT](https://pool.pm/6c4fd3073bca09e62e85463e3380546e49d0344e7996c4d1b4cd0bd3.SHDEMO6) stored an entire [HTML page with JS in its metadata](https://cardanoscan.io/transaction/f685d279cfce4eedea32488c60331ea8d0e0b2f3015c6825959dc6c7f6f023fb?tab=metadata). However, if we delve deeper into history, we find that the pioneers were the team from Larva Labs with their [autoglyphs](https://www.larvalabs.com/autoglyphs) project, which was an ETH smart contract dated April 2019.
+During the spring and summer of 2021, there were several on-chain projects on Cardano. For instance, the [on-chain interactive NFT](https://pool.pm/6c4fd3073bca09e62e85463e3380546e49d0344e7996c4d1b4cd0bd3.SHDEMO6) stored an entire [HTML page with JS in its metadata](https://adastat.net/transactions/f685d279cfce4eedea32488c60331ea8d0e0b2f3015c6825959dc6c7f6f023fb). However, if we delve deeper into history, we find that the pioneers were the team from Larva Labs with their [autoglyphs](https://www.larvalabs.com/autoglyphs) project, which was an ETH smart contract dated April 2019.
 
 The NFT hype in the fall of 2021 led to the emergence of guides [like this](https://youtube.com/watch?v=9oERTH9Bkw0) on on-chain NFT mining.
 

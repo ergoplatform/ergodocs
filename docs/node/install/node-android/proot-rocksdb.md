@@ -93,7 +93,8 @@ This guide details the more advanced method for running an Ergo node on Android 
 
         scorex {
           restApi {
-            apiKeyHash = "324dcf027dd4a30a932c441f365a25e86b173defa4b8e58948253471b81b72cf" // Example, change this
+            bindAddress = "127.0.0.1:9053"
+            apiKeyHash = "REPLACE_WITH_YOUR_API_KEY_HASH"
           }
           network {
             # Optional: Add known reliable peers
@@ -101,6 +102,8 @@ This guide details the more advanced method for running an Ergo node on Android 
           }
         }
         ```
+
+    *   Replace `REPLACE_WITH_YOUR_API_KEY_HASH` with a [locally generated API key hash](conf.md#rest-api-settings) before starting the node.
     *   Save (`CTRL+O`, `Enter`) and Exit (`CTRL+X`).
 7.  **Inside Arch Linux: Launch the Node:**
     *   Run the RocksDB JAR, allocating sufficient memory (UTXO mode generally needs more than digest mode):

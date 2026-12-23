@@ -75,8 +75,8 @@ General materials not specific to ErgoScript or a particular section of developm
 
   },
   {
-    "title": "ERGO Deep Dive: The Road to Top 10 Cryptocurrency",
-    "url": "https://thecryptodrip.com/ergo-deep-dive/"
+    "title": "What Is Ergo?",
+    "url": "../../what-is-ergo.md"
  }]
 
 ::/cards::

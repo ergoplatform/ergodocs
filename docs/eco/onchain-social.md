@@ -24,6 +24,8 @@ ia_status: directory
 
 Several experimental social and messaging apps use Ergo tokens and client-side apps instead of centralized accounts.
 
+The IPFS addresses below identify specific releases. [Retrieving a release by its content identifier](https://docs.ipfs.tech/quickstart/retrieve/) depends on a provider still hosting it. Availability of these three releases is unconfirmed.
+
 ## Recent updates
 
 - `Jan 3`: SIGHT v1.1, SAY v1, and Ergo Wallet Statement preview were shared publicly.
@@ -33,7 +35,9 @@ Several experimental social and messaging apps use Ergo tokens and client-side a
 
 ## SIGHT
 
-[SIGHT](https://bafybeia4ysvodk6yiiugukoibfroqysp6z6jsn4zykbwbgotclkdp7z4dy.ipfs.dweb.link/) is a decentralized anonymous reporting dApp.
+SIGHT is a decentralized reporting dApp. Reports include location and time data, which may identify a reporter even without a username.
+
+The published IPFS address is `ipfs://bafybeia4ysvodk6yiiugukoibfroqysp6z6jsn4zykbwbgotclkdp7z4dy`.
 
 - Reports are minted as tokens on Ergo and the frontend is hosted on IPFS, so there is no central server that can delete reports.
 - Token names use `SIGHT-{timestamp}`.
@@ -46,7 +50,9 @@ Several experimental social and messaging apps use Ergo tokens and client-side a
 
 ## SAY
 
-[SAY](https://bafybeicooo2vkq3t3x47yvhkgqzdt3ana54xhdpglattqchumkckxc7usu.ipfs.dweb.link) is a P2P social app where posts are tokens.
+SAY is a P2P social app where posts are tokens.
+
+The published IPFS address is `ipfs://bafybeicooo2vkq3t3x47yvhkgqzdt3ana54xhdpglattqchumkckxc7usu`.
 
 - Each post is a `SAY-{timestamp}` token minted to the user's wallet.
 - Content, timestamp, and address are stored in the token description.
@@ -59,7 +65,9 @@ Several experimental social and messaging apps use Ergo tokens and client-side a
 
 ## Ephemeral Messenger
 
-[Ephemeral Messenger v1.1](https://bafkreibqyazalnfuw7ojlwtahsjoijgxqv2eq4dcgyfnfc4ati2k4mihbm.ipfs.dweb.link/) is an on-chain self-destructing message dApp.
+Ephemeral Messenger v1.1 locks message tokens until an expiry height. Burning the token after expiry does not erase historical copies of the message.
+
+The published IPFS address is `ipfs://bafkreibqyazalnfuw7ojlwtahsjoijgxqv2eq4dcgyfnfc4ati2k4mihbm`.
 
 - Messages are tokens locked in a smart contract with an unlock height in `R7`.
 - When the timer expires, anyone can burn the expired message token and claim the locked ERG cleanup reward.
@@ -68,7 +76,7 @@ Several experimental social and messaging apps use Ergo tokens and client-side a
 - v1.1 added passcode/passphrase encryption; users must share the passcode out of band.
 - The app is a single HTML file using Fleet SDK, Nautilus wallet API, and Ergo node box queries.
 - The v1.0 contract address was `4HPn1j7Q26Y5PpqAqTH2gmKKPi8DT2b9JrpYqCgaeyc72hB4Vr4a6nQjkt3jAUZNKDcE32oN`.
-- If self-hosting the HTML app, the Nautilus connector requires HTTPS; IPFS hosting satisfies that requirement.
+- If you host the HTML app yourself, serve it over HTTPS for the Nautilus connector.
 
 ## Ergo Wallet Statement
 

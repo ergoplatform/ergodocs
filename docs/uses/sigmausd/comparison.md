@@ -73,9 +73,11 @@ Best for liquidity, accepted on almost all crypto exchanges.
 
 - [Warning on Reddit](https://www.reddit.com/r/CryptoMoonShots/comments/knzgct/warning_about_reserve_protocol_stay_away_from_rsr/)
 
-#### **FRAX** (USDC)
+<span id="frax-usdc"></span>
 
-[Backed by USDC](https://support.usdc.circle.com/hc/en-us/articles/360016060352-Can-a-customer-send-USDC-tokens-to-any-address-Can-addresses-be-blacklisted-)
+#### **FRAX v1**
+
+The [original FRAX design](https://docs.frax.finance/frax-v1-original/original-design) used a variable collateral ratio. At an 85% ratio, for example, redeeming 1 FRAX returned 0.85 USD in USDC and 0.15 USD in FXS. Frax retired this model in later versions.
 
 ### **Crypto-Collateralized**
 

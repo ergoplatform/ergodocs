@@ -40,7 +40,7 @@ Before diving into the technical aspects, it's essential to understand the funda
 Engaging with the Ergo community and collaborating with other students and developers can greatly enhance your learning experience. Here are some ways to get involved:
 
 - **[Connect with the Community](get-started.md#connect-with-our-community)**: Join the Ergo community on Discord, participate in hackathons, and explore contribution opportunities.
-- **[Ergonaut Space](https://ergonaut.space/)**: Explore the community-driven wiki filled with insights and information about Ergo.
+- [Contribute to ErgoDocs](docs.md) by documenting what you learned or improving an example.
 - **[Ergo Forum](https://www.ergoforum.org/)**: Participate in discussions, ask questions, and share your knowledge on the Ergo Forum.
 - **[GitHub Repositories](https://github.com/ergoplatform)**: Explore the official Ergo repositories on GitHub and contribute to open-source projects.
 

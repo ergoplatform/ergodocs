@@ -15,7 +15,7 @@ This page describes earlier gameplay. Verify current access, minting fees, token
 CyberVerse is a pixelated, open-world multiplayer game on the Ergo Blockchain. In its beta version, players can explore, play mini-games, and earn CYPX tokens. By owning a CyberCitizen NFT, players get access to Cyberia city to enjoy activities like DJing, car racing, gardening, and more, earning tokens in the process. They can also collect daily rewards, complete quests, level up, and personalize NFT apartments. Features include a global chat, leaderboards, and loot boxes. There is even a recently released multiplayer version.
 
 - [CyberVerse - The Journey (Trailer)](https://www.youtube.com/watch?v=SZh_vjE96ZU)
-- [Game Updates Log](https://cyberverse.fandom.com/wiki/Updates)
+- [CyberVerse project overview and updates](cyberverse.md)
 - [Official game site](https://playcyberverse.com/)
 
 ## How to Start Your Cyberverse Journey
@@ -23,7 +23,7 @@ CyberVerse is a pixelated, open-world multiplayer game on the Ergo Blockchain. I
 - **Acquire $CYPX**: The journey begins with purchasing a small amount of $CYPX, the in-game currency and project token. This initial step is crucial for logging in and participating in the game. For more details on $CYPX and its utility, refer to the Cyberpixel Token Litepaper.
 
 - **Obtain a Playable Character**: Citizens are playable NFTs with multiple utilities such as upcoming staking inside the game.  Players have two options to get started with their character in Cyberia:
-   1. **Minting**: Log into [playcyberverse.com](http://playcyberverse.com) with your $CYPX, navigate to "In-game balance," and check the current minting quote before funding the in-game wallet to mint a Cybercitizen.
+   1. **Minting**: Log into [playcyberverse.com](https://playcyberverse.com/) with your $CYPX, navigate to "In-game balance," and check the current minting quote before funding the in-game wallet to mint a Cybercitizen.
      - [GEN3 Minting Tutorial](https://www.youtube.com/watch?v=GkWRoBSjFt0)
    2. **Secondary Market Purchase**: Alternatively, players can purchase a Cybercitizen NFT from secondary markets like [skyharbor.io](http://skyharbor.io) and use it to log into the game. (Given in the Resources section below)
 
@@ -31,13 +31,12 @@ Once you've secured your character, you're ready to explore Cyberia, participate
 
 - The [official CyberVerse site](https://playcyberverse.com/) is the starting point for current game access and published information.
 - You can also navigate to `Menu -> Help` to see a Help Book which goes over various parts of the game.
-- Guide: How to get started: <https://cyberverse.fandom.com/wiki/How_to_get_started>
 
 ## Maximizing Your Gains: Staking Rewards
 
 ### CYPX Mining
 
-[CYPX Mining](https://cyberverse.fandom.com/wiki/CYPX_Mining) is one of the passive game mechanics and ways to earn CYPX.
+Earlier versions of CyberVerse included passive CYPX mining. Check the in-game Help Book for current rules and eligibility.
 
 ### Staking Your NFTs for $CYPX
 

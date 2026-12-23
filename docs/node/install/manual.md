@@ -17,7 +17,7 @@ This guide covers the manual setup process for running an Ergo full node. For al
 
 1. **Create a Folder**: Start by creating a dedicated folder for your Ergo node files (e.g., `ergo` in your home directory).
 2. **Obtain the Ergo Client JAR:** You have two main options:
-    * **Download (Recommended):** Visit the [Ergo GitHub releases page](https://github.com/ergoplatform/ergo/releases/) and download the latest stable `ergo-<version>.jar` file. This is the simplest method for most users. Place the downloaded JAR file in your `ergo` folder.
+    * **Download (Recommended):** Visit the [Ergo GitHub releases page](https://github.com/ergoplatform/ergo/releases/) and download the latest stable `ergo-<version>.jar` file. This is the simplest method for most users. Place the downloaded JAR file and its matching `.sha256` file in your `ergo` folder. Compare the SHA-256 digest with the published checksum before running the JAR. Use `sha256sum` on Linux, `shasum -a 256` on macOS or `Get-FileHash -Algorithm SHA256 -Path` in PowerShell, followed by the JAR filename. Stop if the digests differ. The examples below use `ergo.jar` as the verified filename.
     * **Build from Source:** If you need a specific version (like a Release Candidate) or want to contribute to development, you can compile the JAR yourself. This requires Git, JDK, and SBT.
         * **See the detailed guide: [Building the Ergo Node from Source](build-from-source.md)**
         * *Note:* Building development versions might require handling SNAPSHOT dependencies. Refer to the build guide and the specific [SNAPSHOT Dependencies guide](snapshot-dependencies.md) if you encounter issues.
@@ -27,7 +27,7 @@ This guide covers the manual setup process for running an Ergo full node. For al
 1. **Create a Configuration File (`ergo.conf`):**
     * In your `ergo` folder, create a text file named `ergo.conf`.
     * This file overrides default node settings. Only add settings you need to change.
-    * Start with a basic configuration (adjust `apiKeyHash` later if needed):
+    * Before starting the node, replace `REPLACE_WITH_YOUR_API_KEY_HASH` with a [locally generated API key hash](conf.md#rest-api-settings). This mainnet example keeps REST access on the local machine.
 
         ```conf
         ergo {
@@ -37,9 +37,8 @@ This guide covers the manual setup process for running an Ergo full node. For al
         }
         scorex {
             restApi {
-                // Set a secure API key hash for API access
-                // Example hash for password "hello":
-                apiKeyHash = "324dcf027dd4a30a932c441f365a25e86b173defa4b8e58948253471b81b72cf" 
+                bindAddress = "127.0.0.1:9053"
+                apiKeyHash = "REPLACE_WITH_YOUR_API_KEY_HASH"
             }
         }
         ```
@@ -52,11 +51,11 @@ This guide covers the manual setup process for running an Ergo full node. For al
 
         ```bash
         # Example for mainnet with 4GB RAM allocated
-        java -jar -Xmx4G ergo-<version>.jar --mainnet -c ergo.conf 
+        java -Xmx4G -jar ergo.jar --mainnet -c ergo.conf
         ```
 
     * Adjust `-Xmx4G` based on your system's available RAM (e.g., `-Xmx2G`, `-Xmx8G`). More RAM generally improves performance, especially during sync.
-    * Replace `ergo-<version>.jar` with the actual name of your downloaded or built JAR file.
+    * Use your actual JAR filename. For testnet, change the flag to `--testnet` and the REST bind address to `127.0.0.1:9052`.
 
 3. **Wait for Initialization & Synchronization:**
     * The node will start up and begin synchronizing with the Ergo network. This process downloads and validates the blockchain history.

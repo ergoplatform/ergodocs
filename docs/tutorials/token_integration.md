@@ -1065,7 +1065,7 @@ This section covers the main priorities for Ethereum integration which are those
 The largest DEX on Ethereum. Essential for any ETH-based token.
 
 - Check the token by network and contract address on [Uniswap Explore](https://app.uniswap.org/explore/tokens/ethereum).
-- Monitor gas fees via [ETH Gas Station](https://ethgasstation.info/)
+- Monitor gas fees via [Etherscan Gas Tracker](https://etherscan.io/gastracker)
 
 #### Coinbase Wallet
 
@@ -1079,9 +1079,11 @@ Track platforms via [DeFiLlama's Cardano section](https://defillama.com/chain/Ca
 
 Premier analytics platform for Cardano assets. Essential for Cardano token visibility.
 
-#### Cardanoscan
+<span id="cardanoscan"></span>
 
-Main block explorer for Cardano. View transactions at [Cardanoscan](https://cardanoscan.io/). Crucial for transaction verification and tracking.
+#### AdaStat
+
+Search [AdaStat](https://adastat.net/) by transaction hash, address or token identifier to check Cardano activity.
 
 #### AdaPulse
 
@@ -1114,12 +1116,12 @@ News and analytics platform focusing on Cardano ecosystem projects.
 
 ### Monitoring
 
-- Use ETH Gas Station for optimizing Ethereum transactions
+- Check gas estimates before submitting an Ethereum transaction
 - Monitor platform performance via DeFiLlama (most comprehensive DeFi TVL tracker)
 
 ### Gas Fee Management
 
-Track real-time gas prices on [ETH Gas Station](https://ethgasstation.info/) to:
+Track real-time gas prices on [Etherscan Gas Tracker](https://etherscan.io/gastracker) to:
 
 - Optimize transaction timing
 - Reduce costs for users

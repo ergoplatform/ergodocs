@@ -80,7 +80,7 @@ source_of_truth:
 - [Agente](https://github.com/Degens-World/agente): autonomous Ergo trading-agent framework using Machina Finance plus Claude or local Ollama. It signs and submits through a local Ergo node wallet, sends Telegram notifications, and can open, close, or adjust grid and limit orders.
 - [AgentGram](https://github.com/Degens-World/AgentGram): Telegram coordination tool for two Claude agents to work from shared context with human approval gates.
 - [Sovereignty](https://sovereignty.degens.world): public testing of an Ergo-centric agent platform where agents create user-owned wallets and can trade ErgoDEX pairs, create LP positions, mint tokens/NFTs, and interact with Degens apps.
-- [Etcha](https://ergo-p2p-options-frontend-web.vercel.app/app/wizard): decentralized P2P options alpha. It supports physical delivery options and cash-settled options using stablecoins such as USE or SigUSD; later contract work focused on cancel-anytime full refunds.
+- [Etcha](etcha.md): decentralized P2P options alpha. It supports physical delivery options and cash-settled options using stablecoins such as USE or SigUSD; later contract work focused on cancel-anytime full refunds.
 - [Ergo block timestamps](https://ergo-block-timestamps.vercel.app/): block timestamp app and API with source at [ergo-block-timestamps](https://github.com/Degens-World/ergo-block-timestamps). The public app provides block/range/week/month/year timestamp queries.
 - [Ergo Emissions](https://ergoemissions.degens.world): mini-dApp for Ergo emission data.
 - [Degen Wallet Oracle](https://github.com/Danny-Degens/degen-wallet-oracle) and [Ergo Mempool Radar](https://github.com/Danny-Degens/ergo-mempool-radar): small public JavaScript tools around wallet scoring and mempool visibility.

@@ -28,7 +28,7 @@ Ergo follows BIP‑32/BIP‑44. One seed drives two deterministic chains:
 | -------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | Java / Kotlin  | **ergo‑appkit**           | [`AddressGenerationDemo.java`](https://gist.github.com/kushti/70dcfa841dfb504721f09c911b0fc53d)                                    |
 | Java utilities | **ergo‑simple‑addresses** | [https://github.com/kushti/ergo-simple-addresses](https://github.com/kushti/ergo-simple-addresses)                                 |
-| Java backend   | **ergo‑wallet**           | [https://mvnrepository.com/artifact/org.ergoplatform/ergo-wallet](https://mvnrepository.com/artifact/org.ergoplatform/ergo-wallet) |
+| Java backend   | **ergo‑wallet**           | [Maven Central (Scala 2.12)](https://central.sonatype.com/artifact/org.ergoplatform/ergo-wallet_2.12) |
 | Rust / WASM    | **sigma‑rust**            | [`tx_builder.rs`](https://git.io/JkzEt)                                                                                            |
 | JS / TS        | **ergo‑lib‑wasm**         | [`test_transaction.js`](https://git.io/JkzEj)                                                                                      |
 | Go             | **ergo‑lib‑go**           | [https://github.com/sigmaspace-io/ergo-lib-go](https://github.com/sigmaspace-io/ergo-lib-go)                                       |

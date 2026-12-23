@@ -40,7 +40,7 @@ Layer 2 solutions, such as [Hydra state channels](https://www.iog.io/papers/hydr
 
 ### ACE: Enhancing the Execution of Complex Smart Contracts
 
-Ergo's ability to execute complex and composable smart contracts could be further enhanced by implementing concepts like [ACE (Asynchronous Contract Execution)](https://eprint.iacr.org/2019/835.pdf). ACE suggests decomposing smart contracts into smaller, concurrent tasks that can be executed independently, thereby improving overall performance and throughput. It allows one contract to safely invoke another contract executed by a different set of service providers, facilitating off-chain execution of interactive smart contracts with flexible trust assumptions and enhancing atomic composability.
+Ergo's ability to execute complex and composable smart contracts could be further enhanced by implementing concepts like [ACE (Asynchronous and Concurrent Execution of Complex Smart Contracts)](https://eprint.iacr.org/2019/835). ACE suggests decomposing smart contracts into smaller, concurrent tasks that can be executed independently, thereby improving overall performance and throughput. It allows one contract to safely invoke another contract executed by a different set of service providers, facilitating off-chain execution of interactive smart contracts with flexible trust assumptions and enhancing atomic composability.
 
 ## Sharding and Its Impact on Atomic Composability
 

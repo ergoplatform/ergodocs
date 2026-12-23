@@ -8,7 +8,7 @@ tags:
 
 # Autolykos Line-by-line
 
-Autolykos is a proof-of-work (PoW) algorithm utilized in blockchain mining. It's based on the principles outlined in the Equihash paper, which itself is an exploration of the [generalized birthday problem](https://www.researchgate.net/publication/316904748_Equihash_Asymmetric_Proof-of-Work_Based_on_the_Generalized_Birthday_Problem). This guide provides an in-depth explanation of the Autolykos algorithm by breaking down its pseudocode and underlying mechanics.
+Autolykos is a proof-of-work (PoW) algorithm utilized in blockchain mining. It's based on the principles outlined in the Equihash paper, which itself is an exploration of the [generalized birthday problem](https://eprint.iacr.org/2015/946). This guide provides an in-depth explanation of the Autolykos algorithm by breaking down its pseudocode and underlying mechanics.
 
 ## The Core Mechanism: An Overview
 

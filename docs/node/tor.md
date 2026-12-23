@@ -51,7 +51,7 @@ ergo {
 
 scorex {
     restApi {
-        apiKeyHash = "324dcf027dd4a30a932c441f365a25e86b173defa4b8e58948253471b81b72cf"
+        apiKeyHash = "REPLACE_WITH_YOUR_API_KEY_HASH"
         bindAddress = "127.0.0.1:9053"
     }
     network {
@@ -61,3 +61,5 @@ scorex {
     }
 }
 ```
+
+Replace `REPLACE_WITH_YOUR_API_KEY_HASH` with a [locally generated API key hash](conf.md#rest-api-settings) before starting the node.

@@ -34,5 +34,5 @@ By leveraging NIPoPoWs, Ergo ensures that users can interact with its blockchain
 
 To explore the technical foundations and applications of NIPoPoWs in more detail, consider the following academic resources:  
 
-- [Compact Storage of Superblocks for NIPoPoW Applications](https://eprint.iacr.org/2019/1444.pdf)
-- [Proof of Work Sidechains](https://eprint.iacr.org/2018/1048.pdf)
+- [Compact Storage of Superblocks for NIPoPoW Applications](https://eprint.iacr.org/2019/1444)
+- [Proof of Work Sidechains](https://eprint.iacr.org/2018/1048)

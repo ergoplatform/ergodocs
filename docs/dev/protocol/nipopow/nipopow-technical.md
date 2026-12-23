@@ -14,7 +14,7 @@ Ergo’s **Non-Interactive Proofs of Proof-of-Work (NiPoPoWs)** enable secure, s
 
 **NiPoPoWs** are cryptographic proofs that demonstrate a blockchain’s proof-of-work history up to the present in a trustless, compressed format. They rely on the presence of *superblocks* — blocks whose proof-of-work difficulty exceeds a given level — creating a succinct chain summary that a verifier can check non-interactively.
 
-They were formalized in the paper “[Non-Interactive Proofs of Proof-of-Work](https://eprint.iacr.org/2017/963.pdf)” by Bünz et al.
+They were formalized in the paper “[Non-Interactive Proofs of Proof-of-Work](https://eprint.iacr.org/2017/963)” by Aggelos Kiayias, Andrew Miller and Dionysis Zindros.
 
 ---
 
@@ -153,7 +153,7 @@ A verifier:
 
 ## Learn More
 
-* [NiPoPoW White Paper](https://eprint.iacr.org/2017/963.pdf)
+* [NiPoPoW White Paper](https://eprint.iacr.org/2017/963)
 * [UTXO Bootstrapping](pruned-full-node.md)
 * [Ergo Protocol White Paper](https://old.ergoplatform.com/docs/whitepaper.pdf)
 

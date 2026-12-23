@@ -34,11 +34,10 @@ Yes, public nodes can be viewed at [ergonodes](http://ergonodes.net/). However, 
 
 ### Java
 
-An Ergo node requires a **JDK/JRE version >= 9** installed on your system. We recommend using [Oracle Java SE](https://www.oracle.com/technetwork/java/javase/overview/index.html) or SDKMAN for Unix-based systems:
+Install a current Java 11 build from [Eclipse Temurin](https://adoptium.net/temurin/releases/?version=11) for your operating system and processor. Confirm the active version in a terminal.
 
 ```bash
-curl -s "https://get.sdkman.io" | bash
-sdk install java 11.0.13.8.1-amzn
+java -version
 ```
 
 ### Hardware
@@ -55,18 +54,7 @@ For current 6.0.x reference-node releases, mainnet protocol settings use protoco
 
 ### /node/shutdown
 
-Use the following command to safely shut down your node
-
-```
-curl -X POST "http://127.0.0.1:9053/node/shutdown" -H "api_key: hello"
-```
-
-If a safe shutdown is not possible, you can terminate the ports:
-
-```
-kill -9 $(lsof -t -i:9053)
-kill -9 $(lsof -t -i:9030)
-```
+Use the local node panel or send `POST /node/shutdown` to the local REST API with the [configured API key](conf.md#rest-api-settings) in the `api_key` header. For a service managed by systemd, stop the unit with `sudo systemctl stop node.service`. Allow the node to finish writing its state before restarting.
 
 Please refer to the section on [swagger](swagger.md) for more information.
 
@@ -87,7 +75,7 @@ Instead of downloading the precompiled Ergo jar, you can clone the repository an
 Create a service file:
 
 ```
-vi /etc/systemd/system/node.service
+sudoedit /etc/systemd/system/node.service
 ```
 
 And enter the following content:
@@ -98,9 +86,8 @@ Description=ErgoNode Service
 [Service]
 User=user
 WorkingDirectory=/mnt/HC_Volume_19304500/ergo
-ExecStart=/mnt/HC_Volume_19304500/run_node.sh
+ExecStart=/usr/bin/java -Xmx4G -jar ergo.jar --mainnet -c ergo.conf
 SuccessExitStatus=143
-TimeoutStopSec=10
 Restart=on-failure
 RestartSec=5
 
@@ -108,13 +95,7 @@ RestartSec=5
 WantedBy=multi-user.target
 ```
 
-Next, create the `sh` file:
-
-```bash
-echo "#!/bin/sh
-sudo /usr/bin/java -jar -Xmx4G ergo.jar --mainnet -c ergo.conf" > run_node.sh
-chmod +x run_node.sh
-```
+Set `User` to the unprivileged account that owns the node files and `WorkingDirectory` to the folder containing `ergo.jar` and `ergo.conf`. Check the path to Java with `command -v java`.
 
 Finally, enable and start the service:
 

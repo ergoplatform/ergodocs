@@ -163,8 +163,8 @@ This section lists available language bindings for `sigma-rust`, allowing develo
 * **Wasm:**
   * Crate: [`ergo-lib-wasm`](https://github.com/ergoplatform/sigma-rust/tree/develop/bindings/ergo-lib-wasm) [![Latest Version](https://img.shields.io/crates/v/ergo-lib-wasm.svg)](https://crates.io/crates/ergo-lib-wasm) [![Documentation](https://docs.rs/ergo-lib-wasm/badge.svg)](https://docs.rs/crate/ergo-lib-wasm)
 * **JavaScript / TypeScript:**
-  * Browser: [`ergo-lib-wasm-browser`](https://github.com/ergoplatform/sigma-rust/tree/develop/bindings/ergo-lib-wasm) [![Latest version](https://img.shields.io/npm/v/ergo-lib-wasm-browser)](https://www.npmjs.com/package/ergo-lib-wasm-browser)
-  * Node.js: [`ergo-lib-wasm-nodejs`](https://github.com/ergoplatform/sigma-rust/tree/develop/bindings/ergo-lib-wasm) [![Latest version](https://img.shields.io/npm/v/ergo-lib-wasm-nodejs)](https://www.npmjs.com/package/ergo-lib-wasm-nodejs)
+  * Browser: [`ergo-lib-wasm-browser`](https://github.com/ergoplatform/sigma-rust/tree/develop/bindings/ergo-lib-wasm) [![Latest version](https://img.shields.io/npm/v/ergo-lib-wasm-browser)](https://www.jsdelivr.com/package/npm/ergo-lib-wasm-browser)
+  * Node.js: [`ergo-lib-wasm-nodejs`](https://github.com/ergoplatform/sigma-rust/tree/develop/bindings/ergo-lib-wasm) [![Latest version](https://img.shields.io/npm/v/ergo-lib-wasm-nodejs)](https://www.jsdelivr.com/package/npm/ergo-lib-wasm-nodejs)
 * **Swift (iOS):**
   * Repo: [`ergo-lib-ios`](https://github.com/ergoplatform/sigma-rust/tree/develop/bindings/ergo-lib-ios)
 * **Java / JVM:**

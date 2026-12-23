@@ -19,7 +19,7 @@ Utilize the [Difficulty & Epoch Monitor](https://cds.oette.info/ergo_diff.htm) t
 
 ## Autolykos Protocol: The Foundation for Difficulty Adjustment
 
-Ergo's difficulty adjustment is grounded in its Autolykos protocol. Initially, Autolykos employed the linear least squares method for this purpose. This technique relied on historical data from the previous eight epochs (equivalent to 8,192 blocks) to predict future difficulty levels. Compared to Bitcoin's mechanism, it achieved a significantly lower error rate—1.9% as opposed to Bitcoin's 9.1%, as explained in [this paper](https://eprint.iacr.org/2017/731.pdf)
+Ergo's difficulty adjustment is grounded in its Autolykos protocol. Initially, Autolykos employed the linear least squares method for this purpose. This technique relied on historical data from the previous eight epochs (equivalent to 8,192 blocks) to predict future difficulty levels. Compared to Bitcoin's mechanism, it achieved a significantly lower error rate—1.9% as opposed to Bitcoin's 9.1%, as explained in [this paper](https://eprint.iacr.org/2017/731)
 
 ### Challenges and Vulnerabilities with the Original Difficulty Adjustment
 

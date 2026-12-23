@@ -30,10 +30,13 @@ scorex {
   }
 
   restApi {
-    apiKeyHash = "324dcf027dd4a30a932c441f365a25e86b173defa4b8e58948253471b81b72cf"
+    bindAddress = "127.0.0.1:9052"
+    apiKeyHash = "REPLACE_WITH_YOUR_API_KEY_HASH"
   }
 }
 ```
+
+Replace `REPLACE_WITH_YOUR_API_KEY_HASH` with a [locally generated API key hash](conf.md#rest-api-settings) before starting the node.
 
 ### Steps to Run the Node
 
@@ -53,7 +56,7 @@ scorex {
     - Start the node using the command:
 
       ```bash
-      java -jar -Xmx4G ergo-*.jar --testnet -c testnet.conf
+      java -Xmx4G -jar ergo-*.jar --testnet -c testnet.conf
       ```
 
 4. **Initialize and Unlock the Wallet:**

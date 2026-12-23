@@ -197,6 +197,6 @@ By understanding and leveraging Schnorr signatures in Ergo, you can implement se
 ## Resources
 
 1. **Schnorr Signature Paper**: [MuSig: A New Multi-Signature Standard](https://eprint.iacr.org/2018/068) – A foundational paper on Schnorr multi-signatures.
-2. **Adaptor Signatures**: [Adaptor Signatures for Cross-Chain Protocols](https://eprint.iacr.org/2018/123.pdf) – A deep dive into the use of Schnorr signatures for atomic swaps and privacy-preserving transactions.
+2. [Adaptor signatures](https://bitcoinops.org/en/topics/adaptor-signatures/) from Bitcoin Optech.
 3. **Elliptic Curve Cryptography**: [SecP256K1 Curve Information](https://en.bitcoin.it/wiki/Secp256k1) – Detailed information on the elliptic curve used in both Bitcoin and Ergo.
 4. **SigmaBoolean Documentation**: [SigmaBoolean in Ergo](https://github.com/ScorexFoundation/sigmastate-interpreter/blob/develop/docs/sigma-dsl.md) – Documentation on how to use SigmaBoolean and generalized Schnorr proofs in Ergo smart contracts.

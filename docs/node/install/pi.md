@@ -70,17 +70,11 @@ sudo reboot now
 
 ### Quick Start
 
-This script will download the latest version of the node, prompt you to set an API key, and start the sync while displaying the progress in terminal.
-
-```bash
-bash -c "$(curl -s https://node.phenotype.dev)"
-```
-
-If you'd prefer to get set up manually, here's a [step-by-step guide](https://github.com/ergoplatform/ergo/wiki/Set-up-a-full-node). When ready to launch the node make sure to set a maximum limit of 2GB by using the `-Xmx2g` flag.
+Follow [manual setup](manual.md) to download and verify the JAR. On a 4 GB Pi, the launch example below limits the Java heap to 2 GB. Save the JAR as `ergo.jar` and the configuration as `ergo.conf` in the same directory.
 
 ## Light Mode
 
-A basic config on mainnet should look like this
+Use a [locally generated API key hash](conf.md#rest-api-settings) in place of `REPLACE_WITH_YOUR_API_KEY_HASH`. This example configures local API access on mainnet.
 
 ```conf
 ergo {
@@ -92,7 +86,8 @@ ergo {
         
 scorex {
     restApi {
-        apiKeyHash = "$BLAKE_HASH"
+        bindAddress = "127.0.0.1:9053"
+        apiKeyHash = "REPLACE_WITH_YOUR_API_KEY_HASH"
     }
 }
 ```
@@ -111,7 +106,7 @@ Current upstream configs use `allowLocal` for local, site-local, and loopback P2
 #### Launch
 
 ```
-java -jar -Xmx2g ergo.jar --mainnet -c ergo.conf
+java -Xmx2g -jar ergo.jar --mainnet -c ergo.conf
 ```
 
 ## Resources

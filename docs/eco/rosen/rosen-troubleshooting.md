@@ -77,7 +77,7 @@ Symptoms:
 Checks:
 
 - Reset/cancel stuck pending approvals in your wallet
-- Use chain explorers’ approval checkers (e.g., BscScan Token Approval Checker)
+- [Review token approvals](https://support.metamask.io/more-web3/learn/how-to-revoke-smart-contract-allowances-token-approvals/) for the affected address and network.
 - Ensure you’re on the correct network and the token contract matches the Asset List
 
 ## High or unexpected fees

@@ -91,6 +91,6 @@ Ergo's implementation of NIPoPoWs, along with its unique block structure, positi
 
 For those interested in exploring NIPoPoWs further:
 
-- [Non-Interactive Proofs of Proof-of-Work](https://eprint.iacr.org/2017/963.pdf)
-- [Compact Storage of Superblocks for NIPoPoW Applications](https://eprint.iacr.org/2019/1444.pdf)
-- [Proof-of-Work Sidechains](https://eprint.iacr.org/2018/1048.pdf) by Aggelos Kiayias and Dionysis Zindros
+- [Non-Interactive Proofs of Proof-of-Work](https://eprint.iacr.org/2017/963)
+- [Compact Storage of Superblocks for NIPoPoW Applications](https://eprint.iacr.org/2019/1444)
+- [Proof-of-Work Sidechains](https://eprint.iacr.org/2018/1048) by Aggelos Kiayias and Dionysis Zindros

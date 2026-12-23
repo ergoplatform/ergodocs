@@ -31,7 +31,7 @@ Instead of accessing all of the blocks, superblocks (or light-clients) are enoug
 
 ##### Articles
 
-- [Mining in Logarithmic Space - IOHK](https://eprint.iacr.org/2021/623.pdf)
+- [Mining in Logarithmic Space - IOHK](https://eprint.iacr.org/2021/623)
 
 ##### Videos
 

@@ -67,7 +67,6 @@ source_of_truth:
   - https://github.com/cannonQ/ergo-use-x402
   - https://github.com/odiseusme/matrix-pulse
   - https://github.com/decentbob/ergo-marketplace
-  - https://ebiome.cc
 ---
 
 # Emerging Ecosystem Projects

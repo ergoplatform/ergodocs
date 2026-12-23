@@ -69,15 +69,13 @@ The `dataDir` setting determines the directory where the Scorex data will be sto
 
 ```conf
 restApi {
-    bindAddress = "0.0.0.0:9052"
-    apiKeyHash = "324dcf027dd4a30a932c441f365a25e86b173defa4b8e58948253471b81b72cf"
-    corsAllowedOrigin = "*"
+    bindAddress = "127.0.0.1:9053"
+    apiKeyHash = "REPLACE_WITH_YOUR_API_KEY_HASH"
     timeout = 5s
-    publicUrl = "https://example.com:80"
 }
 ```
 
-The `bindAddress` sets the network address to which the REST API binds. `apiKeyHash` is the hex-encoded Blake2b256 hash of the API key, in this case, it is the hash of the string "hello". `corsAllowedOrigin` is set to "*" to enable CORS support from all origins. `timeout` is the request processing timeout, and `publicUrl` is a publicly accessible URL if a node that exposes REST API in the firewall.
+This example keeps the mainnet REST API on localhost. Replace `REPLACE_WITH_YOUR_API_KEY_HASH` with a [locally generated API key hash](conf.md#rest-api-settings). For testnet use `127.0.0.1:9052`. The `timeout` setting limits request processing time. Set `corsAllowedOrigin` only if a browser client needs cross-origin access. The optional `publicUrl` advertises an externally accessible REST endpoint.
 
 ## Network Configuration
 

@@ -52,34 +52,27 @@ These strategies offer a spectrum of risk and reward scenarios in the Ergo ecosy
 
 ### Leveraging CEX Tools and Programs
 
-- **Trading Bots:** Automate your arbitrage strategies using grid bots available on KuCoin and Huobi. These bots can buy low and sell high within predefined price ranges, perfect for capturing short-term price movements.
-
-- **AMM Pools:** Check whether an exchange still offers an ERG pool before relying on an older yield example. Fees, liquidity and custody terms can change, and providing liquidity can lose value.
-
-- **Gate.io Lending** Utilize lending services to earn interest on your holdings.
+An exchange can offer a trading pair without supporting lending, automated trading or a liquidity pool for that pair. Check which products are available for ERG in your region and whether deposits and withdrawals are enabled.
 
 ## Centralized Exchange Offerings
 
 CoinEx's [official wind-down announcement](https://t.me/s/CoinEx_Announcement/10064) ends spot trading on September 29, 2026. Earlier CoinEx pool examples are historical; consult the announcement for remaining withdrawal arrangements.
 
-In the context of our project, which was launched with fairness at its core, there isn't a single entity or individual that holds a significant portion of the total supply. This means that we don't have the option to rely on a single market-maker to ensure liquidity in the market. However, this doesn't pose a barrier to achieving a truly liquid market. In fact, it opens up the opportunity for a more decentralized and robust liquidity provision. By encouraging a large number of participants to contribute smaller amounts, we can collectively create a market that is not only liquid but also more resilient and less susceptible to manipulation. This approach aligns with our commitment to decentralization and community participation.
+TradeOgre was [dismantled by the Canadian authorities](https://rcmp.ca/en/news/2025/09/rcmp-executes-record-seizure-more-56-million-dollars-cryptocurrency). Older market lists can still include it.
 
-| Opportunity          | Type               | Platform / Project                                                                                             | Status                | Description                               |
-|----------------------|--------------------|----------------------------------------------------------------------------------------------------------------|-----------------------|-------------------------------------------|
-| KuCoin Grid Bots     | Trading Bot        | KuCoin                                                                                                         | Live                  | Grid trading bot for buying and selling  |
-| CoinEx AMM Pool      | Exchange, LP       | CoinEx                                                                                                         | Historical / wind-down | No longer a current yield opportunity   |
-| Gate.io Lending      | Exchange, Lending  | Gate.io                                                                                                        | Live                  | Lending assets for interest              |
-| Huobi Trading Bots   | Trading Bot        | Huobi                                                                                                          | Live                  | Various trading bots for automation      |
-| Custom Bots          | Trading Bot        | [3Commas](https://3commas.io/)                                                                                  | Live                  | Custom trading bot solutions             |
-| Low-Liquidity Exchanges           | Long-term Offer   | SevenSeas, TradeOgre, etc                                    | Live                  | Profit off exchanges with low liquidity by acting as a Market Maker (See [Arbitrage](arb.md))             |
+| Product | What to check |
+| --- | --- |
+| Grid trading | Supported pairs, order size limits, fees and how the bot behaves outside its price range. |
+| Liquidity pools | Pool depth, redemption rules and [impermanent loss](#impermanent-loss-volatility-harvesting). |
+| Lending | Borrower risk, custody terms, variable rates and lock-up periods. |
 
 ## Run your own grid bots
 
-There are several tools that let you run grid bots within and outwith Ergo. See [Off-Chain Overview](off-chain-overview.md) for more information.
+A grid bot places orders at intervals within a price range. The [3Commas grid guide](https://help.3commas.io/en/articles/16281082-how-the-grid-bot-works-strategy-setup-guide) illustrates the mechanics. For an Ergo implementation, see [decentralized grid trading](grid_trading.md) and the [off-chain development guide](off-chain-overview.md).
 
 ## Conclusion
 
-Yield farming and liquidity provision on Ergo offer exciting avenues for earning passive income in the DeFi space. By leveraging platforms like Spectrum Finance and engaging with innovative mechanisms like SigmaUSD, users can participate in the growth of Ergo's DeFi ecosystem. Remember, success in yield farming and liquidity provision requires a combination of diligent research, strategic planning, and ongoing engagement with the community. Happy farming!
+Compare the value of the assets you can withdraw with what you would have held outside the pool. Include fees, rewards and transaction costs in that comparison.
 
 ## Resources
 
@@ -94,16 +87,23 @@ An Automated Market Maker (AMM) uses mathematical models to set the price and ma
 
 One of the features of AMM is that liquidity providers add assets to the exchange for a fee, and the market benefits from an increase in liquidity, smaller latency, limited price slippage, and less market volatility when using this additional liquidity.
 
-Please be aware of [impermanent loss](https://ergonaut.space/en/Guides/yield#impermanent-loss-volitality-harvesting).
+See the [impermanent loss example](#impermanent-loss-volatility-harvesting) below.
 
-### Impermanent Loss / Volitality Harvesting
+<span id="impermanent-loss-volitality-harvesting"></span>
 
-Impermanent loss (IL) occurs when the mathematical formula of an AMM adjusts the asset ratio in a pool to ensure both assets remain at an even value.
+### Impermanent Loss / Volatility Harvesting
 
-Example: You enter an AMM pool of Erg/SigUSD, when the prices of each of these assets is at $10 and $1. So, you put in 1 Erg for every $10 SigUSD into the pool.
+Impermanent loss is the shortfall between the value of a liquidity position and the value of simply holding the deposited assets. Consider a 50/50 constant-product pool and ignore fees for the moment.
 
-Then, Erg's price goes to $20 a month later. Let's assume you earned $2 in fees. You'll then have 0.8 Erg and $16 SigUSD to have even amounts in the pool, or $32. The higher the price of Erg relative to SigUSD, the less Erg you have.
+Suppose you deposit 1 ERG worth 10 USD and 10 SigUSD worth 1 USD each. If ERG rises to 20 USD while SigUSD stays at 1 USD, the two strategies give different results.
 
-So, why would anyone provide liquidity to an AMM in an asset they expected to go up and a stablecoin like SigUSD? The answer: volitality harvesting.
+| Strategy | Assets | Value |
+| --- | --- | ---: |
+| Hold | 1 ERG and 10 SigUSD | 30.00 USD |
+| Provide liquidity | About 0.7071 ERG and 14.1421 SigUSD | 28.28 USD |
 
-There's an [involved paper](https://research.paradigm.xyz/uniswaps-alchemy), but here's the central idea: digital assets like Erg don't just increase. They have a lot of volitality, ups and downs, and if you are in an AMM liquidity pool, the balancing of the AMM of the pool works as a kind of dollar cost averaging. It buys more of the asset that costs less when it is down and less of the asset that costs more when it is up.
+The pool keeps the product of the two quantities constant. At the new price, the SigUSD balance is 20 times the ERG balance. Solving `x × 20x = 10` gives about 0.7071 ERG. The position trails holding by about 1.72 USD, or 5.72%.
+
+Trading fees may offset some or all of that difference. If you earned a separate 2 USD in fees, your total would be about 30.28 USD before transaction costs. Fee income depends on trading activity.
+
+See [Understanding Returns](https://developers.uniswap.org/docs/protocols/v2/concepts/understanding-returns) for the calculation and [Uniswap’s Financial Alchemy](https://www.paradigm.xyz/2021/06/uniswaps-alchemy) for a discussion of volatility and rebalancing.

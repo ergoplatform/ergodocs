@@ -55,12 +55,12 @@ Use this page to choose the right operational setup before following a specific 
 
 | Service | Default | Expose publicly? | Notes |
 | --- | --- | --- | --- |
-| Node P2P | `9020` | Yes, for reachable public nodes | Set `declaredAddress` or UPnP if peers must dial in. |
-| Node REST API | `9052` in default config, commonly proxied as `9053` | No direct public exposure | Keep behind localhost, VPN, SSH tunnel, or HTTPS reverse proxy. |
+| Node P2P | `9030` on mainnet, `9023` on testnet | Yes, for reachable public nodes | Set `declaredAddress` or UPnP if peers must dial in. |
+| Node REST API | `9053` on mainnet, `9052` on testnet | No direct public exposure | Keep behind localhost, VPN, SSH tunnel, or HTTPS reverse proxy. |
 | Rosen watcher UI/API | `3030` | Prefer private access | Use SSH forwarding for headless servers. |
 | PostgreSQL / Redis | deployment-specific | No | Keep bound to private network/container network. |
 
-The reference node config binds REST to `0.0.0.0:9052` in `application.conf`, but operators should override this to localhost unless a reverse proxy or firewall is in place. Protected routes use `api_key` header auth against `scorex.restApi.apiKeyHash`; the plain API key still crosses the connection, so use HTTPS or tunnels when remote.
+The reference client’s [mainnet settings](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/mainnet.conf) override the base REST port. Set [REST API access](conf.md#rest-api-settings) explicitly in your local configuration. Bind to localhost and use a secure tunnel or an HTTPS reverse proxy for remote access. The `api_key` header carries the original key.
 
 ## Node Configuration Checklist
 

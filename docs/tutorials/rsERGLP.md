@@ -183,4 +183,4 @@ This guide equips you with the knowledge to participate in rsERG/ETH liquidity p
 2. **Cardano Token Details**:
    - **Asset ID**: `asset1a7ej28cdf078tndzcvswm5whk2jrpd0z98vlg4`
    - **Policy ID**: `04b95368393c821f180deee8229fbd941baaf9bd748ebcdbf7adbb14`
-   - **Token Explorer**: [CardanoScan](https://cardanoscan.io/token/04b95368393c821f180deee8229fbd941baaf9bd748ebcdbf7adbb147273455247)
+   - **Token Explorer**: [rsERG on AdaStat](https://adastat.net/tokens/04b95368393c821f180deee8229fbd941baaf9bd748ebcdbf7adbb147273455247)

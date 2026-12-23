@@ -131,7 +131,6 @@ source_of_truth:
   - https://github.com/StabilityNexus/Gluon-Ergo-UI
   - https://github.com/machinafi/sdk/releases/tag/0.1.0-alpha.0
   - https://github.com/cannonQ/ergo-p2p-options-frontend
-  - https://ebiome.cc
   - https://github.com/cannonQ/ergo-mempool-watcher
   - https://github.com/ergonames/ergonames-services/blob/master/sdk/INTEGRATION.md
   - https://github.com/GitCircles/GitCircles-Github
@@ -295,7 +294,7 @@ This is the clearest short-form view of what is in the pipeline. Items are group
 | Interoperability | **Live + expanding**: Rosen Bridge is live across Ergo, Cardano, BTC, EVM/BSC, and DOGE, with more chain work and Runes-related support in progress. |
 | Mining decentralization | **Released / experimental**: Lithos mainnet `v1.0.10` supports mining and batched payouts. Operators must follow its indexed-node requirements and activation delay; earlier testnet/prerelease restrictions are historical. |
 | DeFi and monetary systems | **Mixed**: Spectrum, SigmaUSD, Dexy, Gluon Gold, SigmaFi, Duckpools, Machina, Etcha, ChainCash/Basis, Ergo Marketplace, and related tools cover live, alpha, and prototype stages. |
-| Data and observability | **Active tooling**: eBiome, Matrix Pulse, Ergo Mempool Watcher, explorers, and knowledge-base tooling expand monitoring, analytics, forensics, and project-context surfaces. |
+| Data and observability | **Active tooling**: Matrix Pulse, Ergo Mempool Watcher, explorers, and knowledge-base tooling expand monitoring, analytics, forensics, and project-context surfaces. |
 | Governance and funding | **Decentralizing**: the Ergo Foundation has narrowed its role; [Sigmanauts](sigmanauts.md), [GitCircles](gitcircles.md), and independent teams now manage more ecosystem functions. See [Ergo Foundation Treasury](ef-treasury.md), [EF Votes](ef-votes.md), and [EF Future](ef-future.md). |
 
 ## Ecosystem Map
@@ -324,7 +323,7 @@ These timeline items matter for continuity. Treat them as current work only when
 | Protocol history | Autolykos v2, [EIP-27](eip27.md), [EIP-37](eip37.md), [JITC](jitc.md), RocksDB migration, UTXO Set Snapshots, [Pruned Full Node](pruned-full-node.md), [Light SPV Clients](light-spv-node.md), [storage rent](storage-rent.md), [sub-blocks](subblocks.md), [soft-fork rules](soft-fork.md), zero-knowledge treasury experiments, [extension-section](extension-section.md), [Merkle-tree](merkle-tree-overview.md), and Merkle trees documentation. |
 | Sigma and standards | SigmaState, Sigma.js, Sigma 5.0.14, [Sigma 6.0.0](sigma-6.md), `6.0.0-alpha1`, `Global.some`, AVL+ Tree work, EIP-44 arbitrary data signing, EIP-0046 Atomic Chains, EIP-0047 Pooled Transaction Inputs, [Bulletproofs](pattern-bulletproof-range-proof.md), Sigma-Rust-Mini, and ErgoScript compilation / debugging material. |
 | SDKs and tooling | [AppKit](appkit.md), [FleetSDK](fleet.md), [sigma-rust](sigma-rust.md), [Sigma.js](sigmajs.md), [Plasma Library](plasma.md), `ergo-lib-go`, `uExplorer`, [escript.online](ergoscript-tooling.md), Blockly playground work, [Merkle-tree docs](merkle-tree-overview.md), [extension-section docs](extension-section.md), ergoc JSON output, and historical explorer/indexer work. |
-| Events and applications | [Ergo Summit](ergosummit.md), [ErgoHack](ergohack.md), [Off-The-Grid](off_the_grid.md), Rosen Lite, PhoenixFinance, [Celaut](celaut.md), [Bene](bene.md), [Sigmaspace](https://sigmaspace.io/), [eBiome](ebiome.md), Storage rent dashboard work, and 2024 NFT / DeFi / UX milestones. |
+| Events and applications | [Ergo Summit](ergosummit.md), [ErgoHack](ergohack.md), [Off-The-Grid](off_the_grid.md), Rosen Lite, PhoenixFinance, [Celaut](celaut.md), [Bene](bene.md), [Sigmaspace](https://github.com/sigmaspace-io), [eBiome](ebiome.md), Storage rent dashboard work, and 2024 NFT / DeFi / UX milestones. |
 | Wallet milestones | Nautilus Manifest v3, Abyss, mempool-tracker and chained-signing work, Minotaur 2.0.1 / 3.x releases, Satergo performance work, [Ledger](ledger.md) developer-mode and test-harness work, Keystone custom serialization, [EIP-12](eip12-types.md) / [EIP-20](eip20.md) connector work, Metamask exploration, Trustwallet exploration, and light-client wallet research. |
 | Mining and issuance | [Sigmanauts](sigmanauts.md) Mining Pool, storage-rent pool integration, Lithos mining-pool research, Fair Initial Mining Offering (FIMO) research, and miner-facing token tooling. |
 
@@ -1134,7 +1133,7 @@ Every new addition to our growing DeFi ecosystem contributes to the expansion of
 #### Other Infrastructure
 
 - [ergexplorer](https://ergexplorer.com/)
-- [sigmaspace](https://sigmaspace.io/)
+- [ErgoScan](https://ergoscan.me/)
 
 ## References
 

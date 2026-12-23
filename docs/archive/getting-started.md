@@ -44,7 +44,7 @@ Developers can explore robust tools and resources to build on Ergo's flexible ar
 
 If you're new to cryptocurrencies or looking to understand Ergo's basics:
 
-- **[Securing Your Investments](https://ergonaut.space/en/Guides/yield/getting-started)**: Learn how to purchase and securely store ERG.
+- [Getting started with Ergo](getting-started-with-ergo.md) covers wallets and how to acquire ERG.
 - **[Exploring the Ecosystem](use-cases-overview.md)**: Discover how you can engage with various activities like NFTs, gaming, and charitable contributions.
 - **[Airdrops, Token Sales, and IDOs](airdrops.md)**: Capitalize on airdrops, token sales, and initial DEX offerings.
 - **[Gaming on Ergo](gaming-tutorial.md)**: Master gaming within the Ergo ecosystem.

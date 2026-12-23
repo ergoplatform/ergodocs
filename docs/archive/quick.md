@@ -1,46 +1,6 @@
 # Quick Install
 
-Run the following command to get started
-
-```bash
-bash -c "$(curl -s https://node.phenotype.dev)"
-```
-
-source available on [GitHub](https://github.com/glasgowm148/ergoscripts)
-
-# Prerequisities
-
-- Java
-- Python
-- Windows Subsystem if running Windows
-
-## Java
-
-```bash
-curl -s "https://get.sdkman.io" | bash
-sdk install java
-```
-
-Java 11 is recommended.
-
-## Python
-
-```bash
-# Ubuntu
-sudo apt update && upgrade
-sudo apt install python3 python3-pip ipython3
-
-# OSX
-brew install python
-```
-
-## Windows
-
-See [this guide](https://www.windowscentral.com/install-windows-subsystem-linux-windows-10) or run this command in your terminal. This will enable the *Linux Subsystem* and allow you to execute as Linux.
-
-```bash
-Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Windows-Subsystem-Linux 
-```
+The original installer is unavailable. Follow the [manual setup guide](manual.md) for current JAR downloads and configuration, or see [Docker deployment](docker.md).
 
 ## Docker Compose
 
@@ -57,7 +17,7 @@ services:
       - ./.ergo:/home/ergo/.ergo
       - ./ergo.conf:/etc/ergo.conf:ro
     ports:
-      - 9053:9053
+      - "127.0.0.1:9053:9053"
       - 9030:9030
     restart: unless-stopped
     # Increase or decrease the max heap value as required
@@ -78,5 +38,5 @@ docker-compose up -d
 Follow the logs with
 
 ```bash
-docker logs -f ergo-mainnet -n 200
+docker logs -f mn-ergo-node -n 200
 ```

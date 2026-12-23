@@ -358,7 +358,7 @@ While [Proof of Useful Work (PoUW)](pouw.md) is an interesting concept, it is st
 
 Currently, Ergo is considering conducting preliminary research and establishing specifications for PoUW, but its actual usefulness is still uncertain. It is difficult to make a definitive judgment at this time.
 
-PoUW is an intriguing concept, but there are practical challenges associated with its implementation. The [Ofelimos paper](https://iohk.io/en/blog/posts/2022/08/16/introducing-ofelimos-a-proof-of-useful-work-consensus-protocol/) has made a breakthrough in terms of security definitions, but it is important to find a concrete approach that avoids potential private optimizations.
+PoUW is an intriguing concept, but there are practical challenges associated with its implementation. The [Ofelimos overview](https://www.iog.io/news/introducing-ofelimos-a-proof-of-useful-work-consensus-protocol) has made a breakthrough in terms of security definitions, but it is important to find a concrete approach that avoids potential private optimizations.
 
 From an economic standpoint, PoUW introduces various interesting and possibly unconventional dynamics, as someone would need to pay for useful work. In the worst case scenario, the payer could collude with miners.
 

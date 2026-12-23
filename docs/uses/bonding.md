@@ -9,7 +9,7 @@ Bonding curves are a useful primitive for continuous token offerings (CTOs), [au
 
 There is a cheap way to do bonding curves on Ergo, with most of the load performed off-chain.
 
-Assume a project is willing to issue 100 tokens and sell the first one for `100` ergs, second for `200`, ..., 100th for `10,000` ergs (to raise 505,000) in total in case of full sale. This is a very simple example of a bonding curve. See [this article](https://blog.relevant.community/bonding-curves-in-depth-intuition-parametrization-d3905a681e0a) for more details.
+Suppose a project sells 100 tokens. The first costs 100 ERG, and each subsequent token costs 100 ERG more than the previous one. The last token costs 10,000 ERG. Selling all 100 raises `100 × (100 + 10,000) / 2 = 505,000` ERG. This is a linear bonding curve.
 
 Sell-only
 -------------

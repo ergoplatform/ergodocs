@@ -323,7 +323,7 @@ Interacting with user wallets securely is paramount.
 
 ## Development Workflow
 
-A typical workflow involves iterating between on-chain and off-chain development (inspired by [Dav009's Learning Ergo 101](https://dav009.medium.com/learning-ergo-101-development-workflow-aa17dd63ef6)):
+A typical workflow involves iterating between on-chain and off-chain development (inspired by Dav009's *Learning Ergo 101: Development Workflow*):
 
 1. **Design:** Define the protocol, on-chain contracts (ErgoScript), and required off-chain interactions/logic.
 2. **On-Chain Dev:** Write and compile ErgoScript contracts. Test basic logic using playgrounds or Scastie.

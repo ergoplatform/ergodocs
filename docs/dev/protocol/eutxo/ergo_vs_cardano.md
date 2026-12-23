@@ -106,10 +106,10 @@ In contrast, Cardano uses Plutus, a Turing-complete, higher-order functional pro
 
 For more information, refer to these foundational papers:
 
-- [Improving authenticated dynamic dictionaries, with applications to cryptocurrencies](https://eprint.iacr.org/2016/994.pdf)
+- [Improving authenticated dynamic dictionaries, with applications to cryptocurrencies](https://eprint.iacr.org/2016/994)
 - [Self-reproducing Coins as Universal Turing Machine](https://arxiv.org/pdf/1806.10116)
 - [Multi-stage Contracts in the UTXO Model](https://old.ergoplatform.com/docs/paper_26.pdf)
-- [EDRAX: A Cryptocurrency with Stateless Transaction Validation](https://eprint.iacr.org/2018/968.pdf)
+- [EDRAX: A Cryptocurrency with Stateless Transaction Validation](https://eprint.iacr.org/2018/968)
 
 ## Privacy Features
 

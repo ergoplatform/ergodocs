@@ -163,12 +163,12 @@
 ### 🔗 Language Bindings & Wrappers <a id="language-bindings--wrappers"></a>
 
 - **[ErgoLib (sigma-rust)](https://github.com/ergoplatform/sigma-rust/tree/develop/ergo-lib)** – high-level Rust abstractions. [Docs](https://docs.rs/ergo-lib/) [`Rust`]
-- **[ergo-lib-wasm](https://github.com/ergoplatform/sigma-rust/tree/develop/bindings/ergo-lib-wasm)** – WASM bindings for JS/TS. [NPM (Browser)](https://www.npmjs.com/package/ergo-lib-wasm-browser) | [NPM (NodeJS)](https://www.npmjs.com/package/ergo-lib-wasm-nodejs) [`JS/TS`, `Rust`]
+- **[ergo-lib-wasm](https://github.com/ergoplatform/sigma-rust/tree/develop/bindings/ergo-lib-wasm)** – WASM bindings for JS/TS. [NPM (Browser)](https://www.jsdelivr.com/package/npm/ergo-lib-wasm-browser) | [NPM (NodeJS)](https://www.jsdelivr.com/package/npm/ergo-lib-wasm-nodejs) [`JS/TS`, `Rust`]
 - [ergo-lib-jni](https://github.com/ergoplatform/sigma-rust/tree/develop/bindings/ergo-lib-jni) – JNI bindings for JVM. [Docs](https://docs.rs/ergo-lib-jni/) [`Java`, `Rust`]
 - **[ergo-lib-python](https://github.com/ergoplatform/sigma-rust/tree/develop/bindings/ergo-lib-python)** – Python bindings (recommended). [PyPI](https://pypi.org/project/ergo-lib/) [`Python`, `Rust`] *(Active)*
 - [ergo-lib-c](https://github.com/ergoplatform/sigma-rust/tree/develop/bindings/ergo-lib-c) – C bindings. [Docs](https://docs.rs/ergo-lib-c/) [`C`, `Rust`]
 - [ergo-lib-go](https://github.com/sigmaspace-io/ergo-lib-go) – Go bindings (via C). [Docs](https://pkg.go.dev/github.com/sigmaspace-io/ergo-lib-go) [`Go`, `C`, `Rust`] *(Community)*
-- [Ergo Wallet Core (JVM)](https://mvnrepository.com/artifact/org.ergoplatform/ergo-wallet) – wallet logic from reference node. [Source](https://github.com/ergoplatform/ergo/tree/master/ergo-wallet) [`Java`]
+- [Ergo Wallet Core (JVM)](https://central.sonatype.com/artifact/org.ergoplatform/ergo-wallet_2.12) – wallet logic from reference node. [Source](https://github.com/ergoplatform/ergo/tree/master/ergo-wallet) [`Java`]
 
 ### 🤝 Community SDKs/Libraries <a id="community-sdkslibraries"></a>
 
@@ -405,7 +405,7 @@
 ### 🎮 Gaming & Metaverse <a id="gaming--metaverse"></a>
 
 - [BlitzTCG](https://blitz-tcg.com/) – Trading Card Game *(Beta)*. *(Active)*
-- [CyberVerse](https://cyberverseteam.itch.io/cyberverse) – Metaverse/Gaming project *(Live)*. [Telegram](https://t.me/CyberVersegame) *(Active)*
+- [CyberVerse](https://playcyberverse.com/) – open-world multiplayer game. [Project overview](cyberverse.md)
 - [NightOwl Casino](https://github.com/nightowlcasino) – decentralized casino source repositories. [Telegram](https://t.me/nightowlcasino) *(Inactive)*
 - [Comet Community](https://github.com/Koutelier/CometCommunity) – community project with various dApps. [Website](https://github.com/Koutelier/CometGag-Webiste) *(Active?)*
 - [ObolFlip](https://github.com/ObolFlip) – decentralized CoinFlip betting example. [Client](https://github.com/ObolFlip/obolflip-client)
@@ -562,8 +562,7 @@
 > See also: [Explorer Overview on ErgoDocs](https://docs.ergoplatform.com/dev/stack/explorer/)
 
 - **[Ergo Explorer (Official)](https://explorer.ergoplatform.com/)** – canonical chain explorer. [Frontend](https://github.com/ergoplatform/explorer-frontend) | [Backend](https://github.com/ergoplatform/explorer-backend)
-- [Sigmaspace](https://sigmaspace.io/) – alternative explorer with tools & charts. [GitHub](https://github.com/pulsarz/sigmaexplorer)
-- [eBiome](https://ebiome.cc/) – ecosystem analytics, explorer, and forensics dashboard.
+- [SigmaExplorer](https://github.com/pulsarz/sigmaexplorer) – browser-based Ergo explorer using WebAssembly and GraphQL.
 - [ErgoScan](https://ergoscan.me/) – explorer for blocks, transactions, tokens, mempool, and DeFi activity. [Public API](https://api.ergoscan.me/docs) (Explorer API compatible) | [Public node](https://node.ergoscan.me/swagger)
 - [erg-explorer](https://github.com/AcoSmrkas/ErgExplorer) – community-built explorer. [`JS/TS`] [Telegram](https://t.me/ErgExplorer)
 - [uexplorer](https://github.com/pragmaxim/ergo-uexplorer) – minimalist UTXO set explorer. [`Scala`]
@@ -574,7 +573,7 @@
 ## 📊 Dashboards & Network Stats <a id="dashboards"></a>
 
 - [ErgoWatch](https://ergo.watch/) – network stats, tokenomics & analytics. [GitHub](https://github.com/abchrisxyz/ergowatch)
-- [eBiome](https://ebiome.cc/) – dashboard for ecosystem analytics, mining, DeFi, stablecoins, and Rosen Bridge data.
+- [eBiome](ebiome.md) – ecosystem analytics and forensics dashboard. Hosted service availability is unconfirmed.
 - [Ergo Nodes Dashboard](http://ergonodes.net/) – network map & node stats. [GitHub](https://github.com/Satergo/Ergonnection)
 - [Paizo Mining Vote Simulator](https://deadit.github.io/paizo/) – EIP-27 miner voting simulator. [GitHub](https://github.com/deadit/paizo)
 - [Testnet Faucet](https://testnet.ergofaucet.org/) – faucet for testnet ERG.
@@ -606,7 +605,7 @@
 
 - **[Ergo Platform Website](https://ergoplatform.org/)** – official entry point & news. [GitHub](https://github.com/ergoplatform/website)
 - **[Ergo Documentation](https://docs.ergoplatform.com/)** – official docs for users, devs, miners. [GitHub](https://github.com/ergoplatform/ergodocs)
-- [Ergonaut Handbook](https://ergonaut.space/) – community-driven wiki & handbook.
+- [Ergo glossary](glossary.md) – definitions of terms used across the ecosystem.
 - [ErgoLand](https://ergoland.ergoplatform.com/) – directory of dApps & tools. [GitHub](https://github.com/andrehafner/ergoland)
 - [ErgoForum](https://www.ergoforum.org/) – official community discussion forum.
 - [Ergo Discord](https://discord.gg/ergo-platform-668903786361651200) – main community chat server. *(Verify invite)*
@@ -665,7 +664,7 @@
 - **[Ergo Whitepaper](https://ergoplatform.org/en/documents/)** – foundational design document.
 - [ErgoScript Whitepaper](https://old.ergoplatform.com/docs/ErgoScript.pdf) – detailed language paper.
 - [Autolykos PoW Algorithm](https://ergoplatform.org/docs/ErgoPow.pdf) – PoW algorithm paper.
-- [NiPoPoWs Paper](https://eprint.iacr.org/2016/994.pdf) – research paper.
+- [Non-Interactive Proofs of Proof-of-Work](https://eprint.iacr.org/2017/963) – research paper.
 - [Storage Rent Paper](https://ergoplatform.org/docs/StorageRent.pdf) – storage rent mechanism paper.
 - [Sigma protocols Paper](https://ergoplatform.org/docs/ergoscript.pdf) – covered in ErgoScript Whitepaper.
 - [ErgoTree Specification](https://raw.githubusercontent.com/ScorexFoundation/sigmastate-interpreter/master/docs/spec/ergotree.pdf) – formal spec.

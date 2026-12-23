@@ -66,4 +66,4 @@ The figure above represents the time taken for validation of AVL trees.
 
 By leveraging AVL trees, developers can significantly improve the security, efficiency, and scalability of their Ergo projects.
 
-For more in-depth information, please refer to the [Improving authenticated dynamic dictionaries, with applications to cryptocurrencies](https://eprint.iacr.org/2016/994.pdf) paper.
+For more in-depth information, please refer to the [Improving authenticated dynamic dictionaries, with applications to cryptocurrencies](https://eprint.iacr.org/2016/994) paper.

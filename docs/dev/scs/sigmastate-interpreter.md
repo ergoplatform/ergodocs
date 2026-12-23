@@ -52,14 +52,11 @@ This library is integral to the operation of the [Ergo Node](https://github.com/
 - v6.0.5 added regression coverage for `ByIndex` upcasts with non-`Int` indexes, serializer benchmarks, cross-platform `Exponentiate` equivalence checks, subproject module names, TaggedVariable wire-format pinning with Scala-type deprecation, and rejection of negative-id variables in the `ContextExtension` deserializer.
 - `May 28`: [Sigma SDK v6.0.4](https://github.com/ergoplatform/sigmastate-interpreter/releases/tag/v6.0.4) was released.
 - v6.0.4 added compiler support for `None` expressions, including cases such as `val x: Option[Int] = None`, and included dependency updates and additional tests.
-- `Apr 14`: [SigmaState interpreter v6.0.3](https://github.com/ergoplatform/sigmastate-interpreter/releases/tag/v6.0.3) and [sigmastate-js 0.6.1](https://www.npmjs.com/package/sigmastate-js) were released.
+- `Apr 14`: [SigmaState interpreter v6.0.3](https://github.com/ergoplatform/sigmastate-interpreter/releases/tag/v6.0.3) and [sigmastate-js 0.6.1](https://registry.npmjs.org/sigmastate-js/0.6.1) were released.
 - v6.0.3 included compiler support for `Global.serialize`, contract-template deserialization fixes for v6 methods, and broader language-spec coverage.
 - `Aug 7` 2025: [Sigma SDK v6.0.2](https://github.com/ergoplatform/sigmastate-interpreter/releases/tag/v6.0.2) was released for Ergo mainnets `v6.x` and `v5.x`. The same development stream moved release management toward candidate PRs, starting with the `v6.0.3` candidate in [PR #1076](https://github.com/ergoplatform/sigmastate-interpreter/pull/1076).
 
-/// details | DeepWiki Documentation
-    {type: info, open: true}
-For an alternative and potentially more detailed documentation source generated from the repository, explore the [Sigmastate Interpreter on DeepWiki](https://deepwiki.com/ergoplatform/sigmastate-interpreter/1-overview)
-///
+The [interpreter README](https://github.com/ergoplatform/sigmastate-interpreter#repository-organization) maps the compiler, interpreter and SDK modules to their source directories.
 
 ### Key Components
 
@@ -88,7 +85,7 @@ While the sigmastate-interpreter library provides the low-level primitives neces
 - **AppKit**:
   - A more accessible alternative for JVM-based development (Java/Scala/Kotlin) is [AppKit](appkit.md), a thin wrapper around the core components provided by the ErgoScript interpreter and Ergo protocol implementations.
 - **SigmaJS**:
-  - The library is cross-compiled to JavaScript using Scala.js, allowing developers to use these components directly in web applications via the [SigmaJS NPM package](https://www.npmjs.com/package/sigmastate-js).
+  - The library is cross-compiled to JavaScript using Scala.js, allowing developers to use these components directly in web applications via the [SigmaJS NPM package](https://www.jsdelivr.com/package/npm/sigmastate-js).
 
 ### Getting Started
 

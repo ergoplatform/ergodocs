@@ -76,7 +76,4 @@ For a fixed quote, [read one data input twice](shared-data-input.md). For a rate
 - **[Fleet Examples](https://github.com/fleet-sdk/fleet-by-example)**: Repository showcasing various Fleet SDK usage patterns. [`TS`]
 - [ergo-fleet-sdk-example](https://github.com/dungvn3000/ergo-fleet-sdk-example): small TypeScript ErgoScript-by-example repository using Fleet SDK patterns.
 
-/// details | DeepWiki Documentation
-    {type: info, open: true}
-For an alternative and potentially more detailed documentation source generated from the repository, explore the [Fleet SDK on DeepWiki](https://deepwiki.com/fleet-sdk/fleet/1-overview)
-///
+See the [Fleet SDK examples](https://github.com/fleet-sdk/fleet#fleet-sdk-usage-examples) for sample projects using the SDK.
