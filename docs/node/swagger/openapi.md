@@ -4,9 +4,9 @@
 API docs for Ergo Node. Scroll down for code samples, example requests and responses
 ///
 
-Base URLs:
+Use your own node for requests. A local mainnet node normally serves the API at `http://127.0.0.1:9053`. See [API access and authentication](swagger.md#accessing-the-api).
 
-* <a href="http://213.239.193.208:9053">http://213.239.193.208:9053</a>
+For [unspent boxes](#getboxbyid), use `GET /utxo/byId/{boxId}`. For [indexed boxes](#getindexedboxbyid), use `GET /blockchain/box/byId/{boxId}`. The two routes shared an operation name in v5.0.15. This reference and the [downloadable schema](swagger_api.md) use the [v6.0.8 operation name](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/api/openapi.yaml) `getIndexedBoxById` for the second route.
 
 ## Authentication
 
@@ -24462,9 +24462,11 @@ Status Code **200**
 This operation does not require authentication
 </aside>
 
-### getBoxById
+<span id="getboxbyid_1"></span>
 
-<a id="opIdgetBoxById"></a>
+### getIndexedBoxById
+
+<a id="opIdgetIndexedBoxById"></a>
 
 > Code samples
 
@@ -24615,7 +24617,7 @@ This operation does not require authentication
 
 *Retrieve a box by its id*
 
-<h3 id="getboxbyid-parameters">Parameters</h3>
+<h3 id="getindexedboxbyid-parameters">Parameters</h3>
 
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
@@ -24652,7 +24654,7 @@ This operation does not require authentication
     }
     ```
 
-<h3 id="getboxbyid-responses">Responses</h3>
+<h3 id="getindexedboxbyid-responses">Responses</h3>
 
 |Status|Meaning|Description|Schema|
 |---|---|---|---|

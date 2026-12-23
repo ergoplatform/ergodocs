@@ -149,4 +149,4 @@ git diff --check
 
 ## Rendered Link Checks
 
-`tools/internal_link_audit.py --site-dir <build-directory> --strict` checks rendered local links, images, and heading anchors with exact filename casing. Run it after MkDocs so basename links and card URLs are resolved as readers see them. This check runs in Docs quality CI.
+`tools/internal_link_audit.py --site-dir <build-directory> --strict` checks rendered local links, images and heading anchors with exact filename casing. It also flags duplicate HTML IDs on the same page. Run it after MkDocs so basename links and card URLs are resolved as readers see them. This check runs in Docs quality CI.

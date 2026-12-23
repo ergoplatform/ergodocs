@@ -17,15 +17,19 @@ SITE_HOSTS = frozenset({"docs.ergoplatform.com", "docs.ergoplatform.org"})
 class PageParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.anchors: set[str] = set()
+        self.ids: set[str] = set()
+        self.duplicate_ids: set[str] = set()
+        self.named_anchors: set[str] = set()
         self.links: set[str] = set()
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if attrs.get("id"):
-            self.anchors.add(attrs["id"])
+        if element_id := attrs.get("id"):
+            if element_id in self.ids:
+                self.duplicate_ids.add(element_id)
+            self.ids.add(element_id)
         if tag == "a" and attrs.get("name"):
-            self.anchors.add(attrs["name"])
+            self.named_anchors.add(attrs["name"])
         key = "href" if tag == "a" else "src" if tag == "img" else None
         if key and attrs.get(key):
             self.links.add(attrs[key])
@@ -51,6 +55,8 @@ def audit(
             pages[name] = parser
     issues = []
     for page, parsed in sorted(pages.items()):
+        for element_id in parsed.duplicate_ids:
+            issues.append(Issue(page, f"#{element_id}", "duplicate HTML id"))
         for link in sorted(parsed.links):
             try:
                 url = urlsplit(link)
@@ -86,8 +92,10 @@ def audit(
                 continue
             # Text fragments have no corresponding HTML id.
             fragment = unquote(url.fragment).split(":~:text=", 1)[0]
-            if fragment and target in pages and fragment not in pages[target].anchors:
-                issues.append(Issue(page, link, f"missing anchor #{fragment}"))
+            if fragment and target in pages:
+                dest = pages[target]
+                if fragment not in dest.ids and fragment not in dest.named_anchors:
+                    issues.append(Issue(page, link, f"missing anchor #{fragment}"))
     return len(pages), sorted(issues)
 
 

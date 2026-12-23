@@ -6045,7 +6045,7 @@ paths:
   /blockchain/box/byId/{boxId}:
     get:
       summary: Retrieve a box by its id
-      operationId: getBoxById
+      operationId: getIndexedBoxById
       tags:
         - blockchain
       parameters:

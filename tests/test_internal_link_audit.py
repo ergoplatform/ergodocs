@@ -54,6 +54,18 @@ class InternalLinkAuditTest(unittest.TestCase):
         self.assertEqual(len(issues), 2)
         self.assertIn("missing anchor #missing", [i.reason for i in issues])
 
+    def test_reports_duplicate_ids_once_per_page_even_without_links(self):
+        _, issues = self.run_audit(
+            {
+                "api/index.html": '<h3 id="box">First</h3><a id="box"></a><h3 id="box">Third</h3>',
+                "index.html": '<a name="box" id="box">Home</a>',
+            }
+        )
+        self.assertEqual(
+            [(issue.page, issue.link, issue.reason) for issue in issues],
+            [("api/index.html", "#box", "duplicate HTML id")],
+        )
+
     def test_empty_directory_has_no_pages(self):
         self.assertEqual(self.run_audit({}), (0, []))
 
