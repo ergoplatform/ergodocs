@@ -73,8 +73,8 @@ Ergo data can be accessed through several public services or directly from an in
 * **Community Explorer** — [https://ergexplorer.com](https://ergexplorer.com)
 * **Community Explorer** — [https://sigmaspace.io](https://sigmaspace.io)
 * **Community Explorer** — [https://ergoscan.me](https://ergoscan.me) (REST API at [api.ergoscan.me](https://api.ergoscan.me/docs), compatible with the Explorer API `/api/v1` and `/api/v0`)
-* **Public GraphQL API** — `https://explore.sigmaspace.io/api/graphql`
-* **Self‑hosted Indexed Node** — enable indexing via [Indexed Node Setup](indexed-node.md) to expose explorer‑style REST **and** GraphQL endpoints directly from your own node—no separate explorer UI needed (recommended for exchanges & other high‑volume backends).
+* **Public GraphQL API** — `https://gql.ergoplatform.com/` ([example queries](graphql.md))
+* **Self-hosted indexed node** — follow [Indexed Node Setup](indexed-node.md) to serve the `/blockchain` REST endpoints from your own node. GraphQL requires a separate service.
 
 High‑volume operators should run a private indexed node so queries never depend on external rate limits or third‑party uptime.
 

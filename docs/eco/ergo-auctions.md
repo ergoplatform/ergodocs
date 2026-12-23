@@ -4,7 +4,6 @@ tags:
   - NFT
   - Marketplace
   - dApp
-  - dApp-Live
 owner: docs
 last_reviewed: '2026-05-29'
 source_repos:
@@ -17,14 +16,14 @@ source_repos:
     paths:
       - eip-0034.md
 source_of_truth:
-  - http://ergoauctions.org/#/auction/active
+  - https://ergoauctions.org/#/auction/active
   - https://github.com/anon-real/ErgoAuctionHouse
   - https://github.com/ergoplatform/eips
 ---
 
 # Ergo Auction House
 
-The [Ergo Auction House](http://ergoauctions.org/#/auction/active) lets you buy and sell collectible tokens, art, and much more.
+The [Ergo Auction House](https://github.com/anon-real/ErgoAuctionHouse) is a marketplace for collectible tokens and art. The hosted interface was unavailable at the last check. The project README describes how to run it locally.
 
 ## Community Spaces
 

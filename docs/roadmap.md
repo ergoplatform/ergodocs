@@ -437,8 +437,8 @@ The emphasis in 2026 is validation and application work on top of the 6.x stack,
 
 | Track | Current state | Watch next |
 | --- | --- | --- |
-| [eBiome](ebiome.md) | Live external dashboard for explorer, ecosystem analytics, DeFi/stablecoin/mining/Rosen views, and heuristic forensics. | Public source, data provenance, and clearer caveats around probabilistic entity grouping. |
-| [Ergomempool Visualizer / Watcher](mempool-vis.md) | Live mempool visualization plus a public watcher dashboard for local-node inclusion-rate, dwell-time, stuck-transaction, and pool-selection analysis. | Source updates, methodology notes, and whether outputs become operator runbook material. |
+| [eBiome](ebiome.md) | External dashboard for explorer, ecosystem analytics, DeFi/stablecoin/mining/Rosen views, and heuristic forensics. | Public source, data provenance, and clearer caveats around probabilistic entity grouping. |
+| [Ergomempool Visualizer / Watcher](mempool-vis.md) | Mempool visualization source plus a public watcher dashboard for local-node inclusion-rate, dwell-time, stuck-transaction, and pool-selection analysis. | Source updates, methodology notes, and whether outputs become operator runbook material. |
 | [Ergo Knowledge Base](ergo-knowledge-base.md) | Public knowledge and transcript surfaces make ecosystem calls, chats, summaries, and project context searchable. | New ingestion sources, MCP/tooling updates, and source-backed reuse in docs. |
 
 ### Wallets and User Experience
@@ -719,7 +719,7 @@ Ergo is developed a by a combination of the [Ergo Foundation](ergo-foundation.md
     - [Hodlcoin](https://app.hodlcoin.co.in/) & [PhoenixFinance](https://phoenixfi.app/)
     - Spectrum Finance yield farming
     - [Hodlbox](https://hodlbox.xyz/)
-    - [Lilium](https://www.liliumergo.io/)
+    - [Lilium](lilium.md)
     - [single-tx-swap](single-tx-swap.md)
     - [EXLE MVP](exle.md)
     - [TabbyPOS](https://www.tabbylab.io/)
@@ -1034,7 +1034,7 @@ Every new addition to our growing DeFi ecosystem contributes to the expansion of
 
 - [x] [ErgoDex](spectrum.md) (AMM + Yield Farming)
 - [x] [ErgoAuctionHouse](ergo-auctions.md) (peer-to-peer auctions)
-  - [x] [Trade House](https://ergoauctions.org/trade?pair=ERG-SigUSD) (orderbook-based P2P DEX)
+  - [x] Trade House (orderbook-based P2P DEX)
 - [x] [SkyHarbor](skyharbor.md) (NFT Market)
   - [x] [SkyHarbor Raffle for new UI](https://skyharbor.medium.com/enhancing-the-nft-experience-skyharbors-new-initiative-9679e94e3cd8)
 - [x] [single-tx-swap](single-tx-swap.md) (trustless p2p swaps)
@@ -1117,7 +1117,7 @@ Every new addition to our growing DeFi ecosystem contributes to the expansion of
 
 ### Tooling
 
-- [x] [Lilium](https://www.liliumergo.io/) (NFT sale platform)
+- [x] [Lilium](lilium.md) (NFT sale platform)
 - [x] [Moria Finance](moria-finance.md) (fund management)
 - [x] Trustless Relys
 - [x] [Random Number Generator](sigmarand.md)

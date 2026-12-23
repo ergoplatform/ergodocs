@@ -354,7 +354,7 @@ Most repositories are also categories on [Grist](https://ergo.getgrist.com/jf9KP
 
 ### Libraries
 
-- [ergo-lib-go](https://github.com/ergoplatform/ergo-lib-go): Go wrapper around C bindings for ErgoLib from sigma-rust.
+- [ergo-lib-go](https://github.com/sigmaspace-io/ergo-lib-go): Go wrapper around C bindings for ErgoLib from sigma-rust.
 
 - [ergo-lib-wasm](https://github.com/ergoplatform/ergo-lib-wasm): Ergo-lib bindings for JS/TS.
 

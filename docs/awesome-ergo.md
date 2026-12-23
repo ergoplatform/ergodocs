@@ -299,7 +299,6 @@
 - [General API Docs](https://api.ergoplatform.com/api/v1/docs/) – overview of Node/Explorer APIs.
   - [Node API Specification (OpenAPI)](https://github.com/ergoplatform/ergo/blob/master/src/main/resources/api/openapi.yaml)
   - [Explorer API v1 Specification (OpenAPI)](https://github.com/ergoplatform/explorer-backend/blob/master/modules/explorer-api/src/main/resources/openapi.yaml)
-- [Ergonode Spyder](https://github.com/chriswill/ergonode-spyder) – network spider for node analytics. [`C#`]
 - [Ergo Blockchain Scanner (Aragogi)](https://github.com/aragogi/scanner) – alternative scanner implementation. [`Scala`]
 
 ### 🧪 Testing & Debugging <a id="testing--debugging"></a>
@@ -326,7 +325,6 @@
 - [Kiosk Offchain Examples](https://github.com/scalahub/Kiosk/tree/master/src/test/scala/kiosk/offchain) – examples using Kiosk off-chain assembler. [`JSON`]
 - [Headless dApp Framework Tutorials](https://github.com/ergoplatform/ergo-headless-dapp-framework/tree/main/tutorials) – Math Bounty dApp tutorial. [`Rust`]
 - [Mosaik Examples](https://github.com/MrStahlfelge?tab=repositories&q=mosaik&type=source) – various Mosaik UI framework examples. [`Kotlin`, `Java`]
-- [Atomic Swap Example (secp256k1)](https://github.com/dzyphr/atomicswapexample) – 2-party atomic swap example. [`Scala`?]
 - [ErgoRaffle Bot (JS)](https://github.com/zkastn/ergo-raffle-bot) – JS bot interacting with ErgoRaffle. [`JS`]
 - [Quid Games (ErgoHack)](https://github.com/hypo10use/quid-games) – gaming example from ErgoHack. [`Angular`, `TS`]
 - [NFT minting example](https://github.com/LiliumErgo/lens/blob/cd99049f13eb6ab4489f0f880e8d36e33b27bdb2/src/main/scala/app/MintForDummiesCommands.scala#L11) – historical Scala minting script.

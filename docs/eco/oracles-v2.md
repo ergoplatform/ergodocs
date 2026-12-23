@@ -137,7 +137,7 @@ This example assumes the same oracle keys on both sides of the refresh. If the a
 
 Oracle Stats was described as a lightweight status page for v2 oracle pools. Its main purpose is visualising oracle activity per epoch, simple health status, and transaction monitoring. Active datapoints link to on-chain transactions, while inactive oracles are shown separately.
 
-The [AVL Oracle Pool](http://github.com/cannonQ/AVL-Multi-Oracle-Ergo-Pool) puts multiple feeds in one on-chain AVL tree. The related [AVL Oracle SDK](https://github.com/cannonQ/avl-oracle-sdk) and [multi-oracle dashboard](https://multi-oracle-dashboard.vercel.app/) support integrations and monitoring.
+The [AVL Oracle Pool](https://github.com/cannonQ/AVL-Multi-Oracle-Ergo-Pool) puts multiple feeds in one on-chain AVL tree. The related [AVL Oracle SDK](https://github.com/cannonQ/avl-oracle-sdk) and [multi-oracle dashboard](https://multi-oracle-dashboard.vercel.app/) support integrations and monitoring.
 
 ## Recent updates
 
@@ -145,7 +145,7 @@ The [AVL Oracle Pool](http://github.com/cannonQ/AVL-Multi-Oracle-Ergo-Pool) puts
 - `Jan 10`: [Oracle Core v2.0.6](https://github.com/ergoplatform/oracle-core/releases/tag/v2.0.6) followed with datapoint robustness work and an overlapping datapoint-submit fix.
 - `Jan 9` onward: [robustness work](https://github.com/ergoplatform/oracle-core/pull/343) added Coinpaprika and Bitpanda sources and removed CoinCap.
 - `Feb-Apr`: [Oracle Stats](https://error1100.github.io/oracle-stats/) went live, with a self-hostable [oracle-stats repository](https://github.com/error1100/oracle-stats).
-- `Apr 1`: the [AVL Oracle Pool](http://github.com/cannonQ/AVL-Multi-Oracle-Ergo-Pool) went public on Ergo mainnet after 1,300+ testing epochs, with 20 feeds in one on-chain AVL tree. The related [AVL Oracle SDK](https://github.com/cannonQ/avl-oracle-sdk) and [multi-oracle dashboard](https://multi-oracle-dashboard.vercel.app/) support integrations and monitoring.
+- `Apr 1`: the [AVL Oracle Pool](https://github.com/cannonQ/AVL-Multi-Oracle-Ergo-Pool) went public on Ergo mainnet after 1,300+ testing epochs, with 20 feeds in one on-chain AVL tree. The related [AVL Oracle SDK](https://github.com/cannonQ/avl-oracle-sdk) and [multi-oracle dashboard](https://multi-oracle-dashboard.vercel.app/) support integrations and monitoring.
 
 The January robustness work was triggered by CoinCap API removal and CoinGecko requiring a user-agent header. Oracle operators should prefer the current Oracle Core release and configured data-source mix rather than relying on a single external price API.
 

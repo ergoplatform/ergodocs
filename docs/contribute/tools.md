@@ -192,7 +192,7 @@ Evaluation shares the automation's response, evidence, Markdown, and bounded gen
 External repositories that are useful for maintainer context but do not currently need user-facing Ergo project pages:
 
 - [Backlog.md](https://github.com/MrLesk/Backlog.md), [andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills), [claude-dbc](https://github.com/mwaddip/claude-dbc), and [nanoclaw](https://github.com/qwibitai/nanoclaw): external AI-agent and project-workflow tools useful only as maintainer workflow references.
-- [cmttk](https://github.com/mwaddip/cmttk), [otzi](https://github.com/mwaddip/otzi), and [n64llm-legend-of-Elya](https://github.com/sophiaeagent-beep/n64llm-legend-of-Elya): adjacent Cardano, Bitcoin, and AI-demo repositories.
+- [cmttk](https://github.com/mwaddip/cmttk) and [otzi](https://github.com/mwaddip/otzi) are adjacent Cardano and Bitcoin projects.
 - [PocketFlow Tutorial Codebase Knowledge](https://github.com/The-Pocket/PocketFlow-Tutorial-Codebase-Knowledge): external codebase-to-tutorial tool that can help maintainers understand unfamiliar repositories before writing docs.
 
 ## Build Hooks

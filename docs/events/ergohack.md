@@ -113,7 +113,7 @@ Explore the history of innovation. Click any event name to jump to its details o
 
 6. [**Ergomempool Visualizer**](mempool-vis.md)
       * **Overview**: A real-time, open-source application visualizing the Ergo mempool, displaying live block and transaction data.
-      * [**Website**](https://ergomempool.com/) | [**GitHub**](https://github.com/2ndtlmining/Ergomempool) | [**Presentation**](https://ergomempool.com/static/ergohack10-presentation.html) | [**Video**](https://youtu.be/4wfHir5Steo)
+      * [**GitHub**](https://github.com/2ndtlmining/Ergomempool) | [**Video**](https://youtu.be/4wfHir5Steo)
 
 7. [**SigmaQuest**](sigmaquest.md)
       * **Overview**: An AI-powered quest game on Ergo where users interact with an AI to solve puzzles and unlock an ERG-filled prize wallet.
@@ -255,7 +255,7 @@ Several ErgoHack IX ideas remain useful prompts for future builders. Treat this 
 1. **Light Node with Satergo**: Integrated light node configuration (NiPoPoWs/UTXO snapshots) into Satergo wallet for faster sync and lower disk usage. ([Final report](pdf/ergohackvii/light_node_with_satergo.pdf))
 2. **SidechainProto**: Investigated the implementation of sidechains on Ergo. ([GitHub](https://github.com/ross-weir/ergohack-sidechain), [Whitepaper](https://github.com/ross-weir/ergohack-sidechain/blob/main/docs/whitepaper/sidechain.pdf))
 3. **Lilium Event Ticketing**: Expanded the [Lilium](lilium.md) decentralized NFT platform to include event ticketing functionality. ([Final report](pdf/ergohackvii/ErgoHack%207%20Final%20Report%20-%20Lilium.pdf), [Interview Clip](https://www.youtube.com/watch?v=kpo415IOHro))
-4. **Atomic Swap Web Interface (Analog Ergo)**: Added a [web UI](https://github.com/dzyphr/AtomicAnalogSwapWebsite) to the [Analog Ergo](analog-ergo.md) P2P atomic swap marketplace for user-friendly cross-chain swaps. ([Final report](pdf/ergohackvii/AnalogErgoErgoHackTextPresentation2023.pdf))
+4. **Atomic Swap Web Interface (Analog Ergo)**: Added a web UI to the [Analog Ergo](analog-ergo.md) P2P atomic swap marketplace for user-friendly cross-chain swaps. ([Final report](pdf/ergohackvii/AnalogErgoErgoHackTextPresentation2023.pdf))
 5. **Ergsnap Metamask Integration**: Integrated Ergo support directly into Metamask via Metamask Snap, improving cross-chain UX. ([GitHub](https://github.com/nautls/ergsnap), [Final report](pdf/ergohackvii/Metamask%20Integration.pdf))
 6. **Hodlbox**: A gamified, non-custodial vault encouraging long-term ERG holding with NFTs based on locked amount/duration (2 years or $20 ERG). ([Website](https://hodlbox.xyz/), [Interview](https://www.youtube.com/watch?v=U5-zIxg4M6k), [GitHub](https://github.com/SavonarolaLabs/hodlbox-xyz))
 7. **ReputationSystemTeam**: Developed a comprehensive on-chain reputation system using reputation trees to assign scores to UTXOs and external entities (addresses, URLs, etc.). ([GitHub](https://github.com/jossemii/ergohack-vii), [Final report](REPUTATION_SYSTEM.md))
@@ -278,7 +278,7 @@ Several ErgoHack IX ideas remain useful prompts for future builders. Treat this 
 
 **Projects:**
 
-1. [**Analog-Ergo**](analog-ergo.md): Cross-chain P2P atomic marketplace enabling users to set their own prices. ([Submission](pdf/ergohackvi/AnalogErgoProposalSimplified.pdf), [Final Report](https://drive.google.com/drive/folders/1NWvKsauGL0tA_7DRo9p76aOpjopcjKhp), [GitHub](https://github.com/dzyphr/2pAtomicSwapExample))
+1. [**Analog-Ergo**](analog-ergo.md): Cross-chain P2P atomic marketplace enabling users to set their own prices. ([Submission](pdf/ergohackvi/AnalogErgoProposalSimplified.pdf), [Final Report](https://drive.google.com/drive/folders/1NWvKsauGL0tA_7DRo9p76aOpjopcjKhp))
 2. **Ergo Stats**: Mobile app providing compact blockchain statistics from ergo.watch/tokenJay. ([Submission](pdf/ergohackvi/ErgoStats-iOS-app.pdf), [GitHub](https://github.com/ach2swift/ErgoStats))
 3. **Ergode**: Ergo Node running natively on smart devices (TVs, phones, etc.), targeting Tizen OS initially. ([GitHub](https://github.com/ross-weir/ergode))
 4. [**Lithos**](lithos.md): Decentralised block production via collateralized mining pools, offering yield on ERG while decentralizing the chain. ([Submission](pdf/ergohackvi/Lithos-Paper.pdf), [Final Report](https://github.com/Lithos-Protocol/Lithos/blob/ErgoHack/documents/ErgoHack.MD), [GitHub](https://github.com/Lithos-Protocol))
@@ -397,7 +397,7 @@ Several ErgoHack IX ideas remain useful prompts for future builders. Treat this 
 * **Exchange (EX)**
   * **SkyHarbor**: Fast, efficient primary Ergo NFT marketplace using Smart Contracts. ([Video](https://www.youtube.com/watch?v=nnLmTG-43m8))
   * **GuapSwap**: Fully decentralised smart contract profit-swapping service. ([GitHub](https://github.com/GuapSwap), [Report](pdf/GuapSwap_-_ErgoHack3_Project_Report.pdf))
-  * **anetaBTC**: BTC wrapping protocol; integrated Yoroi/Nautilus wallets, worked on analytics dashboard. ([Website](http://anetabtc.io/), [Report](https://medium.com/@anetaBTC/ergohack-summary-and-development-update-dad3224227b7))
+  * **anetaBTC**: BTC wrapping protocol; integrated Yoroi/Nautilus wallets, worked on analytics dashboard. ([Report](https://medium.com/@anetaBTC/ergohack-summary-and-development-update-dad3224227b7))
 * **Gaming**
   * **Hypo10use (QuidGames)**: Continued work on multiplayer game platform, focused on contract compilation and transaction building/submission. ([Website](https://quid-game.netlify.app/), [Github](https://github.com/hypo10use/quid-games))
   * **NightOwl**: Decentralised Casino on Ergo. ([GitHub](https://github.com/nightowlcasino), [Slides](pdf/Night_Owl_-_Ergo_Hack_lll_Presentation_Final.pdf))

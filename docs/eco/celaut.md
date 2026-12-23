@@ -220,7 +220,7 @@ Celaut is an orchestration layer that runs **on top of** blockchains like Ergo. 
 
 - [Celaut GitHub Repositories](https://github.com/celaut-project)
   - [Nodo: Execution Engine](https://github.com/celaut-project/nodo)
-  - [Celaut Docs](https://github.com/celaut-project/docs)
+  - [Nodo guides and configuration](https://github.com/celaut-project/nodo/tree/dev/docs)
 - [Celaut vs / + Netnotes](celaut_v_netnotes.md)
 - [Reputation System](reputation-system.md): Architecture, smart contracts, and usage
 - [Sigma Reputation System UI](https://reputation-systems.github.io/sigma-reputation-system/)

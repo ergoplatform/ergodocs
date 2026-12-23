@@ -7,9 +7,9 @@ GraphQL queries allow flexible data fetching, reducing over-fetching and under-f
 Public community/partner-maintained explorer instances with GraphQL support:
 
 - [gql.ergoplatform.com](https://gql.ergoplatform.com)
-- [explore.sigmaspace.io/api/graphql](https://explore.sigmaspace.io/api/graphql)
 - [graphql.erg.zelcore.io/](https://graphql.erg.zelcore.io/)
-- [Official Explorer API](https://api.ergoplatform.com/api/v1/docs/)
+
+The [Official Explorer REST API](https://api.ergoplatform.com/api/v1/docs/) is also available for clients that use REST.
 
 ## Testnet Instances
 
@@ -180,9 +180,7 @@ Query to fetch a list of boxes created between specific block heights:
 
 ```graphql
 query {
-  boxes(minHeight
-
-: 1000, maxHeight: 2000) {
+  boxes(minHeight: 1000, maxHeight: 2000) {
     boxId
     creationHeight
     value

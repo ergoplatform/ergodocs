@@ -39,7 +39,7 @@ BlockHost provisions VMs from on-chain subscriptions and uses NFTs for access cr
 | [Machina Finance](machina-finance.md) | [SDK](https://github.com/machinafi/sdk) | SDK v0.1.0; DEX deployment checked separately | 2026-10-21 |
 | [ergo-use-x402](ergo-use-x402.md) | [GitHub](https://github.com/cannonQ/ergo-use-x402) | Experimental | 2026-06-22 |
 | [Ergo Marketplace](ergo-marketplace.md) | [GitHub](https://github.com/decentbob/ergo-marketplace) | Design / prototype | 2026-06-08 |
-| [The Field](the-field.md) | [Oracle dashboard](http://multi-oracle-dashboard.vercel.app) | Pre-launch / audit fixes | 2026-07-01 |
+| [The Field](the-field.md) | [Oracle dashboard](https://multi-oracle-dashboard.vercel.app/) | Pre-launch / audit fixes | 2026-07-01 |
 | [ChainCash](chaincash.md) | [GitHub](https://github.com/BetterMoneyLabs) | Prototype / research | 2026-07-01 |
 | [Spectrum Finance](spectrum.md) | [spectrum.fi](https://spectrum.fi) | Infrastructure running | 2023-09-19 |
 | [Palmyra](palmyra.md) | [palmyra.app](https://palmyra.app/) | Live, usable | None verified |
@@ -67,7 +67,7 @@ BlockHost provisions VMs from on-chain subscriptions and uses NFTs for access cr
 | [Blitz TCG](blitz.md) | [blitztcg.com](https://blitztcg.com/home) | Active | 2026-05-28 |
 | [Game of Prompts](game-of-prompts.md) | [dev app](https://game-of-prompts.github.io/app/?env=dev) | Active org | 2026-05-28 |
 | [Etcha](etcha.md) | [app](https://ergo-p2p-options-frontend-web.vercel.app/app/wizard) | Active | 2026-04-10 |
-| [Ergo Auction House](ergo-auctions.md) | [ergoauctions.org](http://ergoauctions.org/#/auction/active) | Live, usable | 2025-05-27 |
+| [Ergo Auction House](ergo-auctions.md) | [Source](https://github.com/anon-real/ErgoAuctionHouse) | Hosted interface unavailable at last check | 2026-12-23 |
 | [Cyberverse](cyberverse.md) | [playcyberverse.com](https://playcyberverse.com/), [viewer](https://cyberverse-viewer.vercel.app/) | Unverified | None verified |
 | [NFT Races](nft-races.md) | [nft-races.vercel.app](https://nft-races.vercel.app/) | Alpha / Cyberverse family | 2026-05-29 |
 
@@ -100,8 +100,8 @@ BlockHost provisions VMs from on-chain subscriptions and uses NFTs for access cr
 | [Ergo Knowledge Base](ergo-knowledge-base.md) | [transcripts](https://ergo-transcripts.vercel.app/), [knowledge base](https://ergo-knowledge-base.vercel.app/) | Active | 2026-03-10 |
 | [Ergo Agent SDK](ergo-agent-sdk.md) | - | Active | 2026-03-01 |
 | [Vanity GPU](vanity-gpu.md) | - | Active | 2026-01-05 |
-| [Ergomempool Visualizer](mempool-vis.md) | [ergomempool.com](https://ergomempool.com/) | Active | 2025-12-04 |
-| [eBiome](ebiome.md) | [ebiome.cc](https://ebiome.cc/) | Live dashboard | 2026-06-11 |
+| [Ergomempool Visualizer](mempool-vis.md) | [Source](https://github.com/2ndtlmining/Ergomempool) | Hosted demo unavailable at last check | 2026-12-23 |
+| [eBiome](ebiome.md) | [ebiome.cc](https://ebiome.cc/) | Dashboard timed out at last check | 2026-12-23 |
 | [ErgoNames](ergonames.md) | [app.ergonames.io](https://app.ergonames.io/) | Public beta / mainnet hardening | 2026-07-02 |
 | [ErgOne](ergone.md) | [GitHub](https://github.com/scruper/ergone) | Source available; hosted app unavailable | 2024-09-02 |
 | [GuapSwap](guapswap.md) | [guapswap.org](https://guapswap.org/) | Live, usable | 2024-01-20 |

@@ -98,7 +98,7 @@ Records are structured data types used in the P2P protocol. They include Peer, F
 | VLQ unsigned short | Length of bytes |
 | byte\[length]      | Bytes           |
 
-For a deeper understanding of how records are serialized, check out the [Ergo Serialization Documentation](https://github.com/ergoplatform/ergo/blob/master/ergo-core/src/main/scala/org/ergoplatform/serialization/ErgoSerializer.scala).
+For a deeper understanding of how records are serialized, check out the [ErgoSerializer implementation](https://github.com/ergoplatform/ergo/blob/master/avldb/src/main/scala/org/ergoplatform/serialization/ErgoSerializer.scala).
 
 ## Messages
 

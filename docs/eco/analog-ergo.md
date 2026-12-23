@@ -47,10 +47,10 @@ It compares a given scalar value (x) to an elliptic curve multiplication operati
 
 The current ScalaSigmaParticle example also demonstrates extending the scalar-lock idea into a two-party atomic-swap multisig contract, using group-element locks as the cross-chain coordination primitive.
 
-- [Deploying](https://tn-ergo-explorer.anetabtc.io/en/transactions/b9d6a5796e0fa7b8fdf374426219d8fe2d64e7d9976e04845a0a6886414343b9)
-- [Spending](https://tn-ergo-explorer.anetabtc.io/en/transactions/8c2440eff436a0c2f2af4b8b2d2ac53fbcfd43762b411217a26899f0ce749ba0)
+- Deploying on the original testnet (historical transaction ID) `b9d6a5796e0fa7b8fdf374426219d8fe2d64e7d9976e04845a0a6886414343b9`
+- Spending on the original testnet (historical transaction ID) `8c2440eff436a0c2f2af4b8b2d2ac53fbcfd43762b411217a26899f0ce749ba0`
 - [Scala](https://github.com/dzyphr/ScalaSigmaParticle/blob/main/ScalarLock/src/main/scala/ScalarLock.scala)
 
 ## 2-Party Atomic Swap
 
-A working python example of a 2-party atomic swap that you can simulate from 2 shell/terminal windows is available at [2pAtomicSwapExample](https://github.com/dzyphr/2pAtomicSwapExample). This might help people reason about the way in which secrets are shared through this protocol and at what steps what data transfer or blockchain interaction is supposed to occur.
+The original `2pAtomicSwapExample` repository is no longer publicly available. See the [Python walkthrough](atomic.md#python-example) for the order in which the parties exchange information.

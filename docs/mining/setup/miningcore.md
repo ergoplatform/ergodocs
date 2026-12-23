@@ -40,7 +40,7 @@ Requirements:
 - For production environments:
       - Monitor I/O, disk, CPU, and memory — MiningCore's API can put heavy load on your DB
       - Keep all PostgreSQL settings default for now
-- [Reference setup guide](https://www.postgresqltutorial.com/install-postgresql/)
+- [PostgreSQL downloads and installation instructions](https://www.postgresql.org/download/)
 
 ---
 

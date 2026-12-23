@@ -96,7 +96,7 @@ These projects are recent ecosystem additions verified against public repositori
 | [ergo-use-x402](ergo-use-x402.md) | x402 and Agentic Commerce Protocol payment examples for USE on Ergo using Babel fees. | Experimental | Payments and agent commerce. |
 | [Matrix Pulse](matrix-pulse.md) | Live Matrix input-block monitor for local Ergo Matrix nodes. | Developer-facing | Node operations and Matrix DevNet tooling. |
 | [Ergo Marketplace](ergo-marketplace.md) | Early-stage decentralized marketplace design for permissionless trade infrastructure. | Experimental | Markets and P2P trade design. |
-| [eBiome](ebiome.md) | Live ecosystem analytics, explorer, and forensics dashboard. | Active | Data, dashboards, and explorer tooling. |
+| [eBiome](ebiome.md) | Ecosystem analytics, explorer, and forensics dashboard. | Availability unconfirmed | Data, dashboards, and explorer tooling. |
 
 ## Covered Elsewhere
 

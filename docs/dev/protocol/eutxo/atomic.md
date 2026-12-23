@@ -38,7 +38,7 @@ By enabling this, Ergo provides the infrastructure for a fully decentralized exc
 
 ## Python example
 
-Below is a Python-based illustration adapted from [atomicswapexample](https://github.com/dzyphr/atomicswapexample) showing an atomic swap scenario between two parties - Alice (p1) and Bob (p2), which uses the secp256k1 elliptic curve.
+Below is a Python-based illustration adapted from the historical `atomicswapexample` project showing an atomic swap scenario between two parties - Alice (p1) and Bob (p2), which uses the secp256k1 elliptic curve.
 
 The secp256k1 curve is imported as below:
 

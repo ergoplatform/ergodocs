@@ -25,6 +25,6 @@ The project is moving toward launch but is not yet documented as production-read
 - one blocking bug remains in the rebate minting flow, with a few smaller issues also being fixed;
 - contracts are intended to be AGPL-3.0 and fully open source once launch timing is locked.
 
-The public oracle dashboard referenced by the maintainer is [multi-oracle-dashboard.vercel.app](http://multi-oracle-dashboard.vercel.app).
+The public oracle dashboard referenced by the maintainer is [multi-oracle-dashboard.vercel.app](https://multi-oracle-dashboard.vercel.app/).
 
 - Join the project's Discord server at <https://discord.gg/wa38bX57tY> to learn more and/or volunteer to help move the project and DAO forward.

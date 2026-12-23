@@ -70,7 +70,7 @@ There are no size restrictions for a register, only for the entire box itself, w
 
 Let's consider an NFT with the ID
 
-[**47394b9319353dee45621c5a8d1ffb00cc21c946913f148df5fa4f721fefa8d0**](https://ergotokens.org/#/?token=47394b9319353dee45621c5a8d1ffb00cc21c946913f148df5fa4f721fefa8d0), also known as [AH v.1 link](https://v1.ergoauctions.org/#/auction/specific/f5c660c3b9b4c2c17b98c094126134d3aacca977efe036dd41ab34b43fcfad71).
+[**47394b9319353dee45621c5a8d1ffb00cc21c946913f148df5fa4f721fefa8d0**](https://ergotokens.org/#/?token=47394b9319353dee45621c5a8d1ffb00cc21c946913f148df5fa4f721fefa8d0). The original [Ergo Auction House](ergo-auctions.md) listing used the auction ID `f5c660c3b9b4c2c17b98c094126134d3aacca977efe036dd41ab34b43fcfad71`.
 
 Here's how the NFT's name, description, and URL are stored on each Ergo node, among the [40 GB+](https://explorer.ergoplatform.com/en/charts/blockchain-size) of all blockchain data.
 

@@ -2,7 +2,7 @@
 
 /// details | How do I mint a NFT?
     {type: tip, open: true}
-The quickest way to create an NFT is to follow [this visual guide](https://old.ergoplatform.com/en/blog/2022-03-08-how-to-minting-a-non-fungible-token-nft-on-the-ergo-blockchain/) that'll show you how to mint your NFT through [ergoauctions.org](https://ergoauctions.org/)
+This [illustrated guide](https://old.ergoplatform.com/en/blog/2022-03-08-how-to-minting-a-non-fungible-token-nft-on-the-ergo-blockchain/) shows the original [Ergo Auction House](ergo-auctions.md) minting flow. If the hosted interface is unavailable, see the [programmatic examples](nft-examples.md).
 ///
 
 ## Creating an NFT programmatically
@@ -17,7 +17,6 @@ The standard for artwork issuance on Ergo is [EIP-0024: Artwork Contract](eip24.
 
 ### Minting your NFT online
 
-- [ergoauctions.org](https://ergoauctions.org/#/auction/active?type=all) Allows NFT minting. ([HowTo](https://old.ergoplatform.com/en/blog/2022-03-08-how-to-minting-a-non-fungible-token-nft-on-the-ergo-blockchain/))
 - [Lilium](lilium.md) is a tool for artists to mint and sell their collections.
 
 ### Developer Resources

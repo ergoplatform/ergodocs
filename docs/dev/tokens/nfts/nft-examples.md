@@ -18,40 +18,31 @@ See the historical [Scala minting example](https://github.com/LiliumErgo/lens/bl
 
 ## Using Ergo Python Appkit
 
-To mint an NFT using the [Ergo Python Appkit](https://github.com/ergo-pad/ergo-python-appkit), you can utilize the `mintToken` method provided by the `ErgoAppKit` class. First, you need to initialize the ErgoAppKit instance with the appropriate parameters such as nodeUrl, networkType, explorerUrl, and nodeApiKey. Then, you can call the mintToken method with the required parameters, including the value, tokenId, tokenName, tokenDesc, mintAmount, decimals, and contract.
+[Ergo Python Appkit](https://github.com/ergo-pad/ergo-python-appkit) builds a minting output with `mintToken`. [EIP-4](https://github.com/ergoplatform/eips/blob/master/eip-0004.md) ties the new token ID to the first spending input. Keep that input first when assembling the transaction.
 
-Here's an example of how to mint an NFT using the ergo-python-appkit:
+This example takes a configured `ErgoAppKit` instance, the selected first `InputBox` and the recipient's address on the same network. It creates one indivisible token and locks the output to that address.
 
 ```python
-from ergo_python_appkit import ErgoAppKit
-from org.ergoplatform.appkit import ErgoContract
-
-# Initialize ErgoAppKit instance
-appKit = ErgoAppKit(nodeUrl="https://ergo-node-url", networkType="mainnet", explorerUrl="https://ergo-explorer-url", nodeApiKey="your-node-api-key")
-
-# Define the NFT parameters
-value = 1000000
-tokenId = "your-token-id"
-tokenName = "Your Token Name"
-tokenDesc = "Your Token Description"
-mintAmount = 1
-decimals = 0
-
-# Compile the contract
-contract = ErgoContract.compile("sigmaProp(true)")
-
-# Mint the NFT
-appKit.mintToken(value, tokenId, tokenName, tokenDesc, mintAmount, decimals, contract)
+def build_nft_output(app_kit, first_input, recipient_address):
+    return app_kit.mintToken(
+        value=1_000_000,  # nanoERG
+        tokenId=first_input.getId().toString(),
+        tokenName="Example NFT",
+        tokenDesc="One of one",
+        mintAmount=1,
+        decimals=0,
+        contract=app_kit.contractFromAddress(recipient_address),
+    )
 ```
 
-After minting the NFT, you can use other methods provided by the ErgoAppKit class to interact with the NFT, such as transferring it to another address or querying its properties.
+The result is an `OutBox`. Add it to a transaction with the selected inputs, fee and change, then sign and submit the transaction. For media metadata, see the [EIP-4 register conventions](https://github.com/ergoplatform/eips/blob/master/eip-0004.md).
 
 Reference links:
 
-- [ErgoBox](https://github.com/ergo-pad/ergo-python-appkit/ergo_python_appkit/ErgoBox.py)
-- [ErgoAppKit](https://github.com/ergo-pad/ergo-python-appkit/ergo_python_appkit/appkit.py)
-- [ErgoTransaction](https://github.com/ergo-pad/ergo-python-appkit/ergo_python_appkit/ErgoTransaction.py)
-- [ergo-python-appkit module](https://github.com/ergo-pad/ergo-python-appkit/ergo_python_appkit/__init__.py)
+- [ErgoBox](https://github.com/ergo-pad/ergo-python-appkit/blob/main/ergo_python_appkit/ErgoBox.py)
+- [ErgoAppKit](https://github.com/ergo-pad/ergo-python-appkit/blob/main/ergo_python_appkit/appkit.py)
+- [ErgoTransaction](https://github.com/ergo-pad/ergo-python-appkit/blob/main/ergo_python_appkit/ErgoTransaction.py)
+- [ergo-python-appkit module](https://github.com/ergo-pad/ergo-python-appkit/blob/main/ergo_python_appkit/__init__.py)
 - [Building transaction and minting a token using AppKit from Python](appkit-node.md).
 
 ## More Examples
@@ -61,5 +52,5 @@ Reference links:
 
 ## References
 
-- [Eip4TokenBuilder on GitHub](https://github.com/ergoplatform/ergo-appkit/lib-impl/src/main/java/org/ergoplatform/appkit/impl/Eip4TokenBuilder.java)
-- [Eip4Token on GitHub](https://github.com/ergoplatform/ergo-appkit/common/src/main/java/org/ergoplatform/appkit/Eip4Token.java)
+- [Eip4TokenBuilder on GitHub](https://github.com/ergoplatform/ergo-appkit/blob/develop/lib-impl/src/main/java/org/ergoplatform/appkit/impl/Eip4TokenBuilder.java)
+- [Eip4Token on GitHub](https://github.com/ergoplatform/ergo-appkit/blob/develop/common/src/main/java/org/ergoplatform/appkit/Eip4Token.java)

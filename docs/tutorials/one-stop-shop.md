@@ -44,7 +44,7 @@ A few years ago, there was not much offered in terms of wallets on Ergo. With re
 5. [Paideia](https://www.paideia.im/) - A smart contract-based governance DAO dApp.
 6. [Spectrum Finance](https://spectrum.fi/) provides exchange infrastructure. [ErgoDEX](https://ergodex.io/) aggregates quotes across trading venues.
 7. [MewFinance](https://mewfinance.com/) - A decentralized marketplace on Ergo.
-8. [Skyharbor](https://www.skyharbor.io/) and the [Ergo Auction House](https://ergoauctions.org/) - NFT platforms on Ergo.
+8. [Skyharbor](https://www.skyharbor.io/) and the [Ergo Auction House](ergo-auctions.md) - NFT platforms on Ergo.
 9. [ErgoMixer](https://old.ergoplatform.com/en/blog/2020_03_20_ergo_mixer/) - A privacy-based dApp on Ergo.
 10. [Ergo tutorials](https://ergotutorials.com/) - A video-centric tutorial website helping newcomers on Ergo to complete different sorts of actions within the ecosystem.
 11. [ErgoRaffle](https://ergoraffle.com/) - A smart contract-based crowdfunding dApp on Ergo.

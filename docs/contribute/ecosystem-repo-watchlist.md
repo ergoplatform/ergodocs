@@ -63,7 +63,6 @@ These repositories are retained as a broad maintainer reference list. They are n
 | [`bitdomains/plasma`](https://github.com/bitdomains/plasma) | `default` | `README.md` |
 | [`cafebedouin/skunkyard`](https://github.com/cafebedouin/skunkyard) | `main` | `README.md` |
 | [`celaut-project/ergo-reputation-system`](https://github.com/celaut-project/ergo-reputation-system) | `default` | `README.md` |
-| [`chriswill/ergonode-spyder`](https://github.com/chriswill/ergonode-spyder) | `default` | `README.md` |
 | [`cornbelt-dev/sigma-subscriptions-manager`](https://github.com/cornbelt-dev/sigma-subscriptions-manager) | `default` | `README.md` |
 | [`cruxfinance/crux-harmony`](https://github.com/cruxfinance/crux-harmony) | `default` | `README.md` |
 | [`cruxfinance/ergo-node-zmqpub`](https://github.com/cruxfinance/ergo-node-zmqpub) | `default` | `README.md` |

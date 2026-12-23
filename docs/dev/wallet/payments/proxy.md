@@ -22,7 +22,7 @@ Proxy contracts are a specific [smart contract](ergoscript.md) pattern used on E
 
 ## Origins and Purpose
 
-The concept gained prominence with tools like the [Ergo Assembler](https://github.com/anon-real/ergo-assembler). This enabled early dApps such as [Ergo Auction House](https://ergoauctions.org/), [ErgoUtils](https://ergoutils.org/), and the [SigmaUSD web interface](https://sigmausd.io/#/) to function effectively even before the widespread availability of wallet connectors similar to Ethereum's MetaMask.
+The concept gained prominence with tools like the [Ergo Assembler](https://github.com/anon-real/ergo-assembler). This enabled early dApps such as [Ergo Auction House](ergo-auctions.md), [ErgoUtils](https://ergoutils.org/), and the [SigmaUSD web interface](https://sigmausd.io/#/) to function effectively even before the widespread availability of wallet connectors similar to Ethereum's MetaMask.
 
 Proxy contracts essentially provide a secure "spending script" that users can send funds to. This script then interacts with the target dApp based on predefined rules, ensuring the user's funds are only used as intended for that specific dApp interaction.
 

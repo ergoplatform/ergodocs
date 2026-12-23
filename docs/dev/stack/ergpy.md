@@ -1,7 +1,7 @@
 # Ergpy
 
-- [ergpy](https://github.com/mgpai22/ergpy) is a python-jvm wrapper for interacting with the Ergo blockchain.
+[Ergpy](https://github.com/mgpai22/ergpy) wraps the JVM libraries for use from Python.
 
 ## Resources
 
-- [SigmaParticle](https://github.com/dzyphr/SigmaParticle), A framework for interacting with ergo blockchain based on ergpy to be used in cross chain pipeline extensions
+The [upstream examples](https://github.com/mgpai22/ergpy/tree/main/examples) cover chained ERG and token transfers, bulk minting and logging.

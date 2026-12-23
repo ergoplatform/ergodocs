@@ -16,7 +16,7 @@ source_of_truth:
 
 # eBiome
 
-[eBiome](https://ebiome.cc) is an Ergo ecosystem analytics dashboard. The live site describes itself as real-time analytics for the Ergo ecosystem, covering SigmaUSD, Spectrum DEX, Rosen Bridge, mining stats, and related network data.
+[eBiome](https://ebiome.cc) is an Ergo ecosystem analytics dashboard. It covers SigmaUSD, Spectrum DEX, Rosen Bridge, mining stats, and related network data.
 
 ## What It Covers
 
@@ -35,7 +35,7 @@ A June 2026 project update described Forensics V2 as a daily-updated view over w
 
 ## Status
 
-Treat eBiome as a live external dashboard. No public source repository was verified during this review, so docs should link to the live site rather than describe internal implementation details.
+The hosted dashboard timed out during the latest availability check. For transaction and box lookups, use an [Ergo explorer](explorer.md). The dashboard’s implementation has no verified public source link.
 
 ## Links
 

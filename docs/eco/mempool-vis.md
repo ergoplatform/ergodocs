@@ -30,7 +30,7 @@ source_of_truth:
 
 # Ergomempool Visualizer
 
-**Project for [ErgoHack 10: AI on the Ergo Blockchain](https://www.google.com/search?q=ergohack.md)**
+**Project for [ErgoHack 10: AI on the Ergo Blockchain](ergohack.md)**
 
 ### 1\. Introduction
 
@@ -87,9 +87,7 @@ The Ergomempool Visualizer has reached its Minimum Viable Product (MVP) stage an
 
 ### 6\. Links
 
-* **Live Website:** [https://ergomempool.com/](https://ergomempool.com/)
 * **GitHub Repository:** [https://github.com/2ndtlmining/Ergomempool](https://github.com/2ndtlmining/Ergomempool)
-* **ErgoHack Presentation:** [https://ergomempool.com/static/ergohack10-presentation.html](https://ergomempool.com/static/ergohack10-presentation.html)
 * **Video Overview:** [https://youtu.be/4wfHir5Steo](https://youtu.be/4wfHir5Steo)
 
 ### 6.1 Other Mempool Experiments

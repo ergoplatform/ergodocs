@@ -20,7 +20,7 @@ ia_status: directory
 
 ### Accessing SigmaUSD as a Developer
 
-SigmaUSD is a decentralized stablecoin protocol on the Ergo blockchain. Developers can interact with SigmaUSD through various frameworks and approaches, such as Mosaik, AppKit, and Sigma-Rust. This tutorial provides a detailed guide on how to build new dApps that interact with SigmaUSD using these tools, with special focus on the mechanisms demonstrated in ErgoMix for robust integration.
+The examples below illustrate how a Mosaik interface reads bank state, how an AppKit client builds a transaction and how ErgoMixer handles a mint request. The snippets are sketches and omit application-specific setup, contract parameters and wallet integration.
 
 ---
 
@@ -115,40 +115,12 @@ AppKit is a comprehensive framework for interacting with Ergo smart contracts an
 
 ---
 
-### 3. **Building New dApps with ErgoMix Approach**
+### 3. Minting through ErgoMixer
 
-ErgoMix demonstrates a robust mechanism for integrating SigmaUSD into backend services. It uses a service-oriented approach to handle transactions, ensuring privacy and seamless interaction with the SigmaUSD protocol.
+ErgoMixer's [AgeUSDController](https://github.com/ergoMixer/ergoMixBack/blob/master/mixer/app/controllers/AgeUSDController.scala) separates state queries from minting. Its `oracleBox` and `bankBox` actions look up boxes by token ID.
 
-#### **Setup**
+The `mint` action expects a `reducedTransaction` and a `mixId`. It looks up the full mix box and the participant's role, then calls `aliceOrBob.mint` with `sendTx = true`. It records the transaction as an AgeUSD withdrawal and returns the transaction JSON. This handler submits a transaction, so use the read actions for a quote or a preview.
 
-1. **Understanding ErgoMix's Approach**:
-   - ErgoMix utilizes services like `ErgoMixService.scala` to manage SigmaUSD interactions. This service constructs and sends transactions that involve SigmaUSD, embedding these operations within privacy-enhancing mix transactions.
-
-   ```scala
-   def createSigmaUsdTransaction(amount: Long): SignedTransaction = {
-       val boxesToSpend = findBoxesToSpend(amount)
-       val unsignedTx = createUnsignedTransaction(boxesToSpend, amount)
-       signTransaction(unsignedTx)
-   }
-   ```
-
-   - **Source Files**:
-     - [ErgoMixService.scala](https://github.com/ergoMixer/ergoMixBack/blob/master/app/services/ErgoMixService.scala)
-
-2. **Transaction Handling**:
-   - The transaction handling involves fetching relevant UTXOs, creating unsigned transactions, and signing them before sending them to the Ergo network. ErgoMixService provides methods that can be adapted to new dApps, ensuring that SigmaUSD can be seamlessly integrated.
-
-   - **Example Usage**:
-     - Creating a transaction that involves SigmaUSD can follow the pattern used in ErgoMixService, where UTXOs are selected, transactions are built, and signed securely before submission.
-
----
-
-### Conclusion
-
-Developers have several robust tools at their disposal for integrating SigmaUSD into new or existing dApps. Mosaik provides a lightweight and user-friendly approach, while AppKit offers comprehensive access to the Ergo blockchain's capabilities. ErgoMix demonstrates how SigmaUSD can be embedded within a service-oriented architecture, making it an excellent guide for new developments.
+### Other examples
 
 Community examples also include [sigusd-ballot](https://github.com/mgpai22/sigusd-ballot), a small TypeScript/Bun tool for signing and submitting SigmaUSD-related transactions with Fleet-style tooling. Its README notes that an indexed node is required, so use it as a reference for indexed-node-backed workflows rather than a general wallet flow.
-
-By understanding these frameworks and their implementations, developers can choose the best method for their needs, ensuring seamless and efficient interaction with SigmaUSD on the Ergo blockchain.
-
-For further reading and source code, please refer to the links provided in each section above.
