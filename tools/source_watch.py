@@ -493,6 +493,7 @@ def release_change_key(page: str, repo: str, release: dict[str, Any]) -> str:
 def run_scan(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
     token = os.environ.get("GITHUB_TOKEN")
     watches = load_watches()
+    source_counts = {watch.path: len(watch.source_repos) for watch in watches}
     apply_since_override(watches, args.since)
     watches = filter_watches(watches, args.repo, args.page, args.watch_mode, args.priority)
     errors = validate(watches)
@@ -509,6 +510,11 @@ def run_scan(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
     report: dict[str, Any] = {
         "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "pages_watched": len(watches),
+        "scan_scope": {
+            "github": args.github,
+            "new_only": args.new_only,
+            "message_filtered": any(args.ignore_message),
+        },
         "queries_used": 0,
         "metadata_errors": errors,
         "pages": [],
@@ -519,6 +525,13 @@ def run_scan(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
         page_rel = watch.path.relative_to(ROOT).as_posix()
         page_entry: dict[str, Any] = {
             "page": page_rel,
+            "all_refs_selected": (
+                len(watch.source_repos) == source_counts[watch.path]
+                and all(
+                    not ref.release_watch or not args.release_owner or owner_matches(ref.repo, args.release_owner)
+                    for ref in watch.source_repos
+                )
+            ),
             "owner": watch.owner,
             "last_reviewed": watch.last_reviewed,
             "source_of_truth": watch.source_of_truth,
@@ -585,10 +598,11 @@ def run_scan(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
                         path_entry["error"] = error
                         report["path_errors"].append({"page": page_rel, "repo": ref.repo, "path": source_path, "error": error})
                 if args.github:
-                    if args.max_queries is not None and queries_used >= args.max_queries:
+                    commit_key = (ref.repo, ref.branch, ref.since, source_path)
+                    # The cap limits requests, not reuse across watched guides.
+                    if commit_key not in commit_cache and args.max_queries is not None and queries_used >= args.max_queries:
                         path_entry["skipped"] = "max query limit reached"
                     else:
-                        commit_key = (ref.repo, ref.branch, ref.since, source_path)
                         if commit_key not in commit_cache:
                             queries_used += 1
                             try:

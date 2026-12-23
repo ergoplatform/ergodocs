@@ -253,7 +253,7 @@ jobs:
       - name: Prepare empty source summary
         if: env.REVIEW_MODE == 'discord-only'
         run: |
-          echo '{"issues":[]}' > "$REPORT_DIR/per-page-issues.json"
+          echo '{"issues":[], "coverage":{"gaps":[]}}' > "$REPORT_DIR/per-page-issues.json"
 
       - name: Open per-page source review issues
         if: env.REVIEW_MODE != 'discord-only'
@@ -279,7 +279,7 @@ jobs:
           from pathlib import Path
 
           path = Path("weekly-discord-docs/per-page-issues.json")
-          data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"issues": []}
+          data = json.loads(path.read_text(encoding="utf-8"))
           issues = data.get("issues", [])
           counts = {
               "created": 0,
@@ -291,6 +291,8 @@ jobs:
               "skipped_covered": 0,
               "skipped_open_pr_only": 0,
               "closed_stale": 0,
+              "coverage_gaps": len(data.get("coverage", {}).get("gaps", ["unverified-scan"])),
+              "filtered_pages": len(data.get("coverage", {}).get("filtered", [])),
               "dry_run": 0,
           }
           for item in issues:
@@ -330,7 +332,9 @@ jobs:
           RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           DISCORD_LEADS="${{ steps.discord_summary.outputs.lead_count || steps.discord_summary_empty.outputs.lead_count || '0' }}"
 
-          if [ "${{ steps.issue_summary.outputs.actionable }}" = "0" ] && [ "$DISCORD_LEADS" = "0" ]; then
+          if [ "${{ steps.issue_summary.outputs.coverage_gaps }}" != "0" ]; then
+            echo "Keeping the tracking issue open because Source Watch has incomplete checks."
+          elif [ "${{ steps.issue_summary.outputs.actionable }}" = "0" ] && [ "$DISCORD_LEADS" = "0" ]; then
             {
               echo "Automated review completed."
               echo
@@ -383,6 +387,8 @@ jobs:
             echo "- Skipped already covered: \`${{ steps.issue_summary.outputs.skipped_covered || '0' }}\`"
             echo "- Skipped open-PR-only: \`${{ steps.issue_summary.outputs.skipped_open_pr_only || '0' }}\`"
             echo "- Closed stale page issues: \`${{ steps.issue_summary.outputs.closed_stale || '0' }}\`"
+            echo "- Pages protected from closure by scan filters: ${{ steps.issue_summary.outputs.filtered_pages || '0' }}"
+            echo "- Incomplete Source Watch checks: ${{ steps.issue_summary.outputs.coverage_gaps || '0' }}"
             echo "- Issues created: \`${{ steps.issue_summary.outputs.created || '0' }}\`"
             echo "- Issues updated: \`${{ steps.issue_summary.outputs.updated || '0' }}\`"
             echo "- Errors: \`${{ steps.issue_summary.outputs.error || '0' }}\`"

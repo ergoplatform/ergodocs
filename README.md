@@ -91,6 +91,54 @@ GITHUB_TOKEN=... .venv/bin/python tools/source_watch.py scan \
 
 Discord and chat exports are leads only. Public docs should be updated from durable sources such as repositories, issues, releases, EIPs, or maintainer-confirmed references.
 
+### Check which changed pages need edits
+
+A change upstream can affect several guides, or none. To see what the filter misses, review **all changed pages** before looking at which ones it selected.
+
+1. At the commit used for the scan, extract `source-watch.json` from the run. Freeze the guide text and predictions into a new directory outside the checkout.
+
+   ```bash
+   .venv/bin/python tools/evaluate_source_watch.py freeze /tmp/source-watch.json /tmp/review-01
+   ```
+
+2. Open `review.html` in a browser. The worksheet shows the captured guides and their source links. It works offline until you follow a link. Share only this file with an independent reviewer. Keep `snapshot.json` separate because it contains the predictions.
+
+3. Mark each guide **Needs an edit**, **Still accurate** or **Leave pending**. Add a reason or PR link for each decision. A date change alone counts as still accurate. Download the review to save progress. **Resume from JSON** opens that file again. Alternatively, edit `decision` (`edit`, `no-edit` or blank) and `evidence` in `review.json`.
+
+4. Score the downloaded file with its original batch. Omit `--worksheet` if you edited `review.json`.
+
+   ```bash
+   .venv/bin/python tools/evaluate_source_watch.py score /tmp/review-01 \
+     --worksheet /path/to/downloaded-review.json
+   ```
+
+Compare the missed edits and unnecessary reviews for all pages, high severity only and the current filter. `selected` includes every selection. Precision and recall use only reviewed pages with complete checks. A null rate means there was no denominator. Check `pending` and `excluded_changed` before interpreting results. Scoring uses the frozen inputs even if a guide has since changed.
+
+#### Try a setup change offline
+
+A commit can remove a setup command without mentioning it in its title. Pass `--patches /tmp/patches.json` to `freeze` to compare a fourth rule. Supply a JSON array with one entry per commit and watched path. Replace the example values with a commit from the scan and its single-file patch.
+
+```json
+[
+  {
+    "url": "https://github.com/example/client/commit/0123456789abcdef0123456789abcdef01234567",
+    "path": "docs/install.md",
+    "patch": "@@ -1,2 +1 @@\n-touch config/legacy.json\n unchanged"
+  }
+]
+```
+
+The extra rule looks for a removed `touch`, `mkdir`, `cp`, `mv` or `install` command still shown in a guide’s shell example. Commands re-added in the same patch are ignored. `setup_hints` records the matched line and source in the snapshot. Only supplied patches are checked. Use a fresh batch to test whether the rule helps. Neither the evaluator nor the worksheet runs commands or changes the weekly queue.
+
+#### Preview weekly issue selection
+
+```bash
+.venv/bin/python tools/weekly_docs_prs.py --report /tmp/source-watch.json \
+  --repo example/docs --close-stale --dry-run
+```
+
+A dry run stays offline and skips stale-issue lookup. The `coverage` summary separates intentional filters from failed checks. A live run can retire automated page issues only for fully checked pages in the scan. Old reports and metadata checks cannot authorise closures. Scans with `--new-only` or `--ignore-message` cannot retire issues or be used for filter comparisons. Pages with only some sources selected are excluded from scoring. Failed lookups keep the weekly tracking issue open for review.
+
 ## Automation
 
 ErgoDocs uses GitHub Actions for:

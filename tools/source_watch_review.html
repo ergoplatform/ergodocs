@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Source Watch · Page review</title>
+<style>
+:root { --ink:#15283c; --teal:#00645b; --muted:#465f72; --border:#cdd7dc; --soft:#edf5f3; --warn:#853d0a }
+* { box-sizing:border-box }
+body { margin:0; font:16px/1.5 system-ui,sans-serif; background:#f4f6f7; color:var(--ink) }
+header { background:#112b40; color:#fff }
+main,.bar { max-width:1280px; margin:auto; padding:22px clamp(16px,4vw,50px) }
+.bar,.controls,.tools,.meta { display:flex; align-items:center; flex-wrap:wrap; gap:10px 14px }
+.bar { justify-content:space-between }
+.brand { display:flex; align-items:center; gap:12px; font-size:21px; font-weight:700; letter-spacing:-.5px }
+.brand svg { color:#83dfc7; width:30px }
+.tools { gap:8px }
+button { background:white; color:var(--ink); border:1px solid var(--border); border-radius:7px; padding:9px 14px; cursor:pointer; font:600 14px/1.45 system-ui,sans-serif }
+button:hover { background:#e0f1ea }
+button:disabled { opacity:.55; cursor:default }
+.primary { background:#98ead1; border-color:#98ead1; color:#0a3d38 }
+:focus-visible { outline:3px solid #cb7025; outline-offset:3px }
+h1 { font:normal clamp(29px,4vw,44px)/1.1 Georgia,serif; margin:0 0 8px; letter-spacing:-1px }
+p { margin:6px 0 14px; color:var(--muted) }
+.meta { margin:15px 0 18px; color:var(--muted); font-weight:570; font-size:14px }
+progress { flex:1; min-width:100px; height:10px; accent-color:var(--teal) }
+.layout { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr); gap:18px; align-items:start }
+article,aside { min-width:0; border:1px solid var(--border); background:white; border-radius:13px; padding:clamp(16px,2.4vw,28px) }
+h2,legend { font-size:18px; font-weight:680; margin:0 0 10px; padding:0; overflow-wrap:anywhere }
+select,textarea { font:inherit; border:1px solid #a8b9c4; padding:10px; color:inherit; border-radius:7px; background:white; width:100% }
+select { margin:0 0 12px; text-overflow:ellipsis }
+pre { max-height:53vh; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.65 ui-monospace,monospace; margin:0; border-top:1px solid var(--border); padding:15px 6px 8px 0; tab-size:3 }
+#sources { max-height:175px; overflow:auto; margin:6px 0 18px; padding-left:22px; overflow-wrap:anywhere }
+li { padding:4px 0; font-size:14px }
+a { color:var(--teal); text-underline-offset:3px }
+fieldset { margin:0; padding:0; border:0; min-width:0 }
+fieldset label { display:flex; gap:10px; margin:5px 0; padding:10px 12px; align-items:center; border-radius:7px; cursor:pointer; border:1px solid var(--border) }
+fieldset label:has(:checked) { border-color:var(--teal); color:var(--teal); background:var(--soft); font-weight:630 }
+input[type=radio] { margin:0; accent-color:var(--teal); height:17px; width:17px }
+#gap { padding:12px; border-left:3px solid var(--warn); background:#fff3e5; color:var(--warn); font-size:15px }
+label[for=note] { display:block; margin:14px 0 6px; font-weight:610 }
+textarea { resize:vertical; min-height:90px }
+.controls { margin-top:15px; gap:8px }
+#next { background:var(--teal); color:white; border-color:var(--teal) }
+#message { color:var(--warn); font-size:14px; font-weight:570; margin:10px 0 0 }
+footer { margin-top:16px; color:var(--muted); font-size:14px }
+[hidden] { display:none!important }
+@media(max-width:780px) { .layout { grid-template-columns:minmax(0,1fr) } pre { max-height:36vh } .bar { padding-block:14px } }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 6h17M3 13h10M3 20h9M24 23l5 5"/><circle cx="20" cy="18" r="6"/></svg>Source Watch</div>
+  <div class="tools">
+    <input id="file" type="file" accept=".json,application/json" hidden>
+    <button id="resume">Resume from JSON</button>
+    <button id="download" class="primary">Download review</button>
+  </div>
+</div></header>
+<main>
+  <h1>Does this guide need an edit?</h1>
+  <p>Check the guide against its linked changes. Record what a reader would need to do differently.</p>
+  <div class="meta">
+    <span id="progress" role="status"></span>
+    <progress id="meter" aria-label="Completed reviews"></progress>
+    <span id="count"></span>
+  </div>
+  <div class="layout">
+    <article>
+      <h2><label for="page">Guide at the time of the scan</label></h2>
+      <select id="page"></select>
+      <pre id="guide" tabindex="0" aria-label="Guide Markdown"></pre>
+    </article>
+    <aside>
+      <h2>Source changes</h2>
+      <p id="gap" hidden>At least one source check was incomplete. This page is excluded from scoring.</p>
+      <ol id="sources"></ol>
+      <fieldset id="choices">
+        <legend>Decision</legend>
+        <label><input type="radio" name="decision" value="edit">Needs an edit</label>
+        <label><input type="radio" name="decision" value="no-edit">Still accurate</label>
+        <label><input type="radio" name="decision" value="">Leave pending</label>
+      </fieldset>
+      <label for="note">Evidence</label>
+      <textarea id="note" rows="3" placeholder="Describe the change or link to the fix."></textarea>
+      <nav class="controls" aria-label="Review pages">
+        <button id="prev">Previous</button><button id="next">Next page</button><button id="pending">Next pending</button>
+      </nav>
+      <div id="message" role="alert"></div>
+    </aside>
+  </div>
+  <footer>This worksheet runs locally. Download your review before closing the tab. Only the source links open external pages.</footer>
+</main>
+<script type="application/json" id="input">__SOURCE_WATCH_INPUT__</script>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const { sheet, guides } = JSON.parse(get('input').textContent);
+const rows = sheet.reviews;
+let index = 0;
+let dirty = false;
+const done = r => Boolean(r.decision && r.evidence.trim());
+const ready = rows.filter(r => !r.incomplete);
+const radios = [...document.querySelectorAll('input[name=decision]')];
+
+function update() {
+  const n = ready.filter(done).length;
+  get('meter').max = Math.max(1, ready.length);
+  get('meter').value = n;
+  get('progress').textContent = n + ' of ' + ready.length + ' reviewed';
+  get('count').textContent = (rows.length - ready.length) + ' excluded · Page ' + (index + 1) + ' of ' + rows.length;
+  get('pending').disabled = n === ready.length;
+  get('download').textContent = dirty ? 'Download changes' : 'Download review';
+}
+
+function show(i) {
+  index = i;
+  const row = rows[i];
+  get('page').value = String(i);
+  get('guide').textContent = guides[i];
+  get('guide').scrollTop = 0;
+  get('gap').hidden = !row.incomplete;
+  get('choices').disabled = row.incomplete;
+  get('sources').replaceChildren();
+  for (const link of row.sources) {
+    const li = document.createElement('li');
+    const label = link.replace('https://github.com/', '').replace(/([0-9a-f]{10})[0-9a-f]{30}$/, '$1');
+    if (/^https:\/\/github\.com\//i.test(link)) {
+      const a = document.createElement('a');
+      a.href = link;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = label;
+      li.append(a);
+    } else li.textContent = label;
+    get('sources').append(li);
+  }
+  for (const radio of radios) radio.checked = row.decision === radio.value;
+  get('note').value = row.evidence;
+  get('prev').disabled = !i;
+  get('next').disabled = i === rows.length - 1;
+  get('message').textContent = '';
+  update();
+}
+
+function pendingIndex() {
+  for (let offset = 1; offset <= rows.length; offset++) {
+    const i = (index + offset) % rows.length;
+    if (!rows[i].incomplete && !done(rows[i])) return i;
+  }
+  return index;
+}
+
+rows.forEach((r, i) => get('page').add(new Option((i + 1) + '. ' + r.page, i)));
+get('page').onchange = e => show(Number(e.target.value));
+get('prev').onclick = () => show(index - 1);
+get('next').onclick = () => show(index + 1);
+get('pending').onclick = () => show(pendingIndex());
+get('choices').onchange = e => { rows[index].decision = e.target.value; dirty = true; update(); };
+get('note').oninput = e => { rows[index].evidence = e.target.value; dirty = true; update(); };
+get('download').onclick = () => {
+  const invalid = rows.findIndex(r => r.decision && !r.evidence.trim());
+  if (invalid !== -1) {
+    show(invalid);
+    get('message').textContent = 'Add evidence or leave this page pending before downloading.';
+    get('note').focus();
+    return;
+  }
+  const blob = new Blob([JSON.stringify(sheet, null, 2) + '\n'], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'review-' + sheet.batch.slice(0, 10) + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  dirty = false;
+  get('message').textContent = '';
+  update();
+};
+get('resume').onclick = () => get('file').click();
+get('file').onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const other = JSON.parse(await file.text());
+    if (other.batch !== sheet.batch || other.reviews.length !== rows.length) throw Error();
+    const incoming = new Map(other.reviews.map(r => [r.page, r]));
+    for (const r of rows) {
+      const x = incoming.get(r.page);
+      if (!x || x.incomplete !== r.incomplete || JSON.stringify(x.sources) !== JSON.stringify(r.sources) ||
+        !['edit','no-edit',''].includes(x.decision) || typeof x.evidence !== 'string') throw Error();
+    }
+    if (dirty && !confirm('Replace your unsaved notes with the selected review?')) return;
+    for (const r of rows) {
+      const x = incoming.get(r.page);
+      r.decision = x.decision;
+      r.evidence = x.evidence;
+    }
+    dirty = false;
+    show(Math.max(0, rows.findIndex(r => !r.incomplete && !done(r))));
+  } catch {
+    get('message').textContent = 'Choose a review file from this batch. Your current notes are unchanged.';
+  }
+};
+window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = true; } });
+show(0);
+</script>
+</body>
+</html>
