@@ -21,7 +21,7 @@ source_repos:
       - src/main/scala/org/ergoplatform/nodeView/wallet/
       - src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala
       - src/main/scala/org/ergoplatform/http/api/WalletApiOperations.scala
-      - src/main/scala/org/ergoplatform/http/api/UtilsApiRoute.scala
+      - src/main/scala/org/ergoplatform/http/api/ErgoUtilsApiRoute.scala
 source_of_truth:
   - https://github.com/ergoplatform/ergo/pull/2430
   - https://github.com/ergoplatform/ergo/commit/d4ed37891cec

@@ -17,9 +17,10 @@ The table links to the next useful page or sub-hub, keeping the sidebar staged i
 
 | Page | What you'll find |
 | --- | --- |
-| [ErgoDex](spectrum.md) | Ergo DEX infrastructure and exchange documentation. |
+| [ErgoDEX](dex.md) | Quote aggregation, contract status and signing options. |
+| [Spectrum Finance](spectrum.md) | AMM pool contracts and exchange infrastructure. |
 | [Mew Finance](mew-finance.md) | DeFi platform and market tooling on Ergo. |
 | [Crystal Pool](crystal-pool.md) | Order-book style DEX on Ergo. |
-| [Truffle](truffle.md) | Self-custodial mobile trading app and wallet for Ergo. |
+| [Truffle](truffle.md) | Archived self-custodial mobile trading app and wallet for Ergo. |
 | [Etcha](etcha.md) | P2P options interface for oracle-tracked assets. |
 | [P2P Trading](p2p-trading.md) | Peer-to-peer trading patterns and related Ergo tooling. |

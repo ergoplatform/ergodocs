@@ -5,32 +5,15 @@ tags:
   - Wallet
   - ErgoPay
 owner: docs
-last_reviewed: 2026-05-29
-source_repos:
-  - repo: FlyingPig5/truffle
-    branch: main
-    paths:
-      - README.md
-      - Truffle
+last_reviewed: 2026-12-23
 source_of_truth:
-  - https://github.com/FlyingPig5/truffle
+  - https://github.com/andrehafner/ergoland/blob/main/projects.json
 ---
 
 # Truffle
 
-[Truffle](https://github.com/FlyingPig5/truffle) is a self-custodial mobile trading app and wallet for Ergo. It is built for fast on-chain trading while keeping users in control of their keys.
+[ErgoLand](sigmaverse.md) lists **TrufflΣ** in its [archive](https://github.com/andrehafner/ergoland/blob/main/projects.json). The former project repository, release downloads and audit notes are no longer publicly available at their original addresses.
 
-The app supports Spectrum/ErgoDex liquidity pools for swaps, stablecoin minting and redeeming for USE, SigUSD/SigRSV, and DexyGold, wallet sends, portfolio views, token price charts, and ErgoPay deep links.
+Truffle was a self-custodial mobile trading app and wallet for Ergo. The beta supported Spectrum swaps, stablecoin operations, portfolio views and signing through [ErgoPay](ergo-pay.md). Earlier material used the name [PiggyTrade](piggytrade.md).
 
-Truffle can be used in two wallet modes:
-
-- **ErgoPay:** add a public address and sign transactions in an external wallet.
-- **Mnemonic import:** import a seed phrase and sign locally in the app.
-
-The upstream README marks Truffle as beta software. Users should verify transaction details before signing and treat direct mnemonic import as a hot-wallet mode.
-
-## Links
-
-- [Truffle repository](https://github.com/FlyingPig5/truffle)
-- [Releases](https://github.com/FlyingPig5/truffle/releases)
-- [Security audit note](https://github.com/FlyingPig5/truffle/blob/main/Security_Audit.md)
+For current options, see [wallets](wallets.md) and [decentralized exchanges](dex.md). Do not enter a recovery phrase into an unverified copy of the app.

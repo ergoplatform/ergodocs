@@ -6,7 +6,7 @@ tags:
   - dApp
   - dApp-InDev
 owner: docs
-last_reviewed: 2026-10-14
+last_reviewed: 2026-12-23
 source_repos:
   - repo: ergoplatform/ergo-jde
     branch: main
@@ -25,6 +25,8 @@ source_repos:
       - paper-jft/dexy.tex
       - src/test/scala/dexy/bank/InterventionSpec.scala
 source_of_truth:
+  - https://github.com/kushti/dexy-stable/pull/28
+  - https://github.com/kushti/dexy-stable/pull/27
   - https://github.com/ergoplatform/ergo-jde/tree/main/kiosk/src/test/scala/kiosk/dexy
   - https://github.com/ergoplatform/ergo-jde/tree/main/kiosk/src/test/scala/kiosk/dexy/Dexy.md
   - https://github.com/ergoplatform/ergo-jde/tree/main/kiosk/src/test/scala/kiosk/dexy/DexySpec.scala
@@ -72,6 +74,8 @@ The first implementation of Dexy will be **DexyGold**, which aims to maintain a 
 ## Contract Revisions and Recovery
 
 The published [September 2026 LP incident postmortem](https://github.com/kushti/dexy-stable/blob/bd6e038313be268e4373a6195ebef1fe21f27a97/spec/postmortem-lp-hack.md) describes missing pool-input identity and position checks in the USE/DexyGold contract templates. [Corrective contract and recovery work](https://github.com/kushti/dexy-stable/pull/12) remains an open proposal. It adds explicit LP NFT/position checks and tighter update, intervention, and payout conditions. Verify the exact deployed ErgoTree and token identities before assuming those protections are active; source changes do not replace existing boxes automatically.
+
+Two changes have merged into the `afterhack` branch under review in [PR #12](https://github.com/kushti/dexy-stable/pull/12). [PR #27](https://github.com/kushti/dexy-stable/pull/27) widens reserve deltas before the swap fee multiplication and reads the treasury's actual update-token balance in the recovery builder. [PR #28](https://github.com/kushti/dexy-stable/pull/28) caps the simulated ERG intervention at 1% of bank reserves with a lower bound of zero. That limit describes the simulation. Check the deployed contract separately.
 
 ## Design Overview
 

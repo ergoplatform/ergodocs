@@ -19,5 +19,5 @@ This file contains projects from the Awesome Ergo list that are currently inacti
 ## 🧩 Other dApps & Services
 
 - THz.FM – decentralized media/music platform *(Inactive)*. [Telegram](https://t.me/swampoflife)
-- [Azorus](https://azorus.io/) – toolkit/platform for Ergo interaction. [GitHub](https://github.com/gsblabsio/azorus) | [Telegram](https://t.me/azorus_xyz) *(Paused)*
+- [Azorus](azorus.md) – archived UTXO analytics project.
 - [SigmaStamp](https://github.com/sigmastamp) – notary/timestamping service. [`JS/TS`] *(Paused)*

@@ -1,30 +1,31 @@
 ---
 tags:
+  - ErgoLand
   - Sigmaverse
   - Ecosystem
   - dApp
 owner: docs
-last_reviewed: '2026-05-29'
+last_reviewed: 2026-12-23
 source_repos:
-  - repo: ergoplatform/sigmaverse
-    branch: master
+  - repo: andrehafner/ergoland
+    branch: main
     paths:
       - README.md
+      - sort.json
 source_of_truth:
-  - https://github.com/ergoplatform/sigmaverse
+  - https://ergoland.ergoplatform.com/
+  - https://github.com/andrehafner/ergoland
 ia_status: directory
 ---
 
-# Sigmaverse
+# ErgoLand (formerly Sigmaverse)
 
-## Overview
+[ErgoLand](https://ergoland.ergoplatform.com/) is a directory of Ergo applications, wallets, explorers, games and tools. Use **Dev** to find developer resources and **Archive** to identify projects that are no longer maintained or online. A listing alone does not establish that a project is safe to use.
 
-Sigmaverse is the Ergo ecosystem directory for dApps, wallets, privacy tools, infrastructure, and community projects.
+## Add or update a listing
 
-## Recent updates
+1. Follow the [submission guide](https://ergoland.ergoplatform.com/add-dapp.html) and find the project in [`projects.json`](https://github.com/andrehafner/ergoland/blob/main/projects.json). Edit an existing entry instead of creating a duplicate.
+2. Choose a category exactly as it appears in [`sort.json`](https://github.com/andrehafner/ergoland/blob/main/sort.json). A category outside that list will hide the project from the directory.
+3. Open a pull request against the [ErgoLand repository](https://github.com/andrehafner/ergoland). For a retired project, set `category` to `"Archive"`. To hide a listing, set `"publish": false`.
 
-- `Feb 12`: backend access was restored and new projects were being added, with planned GitHub data ingestion and a GitHub category.
-- `Feb 18`: dApps, privacy, explore, and wallet categories were mostly up to date, and some inactive projects were archived.
-- `Mar 11`: more projects were added, UI fixes landed, unused code was removed, and the add-dApp flow moved toward a GitHub issue template.
-- `Mar 18`: [PR #209](https://github.com/ergoplatform/sigmaverse/pull/209) opened to redirect "Add Your dApp" to a GitHub issue template and remove unused code.
-
+The [ErgoDocs project directory](project-directory.md) is maintained separately.

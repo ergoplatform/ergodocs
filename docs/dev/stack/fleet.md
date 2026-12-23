@@ -2,7 +2,7 @@
 tags:
   - JavaScript
 owner: docs
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-23
 source_repos:
   - repo: fleet-sdk/fleet
     branch: master
@@ -18,6 +18,7 @@ source_repos:
     paths:
       - README.md
 source_of_truth:
+  - https://github.com/fleet-sdk/fleet/releases/tag/%40fleet-sdk/core%400.13.0-beta.0
   - https://github.com/fleet-sdk/fleet/blob/master/packages/core/src/builder/transactionBuilder.ts
   - https://github.com/fleet-sdk/fleet
   - https://github.com/fleet-sdk/fleet/pull/202
@@ -30,18 +31,25 @@ source_of_truth:
 [Fleet](https://fleet-sdk.github.io/docs/) lets you easily create Ergo transactions with a pure JS library.
 
 - Easy to use
-- Lightweight: [~12kB minified + gziped](https://bundlephobia.com/package/@fleet-sdk/core)
 - Powerful: easily create complex transactions with a fluent API
-- 100% code coverage
 - Tree-shakeable
 
 For common usage patterns and examples, see [Fleet SDK Recipes](fleet-sdk-recipes.md) and [Testing Contracts with MockChain](mockchain-contract-testing.md).
 
-Fleet handles Ergo wallet keys and transaction construction. If your JavaScript application also needs message encryption or symmetric ciphers around those keys, use a dedicated audited crypto library such as [noble-ciphers](https://github.com/paulmillr/noble-ciphers) rather than expecting Fleet to provide general-purpose encryption APIs.
+Fleet handles wallet keys and transaction construction. General-purpose message encryption is a separate concern. [noble-ciphers](https://github.com/paulmillr/noble-ciphers) documents its own algorithms, key and nonce requirements, and audit scope.
 
 September 2025 dev updates noted a Fleet build-tooling migration from `tsup` to `tsdown`, with IIFE browser bundles exported for direct browser use. For production apps, still prefer the package entrypoints documented by Fleet unless you specifically need a no-build browser integration.
 
 July 2025 dev updates said Fleet `v0.10.0` added `AvlTree` serialization support. Later that month, Fleet added ErgoTree construction from `ergoc` JSON output in [fleet#202](https://github.com/fleet-sdk/fleet/pull/202).
+
+## Trying Fleet 0.13
+
+The `0.13.0-beta.0` packages are prereleases and require Node.js 22 or later. Keep the versions pinned in the 0.12 tutorials when reproducing their results.
+
+- [Core](https://github.com/fleet-sdk/fleet/releases/tag/%40fleet-sdk/core%400.13.0-beta.0) applies the minimum box value to ERG-only change. A build can select another input or raise `InsufficientInputs` if the remaining change would be too small. Check the final input set and change outputs. `valuePerByte` controls the calculation for change boxes.
+- [Wallet](https://github.com/fleet-sdk/fleet/releases/tag/%40fleet-sdk/wallet%400.13.0-beta.0) automatically looks up keys only for P2PK inputs. Pass an explicit `KeyMap` entry by input index for other scripts. Use `null` for an input requiring no proof. Signing verifies the contents of spending and data inputs against their box IDs.
+- [Serializer](https://github.com/fleet-sdk/fleet/releases/tag/%40fleet-sdk/serializer%400.13.0-beta.0) reads ErgoTrees without the size flag and rejects gaps and unexpected keys in additional registers.
+- [MockChain](https://github.com/fleet-sdk/fleet/releases/tag/%40fleet-sdk/mock-chain%400.13.0-beta.0) evaluates `HEIGHT` at `chain.height`. Version 0.12.0 uses `chain.height + 1`. Adjust height-boundary tests when migrating and use `mockBlockchainStateContext()` when you need a custom context.
 
 ## Testing a first contract
 
@@ -60,6 +68,8 @@ builder
 ```
 
 Inspect the built transaction's inputs before requesting a signature. Inclusion alone does not satisfy a contract's spending conditions.
+
+For a fixed quote, [read one data input twice](shared-data-input.md). For a rate that changes, [identify an oracle pool by its NFT](oracle-priced-sale.md).
 
 ## Examples
 

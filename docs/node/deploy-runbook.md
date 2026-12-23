@@ -106,7 +106,7 @@ Minimum configuration pieces:
 
 - `.env`: PostgreSQL password, user, database, and port.
 - `local.yaml`: `network`, watcher API key hash, Ergo mnemonic, Ergo node/explorer source, initial height, and per-chain source config.
-- `api.apiKeyHash`: generated with `npx @rosen-bridge/cli blake2b-hash YOUR_API_KEY`.
+- `api.apiKeyHash`: generated with `npx @rosen-bridge/cli@2.2.0 blake2b-hash YOUR_API_KEY`.
 - `ergo.type`: `node` or `explorer`; if using a node, enable `extraIndex` for reliable watcher health fields.
 - `initialHeight`: choose a recent height. Changing it after startup does not rewind an existing watcher database; remove volumes if you need a rescan.
 - `observation.confirmation`: tune per watched chain. Source docs recommend `9` for Ergo, `1` for Bitcoin, `20` for Ethereum, `25` for Cardano, and `300` for Binance.
@@ -120,6 +120,7 @@ Optional watcher observability uses Compose `logger` and `monitoring` profiles. 
 ## Rosen Guard Checklist
 
 - Complete key generation ceremony before running guard service.
+- For [guard service 13](guard.md), review the cold-storage limits in `config/local.yaml` and remove obsolete threshold-file mounts from custom Compose overrides.
 - Keep `isManualTxRequestActive` and `isArbitraryOrderRequestActive` set to `false` except during explicit manual flows.
 - Put `API_KEY_HASH`, `MNEMONIC`, `TSS_SECRET`, RPC credentials, and webhook URLs in `.env` where supported.
 - Back up guard PostgreSQL before Docker image or schema migrations.

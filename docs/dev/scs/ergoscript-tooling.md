@@ -16,7 +16,7 @@ source_repos:
   - repo: paideiadao/paideia-contracts
     branch: main
     paths:
-      - paideia_contracts/contracts/plasma_staking/ErgoScript/latest/plasmaStaking.es
+      - paideia_contracts/contracts/plasma_staking/ergoscript/latest/plasmaStaking.es
   - repo: Lithos-Protocol/ErgoScript-IntelliJ
     branch: main
     paths:
@@ -28,7 +28,7 @@ source_repos:
 source_of_truth:
   - https://github.com/Emurgo/Emurgo-Research/tree/master/smart-contracts/High%20Level%20Design%20Patterns%20In%20Extended%20UTXO%20Systems.md
   - https://github.com/ScorexFoundation/sigmastate-interpreter/tree/develop/docs/LangSpec.md
-  - https://github.com/paideiadao/paideia-contracts/tree/main/paideia_contracts/contracts/plasma_staking/ErgoScript/latest/plasmaStaking.es
+  - https://github.com/paideiadao/paideia-contracts/blob/main/paideia_contracts/contracts/plasma_staking/ergoscript/latest/plasmaStaking.es
   - https://github.com/Lithos-Protocol/ErgoScript-IntelliJ
   - https://github.com/arkadianet/ergo-forge
 ---
@@ -94,13 +94,13 @@ Interpret results according to their evidence: static findings, sampled spending
 
 ##### Examples
 
-- [ErgoPad Plasma Staking Contracts](https://github.com/paideiadao/paideia-contracts/blob/main/paideia_contracts/contracts/plasma_staking/ErgoScript/latest/plasmaStaking.es)
+- [ErgoPad Plasma Staking Contracts](https://github.com/paideiadao/paideia-contracts/blob/main/paideia_contracts/contracts/plasma_staking/ergoscript/latest/plasmaStaking.es)
 - [GetBlok.io Smart Pools](https://github.com/GetBlok-io/ergo-smartpooling-contracts)
 
 ##### Visual
 
 - [FlowCards](flowcards.md) is *A Declarative Framework for Development of Ergo dApps*
-- [flowcardLib: Ergo FlowCard library for diagrams.net](https://github.com/lucagdangelo/flowcardLib)
+- [flowcardLib: Ergo FlowCard library for diagrams.net](https://github.com/ldgaetano/flowcardLib)
 - [ergo-castanet](https://github.com/iandebeer/ergo-castanet)
 
 ##### Box

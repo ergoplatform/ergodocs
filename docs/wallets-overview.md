@@ -12,6 +12,7 @@ source_repos:
     paths:
       - app/pubspec.yaml
 source_of_truth:
+  - https://github.com/ergoplatform/ergo-wallet-app/releases/tag/v2.5.5
   - https://github.com/nautls/nautilus-wallet/releases/tag/v2.2.0
   - https://github.com/nautls/nautilus-wallet/releases/tag/v2.1.0
   - https://github.com/epmw/epmw
@@ -52,7 +53,8 @@ For broader comparison, see [Wallets Overview](wallets.md).
 
 ## Recent Wallet Releases
 
-- [Ergo Wallet App v2.5.0](https://github.com/ergoplatform/ergo-wallet-app/releases/tag/v2.5.0) uses Mosaik 2.0.2. The [v2.5.1 prerelease](https://github.com/ergoplatform/ergo-wallet-app/releases/tag/v2.5.1) moves to AppKit 6.0.1, parses reduced transactions with ErgoTree v3 outputs in the cold wallet and ErgoPay, and raises the Android minimum to 8.0 (API 26).
+- [Ergo Wallet App `v2.5.5`](https://github.com/ergoplatform/ergo-wallet-app/releases/tag/v2.5.5) adds configurable backup explorers and nodes, Mosaik 3 support and a **Discover** tab. The wallet no longer flags suspicious tokens. Verify the token ID independently. Name resolution is optional and off by default. If you enable a third-party name service, check the resolved address before sending.
+- The app can read the ERG/USD oracle pool first for dollar prices. On-chain DEX token prices update hourly over Wi-Fi by default. The minimum Android version is 8.0. The release notes report iOS compatibility work and say the app was still awaiting a return to the App Store.
 - [Ergo Wallet App `v2.4.2313`](https://github.com/ergoplatform/ergo-wallet-app/releases/tag/v2.4.2313) updates the Android build for Android 15+ and fixes status-bar/camera cutout and gesture-bar UI overlap.
 - A May 2026 dev-wallet update identified chained mobile transactions as a mempool-awareness issue. [Draft PR #212](https://github.com/ergoplatform/ergo-wallet-app/pull/212) explored a local metadata-only pending-transaction WAL for hot wallet, cold wallet, and ErgoPay flows; treat it as development work unless release notes say it shipped.
 - [Nautilus](nautilus.md) uses a hergmes relay from v2.1.0. [v2.2.0](https://github.com/nautls/nautilus-wallet/releases/tag/v2.2.0) moves SigmaUSD operations to Swap and token burning to developer mode in Send. Check which version your browser has installed.

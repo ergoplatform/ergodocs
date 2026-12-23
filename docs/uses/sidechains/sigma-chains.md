@@ -36,7 +36,9 @@ Moreover, the growth of Sigma Chains will accelerate development and increase Er
 
 ## Revitalizing Proof of Work with Merged Mining
 
-Sigma Chains introduce an innovative approach to revitalizing PoW through merged mining. Being algorithm agnostic, Sigma Chains can serve as an attractive alternative for unprofitable miners across various hardware classes (ASIC, GPU, CPU), empowering them to contribute to the security and growth of the entire Ergo ecosystem. Merged mining on Sigma Chains allows Ergo miners to be paid in various tokens while still requiring ERG for transactions on the Ergo network, creating a sustainable economic model that benefits both miners and the overall ecosystem.
+In a merged-mining design, a miner commits to another chain's data in an Ergo block candidate. The other chain still needs its own rules for verifying and accepting that commitment.
+
+The [Ergo 6.0.8 mining API](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/api/openapi.yaml) defines `POST /mining/candidateWithTxsAndPk` with transactions and a miner public key. [Node PR #3028](https://github.com/ergoplatform/ergo/pull/3028) proposes an optional `extension` field for an external miner's commitment. The proposal is open. Software targeting the published node should not depend on it.
 
 ## Empowering Portable Projects and dApps
 
@@ -54,7 +56,7 @@ Sigma Chains introduce a novel approach to token distribution through smart cont
 
 Sigma Chains offer various efficient sidechain constructions that cater to different use cases and mining preferences:
 
-- **Merged-Mined Sidechains:** Merged-mined sidechains allow Ergo miners to simultaneously mine both the Ergo mainchain and the sidechains, providing efficient and trustless cross-chain interoperability. Smart contracts on the Ergo mainchain can read sidechain data, enabling seamless and secure pegging between the mainchain and sidechains. The pegging security is equivalent to the security of the sidechain itself, benefiting from the combined mining power of both the mainchain and the sidechain miners.
+- **Merged-mined sidechains** aim to reuse work from Ergo mining. Their security also depends on miner participation, the sidechain validation rules and the bridge used to move assets.
 
 - **Double Merged-Mined Sidechains:** Double merged-mined sidechains offer an innovative approach to bridging Ergo with other PoW blockchains, such as Bitcoin, while minimizing trust requirements. In this setup, a Sigma Chain acts as a Bitcoin sidechain, including commitments to both the Bitcoin and the sidechain UTXO sets written on the blockchain. This enables the execution of rich applications directly on the Bitcoin blockchain, with Bitcoin transactions submitted to the Bitcoin blockchain and auxiliary data submitted on the sidechain.
 

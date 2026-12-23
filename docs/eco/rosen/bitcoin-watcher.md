@@ -1,6 +1,6 @@
 ---
 owner: docs
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-23
 source_repos:
   - repo: rosen-bridge/operation
     branch: dev
@@ -231,16 +231,16 @@ api:
   apiKeyHash: "YOUR_API_KEY_HASH"
 ```
 
-To secure the action-based APIs (e.g., lock, unlock), set a unique and robust API key hash using the Blake2b algorithm. You can generate the hash using the [rosen command line](https://github.com/rosen-bridge/utils/tree/dev/packages/cli):
+[Rosen CLI 2.2.0](https://github.com/rosen-bridge/utils/blob/dev/packages/cli/CHANGELOG.md) declares Node.js `^24.24.0` and npm `^11.21.3`. Generate a hash of the watcher API key for actions such as locking and unlocking.
 
 ```shell
-npx @rosen-bridge/cli blake2b-hash YOUR_API_KEY
+npx @rosen-bridge/cli@2.2.0 blake2b-hash YOUR_API_KEY
 ```
 
 Alternatively, use Docker:
 
 ```shell
-docker run -it --rm node:18.16 npx --yes @rosen-bridge/cli blake2b-hash YOUR_API_KEY
+docker run -it --rm node:24.24 npx --yes @rosen-bridge/cli@2.2.0 blake2b-hash YOUR_API_KEY
 ```
 
 ### Bitcoin Configuration

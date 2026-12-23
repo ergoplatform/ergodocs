@@ -5,12 +5,13 @@ tags:
   - Deploy
   - Operations
 owner: docs
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-23
 source_repos:
   - repo: rosen-bridge/operation
     branch: dev
     paths:
       - docs/guard/setup.md
+      - guard/docker-compose.yaml
       - docs/guard/env-references.md
       - docs/guard/migrate-database.md
   - repo: rosen-bridge/utils
@@ -18,6 +19,8 @@ source_repos:
     paths:
       - packages/cli
 source_of_truth:
+  - https://github.com/rosen-bridge/operation/blob/dev/guard/docker-compose.yaml
+  - https://github.com/rosen-bridge/guard-service/releases/tag/13.0.0
   - https://github.com/rosen-bridge/operation/tree/dev/docs/guard/setup.md
   - https://github.com/rosen-bridge/operation/tree/dev/docs/guard/env-references.md
   - https://github.com/rosen-bridge/operation/tree/dev/docs/guard/migrate-database.md
@@ -32,13 +35,18 @@ Guards verify watcher-triggered events and coordinate bridge signing. Guard oper
 
 [Guard service 12.0.0](https://github.com/rosen-bridge/guard-service/releases/tag/12.0.0) integrates Handshake, adds commitment initial synchronization and block-cleanup controls, and hardens event synchronization and cross-network response checks. [11.0.2](https://github.com/rosen-bridge/guard-service/releases/tag/11.0.2) fixes nonce reuse in the Ergo multisig package and removes `maxPriorityFeePerGas` verification from EVM transaction-fee validation. These releases establish component support; they do not by themselves prove that a Handshake route is enabled in the public bridge application.
 
+## Upgrading to guard service 13
+
+[Version 13](https://github.com/rosen-bridge/guard-service/releases/tag/13.0.0) moves cold-storage limits into guard configuration. The [Compose file](https://github.com/rosen-bridge/operation/blob/dev/guard/docker-compose.yaml) mounts `config/local.yaml` and no longer mounts `config/thresholds.json`. Check custom Compose overrides before restarting.
+
+Compare the old settings with the [versioned defaults](https://github.com/rosen-bridge/guard-service/blob/13.0.1/services/guard-service/config/default.yaml). The low and high values in `coldStorage.thresholds` are multiples of the token's minimum bridge fee. A balance above the high value triggers a transfer. The low value is the amount to retain. Recalculate the limits before copying any old values. `coldStorage.maxNativeTransfer` is per chain and uses the native asset's smallest unit. Check `activeNonceLengthLimit` for Ethereum and Binance.
+
 ## Docker Setup Shape
 
 ```shell
 git clone https://github.com/rosen-bridge/operation.git
 cd operation/guard/
 cp env.template .env
-touch config/thresholds.json
 touch config/local.yaml
 sudo chown -R 8080:8080 logs config
 docker compose pull
@@ -104,10 +112,10 @@ Leaving either flag enabled increases risk from unauthorized access.
 
 ## API Key Hash
 
-Generate a salted Blake2b API key hash with Rosen CLI:
+[Rosen CLI 2.2.0](https://github.com/rosen-bridge/utils/blob/dev/packages/cli/CHANGELOG.md) declares Node.js `^24.24.0` and npm `^11.21.3`. Use it to generate the salted API key hash.
 
 ```shell
-npx @rosen-bridge/cli blake2b-hash YOUR_API_KEY
+npx @rosen-bridge/cli@2.2.0 blake2b-hash YOUR_API_KEY
 ```
 
 Use `API_KEY_HASH` in `.env` where possible instead of storing `api.apiKeyHash` in `local.yaml`.

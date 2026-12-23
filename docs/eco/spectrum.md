@@ -25,6 +25,8 @@ source_watch_note: The ErgoDex/Spectrum Finance repository is stale, but the Erg
 
 [Spectrum](https://spectrum.fi) is a pioneering open-source, cross-chain decentralized exchange (DEX) platform, currently offering liquidity provision (LP), yield farming, and babel fees on the Cardano (ADA) and Ergo (ERG) networks.
 
+Looking for the current [ErgoDEX](dex.md) interface? Its [contract registry](https://github.com/ergodex/contracts) includes several types of pools and orders. This page covers the Spectrum Finance infrastructure and research.
+
 ## Project Profile
 
 | Field | Details |

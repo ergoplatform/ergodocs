@@ -7,6 +7,10 @@ tags:
 owner: docs
 last_reviewed: 2026-12-12
 source_repos:
+  - repo: ergodex/contracts
+    branch: main
+    paths:
+      - contracts.json
   - repo: spectrum-finance/ergo-dex-backend
     branch: master
     paths:
@@ -24,6 +28,7 @@ source_repos:
       - README.md
       - src
 source_of_truth:
+  - https://github.com/ergodex/contracts
   - https://github.com/spectrum-finance/ergo-dex-backend
   - https://github.com/spectrum-finance/spectrum-offchain-ergo
   - https://github.com/machinafi/sdk/releases/tag/v0.1.0
@@ -42,7 +47,14 @@ This page is for operators. For general architecture, see [Off-Chain Services](o
 | [spectrum-finance/ergo-dex-backend](https://github.com/spectrum-finance/ergo-dex-backend) | Docker Compose stack for Ergo AMM/order execution services. |
 | [spectrum-finance/spectrum-offchain-ergo](https://github.com/spectrum-finance/spectrum-offchain-ergo) | Rust off-chain workspace with chain sync, mempool sync, backlog, executor, and liquidity-mining components. |
 | [spectrum-finance/ergo-dex](https://github.com/spectrum-finance/ergo-dex) | DEX contracts and protocol specification. |
+| [ergodex/contracts](https://github.com/ergodex/contracts) | Contract templates, sources and supported operations in the ErgoDEX interface. |
 | [machinafi/sdk](https://github.com/machinafi/sdk) | Machina Finance orders SDK for grid and limit order construction. |
+
+### Checking which contracts a bot can use
+
+The [ErgoDEX contract registry](https://github.com/ergodex/contracts/blob/main/contracts.json) distinguishes contracts used for new orders (`live`) from templates that can only fill existing orders (`open`), withdraw liquidity (`withdraw`), cancel old orders (`cancel`) or display history (`history`). For example, the registry lists Crux limit orders v2 as open and v1 as cancel-only. A historical match is insufficient to decide whether to submit a new order.
+
+For an indexed node's `GET /blockchain/box/unspent/byTemplateHash/{hash}` route, use the entry labelled **Template hash**. The [registry examples](https://github.com/ergodex/contracts#how-to-check) give a separate **SHA-256 (explorer API)** value for the Explorer's V2 pool lookup. A template identifies the script structure. Check parameters and token IDs on the actual box as well.
 
 ## Classic Docker stack
 

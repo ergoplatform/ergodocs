@@ -17,7 +17,7 @@ source_repos:
     paths:
       - sc/shared/src/test/scala/sigmastate/utxo/examples/MASTExampleSpecification.scala
 source_of_truth:
-  - https://github.com/ergoplatform/sigmastate-interpreter/tree/develop/sc/shared/src/test/scala/sigmastate/utxo/examples/MASTExampleSpecification.scala
+  - https://github.com/ergoplatform/sigmastate-interpreter/blob/develop/sc/shared/src/test/scala/sigmastate/utxo/examples/MASTExampleSpecification.scala
 ---
 # Tutorial: Merkleized Abstract Syntax Trees (MAST) in Ergo
 
@@ -291,7 +291,7 @@ The MAST concept can be combined with [Finite State Machines (FSMs)](fsm-example
 ## Resources & Examples
 
 * **Specifications in `sigmastate-interpreter`:**
-  * [`MASTExampleSpecification.scala`](https://github.com/ergoplatform/sigmastate-interpreter/blob/develop/sigmastate/src/test/scala/sigmastate/utxo/examples/MASTExampleSpecification.scala): Provides Scala code demonstrating MAST concepts in a testing context.
+  * [`MASTExampleSpecification.scala`](https://github.com/ergoplatform/sigmastate-interpreter/blob/develop/sc/shared/src/test/scala/sigmastate/utxo/examples/MASTExampleSpecification.scala): Provides Scala code demonstrating MAST concepts in a testing context.
 * **Related Primitives:**
   * [Context Extension (`getVar`, `executeFromVar`)](lang-spec.md#PredefinedFunctions)
   * [Register Execution (`executeFromSelfReg`)](lang-spec.md#box-type)

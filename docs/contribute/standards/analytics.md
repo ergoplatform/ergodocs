@@ -27,5 +27,5 @@ To have your contributions recognized in ecosystem developer reports and Artemis
 ### dApps/Projects Statistics
 
 - Sub-ecosystems: ~40+
-- Tradable tokens: Information can be found [here](https://sigmaverse.io/all-projects)
+- [ErgoScan token directory](https://ergoscan.me/tokens) lists on-chain assets. Check a trading venue for available pairs and liquidity.
 - dApps in development: A dozen. A community roadmap is available [here](https://docs.google.com/spreadsheets/d/1d8bzPkZ__Ta5aFc388C7xkLiEaI-95IQcbgSRg8_wkw/edit?usp=sharing).

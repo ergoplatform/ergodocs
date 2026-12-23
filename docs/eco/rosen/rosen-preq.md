@@ -94,16 +94,18 @@ Confirm your `local.yaml`/environment points watchers to the correct endpoints f
 
 ## Secure API Key Hash (BLAKE2b)
 
+[Rosen CLI 2.2.0](https://github.com/rosen-bridge/utils/blob/dev/packages/cli/CHANGELOG.md) declares Node.js `^24.24.0` and npm `^11.21.3`. These requirements apply to the machine running the helper. Keep the actual key out of shared commands, shell history and logs.
+
 Watchers use an API key hash to secure action-based APIs (lock/unlock). Generate a blake2b hash of your chosen API key:
 
 Option A (local npx):
 ```bash
-npx @rosen-bridge/cli blake2b-hash YOUR_API_KEY
+npx @rosen-bridge/cli@2.2.0 blake2b-hash YOUR_API_KEY
 ```
 
 Option B (one-shot Docker):
 ```bash
-docker run -it --rm node:18.16 npx --yes @rosen-bridge/cli blake2b-hash YOUR_API_KEY
+docker run -it --rm node:24.24 npx --yes @rosen-bridge/cli@2.2.0 blake2b-hash YOUR_API_KEY
 ```
 
 Use the resulting hash in your configuration (e.g., `apiKeyHash` in node config and watcher env).
@@ -157,8 +159,8 @@ git clone https://github.com/rosen-bridge/operation.git
 cd operation/watcher/
 
 # Generate API key hash
-npx @rosen-bridge/cli blake2b-hash YOUR_API_KEY
-# or docker run -it --rm node:18.16 npx --yes @rosen-bridge/cli blake2b-hash YOUR_API_KEY
+npx @rosen-bridge/cli@2.2.0 blake2b-hash YOUR_API_KEY
+# or docker run -it --rm node:24.24 npx --yes @rosen-bridge/cli@2.2.0 blake2b-hash YOUR_API_KEY
 
 # Prepare .env and local.yaml as per your network
 docker compose up -d

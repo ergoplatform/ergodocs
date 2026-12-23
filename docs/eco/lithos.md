@@ -7,7 +7,7 @@ tags:
   - dApp
   - dApp-InDev
 owner: docs
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-23
 source_repos:
   - repo: Lithos-Protocol/Lithos-Client
     branch: master
@@ -16,6 +16,8 @@ source_repos:
       - README.md
       - TestnetNode.md
 source_of_truth:
+  - https://github.com/Lithos-Protocol/Lithos-Client/releases/tag/v1.1.1
+  - https://github.com/Lithos-Protocol/Lithos-Client/releases/tag/v1.1.0
   - https://github.com/Lithos-Protocol/Lithos-Client/releases/tag/v1.0.7
   - https://github.com/Lithos-Protocol/Lithos-Client/releases/tag/v1.0.8
   - https://github.com/Lithos-Protocol/Lithos-Client/releases/tag/v1.0.10
@@ -48,6 +50,21 @@ Recently, Lithos has completed collateral contracts, and the ability of miners t
 
 The [Lithos Client](https://github.com/Lithos-Protocol/Lithos-Client) requires Java 11 and a fully synced, indexed Ergo node. Follow the migration notes for the mainnet version you run.
 
+### LithosDex V2
+
+[Client 1.1.0](https://github.com/Lithos-Protocol/Lithos-Client/releases/tag/v1.1.0) enables LithosDex V2 on mainnet and testnet. The `/dex/v2` panel supports full-range pools, concentrated liquidity, multi-hop orders, partial fills and time-weighted streams. Orders can cross within a Lithos block before the remaining volume routes through pools.
+
+Market data and V2 quote checks are public. Supply `api_key` for wallet-specific reads such as `GET /dex/v2/orders` and `GET /dex/v2/positions`, for V2 writes and for both wallet consolidation calls, including `POST /wallet/consolidate/check`. Keep the key out of browser code and logs.
+
+[Client 1.1.1](https://github.com/Lithos-Protocol/Lithos-Client/releases/tag/v1.1.1) changes how clients report fills and stream quotes.
+
+- Compare `filledAmountOut` with `expectedOut`. Returned box ERG and unused fees no longer count as purchased output. If earlier fills have yet to load after a restart, the field can be absent. Show the value as unknown until it is available.
+- A stream's `estimatedOutAtOnce` quotes the full size with its price impact. `estimatedTotalOut` extrapolates the first chunk. The order's `expectedOut` uses the full-size estimate. A stream waits if the next chunk would fill below its floor. Existing streams keep their original floors.
+
+Upgrading from 1.0.10 to 1.1.0 and then 1.1.1 requires no full resync or snapshot migration. Review automatic arbitrage stake top-ups before restarting. With confirmed ERG at the arbitrage address, the client can replenish a stake below 90% of `stakeNanoErg` even when `batching.arb.autoReserve` is disabled. Set `stats.dex.v1.storage = true` if V1 chart history must persist across restarts.
+
+### Earlier clients
+
 [v1.0.10](https://github.com/Lithos-Protocol/Lithos-Client/releases/tag/v1.0.10) can settle a rollup for up to 128 miners in a single fee-free transaction in a Lithos block. The upgrade backfills miner propositions. The client also recognizes the new SigmaFi `LendOffer` contract while retaining support for matching, cancelling and refunding legacy offers.
 
 [v1.0.9](https://github.com/Lithos-Protocol/Lithos-Client/releases/tag/v1.0.9) includes the SigmaFi zero-coupon API at `/sigmafi/zc/*`, the web panel and fill history from the first ZC block. The earlier optional beta lacked that history. First-generation endpoints moved to `/sigmafi/old/*`.
@@ -66,7 +83,7 @@ The first public testnet releases arrived in November 2025. [`v1.0-test`](https:
 
 For testnet use, the client needs node API access and a testnet wallet keystore so it can sign and generate transactions. The upstream testnet guide warns users to create a new testnet-only secret key rather than reusing a mainnet wallet.
 
-[v5.4.0-test](https://github.com/Lithos-Protocol/Lithos-Client/releases/tag/v5.4.0-test) is the current testnet client. It adds LithosDex order contracts and a LithosDex batcher, supports swap/deposit/redeem orders in the API and web panel, retains transaction ancestors during candidate building, and adds bounded mempool/order handling intended to keep batching available during spam. It also returns the best candidate work before timeout and retries a rare indexer-lag desynchronization. The client still requires an indexed Ergo node running v6.0.4 or later.
+[v5.4.0-test](https://github.com/Lithos-Protocol/Lithos-Client/releases/tag/v5.4.0-test) was an earlier testnet release. It adds LithosDex order contracts and a LithosDex batcher, supports swap/deposit/redeem orders in the API and web panel, retains transaction ancestors during candidate building, and adds bounded mempool/order handling intended to keep batching available during spam. It also returns the best candidate work before timeout and retries a rare indexer-lag desynchronization. The client still requires an indexed Ergo node running v6.0.4 or later.
 
 Earlier [v5.2.0-test](https://github.com/Lithos-Protocol/Lithos-Client/releases/tag/v5.2.0-test) rolled NISP commitments together, reducing reported peak transaction size from about 70 KB to 29 KB, changed bonds and slashing to `0.002 ERG`, and updated contracts, APIs, configuration, transaction construction, and fraud-proof handling. Existing testnet operators should rebuild their overrides against the current README and `application.conf` rather than reusing an older configuration unchanged.
 

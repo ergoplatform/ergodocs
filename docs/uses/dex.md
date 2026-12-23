@@ -6,10 +6,17 @@ Use this page to find Ergo trading venues and related market tools. If you are n
 
 | Goal | Page |
 | --- | --- |
+| Compare routes across pools | [ErgoDEX](https://ergodex.io/) |
 | Swap or provide liquidity | [Spectrum Finance](spectrum.md), [Mew Finance](mew-finance.md) |
 | Explore order or grid-based trading | [Crystal Pool](crystal-pool.md), [Machina Finance](machina-finance.md), [Grid Trading](grid_trading.md) |
 | Trade directly with another user | [P2P Trading](p2p-trading.md), [Single Transaction Swap](single-tx-swap.md) |
 | Explore token data and markets | [Token Jay](token-jay.md), [Arbitrage](arb.md) |
+
+## ErgoDEX routing
+
+[ErgoDEX](https://ergodex.io/) combines quotes across existing pools and order types. Its [contract registry](https://github.com/ergodex/contracts) lists which contracts the interface uses for new trades and which only support existing orders, withdrawals or history. See [DEX bots](dex_bots.md) for template lookup examples.
+
+The [ErgoDEX MCP server](https://github.com/ergodex/mcp) builds unsigned transactions for you to review in your own wallet. The separate [agent wallet](https://github.com/ergodex/agent-wallet) holds its own signing key and can trade within configured limits without asking you to sign every transaction. Treat it as a hot wallet.
 
 ## Background
 
@@ -44,9 +51,9 @@ Their benefits are for people who don’t want to give up the custody of their f
 [Machina Finance](machina-finance.md) is a grid- and limit-order DEX project with open-source contracts and a first public orders SDK for Fleet SDK transaction builders.
 ///
 
-/// details | PiggyTrade (In Development)
+/// details | PiggyTrade (archived)
      {type: note, open: true}
-[PiggyTrade](piggytrade.md) is a trading app for Ergo moving toward a Kotlin implementation with sigma-rust JNI bindings and on-chain DEX pool data.
+[PiggyTrade](piggytrade.md) was the earlier name of [Truffle](truffle.md), a mobile trading app now archived in ErgoLand.
 ///
 
 ////

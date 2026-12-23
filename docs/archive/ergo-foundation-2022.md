@@ -98,7 +98,7 @@ The Foundation is also dedicated to helping with building trustless environments
 - [EIP-27](eip27.md) re-emission soft-fork boosting confidence in Ergo and ensuring long-term network security.
 - [EIP-37](eip37.md) (Difficulty retargeting hard fork).
 - Two summits and three hackathons with 45 entries total.
-- The redesign & relaunch of [ergoplatform.org](https://ergoplatform.org) and [sigmaverse.io](https://sigmaverse.io)
+- The redesign & relaunch of [ergoplatform.org](https://ergoplatform.org) and [Sigmaverse](sigmaverse.md)
 - Node [V5 JITC]().
 
 ## Scope

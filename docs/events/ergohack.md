@@ -101,7 +101,7 @@ Explore the history of innovation. Click any event name to jump to its details o
 
 3. [**SCypher**](scypher.md)
       * **Overview**: A decentralized BIP39 seed phrase encryption tool that stores its application as encoded fragments across multiple Ergo tokens for immutable software distribution.
-      * [**Live Demo**](https://scypher.vercel.app/) | [**GitHub (Core)**](https://github.com/moon-miner/bash-BIP39-seed-cypher) | [**GitHub (Web)**](https://github.com/moon-miner/SCypher-web)
+      * [Presentation](https://www.youtube.com/watch?v=IUrFdGjVT44)
 
 4. [**Game of Prompts (GoP)**](game-of-prompts.md)
       * **Overview**: A competitive platform on Ergo and Celaut for creating and evaluating "game-services" (AI problems) using player-implemented "solver-bots," with transparent result management on the Ergo blockchain.
@@ -288,7 +288,7 @@ Several ErgoHack IX ideas remain useful prompts for future builders. Treat this 
 8. **Riadne Hlady2**: MultiSig token swapping service for trustless P2P NFT/token swaps in a single transaction. ([GitHub](https://github.com/danieloravec/ergo-token-swap))
 9. **Privacy Guide**: Online module teaching privacy fundamentals and private Ergo usage. ([Submission](pdf/ergohackvi/Maintaining-Privacy-Online-1.pdf), [Course Link](https://drive.google.com/drive/folders/1hzFUJHDfQSQYapRZ-Msw0Uvo5QmqQm1i))
 10. **Perma Ergo**: RealFi project using micro-loans for farmers via Permaculture/Agroecology principles to decentralize food production. ([Submission](pdf/ergohackvi/micro-finance-PERMERGO.pdf), [GitHub](https://github.com/firashebili/permergo-microfinancing-dao))
-11. **Net Notes**: Ergo Node running in a web browser using encrypted file notes for communication. ([Submission](https://github.com/networkspore/Netnotes/blob/main/Netnotes%20-%20ergohack%20VI.pdf), [Final Report](https://drive.google.com/drive/folders/1DFYp_arTeOMH8Rqyop8tB_k2DvQSF_ca))
+11. **Net Notes**: Ergo Node running in a web browser using encrypted file notes for communication. ([Final Report](https://drive.google.com/drive/folders/1DFYp_arTeOMH8Rqyop8tB_k2DvQSF_ca))
 12. **Sigma Subscriptions**: Framework for easily running subscription services on Ergo. ([Submission](pdf/ergohackvi/ErgoHack-VI-Project-Proposal-1.pdf), [GitHub](https://github.com/cornbelt-dev/sigma-subscriptions))
 13. **Quantum Swap**: P2P NFT & Native Asset Exchange Service. ([Submission](pdf/ergohackvi/Quantum-Swap-White-Paper2(2)%202.pdf))
 14. **SigmaStamp**: A timestamping service. ([GitHub](https://github.com/sigmastamp))
@@ -352,7 +352,7 @@ Several ErgoHack IX ideas remain useful prompts for future builders. Treat this 
 
 **Projects:**
 
-1. **Azorus**: An intelligence platform for UTXO Blockchains. ([Demo](https://www.youtube.com/watch?v=SD8bDf-nxTQ), [Whitepaper](https://github.com/gsblabsio/azorus))
+1. **Azorus**: An intelligence platform for UTXO Blockchains. ([Demo](https://www.youtube.com/watch?v=SD8bDf-nxTQ))
 2. **ergo-graphql**: GraphQL API for Ergo data access. ([GitHub](https://github.com/capt-nemo429/ergo-graphql), [Report](pdf/ergo-graphql_-_Final_Report.pdf))
 3. **dAppStep**: Interactive JavaScript tutorials for dApp developers (nodejs/javascript stack). ([Source](https://github.com/nirvanush/dappstep-play), [Report](https://drive.google.com/drive/folders/1s1iiJwybYkX4FrNBM-OpcjvLKItUbmVB))
 4. **ErgoSock & Ergonode (Satergo Team)**: Network crawler (ErgoSock) and mapper (Ergonodes) visualizing node state and network health. ([ergonodes.net](http://ergonodes.net/), [ErgoSock Report](pdf/ergosock.pdf), [Ergonodes Report](pdf/ergonodes.pdf), [GitHub](https://github.com/Satergo/Ergonnection))

@@ -6,7 +6,7 @@ owner: docs
 
 Browse ecosystem project pages. Sidebar keeps active/current projects; this table keeps the long tail discoverable. `Active` means verified repository, release, issue, live-site, or maintainer activity in the last six months, using 2026-01-02 as the cutoff for this 2026-07-02 sweep. Some live infrastructure or closed-source sites are marked separately.
 
-For external discovery, also check [Sigmaverse](sigmaverse.md).
+For external discovery, also check [ErgoLand](sigmaverse.md).
 
 ## Current Projects
 
@@ -15,7 +15,7 @@ For external discovery, also check [Sigmaverse](sigmaverse.md).
 | Project | Live site | Status | Last verified activity |
 | --- | --- | --- | --- |
 | [Rosen Bridge](rosen.md) | [rosen.tech](https://rosen.tech) | Active bridge infrastructure | 2026-06-03 |
-| [Lithos](lithos.md) | [Operator docs](https://github.com/Lithos-Protocol/Lithos-WebDocs) | Mainnet client v1.0.8; optional v1.0.9 beta | 2026-11-26 |
+| [Lithos](lithos.md) | [Operator docs](https://github.com/Lithos-Protocol/Lithos-WebDocs) | Mainnet client v1.1.1 with LithosDex V2 | 2026-12-22 |
 | [BlockHost](https://github.com/mwaddip/blockhost) | [Operator docs](https://docs.blockhost.io/) | Experimental VM hosting; Ergo testnet, mainnet unverified | 2026-04-29 |
 | [Oracle Pools](oracles-v2.md) | [Oracle Stats](https://error1100.github.io/oracle-stats/), [multi-oracle dashboard](https://multi-oracle-dashboard.vercel.app/) | Active | 2026-01-10 |
 
@@ -25,10 +25,10 @@ BlockHost provisions VMs from on-chain subscriptions and uses NFTs for access cr
 
 | Project | Live site | Status | Last verified activity |
 | --- | --- | --- | --- |
-| [Gluon](gluon.md) | [gluon.gold](https://gluon.gold/) | Active | 2026-05-28 |
+| [ErgoDEX](dex.md) | [ergodex.io](https://ergodex.io/) | DEX aggregator and contract registry | 2026-12-23 |
+| [Gluon](gluon.md) | [Gold](https://gold.ergo.gluon.stability.nexus/), [Dollar](https://dollar.ergo.gluon.stability.nexus/) | Mainnet beta | 2026-12-23 |
 | [OptionPools](optionPools.md) | - | Active | 2026-05-18 |
 | [Dexy](dexy.md) | - | Active | 2026-04-24 |
-| [Truffle](truffle.md) | - | Active | 2026-03-31 |
 | [DuckPools](duckpools.md) | [duckpools.io](https://duckpools.io/) | Live, usable | 2025-12-07 |
 | [SigmaFi](sigmafi.md) | [sigmafi.app](https://sigmafi.app/) | Live site, rare updates | 2025-10-20 |
 | [EXLE](exle.md) | [Source](https://github.com/Ergo-Lend) | Former site unavailable; public lending prototypes | 2026-11-26 |
@@ -41,7 +41,7 @@ BlockHost provisions VMs from on-chain subscriptions and uses NFTs for access cr
 | [Ergo Marketplace](ergo-marketplace.md) | [GitHub](https://github.com/decentbob/ergo-marketplace) | Design / prototype | 2026-06-08 |
 | [The Field](the-field.md) | [Oracle dashboard](http://multi-oracle-dashboard.vercel.app) | Pre-launch / audit fixes | 2026-07-01 |
 | [ChainCash](chaincash.md) | [GitHub](https://github.com/BetterMoneyLabs) | Prototype / research | 2026-07-01 |
-| [ErgoDex](spectrum.md) | [spectrum.fi](https://spectrum.fi) | Infrastructure running | 2023-09-19 |
+| [Spectrum Finance](spectrum.md) | [spectrum.fi](https://spectrum.fi) | Infrastructure running | 2023-09-19 |
 | [Palmyra](palmyra.md) | [palmyra.app](https://palmyra.app/) | Live, usable | None verified |
 | [P2P Trading](p2p-trading.md) | - | Overview | None verified |
 
@@ -93,8 +93,9 @@ BlockHost provisions VMs from on-chain subscriptions and uses NFTs for access cr
 | [BoxWallet](https://github.com/richardltc/boxwallet) | [Ergo backend](https://github.com/richardltc/boxwallet/blob/main/src/coins/ergo.zig) | Community multi-coin node manager; Ergo backend exposes node status | 2026-10-20 |
 | [Matrix Pulse](matrix-pulse.md) | [GitHub](https://github.com/odiseusme/matrix-pulse) | Active Matrix tooling | 2026-07-01 |
 | [Lumen](https://github.com/from-ufa/lumen) | — | Self-hosted node and oracle dashboard | 2026-12-12 |
+| [ErgoLand](sigmaverse.md) | [ergoland.ergoplatform.com](https://ergoland.ergoplatform.com/) | Project directory, formerly Sigmaverse | 2026-12-23 |
 | [ErgoScan](https://ergoscan.me/) | [ergoscan.me](https://ergoscan.me/), [API](https://api.ergoscan.me/docs) | Explorer, public API and node | 2026-12-12 |
-| [Reputation System](reputation-system.md) | [Sigma Reputation System](https://reputation-systems.github.io/reputation-system/) | Active | 2026-04-07 |
+| [Reputation System](reputation-system.md) | [Sigma Reputation System](https://reputation-systems.github.io/sigma-reputation-system/) | Active | 2026-12-23 |
 | [Ergo Proxy](ergo-proxy.md) | - | Active | 2026-03-31 |
 | [Ergo Knowledge Base](ergo-knowledge-base.md) | [transcripts](https://ergo-transcripts.vercel.app/), [knowledge base](https://ergo-knowledge-base.vercel.app/) | Active | 2026-03-10 |
 | [Ergo Agent SDK](ergo-agent-sdk.md) | - | Active | 2026-03-01 |
@@ -143,6 +144,7 @@ BlockHost provisions VMs from on-chain subscriptions and uses NFTs for access cr
 
 | Project | Status | Last verified activity |
 | --- | --- | --- |
+| [Truffle](truffle.md) | Archived in ErgoLand | 2026-12-23 |
 | [PiggyTrade](piggytrade.md) | Superseded by Truffle | 2026-03-31 |
 | [ErgoProfitSharingDapp](profit.md) | Historical contract-design pattern | 2026-07-02 |
 | [SigmaJoin](sigmajoin.md) | Proof of concept | 2023-03-30 |
@@ -162,7 +164,6 @@ BlockHost provisions VMs from on-chain subscriptions and uses NFTs for access cr
 | [Analog Ergo](analog-ergo.md) | Paused | 2024-06-02 |
 | [Ergopad](ergopad.md) | Paused | 2024-05-03 |
 | [Single Transaction Swap](single-tx-swap.md) | Paused | 2024-04-27 |
-| [Sigmaverse](sigmaverse.md) | Paused | 2023-09-11 |
 | [ErgoNation](ergonation.md) | Paused | 2023-04-19 |
 | [NightOwl](nightowl.md) | Paused | 2023-01-17 |
 | [Blobstopia](blobstopia.md) | Paused | 2022-12-17 |

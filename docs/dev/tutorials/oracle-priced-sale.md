@@ -15,7 +15,7 @@ A shop lists one token for $12.50 and wants to be paid in ERG at the current rat
 
 The finished contract rejects look-alike oracle boxes and stale prices, and keeps working when the oracle box is replaced.
 
-The buyer's transaction has these boxes:
+The buyer's transaction uses the following boxes.
 
 | Box | Role | Spent? |
 | --- | --- | --- |
@@ -26,14 +26,14 @@ The buyer's transaction has these boxes:
 
 ## Prerequisites
 
-- Node.js 24 and npm. Only the package installation needs the network.
+- Node.js 24 and npm. Only the package installation needs the network. Keep MockChain pinned to 0.12.0 for the height tests below. The [0.13 beta](fleet.md) changes the height a contract observes.
 - A first look at [box registers](box-structure.md) and at [testing with MockChain](mockchain-contract-testing.md).
 
 You don't need a wallet, a node or real ERG. Every key, token ID and rate below is made up, and nothing is broadcast.
 
 ## What an oracle pool box looks like
 
-[EIP-0023](https://github.com/ergoplatform/eips/pull/41), the Oracle Pool 2.0 proposal, gives the pool box this layout:
+[EIP-0023](https://github.com/ergoplatform/eips/pull/41), the Oracle Pool 2.0 proposal, describes the following pool box layout.
 
 | Field | Content | Used here for |
 | --- | --- | --- |
@@ -156,14 +156,14 @@ export function buildPurchase(o: BuyOptions) {
 }
 ```
 
-The contract can be spent in two ways. The seller can always sign, which cancels the sale. Anyone else must pass four checks:
+The seller can cancel by signing a transaction without a data input. A buyer must pass four checks.
 
 1. **It is the right oracle.** The first token of the first data input must be the pool NFT. Anyone can create a box with any number in `R4`, so without this check the buyer chooses the price.
 2. **The rate is positive and recent.** A zero or negative rate would make the payment floor meaningless. The pool box must have a creation height (`creationInfo._1`) within the last `maxAge` blocks, including the boundary.
 3. **The seller is paid in full.** The first output must be locked by the seller's key and hold at least the required amount.
 4. **The payout belongs to this sale.** The payout stores the sale box ID in its `R4`. Without it, a buyer could empty two sale boxes with one payment, because each contract would look at the same `OUTPUTS(0)`.
 
-Two other lines matter:
+Two details make these checks work.
 
 - **The size checks come first.** Reading `CONTEXT.dataInputs(0)` fails when there are no data inputs. That failure would also block the seller from cancelling.
 - **The division rounds up.** `+ 99L` before `/ 100L` makes a fraction of a nanoERG count as a whole one, so the seller never gets less than the listed price.
@@ -351,14 +351,14 @@ The helper `postPrice` plays the oracle operator. The first call creates the poo
 npm test
 ```
 
-You should see:
+A successful run reports all twelve cases.
 
 ```text
  Test Files  1 passed (1)
       Tests  12 passed (12)
 ```
 
-Check the first purchase by hand. The rate is 2,000,000,001 nanoERG per dollar and the price is 1,250 cents:
+Check the first purchase by hand. The rate is 2,000,000,001 nanoERG per dollar and the price is 1,250 cents.
 
 ```text
 2,000,000,001 × 1,250 = 2,500,000,001,250
@@ -376,9 +376,9 @@ To check that the tests cover each protection, make one change at a time in `SAL
 | Remove `nanoErgPerUsd > 0L &&` | rejects a nonpositive rate |
 | Remove `isFresh &&` | rejects a price one block past the age limit |
 | Remove `&& boundToThisBox` | rejects one payout used to empty two sale boxes |
-| Replace the `== poolNft` comparison with `true` | rejects a look-alike oracle box without the pool NFT |
+| Replace `CONTEXT.dataInputs(0).tokens(0)._1 == poolNft` with `true` | rejects a look-alike oracle box without the pool NFT |
 | Remove `+ 99L` | rejects a payment one nanoERG short |
-| Replace the `== sellerPk.propBytes` comparison with `true` | rejects a payout sent to someone else |
+| Replace `payout.propositionBytes == sellerPk.propBytes` with `true` | rejects a payout sent to someone else |
 | Remove both `size > 0` checks | rejects a purchase with no data input, and lets the seller cancel without any oracle |
 
 ## Choose the maximum age

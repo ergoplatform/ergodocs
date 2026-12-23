@@ -1,6 +1,6 @@
 ---
 owner: docs
-last_reviewed: 2026-05-26
+last_reviewed: 2026-12-23
 source_repos:
   - repo: fleet-sdk/fleet
     branch: master
@@ -12,11 +12,13 @@ source_of_truth:
 
 # Address validation
 
-[ergo-simple-addresses](https://github.com/kushti/ergo-simple-addresses) contains few zero-dependencies Java-friendly utils for working with addresses. The [Integration Guide for Exchanges](guide.md) may also be relevant. There is also a simple method in [Fleet](https://github.com/fleet-sdk/fleet/blob/master/packages/core/src/models/ergoAddress.ts#L164).
+[ergo-simple-addresses](https://github.com/kushti/ergo-simple-addresses) provides Java utilities. In TypeScript, see [Fleet’s address model](https://github.com/fleet-sdk/fleet/blob/master/packages/core/src/models/ergoAddress.ts). Exchange operators should also check the [integration guide](guide.md).
 
-Fleet's address model is still the practical TypeScript reference for validating network prefix, address type, checksum, and encoded payload. Use network-aware validation when accepting deposits so a valid testnet address is not accepted for mainnet withdrawals.
+Use `validateAddress()` for a structural check, then compare the decoded network with the network your application expects. A valid testnet address must still be rejected for a mainnet withdrawal.
 
-- **P2S** has no limit since it is the serialized script.
+In the [Fleet core 0.13 beta](https://github.com/fleet-sdk/fleet/releases/tag/%40fleet-sdk/core%400.13.0-beta.0), `validateAddress()` returns `false` for malformed strings. It rejects message hashes, unknown address types, invalid networks and P2SH payloads of the wrong length. Earlier builds can throw on malformed text, so handle errors when supporting both versions.
+
+- **P2S** carries a serialized script and has variable length.
 - **P2SH** is 192 bits since it is the "first 192 bits of the Blake2b256 hash of serialized script bytes."
 - **P2PK** length is fixed. You can use the [linked class](https://github.com/ergoplatform/ergo-appkit/blob/9e19c13d82966eaee59433d16c4fb987bea363a7/lib-impl/src/main/java/org/ergoplatform/appkit/impl/OutBoxBuilderImpl.scala#L66) to validate an address (it gives a runtime exception when created from an invalid string).
 

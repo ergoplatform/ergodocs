@@ -7,7 +7,7 @@ tags:
   - Data Inputs
   - tutorial
 owner: docs
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-23
 ---
 
 # Read the same box in two transactions
@@ -133,7 +133,7 @@ The `INPUTS.size == 1` check counts spending inputs only. The quote appears sepa
 
 In the local example, remove just the line `refs(0).id == quoteId &&` and run the program again. The assertion for `[copy]` now fails with `true !== false`. Without that comparison the second box satisfies the remaining checks. Restore the line and rerun to see both payments succeed again.
 
-Pinning a box ID works for a fixed quote while it remains unspent. If the publisher spends it to issue a replacement, the replacement has a new ID. These job scripts would still require the old box and could become unspendable. Keep this exercise on MockChain. A service with changing prices needs a way to recognize updated quotes and handle unavailable ones.
+Pinning a box ID works for a fixed quote while it remains unspent. If the publisher spends it to issue a replacement, the replacement has a new ID. These job scripts would still require the old box and could become unspendable. MockChain 0.12.0 does not enforce the unspent status of data inputs. The [oracle sale example](oracle-priced-sale.md) shows how to reproduce this limitation with a refreshed price. A service with changing prices needs a way to recognize updated quotes and handle unavailable ones.
 
 ## Troubleshooting
 

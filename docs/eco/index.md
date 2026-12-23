@@ -27,7 +27,7 @@ For ordinary wallet tasks, start with [Using Ergo](using-ergo-intermediate.md). 
 
 - [Full Project Directory](project-directory.md): current, paused, historical, alias, and proof-of-concept entries.
 - [Detailed ecosystem map](use-cases-overview.md): broader cross-links by use case and project area.
-- [Sigmaverse](https://sigmaverse.io/): external ecosystem portal.
+- [ErgoLand](https://ergoland.ergoplatform.com/): external ecosystem portal.
 
 ## Related Sections
 

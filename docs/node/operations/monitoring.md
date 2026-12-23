@@ -5,7 +5,7 @@ tags:
   - Monitoring
   - Alerts
 owner: docs
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-23
 source_repos:
   - repo: ergoplatform/ergo
     branch: master
@@ -51,6 +51,7 @@ Monitor sync, index lag, API health, and host resources separately.
 
 - watcher and guard UI/API reachable, usually through SSH tunnel or private network
 - watcher/guard containers healthy
+- for [guard service 13](guard.md), confirm the local configuration is mounted and cold-storage limits reflect the minimum bridge fee. A missing `thresholds.json` mount is expected with the [current Compose setup](https://github.com/rosen-bridge/operation/blob/dev/guard/docker-compose.yaml)
 - PostgreSQL container healthy
 - watcher initial heights correct for Ergo and target chain
 - guard manual transaction toggles remain disabled except during explicit signing flows

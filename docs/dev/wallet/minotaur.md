@@ -16,10 +16,7 @@ source_repos:
 source_of_truth:
   - https://github.com/minotaur-ergo/minotaur-wallet
   - https://github.com/minotaur-ergo/minotaur-wallet/releases/tag/v4.2.0
-  - https://github.com/minotaur-ergo/minotaur-wallet/releases/tag/v4.2.1
   - https://github.com/minotaur-ergo/minotaur-wallet/releases/tag/v4.3.0
-  - https://github.com/minotaur-ergo/minotaur-wallet/releases/tag/android-v4.2.1-rc5
-  - https://github.com/minotaur-ergo/minotaur-wallet/releases/tag/desktop-v4.2.1-rc5
   - https://github.com/ergoplatform/eips/tree/master/eip-0004.md
 ---
 
@@ -52,7 +49,6 @@ For a visual and detailed guide on how to use Minotaur, watch the comprehensive 
 ## Recent updates
 
 - [Minotaur `v4.3.0`](https://github.com/minotaur-ergo/minotaur-wallet/releases/tag/v4.3.0) is the latest stable release. It adds desktop/web QR-camera switching and error handling, an optional transaction-details display setting, Android QR-file saving, offline-sync retry suppression, faster large multisig imports, and fixes for default-address dApp change, parallel wallet sync, QR-rescan state, multisig progress, and large-transaction rendering.
-- The [`v4.2.1` prerelease](https://github.com/minotaur-ergo/minotaur-wallet/releases/tag/v4.2.1) introduced the dApp change, sync, QR-rescan, and multisig fixes later included in the stable line. GitHub marks this tag as a prerelease despite its version name. Android and desktop build candidates reached [`android-v4.2.1-rc5`](https://github.com/minotaur-ergo/minotaur-wallet/releases/tag/android-v4.2.1-rc5) and [`desktop-v4.2.1-rc5`](https://github.com/minotaur-ergo/minotaur-wallet/releases/tag/desktop-v4.2.1-rc5).
 - `Jul 1`: [Minotaur `v4.2.0`](https://github.com/minotaur-ergo/minotaur-wallet/releases/tag/v4.2.0) added Android HTTP support, moved network requests to the HTTP plugin, hid monetary-value displays for testnet wallets, fixed editing the network backend URL, and improved unavailable token-valuation handling.
 - `Jan 21`: Minotaur `3.4.0` released with node backend support, backend selection between node and explorer, chart fixes, duplicate multisig wallet fix, and dependency updates.
 - `Jul 25` 2025: [Minotaur `v3.0.0`](https://github.com/minotaur-ergo/minotaur-wallet/releases/tag/v3.0.0) updated the multisig communication data format, added an AirDrop dApp, extracted utility packages, added `createChangeBox` support to all dApps, validated addresses before wallet insertion, and fixed wallet restore/delete issues.
@@ -60,7 +56,7 @@ For a visual and detailed guide on how to use Minotaur, watch the comprehensive 
 
 ## Development Branch
 
-The [`dev` branch change-box and QR-rescan fixes](https://github.com/minotaur-ergo/minotaur-wallet/commit/3eba93efa73026d6fe9b488aeca890ea9aeefbc6) are described in the `v4.2.1` prerelease notes. dApps send change to the wallet's default address instead of its first address. Closing the QR scanner clears the previous scan's state for ErgoPay, cold signing requests, signed transactions, and wallet imports. Check the installed build and its release channel before relying on these fixes.
+The [`dev` branch change-box and QR-rescan fixes](https://github.com/minotaur-ergo/minotaur-wallet/commit/3eba93efa73026d6fe9b488aeca890ea9aeefbc6) are included in `v4.3.0`. dApps send change to the wallet's default address instead of its first address. Closing the QR scanner clears the previous scan's state for ErgoPay, cold signing requests, signed transactions, and wallet imports. Check the installed build and its release channel before relying on these fixes.
 
 ## Upcoming Features
 

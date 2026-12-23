@@ -8,7 +8,7 @@ tags:
 
 FlowCards aim to radically simplify dApp development on Ergo by providing a high-level declarative language, execution runtime, storage format and a graphical notation.
 
-See also, [flowcardLib: Ergo FlowCard library for diagrams.net](https://github.com/lucagdangelo/flowcardLib)
+See also, [flowcardLib: Ergo FlowCard library for diagrams.net](https://github.com/ldgaetano/flowcardLib)
 
 ## Introduction
 
@@ -313,6 +313,6 @@ Here are the possible next steps for future work:
 - [Introduction to Appkit](https://old.ergoplatform.com/en/blog/2019_12_03_top5/)
 - [Appkit Examples](https://github.com/aslesarenko/ergo-appkit-examples)
 - [ErgoTree Specification](https://old.ergoplatform.com/docs/ErgoTree.pdf)
-- [flowcardLib: Ergo FlowCard library for diagrams.net](https://github.com/lucagdangelo/flowcardLib)
+- [flowcardLib: Ergo FlowCard library for diagrams.net](https://github.com/ldgaetano/flowcardLib)
 
 > With thanks to [Robert Kornacki](https://github.com/robkorn) for polishing the draft.

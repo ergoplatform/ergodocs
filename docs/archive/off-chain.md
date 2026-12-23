@@ -98,7 +98,7 @@ Explore the project [here](machina-finance.md)
 ### Other bots
 
 - [HummingBot: Deploying and Backtesting Strategies via Dashboard](https://hummingbot.org/academy-content/using-dashboard-to-deploy-and-backtest-strategies/)
-- [KuPyBot](https://github.com/FlyingPig69/KuPyBot): A Python-based bot for Kucoin's platform, designed to execute a simple buy low, sell high strategy.
+- KuPyBot was a Python trading bot for KuCoin. Its original repository is no longer available.
 
 ## Best Practices for Off-Chain Earnings
 

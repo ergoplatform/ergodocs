@@ -99,7 +99,7 @@ source_repos:
       - stealthAddress.md
       - timedFund.md
       - tokenSalesService.md
-  - repo: lucagdangelo/trade-in
+  - repo: ldgaetano/trade-in
     branch: main
     paths:
       - src/main/scala/contracts
@@ -159,7 +159,7 @@ source_of_truth:
   - https://github.com/ergoplatform/ergoscript-by-example/tree/main/stealthAddress.md
   - https://github.com/ergoplatform/ergoscript-by-example/tree/main/timedFund.md
   - https://github.com/ergoplatform/ergoscript-by-example/tree/main/tokenSalesService.md
-  - https://github.com/lucagdangelo/trade-in/tree/main/src/main/scala/contracts
+  - https://github.com/ldgaetano/trade-in/tree/main/src/main/scala/contracts
   - https://github.com/mgpai22/comet-lottery/tree/main/comet-lottery-bot/src/main/scala/contracts/LotteryContracts.scala
   - https://github.com/mhssamadani/gravity-core/tree/dev/contracts/ergo/gravity.scala
   - https://github.com/mhssamadani/gravity-core/tree/dev/contracts/ergo/nebula.scala
@@ -216,7 +216,7 @@ The [ergo-contracts](https://github.com/ergoplatform/ergo-contracts) repository 
 - Thz.FM (public repository unavailable)
 - [EXLE](https://github.com/Ergo-Lend/edge/blob/main/src/main/scala/edge/contracts/Contract.scala)
 - [Spectrum Finance](https://github.com/spectrum-finance/ergo-dex/tree/master/contracts)
-- [Pheonix Finance (Hodlcoin V2)](https://github.com/PhoenixErgo/phoenix-hodlcoin-contracts)
+- [Phoenix Finance (Hodlcoin V2)](https://github.com/PhoenixErgo/phoenix-hodlcoin-contracts)
 - [SkyHarbor](https://github.com/skyharbor-market/contracts)
 - [Hodlbox](https://github.com/SavonarolaLabs/hodlbox-xyz/tree/main/src/lib/contract)
 - [SigmaO](https://github.com/ThierryM1212/SigmaO/tree/main/contract)
@@ -251,7 +251,7 @@ The [ergo-contracts](https://github.com/ergoplatform/ergo-contracts) repository 
 - AnetaBTC (public repository unavailable)
 - [Lithos](https://github.com/Lithos-Protocol/Lithos/tree/master/src/main/scala)
 - [SigmaJoin](https://github.com/ergoplatform/ergo-jde/tree/main/kiosk/src/test/scala/kiosk/mixer)
-- [Trade-In Contracts (BlitzTCG)](https://github.com/lucagdangelo/trade-in/tree/main/src/main/scala/contracts)
+- [Trade-In Contracts (BlitzTCG)](https://github.com/ldgaetano/trade-in/tree/main/src/main/scala/contracts)
 
 ### Misc
 
@@ -262,8 +262,8 @@ The [ergo-contracts](https://github.com/ergoplatform/ergo-contracts) repository 
 - [AgeUSD](https://github.com/ergoplatform/eips/pull/33)
 - [ErgoGravity](https://github.com/mhssamadani/gravity-core/blob/dev/contracts/ergo/gravity.scala) & [ErgoNebula](https://github.com/mhssamadani/gravity-core/blob/dev/contracts/ergo/nebula.scala)
 - [Oracle Pools v0.4a](https://github.com/scalahub/Kiosk/tree/master/src/test/scala/kiosk/oraclepool/v4a)
-- [NightOwl](https://github.com/nightowlcasino/ErgoScript-contracts)
-- [Hodlcoin (V1?)](https://github.com/lucagdangelo/hodlcoin-contracts)
+- [Night Owl project and backend](nightowl.md)
+- [HodlCoin contracts](https://github.com/StabilityNexus/hodlCoin-Ergo-Contracts)
 
 ### ToDo
 

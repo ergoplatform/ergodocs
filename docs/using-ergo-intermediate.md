@@ -10,7 +10,7 @@ Use this page when you already have a wallet and want to do something on Ergo.
 
 - [Use Overview](use-cases-overview.md): ecosystem map.
 - [Get a Wallet](wallets-overview.md): wallet choices and safety.
-- [Sigmaverse](https://sigmaverse.io): app directory.
+- [ErgoLand](https://ergoland.ergoplatform.com/): app directory.
 
 ## Common User Paths
 

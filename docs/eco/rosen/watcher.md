@@ -9,7 +9,7 @@ tags:
   - Cross-chain
   - Oracle
 owner: docs
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-23
 source_repos:
   - repo: rosen-bridge/operation
     branch: dev
@@ -155,7 +155,7 @@ ergo:
     url: https://api.ergoplatform.com
 ```
 
-Use `npx @rosen-bridge/cli blake2b-hash YOUR_API_KEY` to compute `api.apiKeyHash`. Prefer `.env` variables such as `API_KEY_HASH`, `MNEMONIC`, RPC credentials, and API tokens instead of placing secrets directly in `local.yaml`.
+[Rosen CLI 2.2.0](https://github.com/rosen-bridge/utils/blob/dev/packages/cli/CHANGELOG.md) declares Node.js `^24.24.0` and npm `^11.21.3`. Use `npx @rosen-bridge/cli@2.2.0 blake2b-hash YOUR_API_KEY` to compute `api.apiKeyHash`. Prefer `.env` variables such as `API_KEY_HASH`, `MNEMONIC`, RPC credentials, and API tokens instead of placing secrets directly in `local.yaml`.
 
 For all watcher types, choose a recent `initialHeight`. Once a watcher has scanned from an initial block, changing this value does not rewind existing data. Remove volumes only when you intentionally want a fresh scan.
 

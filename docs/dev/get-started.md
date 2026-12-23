@@ -500,6 +500,6 @@ To further explore and understand Ergo's concepts, you can interact with the fol
 
 ### Explore the Ecosystem
 
-- **[Sigmaverse.io](https://sigmaverse.io/)**: Explore a diverse range of dApps built on Ergo.
+- **[ErgoLand](https://ergoland.ergoplatform.com/)**: Explore a diverse range of dApps built on Ergo.
 
 - The [**Ecosystem**](use-cases-overview.md) section on this site acts as a directory for projects building on Ergo and potential future ideas.

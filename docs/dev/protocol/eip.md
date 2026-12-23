@@ -2,8 +2,10 @@
 tags:
   - EIP
 owner: docs
-last_reviewed: 2026-07-26
+last_reviewed: 2026-12-23
 source_of_truth:
+  - https://github.com/ergoplatform/eips/pull/112
+  - https://github.com/ergoplatform/eips/pull/111
   - https://github.com/ergoplatform/eips
   - https://github.com/ergoplatform/eips/pull/103
   - https://github.com/ergoplatform/eips/pull/105
@@ -24,13 +26,16 @@ To gain a better understanding of the structure and formatting of EIPs, review t
 
 #### Open EIPs
 
-See the [Pull requests](https://github.com/ergoplatform/eips/pulls) section for full details on the open EIPs, some of the most notable are;
+The [upstream pull request list](https://github.com/ergoplatform/eips/pulls) tracks proposals under review. A proposal number alone does not establish network activation or wallet support.
 
-- [ ] [Ready to merge/implemented PRs #86](https://github.com/ergoplatform/eips/issues/86)
 - [ ] [EIP-0042: Multi-Signature Wallet](https://github.com/ergoplatform/eips/pull/88)
-- [ ] [[WIP] EIP-50 - Sigma 6.0](https://github.com/ergoplatform/eips/pull/100)
-- [ ] [EIP-0045: Native STARK Proof Verification Opcode](https://github.com/ergoplatform/eips/pull/103) — open proposal; no network activation.
-- [ ] [EIP-0048: Storage-Rent Repairs](https://github.com/ergoplatform/eips/pull/105) — open, block-version-5-gated proposal; current implementation draft changes nothing before activation.
+- [ ] [EIP-0045, Native STARK Proof Verification Opcode](https://github.com/ergoplatform/eips/pull/103) proposes a new opcode.
+- [ ] [EIP-0046](https://github.com/ergoplatform/eips/pull/101) covers atomic transaction chains and [EIP-0047](https://github.com/ergoplatform/eips/pull/102) covers pooled transaction inputs.
+- [ ] [EIP-0048](https://github.com/ergoplatform/eips/pull/105) proposes storage-rent repairs gated by block version 5. [EIP-0049](https://github.com/ergoplatform/eips/pull/107) explores prepaid rent, archival and revival.
+- [ ] [EIP-0050](https://github.com/ergoplatform/eips/pull/100) is the working draft for the 6.0 soft fork.
+- [ ] [EIP-0053](https://github.com/ergoplatform/eips/pull/110) proposes a storage-rent grace period. [EIP-0051](https://github.com/ergoplatform/eips/pull/108) covers refresh during that period and [EIP-0052](https://github.com/ergoplatform/eips/pull/109) covers miner-attested claims. See [storage rent](rent-spending.md) for the current rules.
+- [ ] [EIP-0054](https://github.com/ergoplatform/eips/pull/111) proposes optional, read-only transport for precomputed [NiPoPoW V2](nipopows.md) certificates.
+- [ ] [EIP-0055](https://github.com/ergoplatform/eips/pull/112) proposes an application-level wallet key derivation and descriptor backup format. It does not change node consensus or establish support in existing wallets.
 
 ## Hardfork Wishlist
 

@@ -14,7 +14,7 @@ source_repos:
   - repo: K-Singh/Plasma-Toolkit
     branch: master
     paths:
-      - README.md
+      - README.MD
 source_of_truth:
   - https://github.com/ergoplatform/ergo_avltree_rust
   - https://github.com/ergoplatform/ergo_avltree_rust/pull/24

@@ -41,6 +41,6 @@ Use this page to find the right part of the Ergo ecosystem.
 
 ## External Discovery
 
-- [Sigmaverse](https://sigmaverse.io)
+- [ErgoLand](https://ergoland.ergoplatform.com/)
 - [Ergo Forum](https://www.ergoforum.org)
 - [Ergo Platform](https://ergoplatform.org)

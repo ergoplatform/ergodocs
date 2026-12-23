@@ -6,10 +6,6 @@ source_repos:
     branch: stable
     paths:
       - README.md
-  - repo: celaut-project/paradigm
-    branch: master
-    paths:
-      - README.md
   - repo: networkspore/netnotes-engine
     branch: main
     paths:

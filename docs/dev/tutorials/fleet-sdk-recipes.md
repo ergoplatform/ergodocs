@@ -34,6 +34,8 @@ source_of_truth:
 
 These helpers were checked with `@fleet-sdk/core` **0.12.0**, `@fleet-sdk/serializer` **0.11.0**, and `@fleet-sdk/compiler` **0.12.0**. Copy the shared setup and the functions you need into an existing TypeScript project. The register fixtures below are fabricated test data, not funded wallet examples.
 
+When trying [Fleet 0.13](fleet.md), check the prerelease changes to register serialization, change-box selection and signing before updating these versions.
+
 ## Table of Contents
 
 - [Validating Box Ownership](#validating-box-ownership-sigmaprop-from-register)

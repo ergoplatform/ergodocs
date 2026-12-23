@@ -208,7 +208,7 @@
 - [ErgoScala Compiler](https://github.com/ergoplatform/ergoscala-compiler) – compile subset of Scala to ErgoScript. [`Scala`] *(Needs link update if available)*
 - [ErgoScript CLI Compiler](https://github.com/ergoplatform/ergoscript-compiler) – CLI tool to compile ErgoScript to address. [`Scala`] *(Duplicate link? Check source)*
 - [VSCode ErgoScript Language Support](https://github.com/GuapSwap/vscode-ergoscript-language-support) – syntax highlighting source. [`JS/TS`]
-- [FlowcardLib](https://github.com/lucagdangelo/flowcardLib) – library of contract templates. [`ErgoScript`]
+- [FlowcardLib](https://github.com/ldgaetano/flowcardLib) – library of contract templates. [`ErgoScript`]
 - [FlowCards Framework](https://github.com/ergoplatform/ergo-jde/tree/main/flowcards) – declarative framework for dApps (part of JDE). [`JSON`, `Scala`]
 - [ergo-script-re](https://github.com/ross-weir/ergo-script-re) – reverse engineering & analysis tools. [`Rust`]
 - [ergo-castanet](https://github.com/iandebeer/ergo-castanet) – Dhall-based development tooling. [`Dhall`, `Scala`]
@@ -240,7 +240,6 @@
 
 - [Ergo Utils (JS)](https://github.com/anon-real/ErgoUtils) – utility library in JS/TS. [`JS/TS`]
 - [TokenJay](https://tokenjay.app/) – mobile-friendly token minting/management tool. *(Live)*
-- [Yet Another Airdrop Tool (YAAT)](https://github.com/FlyingPig69/YAAT/) – Python batch transfer/airdrop tool. [`Python`]
 - [Ergo Node Interface (Rust)](https://github.com/ergoplatform/ergo-node-interface-rust) – Rust interface for node API. [`Rust`]
 - [ergo-assembler](https://github.com/anon-real/ergo-assembler) – off-chain transaction assembly service. [`Scala`]
 - [Transaction Builder UI](https://thierrym1212.github.io/txbuilder/) – web UI for manipulating/signing TX JSON. [GitHub](https://github.com/ThierryM1212/transaction-builder/) [`JS/TS`]
@@ -254,7 +253,6 @@
 - [Chain Name Service (Experimental)](https://github.com/ross-weir/chain-name-service) – experimental name service. [`Scala`]
 - [Transaction Group Framework](https://github.com/GetBlok-io/Subpooling#frameworks--abstractions) – manage large interrelated TXs (from GetBlok).
 - [Ergo Utilities (Rust)](https://github.com/ergoplatform/ergo-utilities-rust) – utility library for Rust off-chain code. [`Rust`] *(Official)*
-- [Token Reward Dispenser](https://github.com/FlyingPig69/TokenRewardDispenser) – utility for distributing token rewards. [`Python`]
 - [Ergo Setup](https://github.com/abchrisxyz/ergo-setup) – Docker setup (Node, Explorer, GraphQL). [`Docker`]
 - [Ergo Handshake (Reference)](https://github.com/SabaunT/ergo-handshake) – reference P2P handshake implementation. [`Rust`]
 - [MobilERG](https://github.com/ladopixel/mobilERG) – interact via phone calls/SMS. [`Python`]
@@ -274,7 +272,6 @@
 
 ### ⌨️ CLI Tools <a id="cli-tools"></a>
 
-- [Yet Another Airdrop Tool (YAAT)](https://github.com/FlyingPig69/YAAT/) – Python batch transfer/airdrop tool. [`Python`]
 - [Ergo Vanity Address Generator](https://github.com/jellymlg/ergo-vanitygen) – generate custom addresses. [`Scala`]
 - [MobilERG](https://github.com/ladopixel/mobilERG) – interact via phone calls/SMS. [`Python`]
 - [tERGminal](https://github.com/ladopixel/tERGminal) – interact from the terminal. [`Python`]
@@ -332,9 +329,9 @@
 - [Atomic Swap Example (secp256k1)](https://github.com/dzyphr/atomicswapexample) – 2-party atomic swap example. [`Scala`?]
 - [ErgoRaffle Bot (JS)](https://github.com/zkastn/ergo-raffle-bot) – JS bot interacting with ErgoRaffle. [`JS`]
 - [Quid Games (ErgoHack)](https://github.com/hypo10use/quid-games) – gaming example from ErgoHack. [`Angular`, `TS`]
-- [NFT Minting for Dummies](https://github.com/lucagdangelo/minting-for-dummies) – basic NFT minting script. [`Scala`]
+- [NFT minting example](https://github.com/LiliumErgo/lens/blob/cd99049f13eb6ab4489f0f880e8d36e33b27bdb2/src/main/scala/app/MintForDummiesCommands.scala#L11) – historical Scala minting script.
 - [Profit Sharing dApp](https://github.com/mhssamadani/ErgoProfitSharingDapp) – example profit sharing contract. [`Scala`?]
-- [Trade-In Protocol](https://github.com/lucagdangelo/trade-in) – example token burning/trading protocol. [`Scala`, `JS/TS`]
+- [Trade-In Protocol](https://github.com/ldgaetano/trade-in) – example token burning/trading protocol. [`Scala`, `JS/TS`]
 - [SigmaFi UI Plugins](https://github.com/capt-nemo429/sigmafi-ui/blob/main/src/offchain/plugins.ts) – example off-chain logic for SigmaFi. [`TS`]
 - Ergo Payroll (ErgoHack) (public repository unavailable) – payroll project from ErgoHack.
 - [LETS Backend (ErgoHack)](https://github.com/arkan294/LETS-backend) – LETS backend from ErgoHack.
@@ -343,7 +340,6 @@
 - [Ergo Android](https://github.com/aslesarenko/ergo-android) – example Android app demonstrating AppKit. [`Java`, `Kotlin`]
 - [Node Wallet Address Generation Demo (Java)](https://github.com/ergoplatform/ergo/blob/master/ergo-wallet/src/test/java/org/ergoplatform/wallet/AddressGenerationDemo.java) – example using node's wallet logic. [`Java`]
 - [Node Wallet Create Transaction Demo (Java)](https://github.com/ergoplatform/ergo/blob/master/ergo-wallet/src/test/java/org/ergoplatform/wallet/CreateTransactionDemo.java) – example using node's wallet logic. [`Java`]
-- [Ergo Asset Locker Demo](https://github.com/mowreez/ergo-asset-locker) – demo dApp locking assets. [`JS/TS`]
 - [Ergo Audit Backend Demo](https://github.com/jlsachse/ergo-audit-backend) – demo backend for auditing. [`Java`]
 - [SchedulERG Demo](https://github.com/ladopixel/schedulERG) – demo using encrypted descriptions. [`Python`]
 - [Ergo Offchain Demo](https://github.com/MrStahlfelge/ergo-offchain) – examples of off-chain interactions. [`Kotlin`]
@@ -390,7 +386,7 @@
 - [EXLE (ErgoLend)](https://github.com/Ergo-Lend/edge) – lending-platform contracts and edge library. [Telegram](https://t.me/ErgoLend) *(Community)*
 - [SigmaFi](https://sigmafi.org/) – DeFi yield strategies *(Live)*. [UI](https://github.com/capt-nemo429/sigmafi-ui) | [Contracts](https://github.com/K-Singh/Sigma-Finance) | [Telegram](https://t.me/sigmafi) *(Active)*
 - [Phoenix Finance](https://github.com/PhoenixErgo/phoenix-hodlcoin-contracts) – Hodlcoin DeFi platform *(Live)*. *(Active)*
-- [Hodlcoin Contracts](https://github.com/lucagdangelo/hodlcoin-contracts) – contracts for Hodlcoin concept. *(Active)*
+- [HodlCoin contracts](https://github.com/StabilityNexus/hodlCoin-Ergo-Contracts) – Ergo contracts for HodlCoin.
 - [Gluon](https://github.com/DjedAlliance) – cross-chain stablecoin infrastructure (Djed based). [Twitter](https://twitter.com/DjedAlliance) *(In Development)*
 
 ### 🚀 Launchpads <a id="launchpads"></a>
@@ -400,7 +396,7 @@
 ### 🆔 Identity & DNS <a id="identity--dns"></a>
 
 - [ErgoNames](https://ergonames.io/) – human-readable Ergo wallet names, currently in public beta with Nautilus registration and beta badge NFTs. [GitHub Org](https://github.com/ergonames) *(Active)*
-- [Ergo Reputation System](https://reputation-systems.github.io/reputation-system/) – on-chain reputation system *(Beta)*. [GitHub](https://github.com/reputation-systems/reputation-system) | [Forum](https://www.ergoforum.org/t/reputation-system/4782) *(Active)*
+- [Ergo Reputation System](https://reputation-systems.github.io/sigma-reputation-system/) – on-chain reputation system *(Beta)*. [GitHub](https://github.com/reputation-systems/sigma-reputation-system) | [Forum](https://www.ergoforum.org/t/reputation-system/4782) *(Active)*
 - [ErgoDNS Frontend (ErgoHack)](https://github.com/jaythiya/ergodns-frontend) – Frontend concept for Ergo domain names. [`JS/TS`] *(Inactive/Concept)*
 
 ### 🤫 Privacy <a id="privacy"></a>
@@ -410,7 +406,6 @@
 
 ### 🎮 Gaming & Metaverse <a id="gaming--metaverse"></a>
 
-- [SigmaFleet](https://github.com/FlyingPig5/SigmaFleet) – zero-knowledge, on-chain Battleships contracts and cryptography on Ergo. [`ErgoScript`, `Scala`]
 - [BlitzTCG](https://blitz-tcg.com/) – Trading Card Game *(Beta)*. *(Active)*
 - [CyberVerse](https://cyberverseteam.itch.io/cyberverse) – Metaverse/Gaming project *(Live)*. [Telegram](https://t.me/CyberVersegame) *(Active)*
 - [NightOwl Casino](https://github.com/nightowlcasino) – decentralized casino source repositories. [Telegram](https://t.me/nightowlcasino) *(Inactive)*
@@ -429,7 +424,7 @@
 - [Machina Finance](https://github.com/nautls/machina-finance) – grid/limit-order DEX contracts. [SDK](https://github.com/machinafi/sdk) [`JS/TS`] *(Active)*
 - [Hodlbox](https://hodlbox.xyz/) – time-locked token boxes *(Live)*. [GitHub](https://github.com/SavonarolaLabs/hodlbox-xyz) | [Contracts](https://github.com/SavonarolaLabs/hodlbox-xyz/tree/main/src/lib/contract) *(Active)*
 - [SigmaO](https://sigmao.cc/) – options trading platform *(Beta)*. [GitHub](https://github.com/ThierryM1212/sigmao) | [Telegram](https://t.me/SigmaOpts) *(Active)*
-- [Netnotes](https://github.com/networkspore/Netnotes-Linux/releases) – secure P2P messaging/notes *(Beta)*. [`Java`] *(Active)*
+- [Netnotes](https://github.com/networkspore/Netnotes) – plugin-based application platform. [`Java`]
 - [TabbyPOS](https://tabbypos.com/) – Point-of-Sale system *(Live)*. [GitHub](https://github.com/Kolmen-Tech/ErgoPOS) | [Telegram](https://t.me/tabbypos) *(Active)*
 - [Benefaction Platform](https://github.com/StabilityNexus/BenefactionPlatform-Ergo) – charity/donation platform prototype. *(Development)*
 - [Moria Finance](https://github.com/Moria-Finance) – ERG derivatives project. *(Development)*
@@ -503,7 +498,6 @@
 - [ErgoStratumProxy](https://github.com/mhssamadani/ErgoStratumProxy) – Stratum proxy for open-source miners. [`Scala`]
 - [Stratum4Ergo](https://github.com/Satergo/stratum4ergo) – Java library for Stratum servers. [`Java`]
 - [Ergo Profit Calculator](https://babygrenade.github.io/ergo-profit-calc/) – web-based profitability calculator.
-- [ErgoTools (Mining Rewards)](https://github.com/lorien/ergotools) – CLI tool to find/withdraw miner rewards.
 - [Miner Rewarder](https://github.com/mgpai22/miner-rewarder) – bot to reward miners. [`JS/TS`]
 - [Miner Reward Consolidator](https://github.com/mgpai22/ergo-miner-reward-consolidator) – tool to consolidate rewards. [`JS/TS`?]
 - [Miner Rights Protocol](https://github.com/The-Last-Byte-Bar/Miner-Rights-Protocol) – concept for rights-based token distribution.
@@ -596,7 +590,6 @@
 - [SigmaUSD Bank Analysis Notebook](https://colab.research.google.com/drive/1iA_PPvWrJGjdpOFYME7W_lQrU4BemaE4?usp=sharing) – Colab notebook for SigmaUSD analysis. [`Python`]
 - [ergo-intelligence](https://github.com/Eeysirhc/ergo-intelligence) – tools & resources for blockchain analysts.
 - [tidyergo](https://github.com/Eeysirhc/tidyergo) – R/Tidyverse package for Ergo stats. [`R`]
-- [ergo-analytics](https://github.com/gsblabsio/ergo-analytics) – Docker setup for network insights. [`Docker`]
 - [ErgoStats Android](https://github.com/sachindayl/ErgoStatsAndroid) – Android app for network stats. [`Kotlin`/`Java`]
 - [ErgoStats iOS](https://github.com/ach2swift/ErgoStats) – iOS app for network stats. [`Swift`]
 - [Ergo Tokenautics](https://github.com/babygrenade/ergo-tokenautics) – token distribution analysis tool. [`Python`]
@@ -605,7 +598,6 @@
 - [Developer Activity (DeveloperReport)](https://www.developerreport.com/ecosystems/ergo) – alternative dev activity view.
 - [Ergo Node Metrics Report Notebook](https://github.com/ergoplatform/ergo/blob/master/metrics/Report.ipynb) – Jupyter notebook for node performance metrics. [`Python`]
 - [Ergo Notebooks (Glasgowm)](https://github.com/glasgowm148/ergo-notebooks) – collection of Jupyter notebooks for analysis. [`Python`]
-- [Ergo Explorer Queries (FlyingPig)](https://github.com/FlyingPig69/Ergo_Explorer_Queries) – SQL queries for analyzing explorer data. [`SQL`]
 - [ergo-status](https://github.com/bdkent/ergo-status) – community-run network status dashboard. [`JS/TS`?]
 
 ---
@@ -617,7 +609,7 @@
 - **[Ergo Platform Website](https://ergoplatform.org/)** – official entry point & news. [GitHub](https://github.com/ergoplatform/website)
 - **[Ergo Documentation](https://docs.ergoplatform.com/)** – official docs for users, devs, miners. [GitHub](https://github.com/ergoplatform/ergodocs)
 - [Ergonaut Handbook](https://ergonaut.space/) – community-driven wiki & handbook.
-- [Sigmaverse](https://sigmaverse.io/) – directory of dApps & tools. [GitHub](https://github.com/ergoplatform/sigmaverse)
+- [ErgoLand](https://ergoland.ergoplatform.com/) – directory of dApps & tools. [GitHub](https://github.com/andrehafner/ergoland)
 - [ErgoForum](https://www.ergoforum.org/) – official community discussion forum.
 - [Ergo Discord](https://discord.gg/ergo-platform-668903786361651200) – main community chat server. *(Verify invite)*
 - [Ergo Telegram](https://t.me/ergoplatform) – main Telegram group.

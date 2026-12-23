@@ -116,7 +116,7 @@ Ergo is powered by experienced developers and researchers with strong academic b
 
 Notable contributor Alexander _kushti_ Chepurnoy co-founded smartcontract.com (now Chainlink), served as a core developer at NXT, and was among the first employees at IOHK.
 
-Visit Ergo's [Hall of Fame](https://ergoplatform.org/en/hall_of_fame/) to learn more about our contributors. For information on foundation members, refer to the [EF Transparency Report](ergo-foundation.md).
+Visit Ergo's [Hall of Fame](https://old.ergoplatform.com/en/hall_of_fame/) to learn more about our contributors. For information on foundation members, refer to the [EF Transparency Report](ergo-foundation.md).
 
 ### Roadmap
 

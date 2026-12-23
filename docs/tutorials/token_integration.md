@@ -1064,7 +1064,7 @@ This section covers the main priorities for Ethereum integration which are those
 
 The largest DEX on Ethereum. Essential for any ETH-based token.
 
-- Submit to [Uniswap Default Token List](https://github.com/Uniswap/default-token-list/issues/new?assignees=&labels=token+request&template=token-request.md&title=Add+%7BTOKEN_SYMBOL%7D%3A+%7BTOKEN_NAME%7D)
+- Check the token by network and contract address on [Uniswap Explore](https://app.uniswap.org/explore/tokens/ethereum).
 - Monitor gas fees via [ETH Gas Station](https://ethgasstation.info/)
 
 #### Coinbase Wallet

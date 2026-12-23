@@ -118,6 +118,5 @@ Developers can build modular apps and financial automation agents directly on to
 ## Repositories  
 
 - [Netnotes Engine (Core Logic)](https://github.com/networkspore/netnotes-engine)  
-- [Netnotes Linux Client](https://github.com/networkspore/Netnotes-Linux)  
 - [Netnotes Cross-Platform Client + Launcher](https://github.com/networkspore/Netnotes)  
 - [Celaut vs/+ Netnotes](celaut_v_netnotes.md)

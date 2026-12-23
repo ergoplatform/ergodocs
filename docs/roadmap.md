@@ -2,7 +2,7 @@
 tags:
   - Roadmap
 owner: docs
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-23
 source_repos:
   - repo: ergoplatform/eips
     branch: master
@@ -172,12 +172,14 @@ Month buckets summarize roadmap-relevant changes from the latest docs sweep. Use
 
 #### December
 
-- The [6.0.9 version change](https://github.com/ergoplatform/ergo/pull/2985) was merged into a development branch. The [published stable reference client](https://github.com/ergoplatform/ergo/releases/latest) remains v6.0.8.
+- The [reference node release](https://github.com/ergoplatform/ergo/releases/tag/v6.0.8) is v6.0.8. The [v6.0.9 release PR](https://github.com/ergoplatform/ergo/pull/2719) and the [mining candidate extension proposal](https://github.com/ergoplatform/ergo/pull/3028) remain open.
 - [Nautilus](nautilus.md) switched to the hergmes relay in v2.1.0 and moved SigmaUSD operations into Swap in v2.2.0. [Mosaik](mosaik.md) added version 3 UI options with version negotiation for older executors.
-- [Lithos](lithos.md) v1.0.10 batches rollup payouts for up to 128 miners. [Rosen](rosen.md) watcher 6.4.1 and guard 12.0.1 correct Handshake lock address detection.
-- [Gluon](gluon.md) documents separate Gold and Dollar v3 reactors. [Mew Finance](mew-finance.md) publishes its V2 pool and swap contracts and updated name records.
-- [Rust nodes](rust-node.md) can be compared with the 6.0.8 JVM reference using SANTA. The arkadianet implementation adds offline revalidation and mempool lookups by box ID. [ergots](ergots.md) distinguishes wire parsing from evaluation and accounts for prior block cost.
-- [NiPoPoW V2 transport](nipopows.md#ongoing-research-and-development) is proposed. The [Ergo–Frontier bridge](sidechains.md) project reports a committee-backed testnet round trip.
+- [Lithos](lithos.md) 1.1.0 enables LithosDex V2 on mainnet and testnet. Version 1.1.1 corrects fill accounting and adds a full-size quote for streams.
+- [Rosen Guard](guard.md) 13 derives cold-storage limits from minimum bridge fees. The [Rosen watcher and guard apps](rosen.md) have separate 4.5.6 releases.
+- [Ergo Wallet App 2.5.5](wallets-overview.md) adds automatic endpoint failover and removes the token warning service. The [Fleet 0.13 beta](fleet.md) changes input selection, signing and MockChain height handling.
+- [Gluon](gluon.md) Gold and Dollar v3 are in mainnet beta. The interface retries a complete reactor read on another indexed node when the first is unavailable. [Mew Finance](mew-finance.md) publishes its V2 pool and swap contracts and updated name records.
+- [Rust nodes](rust-node.md) can be compared with the 6.0.8 JVM reference using SANTA. The arkadianet 0.17.0 release adds offline repair for blocks marked invalid by earlier versions. [ergots](ergots.md) distinguishes wire parsing from evaluation and accounts for prior block cost.
+- [NiPoPoW V2 transport](nipopows.md#ongoing-research-and-development) and the [EIP-0055 wallet descriptor format](https://github.com/ergoplatform/eips/pull/112) are proposals. The [Ergo–Frontier bridge](sidechains.md) project reports a committee-backed testnet round trip.
 
 #### November
 
@@ -230,7 +232,7 @@ Month buckets summarize roadmap-relevant changes from the latest docs sweep. Use
 - [Ergo node](protocol.md): `v6.0.4RC2` is the latest published 6.0.x candidate. The open `v6.0.5` candidate aggregates NiPoPoW validation, fee-estimation bounds, bounded peer buffering, blacklist connection cleanup, and an asset-issuance fix; it is not released yet.
 - [Rosen Bridge](rosen.md): watcher 6.2.2 and rosen-service 4.3.7 fixed Cardano failed-transaction handling after guards rejected an unsuccessful invalid-event attack; guard-service 10.0.1 also brought released Firo component support.
 - [ErgoRaffle](ergoraffle.md): the v2 interface opened a public testnet beta for community testing.
-- [Crux Finance](crux.md): the legacy `ergodex.io` domain moved to Crux and redirects to its beta platform; Spectrum remains a separate DEX project.
+- [Crux Finance](crux.md) previously hosted a beta reached through `ergodex.io`. [ErgoDEX](dex.md) now serves a separate trading interface on that domain.
 - [Sub-blocks / Matrix](subblocks.md): Matrix work added input-block body/digest validation so delivered transaction bodies must match the digest committed in proven input-block fields; still DevNet / R&D, not mainnet.
 - [ChainCash / Basis](chaincash.md): tracker on-chain state updates and redemption against the Basis tracker were being tested, with developer-onboarding material in progress.
 - [ErgoNames](ergonames.md): public beta docs now cover SDK send-flow integration, governance / hot-wallet constraints, beta-name reset caveats, and planned source snapshots for launch review.
@@ -302,7 +304,7 @@ Ergo's ecosystem includes active applications, research prototypes, legacy proje
 
 | Area | Covered items |
 | --- | --- |
-| DEXs, swaps, and markets | [Spectrum / ErgoDex / ErgoDEX](spectrum.md), [ErgoAuctionHouse](ergo-auctions.md), Trade House, [SkyHarbor](skyharbor.md), [Single Transaction Swap](single-tx-swap.md), [TokenJay](token-jay.md), Crooks Finance, [Palmyra ComDEX](palmyra.md), [Crystal Pool](crystal-pool.md), [Machina Finance](machina-finance.md), [Mew Finance](mew-finance.md), [Ergo Marketplace](ergo-marketplace.md), [Hodlcoin](hodlcoin.md) / Phoenix Finance, [Lilium](lilium.md), [Hodlbox](hodlbox.md), and [AuctionCoin](auction-coin.md). |
+| DEXs, swaps, and markets | [Spectrum Finance](spectrum.md), [ErgoDEX](dex.md), [ErgoAuctionHouse](ergo-auctions.md), Trade House, [SkyHarbor](skyharbor.md), [Single Transaction Swap](single-tx-swap.md), [TokenJay](token-jay.md), Crooks Finance, [Palmyra ComDEX](palmyra.md), [Crystal Pool](crystal-pool.md), [Machina Finance](machina-finance.md), [Mew Finance](mew-finance.md), [Ergo Marketplace](ergo-marketplace.md), [Hodlcoin](hodlcoin.md) / Phoenix Finance, [Lilium](lilium.md), [Hodlbox](hodlbox.md), and [AuctionCoin](auction-coin.md). |
 | Stablecoins and monetary systems | [SigmaUSD](sigmausd.md), SigmaUSD v2 research, [Dexy / DexyGold](dexy.md), [Gluon](gluon.md), [ChainCash](chaincash.md), Basis, [OptionCoin](optioncoin.md), [AuctionCoin](auction-coin.md), [HodlCoin](hodlcoin.md), and [Analog Ergo](analog-ergo.md). |
 | Lending, options, and derivatives | [SigmaFi](sigmafi.md), [Duckpools](duckpools.md), [optionPools](optionPools.md), [EXLE](exle.md), [SigmaO](sigmao.md), [Etcha](etcha.md), [Machina Finance](machina-finance.md), [OptionCoin](optioncoin.md), and [Moria Finance](moria-finance.md). |
 | Games, NFTs, and crowdfunding | [BlitzTCG](blitz.md), [CyberVerse](cyberverse.md), [ErgoRaffle](ergoraffle.md), [Auction House](ergo-auctions.md), [SkyHarbor](skyharbor.md), [Lilium](lilium.md), [Night Owl](nightowl.md), and related historical NFT/game experiments. |
@@ -336,7 +338,7 @@ These timeline items matter for continuity. Treat them as current work only when
 - [x] Node protocol work improved mempool consistency, extension-section validation, missing-parent header handling, SyncInfoV2 continuation-header handling, and Matrix input-block transaction-body digest checks. See [Ergo Node Protocol](protocol.md), [Synchronisation](synchronisation.md), and [Sub-blocks](subblocks.md).
 - [x] [Lithos](lithos.md) moved through the 3.x and 4.x testnet lines to [`v5.0.0-test`](https://github.com/Lithos-Protocol/Lithos-Client/releases/tag/v5.0.0-test), adding an indexed-node requirement and reworking emissions, collateral, wallet reservations, LithosDex, transaction packaging, Stratum, and the local UI.
 - [x] [ChainCash](chaincash.md) and Basis advanced through reserve-contract rework, tracker persistence, on-chain state-update testing, note redemption, server/API work, and presentation material for 2026 research events.
-- [x] [Gluon](gluon.md) has Gold and Dollar v3 interfaces.
+- [x] [Gluon](gluon.md) has Gold and Dollar v3 mainnet beta interfaces with indexed-node failover.
 - [x] [Machina Finance](machina-finance.md) published an alpha orders SDK with grid and limit-order transaction builders.
 - [x] [Etcha](etcha.md) entered alpha for peer-to-peer options with physical-delivery and cash-settled flows.
 - [x] [Degen Wallet](degens-world.md), Degens.World agent tooling, Ergo MCP, Xergon, and related experimental apps expanded the wallet/agent surface.
@@ -658,7 +660,7 @@ Ergo is developed a by a combination of the [Ergo Foundation](ergo-foundation.md
   - The [Sigmanauts Program](sigmanauts.md) was launched on 01/22
 - **Community Engagement:**
   - Two summits and three hackathons were held, with a total of 45 entries
-  - [ergoplatform.org](https://ergoplatform.org) and [sigmaverse.io](https://sigmaverse.io) were redesigned and relaunched
+  - [ergoplatform.org](https://ergoplatform.org) and [Sigmaverse](sigmaverse.md) were redesigned and relaunched
 - **Technical Milestone:** Node V5 with [JITC](jitc.md) (Just-In-Time Compilation) was released
 - **Team Growth:**
   - Warwick (CW), Stacie, and Alison Robson joined as Ergo Foundation Officers
@@ -669,7 +671,7 @@ Ergo is developed a by a combination of the [Ergo Foundation](ergo-foundation.md
     {open: false}
 
 - **Milestones:**
-  - [Significant donations to EF Treasury from ecosystem projects](https://ergoplatform.org/en/news/news/The-Ergo-Foundation-Path-to-a-Robust-Digital-Ecosystem)
+  - [Significant donations to EF Treasury from ecosystem projects](https://ergoplatform.org/en/news/The-Ergo-Foundation-Path-to-a-Robust-Digital-Ecosystem/)
   - Storage rent activation
   - Sigmanauts
     - **01/23**: `sigmanauts.com` launches.

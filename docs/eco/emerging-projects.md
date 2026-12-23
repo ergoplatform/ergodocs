@@ -27,10 +27,6 @@ source_repos:
     branch: main
     paths:
       - README.md
-  - repo: FlyingPig5/piggy-trade
-    branch: main
-    paths:
-      - README.md
   - repo: GitCircles/GitCircles-Github
     branch: main
     paths:
@@ -65,11 +61,9 @@ source_of_truth:
   - https://github.com/mwaddip/ergo-relay
   - https://github.com/cannonQ/nft-races
   - https://nft-races.vercel.app/
-  - https://github.com/FlyingPig5/piggy-trade
   - https://github.com/GitCircles/GitCircles-Github
   - https://github.com/GitCircles/GitCircles-Roadmap
   - https://github.com/LEEKOHCHING/TabbyPOS-Introduction
-  - https://github.com/moon-miner/SCypher-web
   - https://github.com/cannonQ/ergo-use-x402
   - https://github.com/odiseusme/matrix-pulse
   - https://github.com/decentbob/ergo-marketplace
@@ -96,7 +90,6 @@ These projects are recent ecosystem additions verified against public repositori
 | [Ergo Proxy](ergo-proxy.md) | Lightweight Ergo P2P relay proxy for forwarding peer messages without holding blockchain state. | Developer-facing | Node operations and P2P tooling. |
 | [Ergo Relay](ergo-relay.md) | Minimal transaction signing and P2P relay service. | Developer-facing | Node operations and transaction broadcast tooling. |
 | [NFT Races](nft-races.md) | CyberPets Racing, an Ergo NFT racing game. | Emerging | NFTs and gaming. |
-| [PiggyTrade](piggytrade.md) | Trading app for Ergo. | Emerging | Finance and trading tools. |
 | [GitCircles](gitcircles.md) | Contribution-reward framework for open-source communities. | Emerging | Funding and contribution tooling. |
 | [TabbyPOS](tabbypos.md) | Web3 point-of-sale project for merchant crypto payments. | Emerging | Payments and merchant tooling. |
 | [SCypher](scypher.md) | BIP39 seed-cypher tooling with ErgoHack context. | Experimental | Wallet-adjacent security tooling. |

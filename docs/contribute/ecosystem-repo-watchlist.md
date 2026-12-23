@@ -95,10 +95,7 @@ These repositories are retained as a broad maintainer reference list. They are n
 | [`ergoplatform/ergoscript-compiler`](https://github.com/ergoplatform/ergoscript-compiler) | `default` | `README.md` |
 | [`ergoplatform/oracle-core`](https://github.com/ergoplatform/oracle-core) | `default` | `README.md` |
 | [`ergoplatform/sigma-rust`](https://github.com/ergoplatform/sigma-rust) | `default` | `README.md`<br>`bindings/ergo-lib-wasm/examples/address-generation-demo`<br>`bindings/ergo-lib-wasm/examples/create-transaction-demo` |
-| [`FlyingPig5/SigmaFleet`](https://github.com/FlyingPig5/SigmaFleet) | `default` | `README.md` |
-| [`FlyingPig69/YAAT`](https://github.com/FlyingPig69/YAAT) | `default` | `README.md` |
 | [`freeboy0/ergo-token-analysis`](https://github.com/freeboy0/ergo-token-analysis) | `default` | `README.md` |
-| [`gsblabsio/ergo-analytics`](https://github.com/gsblabsio/ergo-analytics) | `default` | `README.md` |
 | [`GuapSwap/sigma-builders`](https://github.com/GuapSwap/sigma-builders) | `default` | `README.md` |
 | [`GuapSwap/vscode-ergoscript-language-support`](https://github.com/GuapSwap/vscode-ergoscript-language-support) | `default` | `README.md` |
 | [`iandebeer/ergo-castanet`](https://github.com/iandebeer/ergo-castanet) | `default` | `README.md` |
@@ -108,7 +105,7 @@ These repositories are retained as a broad maintainer reference list. They are n
 | [`jellymlg/ErgoSphere`](https://github.com/jellymlg/ErgoSphere) | `default` | `README.md` |
 | [`jellymlg/ergo-vanitygen`](https://github.com/jellymlg/ergo-vanitygen) | `default` | `README.md` |
 | [`jlsachse/ergo-audit-backend`](https://github.com/jlsachse/ergo-audit-backend) | `default` | `README.md` |
-| [`K-Singh/Plasma-Toolkit`](https://github.com/K-Singh/Plasma-Toolkit) | `default` | `README.md` |
+| [`K-Singh/Plasma-Toolkit`](https://github.com/K-Singh/Plasma-Toolkit) | `master` | `README.MD` |
 | [`kii-dot/ergo-play-boilerplate`](https://github.com/kii-dot/ergo-play-boilerplate) | `default` | `README.md` |
 | [`kii-dot/scala-play-next-ergo`](https://github.com/kii-dot/scala-play-next-ergo) | `default` | `README.md` |
 | [`knizhnik/scorex_crypto_avltree`](https://github.com/knizhnik/scorex_crypto_avltree) | `default` | `README.md` |
@@ -121,8 +118,8 @@ These repositories are retained as a broad maintainer reference list. They are n
 | [`ladopixel/schedulERG`](https://github.com/ladopixel/schedulERG) | `default` | `README.md` |
 | [`ladopixel/tERGminal`](https://github.com/ladopixel/tERGminal) | `default` | `README.md` |
 | [`Luivatra/indexed-node-explorer`](https://github.com/Luivatra/indexed-node-explorer) | `default` | `README.md` |
-| [`lucagdangelo/flowcardLib`](https://github.com/lucagdangelo/flowcardLib) | `default` | `README.md` |
-| [`lucagdangelo/trade-in`](https://github.com/lucagdangelo/trade-in) | `default` | `README.md` |
+| [`ldgaetano/flowcardLib`](https://github.com/ldgaetano/flowcardLib) | `default` | `README.md` |
+| [`ldgaetano/trade-in`](https://github.com/ldgaetano/trade-in) | `default` | `README.md` |
 | [`marctheshark3/sigmanaut-mining-pool-ui`](https://github.com/marctheshark3/sigmanaut-mining-pool-ui) | `default` | `README.md` |
 | [`mgpai22/Ergo-OffChain-Bot-Template`](https://github.com/mgpai22/Ergo-OffChain-Bot-Template) | `default` | `README.md` |
 | [`mgpai22/ergo-miner-reward-consolidator`](https://github.com/mgpai22/ergo-miner-reward-consolidator) | `default` | `README.md` |
@@ -141,7 +138,6 @@ These repositories are retained as a broad maintainer reference list. They are n
 | [`mhssamadani/ErgoStratumServer`](https://github.com/mhssamadani/ErgoStratumServer) | `default` | `README.md` |
 | [`mhssamadani/ErgoWell`](https://github.com/mhssamadani/ErgoWell) | `default` | `README.md` |
 | [`minotaur-ergo/minotaur-wallet`](https://github.com/minotaur-ergo/minotaur-wallet) | `default` | `README.md` |
-| [`mowreez/ergo-asset-locker`](https://github.com/mowreez/ergo-asset-locker) | `default` | `README.md` |
 | [`MrStahlfelge/ergo-offchain`](https://github.com/MrStahlfelge/ergo-offchain) | `default` | `README.md` |
 | [`MrStahlfelge/ergopay-frontend-example`](https://github.com/MrStahlfelge/ergopay-frontend-example) | `default` | `README.md` |
 | [`MrStahlfelge/ergopay-payment-portal`](https://github.com/MrStahlfelge/ergopay-payment-portal) | `default` | `README.md` |
@@ -153,7 +149,6 @@ These repositories are retained as a broad maintainer reference list. They are n
 | [`nautls/ergsnap`](https://github.com/nautls/ergsnap) | `default` | `README.md`<br>`packages/snap/src/ergo/ergoSchnorr.ts` |
 | [`nautls/machina-finance`](https://github.com/nautls/machina-finance) | `default` | `README.md` |
 | [`nautls/nautilus-wallet`](https://github.com/nautls/nautilus-wallet) | `default` | `README.md` |
-| [`networkspore/Netnotes-Linux`](https://github.com/networkspore/Netnotes-Linux) | `default` | `README.md` |
 | [`nirvanush/txbuilder-service`](https://github.com/nirvanush/txbuilder-service) | `default` | `README.md` |
 | [`nitram147/ergo_mainnet_p2s_to_testnet_p2s`](https://github.com/nitram147/ergo_mainnet_p2s_to_testnet_p2s) | `default` | `README.md` |
 | [`noob77777/ergoexplorer-websockets-demo`](https://github.com/noob77777/ergoexplorer-websockets-demo) | `default` | `README.md` |

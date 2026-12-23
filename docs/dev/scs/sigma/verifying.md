@@ -10,7 +10,7 @@ source_repos:
     branch: main
     paths:
       - kiosk/src/test/scala/kiosk/schnorr/SchnorrSpec.scala
-  - repo: kushti/chaincash
+  - repo: BetterMoneyLabs/chaincash
     branch: master
     paths:
       - src/test/scala/chaincash/ChainCashSpec.scala
@@ -19,7 +19,7 @@ source_of_truth:
   - https://github.com/ergoplatform/ergo/pull/2290
   - https://github.com/ScorexFoundation/sigmastate-interpreter/tree/develop/docs/sigma-dsl.md
   - https://github.com/ergoplatform/ergo-jde/tree/main/kiosk/src/test/scala/kiosk/schnorr/SchnorrSpec.scala
-  - https://github.com/kushti/chaincash/tree/master/src/test/scala/chaincash/ChainCashSpec.scala
+  - https://github.com/BetterMoneyLabs/chaincash/blob/master/src/test/scala/chaincash/ChainCashSpec.scala
 ---
 
 # Schnorr Signatures
@@ -170,7 +170,7 @@ To ensure the response **z** fits within 255 bits (required for ErgoScript's `Bi
   }
 ```
 
-For further examples of constructing off-chain transactions and verifying them on-chain, refer to the [ChainCash repository](https://github.com/kushti/chaincash/blob/master/src/test/scala/kiosk/ChainCashSpec.scala).
+For further examples of constructing off-chain transactions and verifying them on-chain, refer to the [ChainCash repository](https://github.com/BetterMoneyLabs/chaincash/blob/master/src/test/scala/chaincash/ChainCashSpec.scala).
 
 ---
 
@@ -188,7 +188,7 @@ Schnorr signatures in Ergo provide a powerful, efficient, and flexible way to ha
 For more details, explore:
 
 - The [SchnorrSpec test case](https://github.com/ergoplatform/ergo-jde/blob/main/kiosk/src/test/scala/kiosk/schnorr/SchnorrSpec.scala), which demonstrates both on-chain verification of Schnorr signatures and off-chain signature generation in ErgoScript.
-- The [ChainCash repository](https://github.com/kushti/chaincash/blob/master/src/test/scala/kiosk/ChainCashSpec.scala) for further examples of Schnorr-based signature transactions and how to integrate them in more complex use cases.
+- The [ChainCash repository](https://github.com/BetterMoneyLabs/chaincash/blob/master/src/test/scala/chaincash/ChainCashSpec.scala) for further examples of Schnorr-based signature transactions and how to integrate them in more complex use cases.
 
 By understanding and leveraging Schnorr signatures in Ergo, you can implement secure, efficient, and scalable cryptographic proofs for a variety of applications, ranging from simple transactions to privacy-preserving protocols like atomic swaps, ring signatures, and threshold signatures.
 

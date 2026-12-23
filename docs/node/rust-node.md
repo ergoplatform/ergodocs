@@ -5,7 +5,7 @@ tags:
   - Infrastructure
   - Experimental
 owner: docs
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-23
 source_repos:
   - repo: mwaddip/ergo-node-rust
     branch: main
@@ -15,7 +15,7 @@ source_repos:
   - repo: Luivatra/ergo-rust-node
     branch: main
     paths:
-      - README.md
+      - node-architecture.md
   - repo: odiseusme/ergo-rust-sync-dashboard
     branch: main
     paths:
@@ -42,6 +42,7 @@ source_repos:
     paths:
       - README.md
 source_of_truth:
+  - https://github.com/arkadianet/ergo/releases/tag/v0.17.0
   - https://github.com/mwaddip/ergo-node-rust
   - https://github.com/mwaddip/ergo-node-rust/releases/tag/v0.8.1
   - https://github.com/mwaddip/ergo-node-rust/releases/tag/v0.8.2
@@ -98,7 +99,7 @@ Related Rust-node references include [Luivatra/ergo-rust-node](https://github.co
 
 SANTA uses `ergo-core` 6.0.8 for its JVM reference calculations. Record the reference version, test tier and runner revision when comparing results. [hexless](https://github.com/mwaddip/hexless) uses JVM serializers to build and inspect transactions and other binary fixtures.
 
-SANTA's [`santa-pr`](https://github.com/mwaddip/santa/tree/main/santa-pr) workflow can grade an implementation's base and head (or working tree) using a runner owned by that implementation, as long as it satisfies the self-contained runner contract. Tier results are checked against the machine-readable actuals schema, and runner children can report peak resource measurements. These improve reproducibility and review evidence; they are still scoped vector/tier checks, not a proof of full-node consensus correctness or production readiness.
+SANTA's [`pr-check` templates](https://github.com/mwaddip/santa/tree/main/pr-check) replace the retired `santa-pr` action and local command. Configure `RUNNER_DIR`, `LABEL` and `SANTA_REF` for the implementation under test. Compare results for the same reference and test tier. Passing those vectors alone cannot establish full-node consensus compatibility.
 
 Recent release highlights:
 
@@ -142,6 +143,13 @@ Current development areas include mining endpoint support, NiPoPoW bootstrapping
 ### Checking an arkadianet node
 
 [Version 0.14.0](https://github.com/arkadianet/ergo/releases/tag/v0.14.0) adds `ergo-node revalidate` for checking a stopped node’s stored chain. [Version 0.15.0](https://github.com/arkadianet/ergo/releases/tag/v0.15.0) adds two mempool lookups by box ID. Use `GET /transactions/unconfirmed/inputs/byBoxId/{boxId}` to find a pending spend and `GET /transactions/unconfirmed/outputs/byBoxId/{boxId}` to find a pending output. [Version 0.16.0](https://github.com/arkadianet/ergo/releases/tag/v0.16.0) reduces sync memory use and changes wallet spending against large mempools.
+
+[Version 0.17.0](https://github.com/arkadianet/ergo/releases/tag/v0.17.0) fixes cases where earlier versions rejected valid blocks. An upgrade alone leaves old rejection marks in the database. If the node remains stuck below a previously rejected block, stop it and back up the data directory before using the offline tools.
+
+1. Run `ergo-node repair <data_dir>` without `--apply`. Review the blocked branches and resolve any refusals in the report.
+2. If the report identifies an eligible branch, use `ergo-node repair <data_dir> --apply`. Supply `--header <id>` when the report asks you to select a branch. Restart the node and check that normal validation resumes.
+
+For a specific known header, `ergo-node clear-invalid <data_dir> --header <id> --dry-run` previews a lower-level operation on the header and marked descendants. Clearing stored marks does not validate blocks or change the applied UTXO state.
 
 ## arkadianet Wallet Migration
 

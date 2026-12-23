@@ -7,7 +7,7 @@ tags:
   - dApp
   - dApp-Beta
 owner: docs
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-23
 source_repos:
   - repo: rosen-bridge/watcher
     branch: master
@@ -50,6 +50,8 @@ source_repos:
       - src/routes
       - src/lib
 source_of_truth:
+  - https://github.com/rosen-bridge/guard-service/releases/tag/13.0.0
+  - https://github.com/rosen-bridge/guard-service/releases/tag/13.0.1
   - https://rosen.tech
   - https://github.com/rosen-bridge/ui/releases/tag/watcher-app-4.5.0
   - https://github.com/rosen-bridge/ui/releases/tag/guard-app-4.5.0
@@ -122,6 +124,8 @@ Please see [this video](https://www.youtube.com/watch?v=Xsiy-yPJQ6w) for a visua
 
 ## Recent updates
 
+- [Guard service 13.0.0](https://github.com/rosen-bridge/guard-service/releases/tag/13.0.0) derives cold-storage thresholds from the minimum bridge fee and fixes approval checks between guards running different minor or patch protocol versions. Follow the [guard configuration changes](guard.md) before upgrading. [13.0.1](https://github.com/rosen-bridge/guard-service/releases/tag/13.0.1) updates chain dependencies.
+- The [watcher app](https://github.com/rosen-bridge/ui/releases/tag/watcher-app-4.5.6) and [guard app](https://github.com/rosen-bridge/ui/releases/tag/guard-app-4.5.6) 4.5.6 releases update the shared UI kit to 6.3.2. The apps and their backend services have separate version numbers.
 - [Watcher 6.4.1](https://github.com/rosen-bridge/watcher/releases/tag/6.4.1) and [guard service 12.0.1](https://github.com/rosen-bridge/guard-service/releases/tag/12.0.1) correct Handshake lock address detection. Use the [Handshake configuration](watcher.md#handshake-watchers) for watchers observing that chain.
 - [rosen-service 5.1.1](https://github.com/rosen-bridge/ui/releases/tag/rosen-service-5.1.1) skips invalid EIP-7702 authorization tuples so a malformed entry no longer prevents the entire block from loading. [Watcher app](https://github.com/rosen-bridge/ui/releases/tag/watcher-app-4.5.5) and [guard app 4.5.5](https://github.com/rosen-bridge/ui/releases/tag/guard-app-4.5.5) update Next.js to 16.4.6.
 - [rosen-service 5.0.0](https://github.com/rosen-bridge/ui/releases/tag/rosen-service-5.0.0) changes service lifecycle and configuration: service-manager startup, an on-chain TokenMap with Redis caching, per-chain activation/endpoints and cleanup, and per-extractor initialization controls. [5.1.0](https://github.com/rosen-bridge/ui/releases/tag/rosen-service-5.1.0) adds Handshake integration. Reconcile configuration before upgrading across the major version.
@@ -138,6 +142,7 @@ Please see [this video](https://www.youtube.com/watch?v=Xsiy-yPJQ6w) for a visua
 - Guard and watcher apps have moved through [guard-app-4.4.2](https://github.com/rosen-bridge/ui/releases/tag/guard-app-4.4.2) and [watcher-app-4.4.2](https://github.com/rosen-bridge/ui/releases/tag/watcher-app-4.4.2). These `4.4.2` releases only update the shared UI-kit dependency; the `4.4.1` releases contain the user-facing manual-transaction and protected-action fixes.
 - [rosen-service 4.4.0](https://github.com/rosen-bridge/ui/releases/tag/rosen-service-4.4.0) integrated Firo and added file-logger options.
 - Rosen shared packages also moved through [rosen-sdk](https://github.com/rosen-bridge/rosen-sdk), [rosenet](https://github.com/rosen-bridge/rosenet), and [sign-protocols](https://github.com/rosen-bridge/sign-protocols) updates. The older [rosen-chains](https://github.com/rosen-bridge/rosen-chains) package repository is archived; chain packages moved into guard-service.
+- [Scanner](https://github.com/rosen-bridge/scanner) tracks network blocks. The [address extractor](https://github.com/rosen-bridge/scanner/tree/dev/packages/address-extractor) follows boxes at a selected address, while the [watcher data extractor](https://github.com/rosen-bridge/scanner/tree/dev/packages/watcher-data-extractor) tracks watcher records such as permits and commitments.
 - [network-client](https://github.com/rosen-bridge/network-client) is the Rosen client-library monorepo used by `@rosen-clients/*` packages.
 - [cleanup-service](https://github.com/rosen-bridge/cleanup-service) is Rosen infrastructure for cleanup flows such as fraud and slash transactions.
 - [SavonarolaLabs/rosen-ui](https://github.com/SavonarolaLabs/rosen-ui) is a small Svelte-based Rosen UI/widget prototype. Treat it as community interface reference, separate from the maintained Rosen UI/service repository.

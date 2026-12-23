@@ -10,7 +10,7 @@ Use this page as the main map for Ergo applications, protocols, and project page
 
 /// details | External directory
     {type: tip, open: true}
-[Sigmaverse](https://sigmaverse.io/) is the external ecosystem portal for browsing projects beyond these docs.
+[ErgoLand](https://ergoland.ergoplatform.com/) is the external ecosystem portal for browsing projects beyond these docs.
 ///
 
 ## Choose an Area
@@ -25,7 +25,7 @@ Use this page as the main map for Ergo applications, protocols, and project page
 | Mint or trade NFTs | [NFTs](nft.md) | [ErgoAuctionHouse](ergo-auctions.md), [SkyHarbor](skyharbor.md), [Lilium](lilium.md) |
 | Find games | [Gaming](gaming.md) | [BlitzTCG](blitz.md), [Cyberverse](cyberverse.md), [SigmaQuest](sigmaquest.md) |
 | Use privacy tools | [Mixing Overview](mixer.md) | [ErgoMixer](ergomixer.md), [SigmaJoin](sigmajoin.md), [Stealth Addresses](stealth-address.md) |
-| Browse project pages | [Project Directory](project-directory.md) | [Sigmaverse](sigmaverse.md), [BoTTube](bottube.md), [Degens.World](degens-world.md) |
+| Browse project pages | [Project Directory](project-directory.md) | [ErgoLand](sigmaverse.md), [BoTTube](bottube.md), [Degens.World](degens-world.md) |
 | Explore miner-facing apps | [Miner Tooling](miner-tooling.md) | [GuapSwap](guapswap.md), [Lithos](lithos.md), [CYTI](cyti.md) |
 
 ## Ecosystem Sections

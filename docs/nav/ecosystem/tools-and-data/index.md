@@ -45,7 +45,7 @@ These pages are indexed here for discovery but kept out of the sidebar because t
 | [TabbyPOS / ErgoPOS](tabbypos.md) | Recent, not active | Point-of-sale project profile. |
 | [ErgoPOS](ergopos.md) | Merged / alias | Earlier point-of-sale page retained for project history. |
 | [Azorus](azorus.md) | Dormant | Historical project profile. |
-| [Sigmaverse](sigmaverse.md) | Paused | Earlier ecosystem directory and discovery site. |
+| [ErgoLand](sigmaverse.md) | Active | Project directory formerly called Sigmaverse. |
 | [Quantum Swap](quantum-swap.md) | Historical | Swap concept/project profile. |
 | [Project Tesseract](project-tesseract.md) | Historical | Historical project profile. |
 | [SigmaValley](sigmavalley.md) | Historical | Historical project profile. |

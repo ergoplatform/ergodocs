@@ -35,7 +35,7 @@ Crux also maintains [ergo-address-labels](https://github.com/cruxfinance/ergo-ad
 
 ## Recent updates
 
-- `Jul 12`: the legacy `ergodex.io` domain moved to Crux Finance and now redirects to the [Crux beta](https://beta.cruxfinance.io/). Spectrum remains the separate DEX project documented on the [Spectrum page](spectrum.md).
+- [ErgoDEX](https://ergodex.io/) now serves its own [trading interface](dex.md). Its [contract registry](https://github.com/ergodex/contracts) includes Crux orders and legacy [Spectrum](spectrum.md) pools.
 - `Jan 7`: [USE analytics](https://cruxfinance.io/use-analytics) went live.
 - `Dec 2025` to `Jan 2026`: Crux frontend work added trending, gainers and losers boxes, loading states, logo fixes, and USE analytics.
 - `Jan 7` to `Jan 14`: Crux tracked `USE/USDT` liquidity on Binance Chain and followed the USE and DexyGold DefiLlama adapter work.

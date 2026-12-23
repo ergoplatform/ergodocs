@@ -8,7 +8,7 @@ tags:
   - Artificial Economic Intelligence  
   - Service Virtualization  
 owner: docs
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-23
 source_repos:
   - repo: celaut-project/nodo
     branch: stable
@@ -18,15 +18,12 @@ source_repos:
       - docs/CANONICAL_ENCODING.md
       - docs/PRICING.md
       - docs/USAGE.md
-  - repo: celaut-project/paradigm
-    branch: master
-    paths:
-      - README.md
-  - repo: celaut-project/skills
+  - repo: celaut-project/registry
     branch: main
     paths:
       - README.md
 source_of_truth:
+  - https://github.com/celaut-project/registry/blob/main/MCP.md
   - https://github.com/celaut-project/nodo
   - https://github.com/celaut-project/nodo/releases/tag/v2
   - https://github.com/celaut-project/nodo/releases/tag/guest-kernel-v2
@@ -34,8 +31,7 @@ source_of_truth:
   - https://github.com/celaut-project/nodo/pull/241
   - https://github.com/celaut-project/nodo/pull/243
   - https://github.com/celaut-project/nodo/pull/266
-  - https://github.com/celaut-project/paradigm
-  - https://github.com/celaut-project/skills
+  - https://github.com/celaut-project/registry
 ---
 
 # Celaut
@@ -135,7 +131,11 @@ This creates a transparent ecosystem where bot performance and trust are the sol
 
 ### Services
 
-The experimental [Celaut Skills registry](https://github.com/celaut-project/skills) indexes problems separately from services that claim to solve them. Its public repository describes on-chain skill, benchmark, result, coverage, service-data, and service-metadata records on Ergo, with competing assertions weighted by reputation. Treat registry entries and benchmarks as claims to evaluate, not as automatic service endorsements.
+The [Celaut Registry](https://github.com/celaut-project/registry) separates an objective from the services that claim to meet it. An objective ID identifies its formal definition. A benchmark's R5 points to the objective. A result's R5 points to the benchmark, including its hash type and value. Benchmarks and results use the [opinion ID](reputation-system.md) of their own content. Read each integer result in the unit declared by the corresponding benchmark metric before comparing services.
+
+The registry publishes these records as opinions. A `descriptor-synonym` opinion compares two formal IDs in sorted order. In a `descriptor-subset` opinion the order matters, since the first formal is claimed to be a subset of the second. The opinion's polarity indicates agreement or disagreement. A client still decides whose claims to trust.
+
+The web app and [MCP publisher](https://github.com/celaut-project/registry/blob/main/MCP.md) share `opinionTx.mjs`. It uses `sigma-reputation-system` for text and JSON and a local builder for binary content. Read the R5 object and R9 content modes separately. When the MCP publisher returns `contentHex` for externally stored content, retain those bytes so readers can retrieve and verify the content.
 
 - Stateless and deterministic containers
 - May spawn sub-services, forming dynamic, reactive graphs
@@ -220,11 +220,10 @@ Celaut is an orchestration layer that runs **on top of** blockchains like Ergo. 
 
 - [Celaut GitHub Repositories](https://github.com/celaut-project)
   - [Nodo: Execution Engine](https://github.com/celaut-project/nodo)
-  - [Paradigm: Theoretical Layer](https://github.com/celaut-project/paradigm)
   - [Celaut Docs](https://github.com/celaut-project/docs)
 - [Celaut vs / + Netnotes](celaut_v_netnotes.md)
 - [Reputation System](reputation-system.md): Architecture, smart contracts, and usage
-- [Sigma Reputation System UI](https://reputation-systems.github.io/reputation-system/)
+- [Sigma Reputation System UI](https://reputation-systems.github.io/sigma-reputation-system/)
 
 ## Linux Installation Permissions
 

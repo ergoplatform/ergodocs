@@ -25,13 +25,19 @@ Use this page to find help, follow updates, and contribute.
 - [Grants](grants.md)
 - [Sigmanauts](sigmanauts.md)
 
+### Community articles
+
+Read [community articles](https://ergoplatform.org/en/articles/) on the Ergo website. To [submit an article](https://ergoplatform.org/en/articles/submit/), your wallet needs a contributor token listed in the [publication rules](https://github.com/andrehafner/ErgoPlatform/blob/main/community/README.md).
+
+The publishing transaction spends the contributor token and returns it to the same address as the newly minted post token. The site checks the contributor list and the post format before displaying the article. Burning the post token removes it from the site. The original transaction remains public, so keep private information out of the post.
+
 ## Follow the Ecosystem
 
 - [Events](events-overview.md)
 - [Partners](partners.md)
 - [Marketing Resources](marketing.md)
 - [How Ergo Works](how-ergo-works.md)
-- [Sigmaverse](https://sigmaverse.io)
+- [ErgoLand](https://ergoland.ergoplatform.com/)
 
 ## Report or Improve Docs
 

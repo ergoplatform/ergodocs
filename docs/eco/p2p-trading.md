@@ -16,4 +16,4 @@ There are a couple of options for P2P trading on Ergo.
 - [Single Transaction Swap](single-tx-swap.md) is a source-available multisig escrow design compatible with [Nautilus](nautilus.md); its former hosted app is unavailable.
 - [Analog Ergo](analog-ergo.md) is a cross-chain peer-to-peer marketplace in development.
 - [Etcha](etcha.md) entered alpha testing in 2026 for P2P options, with physical delivery and cash-settled option flows.
-- [PiggyTrade](https://github.com/FlyingPig5/piggy-trade) was ported from Python to Kotlin in 2026, adding sigma-rust JNI bindings, loading/cache optimizations, and on-chain DEX pool data.
+- [PiggyTrade](piggytrade.md) became [Truffle](truffle.md), now archived.

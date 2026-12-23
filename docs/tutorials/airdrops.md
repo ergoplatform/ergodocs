@@ -41,6 +41,6 @@ Airdrops represent a common practice in this space, presenting investors with th
 
 ## Staying Vigilant and Involved
 
-Staying informed about the Ergo ecosystem is paramount for navigating its intricacies effectively. [Sigmaverse](https://sigmaverse.io/) showcases dApps and projects building on Ergo; this site's [Ecosystem Map](ecosystem-map.md) provides another maintained starting point.
+Staying informed about the Ergo ecosystem is paramount for navigating its intricacies effectively. [ErgoLand](https://ergoland.ergoplatform.com/) showcases dApps and projects building on Ergo; this site's [Ecosystem Map](ecosystem-map.md) provides another maintained starting point.
 
 The Ergo ecosystem offers myriad avenues for investors to participate in its dynamic growth and innovation. By embracing proactive engagement, conducting thorough research, and fostering a culture of collaboration, individuals can unlock the full potential of these opportunities.

@@ -6,9 +6,9 @@ tags:
 - dApp
 - Celaut
 owner: docs
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-23
 source_repos:
-  - repo: reputation-systems/reputation-system
+  - repo: reputation-systems/sigma-reputation-system
     branch: master
     paths:
       - README.md
@@ -19,8 +19,9 @@ source_repos:
     paths:
       - README.md
 source_of_truth:
-  - https://reputation-systems.github.io/reputation-system/
-  - https://github.com/reputation-systems/reputation-system
+  - https://github.com/reputation-systems/sigma-reputation-system/blob/master/src/lib/contracts/reputation_proof.es
+  - https://reputation-systems.github.io/sigma-reputation-system/
+  - https://github.com/reputation-systems/sigma-reputation-system
   - https://github.com/reputation-systems/forum-application
 ia_status: directory
 ---
@@ -31,7 +32,7 @@ ia_status: directory
 
 The Reputation System is a core component of [Celaut](celaut.md), providing a decentralized, user-driven mechanism for managing trust. It leverages the immutability of the Ergo blockchain and a UTXO-based model to create auditable, tamper-proof reputation proofs. This system replaces centralized reputation platforms with a transparent and verifiable trust layer for Web3 services, agents, and smart contracts.
 
-* [Sigma Reputation System on GitHub](https://github.com/reputation-systems/reputation-system)
+* [Sigma Reputation System on GitHub](https://github.com/reputation-systems/sigma-reputation-system)
 * [Explainer Post on ErgoForum](https://www.ergoforum.org/t/reputation-system/4782)
 
 ---
@@ -79,24 +80,26 @@ In a decentralized version of Airbnb, a host may charge lower prices to guests w
 
 ### Reading a reputation box
 
-The [proof contract](https://github.com/reputation-systems/reputation-system#22-the-reputation-proof-contract) uses the first token to identify the proof. Its amount is the weight assigned to this opinion. Opinion types are identified by a digest of the formal definition, so adding a type requires no separate NFT.
+The [proof contract](https://github.com/reputation-systems/sigma-reputation-system#22-the-reputation-proof-contract) uses the first token to identify the proof. Its amount is the weight assigned to this opinion. Opinion types are identified by a digest of the formal definition, so adding a type requires no separate NFT.
 
 | Register | How to interpret it |
 | --- | --- |
 | R4 | Digest of the opinion type’s formal definition. Match it to a known descriptor before interpreting the object. |
-| R5 | Object described by that type. If it equals the proof’s own token ID, the box holds unassigned weight in reserve. |
-| R6 | Pair of flags `(locked, id)`. The second flag selects the encoding of R9. |
+| R5 | Object bytes in `raw` mode or their BLAKE2b-256 digest in `digest` mode. A reserve box stores the proof token ID here. |
+| R6 | Nested flags `(locked, (object_digest, content_digest))`. The two inner flags select the encodings of R5 and R9 independently. |
 | R7 | Owner’s `propositionBytes`. |
 | R8 | Polarity of the opinion. `true` means positive. |
-| R9 | Inline content when `id` is false, otherwise the BLAKE2b-256 digest of content stored separately. |
+| R9 | Inline content when `content_digest` is false. In `id` mode it holds the BLAKE2b-256 digest of content stored separately. |
 
-The [library](https://github.com/reputation-systems/reputation-system/blob/master/LIBRARY.md) recognizes a reference to another proof when the formal declares `object.kind=proof-id`. A 32-byte object on its own is ambiguous.
+The [library](https://github.com/reputation-systems/sigma-reputation-system/blob/master/LIBRARY.md) uses the type's formal definition to interpret references. Check `isProofPointer(formal)` for an object declared as `reputation-proof-id`. A 32-byte R5 alone is ambiguous. For types that declare `opinion-id`, `hasOpinionId(formal)` is true and `opinionId(content)` identifies the opinion by the digest of its content bytes. In R9's `id` mode, `fetchByOpinionId` can match that digest directly.
+
+Pass object bytes as a `Uint8Array` or an explicit `{ hex: "..." }`. A plain string could mean either text or hexadecimal and is rejected. An `object_pointer` search considers both R5 encodings. Use `objectKey` to group equivalent objects, and verify any retrieved bytes against the stored digest. The explorer matches R6 as one value, so the library filters individual flags on the client.
 
 ### Updating a proof
 
 To assign weight from a reserve, the owner spends an input guarded by the script in R7. The proof outputs must preserve the total proof-token amount and at least the original ERG and other tokens. A locked opinion must be recreated with its subject, flags, polarity and content intact. A separate public top-up path allows an output with the same script, tokens and registers and at least the original ERG.
 
-The [forum application](https://github.com/reputation-systems/forum-application) uses unlocked profiles so an author can edit a profile. Discussions, comments and spam flags use locked boxes. Clients build threads and apply moderation policies off-chain.
+The [forum application](https://github.com/reputation-systems/forum-application) keeps profiles editable and locks discussion and moderation records. Top-level comments refer to the topic. A reply or spam flag stores the target comment's `opinionId` in R5. A client rebuilding the thread should use that ID even if the box holding the comment has been recreated.
 
 ## Integration with [Celaut](celaut.md)
 
@@ -104,11 +107,11 @@ A Celaut client can use opinions about services and peers when choosing where to
 
 ## User Interaction
 
-* **Browser Interface**: [Sigma Reputation System](https://reputation-systems.github.io/reputation-system/) provides a user-friendly interface to browse, assign, and verify reputation records.
+* **Browser Interface**: [Sigma Reputation System](https://reputation-systems.github.io/sigma-reputation-system/) provides a user-friendly interface to browse, assign, and verify reputation records.
 
-* **Library Integration**: Developers can use the [Reputation System library](https://github.com/reputation-systems/reputation-system) to build bots and services that interact directly with the reputation system. This supports automated evaluation, staking, and advanced analytics.
+* **Library Integration**: Developers can use the [Reputation System library](https://github.com/reputation-systems/sigma-reputation-system) to build bots and services that interact directly with the reputation system. This supports automated evaluation, staking, and advanced analytics.
 
-The current library also documents `fetchProfileById`, which reconstructs a complete profile from the unspent boxes for a reputation token. Its Node entry adds a signer abstraction for the browser wallet, a standard BIP-39/BIP-32 mnemonic signer compatible with Nautilus derivation, and an unsigned transaction mode for external signing. The repository also includes an MCP server with read operations plus profile and opinion publishing; configure and review signer credentials before using it with real funds.
+In `sigma-reputation-system`, use `fetchProofById` to reconstruct a proof from its unspent boxes. This replaces the older `fetchProfileById` name. Use `fetchAllUserProofs` to list a user's proofs. The Node entry supports unsigned transactions for external signing.
 
 ## Security Considerations
 
