@@ -22,7 +22,7 @@ Public explorers include the following services.
 - [explorer.ergoplatform.com](https://explorer.ergoplatform.com/)
 - [ergexplorer.com](https://ergexplorer.com/)
 - [sigmaspace.io](https://sigmaspace.io/)
-- [ErgoScan](https://ergoscan.me/) covers blocks, transactions, addresses, tokens, mempool and DeFi activity. Its [public API](https://api.ergoscan.me/docs) supports Explorer API paths (`/api/v1` and `/api/v0`). The [public node](https://node.ergoscan.me/swagger) also exposes indexed `/blockchain/...` routes with [rate limits](https://api.ergoscan.me/docs#limits).
+- [ErgoScan](https://ergoscan.me/) covers blocks, transactions, addresses, tokens, mempool and DeFi activity. Its [public API](https://api.ergoscan.me/docs) supports Explorer API paths (`/api/v1` and `/api/v0`). The [public node](https://node.ergoscan.me/swagger) also exposes indexed `/blockchain/...` routes with [rate limits](https://api.ergoscan.me/docs#limits). API examples and the issue tracker are on [GitHub](https://github.com/ergoscan/ergoscan).
 
 ## Kadia Explorer
 
