@@ -22,7 +22,7 @@ For SDK setup and transaction examples, see the [Starter Tutorial](basics.md).
 | Test smart contracts | [Testing Contracts with MockChain](mockchain-contract-testing.md) | [Fleet SDK Recipes](fleet-sdk-recipes.md), [ErgoScript](ergoscript.md) |
 | Index chain data | [Blockchain Indexing](blockchain-indexing.md) | [Explorer API](explorer-apis.md), [Custom Indexer](custom-indexer.md) |
 | Integrate exchanges | [Exchange Integration](guide.md) | [Dust Collection](dust-collection.md), [Token Integration](token_integration.md) |
-| Work with oracles | [Oracle Bootstrap](oracle-bootstrap.md) | [Oracle Contracts](contracts-oracles.md), [Oracle Core](oracle.md) |
+| Work with oracles | [Oracle Bootstrap](oracle-bootstrap.md) | [Price a Sale from an Oracle Data Input](oracle-priced-sale.md), [Oracle Contracts](contracts-oracles.md), [Oracle Core](oracle.md) |
 
 ## Contract Pattern Categories
 

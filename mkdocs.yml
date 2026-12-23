@@ -859,6 +859,7 @@ nav:
           - Read the Same Box in Two Transactions: dev/tutorials/shared-data-input.md
           - "First Contract: Height-Locked Savings Box": dev/tutorials/height-locked-savings-box.md
           - Testing Contracts with MockChain: dev/tutorials/mockchain-contract-testing.md
+          - Price a Sale from an Oracle Data Input: dev/tutorials/oracle-priced-sale.md
           - Chained Transactions: tutorials/chained-tx.md
           - Hardware Wallets: dev/tutorials/hardware-wallet-integration.md
           - Sign Transactions:
