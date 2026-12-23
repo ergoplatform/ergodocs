@@ -33,9 +33,13 @@ ErgoDocs is built with [MkDocs Material](https://squidfunk.github.io/mkdocs-mate
 
 ## Quick Start
 
+Use Python 3.12 to match deployment. The minimum is 3.11.5. If you used the older requirements, start with a fresh project virtual environment to leave out retired plugins and their dependencies.
+
 ```bash
-python -m venv .venv
+python3.12 -m venv .venv
+.venv/bin/python -m pip install --only-binary=:all: pip==26.3.1
 .venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip check
 ./run.sh
 ```
 
@@ -171,7 +175,7 @@ Use pull requests for documentation and tooling changes. If you are unsure where
 
 Pull requests touching docs or tooling run the docs quality workflow. Main branch deploys through [Deploy and verify live site](https://github.com/ergoplatform/ergodocs/actions/workflows/ci.yml).
 
-The deploy workflow syncs the checked-out repository to the server and builds on Linux, so only committed files are deployed and path casing matters.
+The Linux build job runs the tests, a strict MkDocs build and the internal link audit. A separate job publishes the generated site and checks the public deployment marker and homepage. File paths are case-sensitive and new pages must be committed.
 
 ## Repository Hygiene
 

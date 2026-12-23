@@ -115,7 +115,7 @@ Use this workflow as a drafting assistant, not as an authority. Reviewers must v
 
 ## Deployment Checks
 
-The main-branch deploy workflow syncs the checked-out repository to the server and builds the site on Linux. This matters because the remote build sees only committed files and uses a case-sensitive filesystem.
+The main-branch workflow builds the site in a fresh Python 3.12 environment on a Linux runner. Tests, the strict build and the rendered link audit must pass before a separate job publishes the static files. That job verifies the public deployment marker and homepage. Only committed files reach the runner, and paths are case-sensitive.
 
 If a remote build warns about missing files that build locally:
 

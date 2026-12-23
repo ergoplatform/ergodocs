@@ -70,11 +70,11 @@ git diff --check
 
 ## Remote Build Warning Triage
 
-GitHub deploy builds run on Linux from the synced Git checkout, so they can expose problems hidden on macOS:
+The GitHub Actions runner checks out the repository on Linux. Its build can expose problems hidden on macOS.
 
 - Case-only path mismatches: `docs/dev/Integration/guide.md` and `docs/dev/integration/guide.md` are the same path on common macOS volumes but different paths on Linux. If remote MkDocs reports a nav target missing while local builds pass, compare `mkdocs.yml` against `git ls-files`.
 - Ignored docs paths: broad Python ignores such as `lib/` can hide docs files under directories named `lib`. A page can exist locally and build locally but be absent from the remote checkout if Git ignores it. Use `git status --short --untracked-files=all` and `git check-ignore -v docs/path/file.md`.
-- Commit coverage: the deploy workflow rsyncs the checked-out repository, not arbitrary local files. New pages must be tracked and committed before remote builds can see them.
+- New pages must be tracked and committed before the Linux runner can build them.
 
 Useful checks:
 
@@ -209,16 +209,9 @@ The workflow requires the `DISCORD_TOKEN` repository secret. It downloads Discor
 
 ## GitHub Deploy Notes
 
-`.github/workflows/ci.yml` deploys the main branch by syncing the checked-out repository to the server and building MkDocs there. It does not rely on a server-side Git checkout.
+The build job in `.github/workflows/ci.yml` checks out `main` on Linux and installs the pinned wheels into a fresh Python 3.12 environment. It checks dependencies, runs the tests, builds with `--strict` and audits rendered links. Include transitive dependencies in `requirements.txt` when updating pins. The deploy build installs only the listed packages.
 
-The remote build runs on Linux. It sees:
-
-- committed files from the GitHub checkout
-- case-sensitive paths
-- no untracked local files
-- no files hidden by `.gitignore`
-
-The workflow only installs `python3-venv`, `python3-pip`, and `rsync` when they are missing. This avoids unrelated apt repository warnings during normal deploys. If package installation is needed and the server has the Caddy apt source configured, the workflow refreshes the Caddy Cloudsmith signing key before running `apt-get update`.
+The publish job downloads the generated site and checks the homepage, search index and sitemap before loading the SSH key. It stages the files in `site_next` and uses rsync to update `site_live`. If public verification fails, compare `/.deployed-at` with the server timestamp and check the homepage response before retrying.
 
 ## AI Draft PR Workflow
 

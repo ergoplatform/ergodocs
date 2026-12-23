@@ -124,8 +124,8 @@
 - Weekly/source-triggered review uses `.github/workflows/source-watch.yml`.
 - Weekly Discord lead review uses `.github/workflows/weekly-discord-docs.yml`.
 - Main branch deploy uses `.github/workflows/ci.yml`.
-- Deploy syncs the checked-out repo to the server, then builds on Linux from `PROJECT_DIR/src`; only committed/tracked files are present remotely.
-- Remote deploy now skips `apt-get update` when `python3-venv`, `python3-pip`, and `rsync` are already installed. If installation is needed and the Caddy apt source is configured, the workflow refreshes the Caddy Cloudsmith key before updating package indexes.
+- Deploy builds committed files on a Linux runner using Python 3.12 (minimum 3.11.5). Keep active dependencies and their transitive requirements pinned in `requirements.txt`.
+- A separate publish job stages the generated files in `PROJECT_DIR/site_next`, syncs them to `site_live` and verifies the public deployment marker and homepage.
 - `tools/deploy.sh` is a manual legacy deploy helper; prefer GitHub Actions unless explicitly asked.
 
 ## Verification

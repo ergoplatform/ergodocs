@@ -29,7 +29,7 @@ This page is the quick map for people or agents maintaining ErgoDocs.
 - `AGENTS.md`: repo-level instructions for Codex and other coding agents.
 - `mkdocs.yml`: site configuration, navigation, theme setup, plugins, and hooks.
 - `requirements.txt`: Python dependencies for local builds and docs tooling.
-- `run.sh`: activates the repo virtualenv and starts `mkdocs serve`.
+- `run.sh` installs the pinned dependencies in the repo virtualenv and starts `mkdocs serve`. Use Python 3.12 to match deployment.
 - `refs.bib`: bibliography/reference data.
 
 ## Tools
@@ -86,7 +86,7 @@ Use `tools/source_watch.py mark-reviewed docs/path/page.md` only after checking 
 - `.github/workflows/weekly-discord-docs.yml`: Friday `Weekly Docs Review` workflow. It can run `full`, `discord-only`, or `source-only`; `full` combines Discord lead reports with an independent scan of all source-linked docs repositories.
 - `.github/workflows/external-link-audit.yml`: weekly external-link scan with advisory pull-request runs, uploaded reports, and one deduplicated issue for actionable failures.
 - `.github/workflows/ai-docs-draft-prs.yml`: manual GitHub Models workflow that turns Source Watch candidates into draft PRs for human review.
-- `.github/workflows/ci.yml`: main-branch deploy workflow. It syncs the checked-out repo to the server, builds there on Linux, publishes live site, and runs non-blocking sanity checks. Remote warnings that do not appear locally usually mean a Git-tracked path case mismatch or a locally present file ignored by `.gitignore`.
+- `.github/workflows/ci.yml` builds and checks the site on a Linux runner. A separate job publishes the static files and verifies the public site.
 - `.github/workflows/ci-debug.yml`: manual/push diagnostic workflow for checking GitHub Actions trigger context.
 
 Issue and PR templates:

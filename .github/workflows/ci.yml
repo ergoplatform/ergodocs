@@ -5,112 +5,100 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
-env:
-  SSH_USER: root
-  SSH_HOST: 213.239.193.208
-  DOMAIN: docs.ergoplatform.com
-  PROJECT_DIR: /var/www/ergodocs
-
 permissions:
   contents: read
 
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    name: Deploy and verify live site
+concurrency:
+  group: ergodocs-production
+  cancel-in-progress: false
 
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+
+      - name: Build and validate the static site
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --only-binary=:all: pip==26.3.1
+          .venv/bin/python -m pip install --only-binary=:all: --no-deps -r requirements.txt
+          .venv/bin/python -m pip check
+          .venv/bin/python -m unittest discover -s tests
+          .venv/bin/mkdocs build --strict --site-dir site
+          .venv/bin/python tools/internal_link_audit.py --site-dir site --strict
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: site
+          path: site/
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+  deploy:
+    needs: build
+    name: Deploy and verify live site
+    runs-on: ubuntu-latest
+    env:
+      SSH_USER: root
+      SSH_HOST: 213.239.193.208
+      DOMAIN: docs.ergoplatform.com
+      PROJECT_DIR: /var/www/ergodocs
+    steps:
+      # This job receives only the generated site. It never runs project code.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: site
+          path: site
+
+      - name: Check the publication directory
+        run: |
+          test -s site/index.html
+          test -s site/search/search_index.json
+          test -s site/sitemap.xml
+          test -z "$(find site -type l -print -quit)"
 
       - name: Install SSH key
-        uses: shimataro/ssh-key-action@v2
+        uses: shimataro/ssh-key-action@87a8f067114a8ce263df83e9ed5c849953548bc3 # v2
         with:
           key: ${{ secrets.DEPLOY_KEY }}
           known_hosts: ${{ secrets.KNOWN_HOSTS }}
 
-      # Sync the current repo contents to the server so we don't rely on git there
-      - name: Sync sources to server
+      - name: Stage and publish
         run: |
-          rsync -az --delete \
-            --exclude '.git' \
-            --exclude '.github' \
-            --exclude 'site*' \
-            ./ "$SSH_USER@$SSH_HOST:$PROJECT_DIR/src/"
+          rsync -rtz --delete site/ "$SSH_USER@$SSH_HOST:$PROJECT_DIR/site_next/"
+          ssh "$SSH_USER@$SSH_HOST" "PROJECT_DIR='$PROJECT_DIR' bash -s" <<'EOSSH'
+          set -euo pipefail
+          next="$PROJECT_DIR/site_next"
+          live="$PROJECT_DIR/site_live"
+          test -s "$next/index.html"
+          test -s "$next/search/search_index.json"
+          test -s "$next/sitemap.xml"
+          rsync -rtp --chmod=D755,F644 --delay-updates --delete-delay --exclude=/.deployed-at "$next/" "$live/"
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > "$live/.deployed-at"
+          EOSSH
 
-      # Build on the server from the just-synced sources and publish to site_live
-      - name: Remote mkdocs build & publish
+      - name: Verify public deployment
         run: |
-          ssh "$SSH_USER@$SSH_HOST" "PROJECT_DIR='$PROJECT_DIR' DOMAIN='$DOMAIN' bash -s" <<'EOSSH'
-          set -eE -o pipefail
-
-          SRC_DIR="$PROJECT_DIR/src"
-          LIVE_DIR="$PROJECT_DIR/site_live"
-          NEXT_DIR="$PROJECT_DIR/site_next"
-
-          echo "🔧 Ensure toolchain"
-          export DEBIAN_FRONTEND=noninteractive
-          missing_packages=()
-          for package in python3-venv python3-pip rsync; do
-            if ! dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q "install ok installed"; then
-              missing_packages+=("$package")
+          expected=$(ssh "$SSH_USER@$SSH_HOST" "cat '$PROJECT_DIR/site_live/.deployed-at'")
+          test -n "$expected"
+          for attempt in {1..6}; do
+            published=$(curl -fsS --max-time 15 "https://$DOMAIN/.deployed-at?run=$GITHUB_RUN_ID-$attempt") || published=""
+            if [[ "$published" == "$expected" ]]; then
+              curl -fsS --max-time 30 "https://$DOMAIN/" -o homepage.html
+              grep -Fq 'ErgoDocs' homepage.html
+              echo "Verified $GITHUB_SHA at $published"
+              exit 0
             fi
+            sleep 5
           done
-          if [ "${#missing_packages[@]}" -gt 0 ]; then
-            if grep -Rqs "dl.cloudsmith.io/public/caddy/stable" /etc/apt/sources.list /etc/apt/sources.list.d && command -v curl >/dev/null 2>&1 && command -v gpg >/dev/null 2>&1; then
-              curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' \
-                | gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
-            fi
-            apt-get update -y
-            apt-get install -y "${missing_packages[@]}"
-          else
-            echo "Required packages already installed"
-          fi
-
-          echo "🐍 venv"
-          python3 -m venv "$PROJECT_DIR/.venv"
-          . "$PROJECT_DIR/.venv/bin/activate"
-          python -m pip install --upgrade pip
-
-          echo "📦 Install deps"
-          if [ -f "$SRC_DIR/requirements.txt" ]; then
-            pip install -r "$SRC_DIR/requirements.txt"
-          else
-            pip install mkdocs mkdocs-material
-          fi
-
-          echo "🏗 mkdocs build (no --strict)"
-          rm -rf "$NEXT_DIR"
-          mkdir -p "$NEXT_DIR" "$LIVE_DIR"
-          cd "$SRC_DIR"
-          mkdocs build -d "$NEXT_DIR"
-
-          echo "🧹 Publish to live"
-          rsync -a --delete "$NEXT_DIR/" "$LIVE_DIR/"
-
-          # Ownership (best-effort)
-          if id caddy >/dev/null 2>&1; then
-            chown -R caddy:caddy "$LIVE_DIR" || true
-          elif id www-data >/dev/null 2>&1; then
-            chown -R www-data:www-data "$LIVE_DIR" || true
-          fi
-
-          date -u +"%Y-%m-%dT%H:%M:%SZ" > "$LIVE_DIR/.deployed-at"
-          echo "✅ Site published to $LIVE_DIR"
-          EOSSH
-
-      # Quick, non-blocking sanity checks (no nginx edits)
-      - name: Sanity (non-blocking)
-        continue-on-error: true
-        run: |
-          ssh "$SSH_USER@$SSH_HOST" "PROJECT_DIR='$PROJECT_DIR' DOMAIN='$DOMAIN' bash -s" <<'EOSSH'
-          set +e
-          echo "🔎 HEAD via local HTTP (Host header)"
-          curl -sI -H "Host: $DOMAIN" http://127.0.0.1/ | sed -n '1,8p'
-          echo "🔎 HEAD via local HTTPS (ignore verify, resolve to 127.0.0.1)"
-          curl -skI --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/" | sed -n '1,8p'
-          EOSSH
-
-      - name: Recently modified files in live site
-        run: |
-          ssh "$SSH_USER@$SSH_HOST" "find '$PROJECT_DIR/site_live' -type f -printf '🕒 %TY-%Tm-%Td %TH:%TM:%TS %p\n' | sort -r | head -n 12 || true"
+          echo "::error::The public deployment marker did not match the published site."
+          exit 1
