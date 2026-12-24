@@ -102,10 +102,10 @@ components:
         - availableManifests
       properties:
         availableManifests:
-          description: Map of available manifests height -> manifestId
-          type: array
-          items:
-            type: object
+          description: Map from block height to manifest ID
+          type: object
+          additionalProperties:
+            type: string
 
     ErgoTransactionOutput:
       type: object
@@ -1166,7 +1166,7 @@ components:
         - hint
         - pubkey
         - position
-        - cmtType
+        - type
         - a
       properties:
         hint:
@@ -1190,12 +1190,13 @@ components:
       description: commitment to secret along with secret (!) randomness
       allOf:     # Combines the Commitment and the inline model
         - $ref: '#/components/schemas/Commitment'
-          type: object
+        - type: object
           required:
             - secret
           properties:
-          secret:
-            type: string
+            secret:
+              type: string
+              description: Hex-encoded secret randomness. Keep private.
 
     SecretProven:
       type: object
@@ -5202,18 +5203,16 @@ paths:
       responses:
         '200':
           description: A list of saved snapshots
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/SnapshotsInfo'
-    default:
-      description: Error
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/ApiError'
-
-
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SnapshotsInfo'
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
 
   /utxo/genesis:
     get:

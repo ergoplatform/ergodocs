@@ -14,4 +14,6 @@ Use this page to browse request and response schemas. To **execute** requests, o
 
 [Download the OpenAPI YAML](openapi.yaml) for client generation or local inspection. In this v5.0.15 snapshot, the [UTXO lookup](openapi.md#getboxbyid) keeps the name `getBoxById`. The [indexed lookup](openapi.md#getindexedboxbyid) uses `getIndexedBoxById` so client generators can distinguish the two methods. Both request paths are unchanged.
 
+The schema also corrects the response nesting for `GET /utxo/getSnapshotsInfo`, the `availableManifests` map, and the `type` and `secret` properties of commitments. See the [reference notes](openapi.md) for the corresponding node sources.
+
 !!swagger openapi.yaml!!

@@ -6,7 +6,7 @@ tags:
   - Blockchain
   - Explorer
 owner: docs
-last_reviewed: 2026-10-14
+last_reviewed: 2026-12-24
 source_repos:
   - repo: ergoplatform/ergo
     branch: master
@@ -20,17 +20,11 @@ source_of_truth:
 
 # Indexed Node API
 
-An indexed Ergo node provides an enhanced set of API endpoints (beyond the standard [Node API](swagger.md)) for querying blockchain data efficiently. These endpoints allow retrieving information about transactions, boxes, tokens, and balances based on various criteria like address, ErgoTree, or global index. This documentation guides you through the usage of these indexed API methods, including example requests and responses.
-
-A public instance of an indexed node's API explorer (Swagger UI) is available [here](http://128.253.41.49:9053/swagger). The base path for all indexed API endpoints described below is `/blockchain`.
-
-/// admonition | Disclaimer
-Please note that this is a public instance intended for exploration and testing. For production use or heavy querying, you should host your own instance of an [Ergo node](install.md) and enable indexing by setting `ergo.node.extraIndex = true` in the node's configuration file.
-///
+An indexed Ergo node serves historical blocks, transactions, boxes, tokens and balances under `/blockchain`. These examples follow the [v6.0.8 routes](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/BlockchainApiRoute.scala) and [JSON encoders](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/ApiExtraCodecs.scala). Check `/swagger` on your own node for the installed version. The [v5.0.15 reference](openapi.md) documents an older version.
 
 ## Enable the Index
 
-In `application.conf`:
+Set the following option in your local `ergo.conf` and restart the [node](install.md).
 
 ```conf
 ergo {
@@ -61,437 +55,168 @@ In v6.0.8, affected indexed reads return HTTP `503` with a `Retry-After` header 
 | Indexed height | `GET /blockchain/indexedHeight` |
 | Blocks | `GET /blockchain/block/byHeaderId/{headerId}`, `POST /blockchain/block/byHeaderIds` |
 | Transactions | `GET /blockchain/transaction/byId/{txId}`, `GET /blockchain/transaction/byIndex/{txIndex}`, `POST /blockchain/transaction/byAddress`, `GET /blockchain/transaction/range` |
-| Boxes | `GET /blockchain/box/byId/{boxId}`, `GET /blockchain/box/byIndex/{boxIndex}`, `GET /blockchain/box/byTokenId/{tokenId}`, `POST /blockchain/box/byAddress` |
+| Boxes | `GET /blockchain/box/byId/{boxId}`, `GET /blockchain/box/byIndex/{boxIndex}`, `GET /blockchain/box/byTokenId/{tokenId}`, `POST /blockchain/box/byAddress`, `POST /blockchain/box/byErgoTree`, `GET /blockchain/box/range` |
 | Unspent boxes | `GET /blockchain/box/unspent/byTokenId/{tokenId}`, `POST /blockchain/box/unspent/byAddress`, `GET /blockchain/box/unspent/byTemplateHash/{hash}`, `POST /blockchain/box/unspent/byErgoTree` |
 | Contract templates | `GET /blockchain/box/byTemplateHash/{hash}`, `GET /blockchain/box/unspent/byTemplateHash/{hash}` |
-| Tokens and balances | `GET /blockchain/token/byId/{tokenId}`, `GET /blockchain/tokens`, `POST /blockchain/balance` |
-
-Most list routes use pagination. For wallet- or dApp-facing reads, check whether the route supports `includeUnconfirmed` and `excludeMempoolSpent` so the response reflects pending mempool activity.
+| Tokens and balances | `GET /blockchain/token/byId/{tokenId}`, `POST /blockchain/tokens`, `POST /blockchain/balance` |
 
 ## Methods
 
+For the shell examples, set the base URL once. They use `curl` and `jq`. The examples read only public chain data and require no wallet key.
+
+```bash
+api=http://127.0.0.1:9053/blockchain
+```
+
+List routes that support pagination default to `offset=0` and `limit=5`. A range returns IDs. Address and ErgoTree history pages return an object with `items` and `total`. Unspent queries return an array. For an address or ErgoTree POST, send a **JSON string** as the entire body. The examples use `jq -Rn --arg` to quote it correctly.
+
 ### GET /blockchain/indexedHeight
 
-Retrieves the current block height up to which the node's indexer has processed the blockchain.
-
-**Request:**
-
-```
-GET /indexedHeight
+```bash
+curl -fsS "$api/indexedHeight"
 ```
 
-**Response:**
+A node that has indexed through the latest full block it knows can return the following. Also check that the node itself is synced.
 
 ```json
 {
-  "indexedHeight": 123456
+  "indexedHeight": 1945241,
+  "fullHeight": 1945241
 }
 ```
 
 ### GET /blockchain/transaction/byId/{txId}
 
-Retrieves details of a specific transaction by its ID.
+Use a transaction ID from the range endpoint to avoid copying a placeholder. The response includes `id`, `blockId`, `inclusionHeight`, `numConfirmations`, `inputs`, `dataInputs` and `outputs`.
 
-**Request:**
-
-```
-GET /transaction/byId/123abc
-```
-
-**Response:**
-
-```json
-{
-  "transactionId": "123abc",
-  "blockHeight": 1234,
-  "inputs": [
-    {
-      "boxId": "abc123",
-      "value": 1000000
-    }
-  ],
-  "outputs": [
-    {
-      "boxId": "def456",
-      "value": 500000
-    },
-    {
-      "boxId": "ghi789",
-      "value": 500000
-    }
-  ]
-}
+```bash
+tx_id=$(curl -fsS "$api/transaction/range?offset=0&limit=1" | jq -er '.[0]')
+curl -fsS "$api/transaction/byId/$tx_id"
 ```
 
 ### GET /blockchain/transaction/byIndex/{txIndex}
 
-Retrieves details of a specific transaction by its global index number (sequential order in the blockchain).
-
-**Request:**
-
-```
-GET /transaction/byIndex/1234
+```http
+GET /blockchain/transaction/byIndex/1234
 ```
 
-**Response:**
-
-```json
-{
-  "transactionId": "123abc",
-  "blockHeight": 1234,
-  "inputs": [
-    {
-      "boxId": "abc123",
-      "value": 1000000
-    }
-  ],
-  "outputs": [
-    {
-      "boxId": "def456",
-      "value": 500000
-    },
-    {
-      "boxId": "ghi789",
-      "value": 500000
-    }
-  ]
-}
-```
+This returns the same transaction format as `byId`. Use the transaction's `globalIndex`. Its `index` field is its position within one block.
 
 ### POST /blockchain/transaction/byAddress
 
-Retrieves a list of transactions associated with a given address (either as input or output). Requires the address in the request body.
+Set `address` to a valid address for the node's network. To try the example with public chain data, use the `address` returned by [a box lookup](#get-blockchainboxbyidboxid).
 
-**Request:**
-
-```
-POST /transaction/byAddress
-Content-Type: application/json
-
-{
-  "address": "your_address"
-}
+```bash
+curl -fsS "$api/transaction/byAddress?offset=0&limit=10" \
+  -H 'Content-Type: application/json' \
+  --data "$(jq -Rn --arg address "$address" '$address')"
 ```
 
-**Response:**
-
-```json
-{
-  "transactions": [
-    {
-      "transactionId": "123abc",
-      "blockHeight": 1234,
-      "inputs": [
-        {
-          "boxId": "abc123",
-          "value": 1000000
-        }
-      ],
-      "outputs": [
-        {
-          "boxId": "def456",
-          "value": 500000
-        },
-        {
-          "boxId": "ghi789",
-          "value": 500000
-        }
-      ]
-    },
-    {
-      "transactionId": "456def",
-      "blockHeight": 5678,
-      "inputs": [
-        {
-          "boxId": "jkl012",
-          "value": 2000000
-        }
-      ],
-      "outputs": [
-        {
-          "boxId": "mno345",
-          "value": 1000000
-        },
-        {
-          "boxId": "pqr678",
-          "value": 1000000
-        }
-      ]
-    }
-  ]
-}
-```
+Read transactions from `items`. The `total` field counts matching transactions across all pages.
 
 ### GET /blockchain/transaction/range
 
-Retrieves a list of transaction IDs within a specified global index range (`start` and `end` query parameters).
-
-**Request:**
-
-```
-GET /transaction/range?start=0&end=100
+```http
+GET /blockchain/transaction/range?offset=0&limit=2
 ```
 
-**Response:**
-
-```json
-{
-  "transactionIds": ["123abc", "456def", "789ghi", ...]
-}
-```
+The response is an array of transaction IDs, newest first. Use `offset` to skip records and `limit` to set the page size. These parameters count transactions, not block heights.
 
 ### GET /blockchain/box/byId/{boxId}
 
-Retrieves details of a specific box by its ID.
-
-**Request:**
-
+```bash
+box_id=$(curl -fsS "$api/box/range?offset=0&limit=1" | jq -er '.[0]')
+box=$(curl -fsS "$api/box/byId/$box_id")
+address=$(printf '%s' "$box" | jq -er '.address')
+tree=$(printf '%s' "$box" | jq -er '.ergoTree')
+printf '%s\n' "$box" | jq .
 ```
-GET /box/byId/abc123
-```
 
-**Response:**
-
-```json
-{
-  "boxId": "abc123",
-  "value": 1000000,
-  "ergoTree": "your_ergo_tree",
-  "address": "your_address"
-}
-```
+Indexed boxes include `boxId`, `value` in nanoERGs, `assets`, `ergoTree`, `address`, `inclusionHeight` and `globalIndex`. A spent box can still be found here. Check `spentTransactionId` for a confirmed spend. For the current UTXO set, use [`GET /utxo/byId/{boxId}`](openapi.md#getboxbyid).
 
 ### GET /blockchain/box/byIndex/{boxIndex}
 
-Retrieves details of a specific box by its global index number.
-
-**Request:**
-
-```
-GET /box/byIndex/1234
+```http
+GET /blockchain/box/byIndex/1234
 ```
 
-**Response:**
-
-```json
-{
-  "boxId": "abc123",
-  "value": 1000000,
-  "ergoTree": "your_ergo_tree",
-  "address": "your_address"
-}
-```
+Use the box's `globalIndex`. The `index` field is its output position in the transaction that created it.
 
 ### POST /blockchain/box/byAddress
 
-Retrieves a list of boxes associated with a given address. Requires the address in the request body.
-
-**Request:**
-
-```
-POST /box/byAddress
-Content-Type: application/json
-
-{
-  "address": "your_address"
-}
+```bash
+curl -fsS "$api/box/byAddress?offset=0&limit=10" \
+  -H 'Content-Type: application/json' \
+  --data "$(jq -Rn --arg address "$address" '$address')"
 ```
 
-**Response:**
-
-```json
-{
-  "boxes": [
-    {
-      "boxId": "abc123",
-      "value": 1000000,
-      "ergoTree": "your_ergo_tree",
-      "address": "your_address"
-    },
-    {
-      "boxId": "def456",
-      "value": 2000000,
-      "ergoTree": "your_ergo_tree",
-      "address": "your_address"
-    }
-  ]
-}
-```
+The `items` array can contain spent and unspent boxes. Check `total` to decide whether to request another page.
 
 ### POST /blockchain/box/unspent/byAddress
 
-Retrieves a list of *unspent* boxes associated with a given address. Requires the address in the request body.
-
-**Request:**
-
-```
-POST /box/unspent/byAddress
-Content-Type: application/json
-
-{
-  "address": "your_address"
-}
+```bash
+curl -fsS "$api/box/unspent/byAddress?offset=0&limit=10&excludeMempoolSpent=true" \
+  -H 'Content-Type: application/json' \
+  --data "$(jq -Rn --arg address "$address" '$address')"
 ```
 
-**Response:**
-
-```json
-{
-  "boxes": [
-    {
-      "boxId": "abc123",
-      "value": 1000000,
-      "ergoTree": "your_ergo_tree",
-      "address": "your_address"
-    },
-    {
-      "boxId": "def456",
-      "value": 2000000,
-      "ergoTree": "your_ergo_tree",
-      "address": "your_address"
-    }
-  ]
-}
-```
+This returns an array of unspent boxes. Use `excludeMempoolSpent=true` to omit boxes spent by pending transactions and `includeUnconfirmed=true` to include pending outputs. Both switches default to `false`. Set `sortDirection` to `asc` or `desc` (default).
 
 ### GET /blockchain/box/range
 
-Retrieves a list of box IDs within a specified global index range (`start` and `end` query parameters).
-
-**Request:**
-
-```
-GET /box/range?start=0&end=100
+```http
+GET /blockchain/box/range?offset=0&limit=2
 ```
 
-**Response:**
-
-```json
-{
-  "boxIds": ["abc123", "def456", "ghi789", ...]
-}
-```
+Returns an array of box IDs. Fetch an individual box with `GET /blockchain/box/byId/{boxId}`.
 
 ### POST /blockchain/box/byErgoTree
 
-Retrieves a list of boxes protected by a specific ErgoTree script (provided in hex format in the request body).
+Use the serialized `ergoTree` hex string from the [box lookup](#get-blockchainboxbyidboxid). This matches the complete script. The template-hash routes in the [route map](#indexed-route-map) match a template instead.
 
-**Request:**
-
-```
-POST /box/byErgoTree
-Content-Type: application/json
-
-{
-  "ergoTree": "your_ergo_tree"
-}
+```bash
+curl -fsS "$api/box/byErgoTree?offset=0&limit=10" \
+  -H 'Content-Type: application/json' \
+  --data "$(jq -Rn --arg tree "$tree" '$tree')"
 ```
 
-**Response:**
-
-```json
-{
-  "boxes": [
-    {
-      "boxId": "abc123",
-      "value": 1000000,
-      "ergoTree": "your_ergo_tree",
-      "address": "your_address"
-    },
-    {
-      "boxId": "def456",
-      "value": 2000000,
-      "ergoTree": "your_ergo_tree",
-      "address": "your_address"
-    }
-
-  ]
-}
-```
+The response contains `items` and `total`.
 
 ### POST /blockchain/box/unspent/byErgoTree
 
-Retrieves a list of *unspent* boxes protected by a specific ErgoTree script (provided in hex format in the request body).
-
-**Request:**
-
-```
-POST /box/unspent/byErgoTree
-Content-Type: application/json
-
-{
-  "ergoTree": "your_ergo_tree"
-}
+```bash
+curl -fsS "$api/box/unspent/byErgoTree?offset=0&limit=10&excludeMempoolSpent=true" \
+  -H 'Content-Type: application/json' \
+  --data "$(jq -Rn --arg tree "$tree" '$tree')"
 ```
 
-**Response:**
-
-```json
-{
-  "boxes": [
-    {
-      "boxId": "abc123",
-      "value": 1000000,
-      "ergoTree": "your_ergo_tree",
-      "address": "your_address"
-    },
-    {
-      "boxId": "def456",
-      "value": 2000000,
-      "ergoTree": "your_ergo_tree",
-      "address": "your_address"
-    }
-  ]
-}
-```
+This returns an array of unspent boxes and accepts the same mempool switches as the unspent address query.
 
 ### GET /blockchain/token/byId/{tokenId}
 
-Retrieves information about a specific token (name, description, decimals, etc.) by its ID. Note that the token ID is the ID of the first input box in the token issuance transaction.
+Replace `{tokenId}` with the token ID from a box's `assets` array.
 
-**Request:**
-
-```
-GET /token/byId/123abc
+```http
+GET /blockchain/token/byId/{tokenId}
 ```
 
-**Response:**
-
-```json
-{
-  "tokenId": "123abc",
-  "name": "Your Token",
-  "description": "Description of your token",
-  "totalSupply": 1000000,
-  "decimals": 8,
-  "issuer": "your_address"
-}
-```
+The token record includes `id`, `boxId`, `emissionAmount`, `name`, `description` and `decimals`. For several tokens, send a JSON array of token ID strings to `POST /blockchain/tokens`.
 
 ### POST /blockchain/balance
 
-Retrieves the confirmed and unconfirmed ERG and token balances for a given address (provided in the request body).
-
-**Request:**
-
-```
-POST /balance
-Content-Type: application/json
-
-{
-  "address": "your_address"
-}
+```bash
+curl -fsS "$api/balance" \
+  -H 'Content-Type: application/json' \
+  --data "$(jq -Rn --arg address "$address" '$address')"
 ```
 
-**Response:**
+Each of the two balance objects has a `nanoErgs` value and a `tokens` array. An address without any funds or pending activity returns the following.
 
 ```json
 {
-  "confirmedBalance": 1000000,
-  "unconfirmedBalance": 500000
+  "confirmed": {"nanoErgs": 0, "tokens": []},
+  "unconfirmed": {"nanoErgs": 0, "tokens": []}
 }
 ```
 
-This documentation covers the indexed API methods provided by an Ergo node with `extraIndex = true`. You can use these endpoints to efficiently query blockchain data and build applications on top of Ergo.
-
-An example explorer utilizing these indexed endpoints can be found here: <https://github.com/Luivatra/indexed-node-explorer>
+For an application that uses these endpoints, see [Indexed Node Explorer](https://github.com/Luivatra/indexed-node-explorer).

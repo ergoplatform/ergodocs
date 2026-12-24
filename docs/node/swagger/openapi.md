@@ -4,153 +4,18 @@
 API docs for Ergo Node. Scroll down for code samples, example requests and responses
 ///
 
+The generated code samples are templates. For a path such as `/blocks`, supply your node's base URL (for example, `curl http://127.0.0.1:9053/blocks`). Replace path parameters, supply the required request body and add the `api_key` header for protected routes.
+
 Use your own node for requests. A local mainnet node normally serves the API at `http://127.0.0.1:9053`. See [API access and authentication](swagger.md#accessing-the-api).
 
 For [unspent boxes](#getboxbyid), use `GET /utxo/byId/{boxId}`. For [indexed boxes](#getindexedboxbyid), use `GET /blockchain/box/byId/{boxId}`. The two routes shared an operation name in v5.0.15. This reference and the [downloadable schema](swagger_api.md) use the [v6.0.8 operation name](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/api/openapi.yaml) `getIndexedBoxById` for the second route.
+
+The snapshot response and commitment fields follow the [v5.0.15 JSON codecs](https://github.com/ergoplatform/ergo/blob/v5.0.15/src/main/scala/org/ergoplatform/http/api/ApiCodecs.scala). The [snapshot route](https://github.com/ergoplatform/ergo/blob/v5.0.15/src/main/scala/org/ergoplatform/http/api/UtxoApiRoute.scala) uses `GET`.
 
 ## Authentication
 
 * API Key (ApiKeyAuth)
   * Parameter Name: **api_key**, in: header.
-
-## UTXO
-
-### getSnapshotsInfo
-
-> Code samples
-
-=== "shell"
-
-    ```shell
-    ## You can also use wget
-    curl -X DEFAULT /utxo/getSnapshotsInfo
-    ```
-
-=== "http"
-
-    ```http
-    DEFAULT /utxo/getSnapshotsInfo HTTP/1.1
-    ```
-
-=== "javascript"
-
-    ```javascript
-    
-    fetch('/utxo/getSnapshotsInfo',
-    {
-      method: 'DEFAULT'
-    
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
-    ```
-
-=== "ruby"
-
-    ```ruby
-    require 'rest-client'
-    require 'json'
-    
-    result = RestClient.default '/utxo/getSnapshotsInfo',
-      params: {
-      }
-    
-    p JSON.parse(result)
-    ```
-
-=== "python"
-
-    ```python
-    import requests
-    
-    r = requests.default('/utxo/getSnapshotsInfo')
-    
-    print(r.json())
-    ```
-
-=== "php"
-
-    ```php
-    <?php
-    
-    require 'vendor/autoload.php';
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('DEFAULT','/utxo/getSnapshotsInfo', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
-    ```
-
-=== "java"
-
-    ```java
-    URL obj = new URL("/utxo/getSnapshotsInfo");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("DEFAULT");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
-    }
-    in.close();
-    System.out.println(response.toString());
-    ```
-
-=== "go"
-
-    ```go
-    package main
-    
-    import (
-           "bytes"
-           "net/http"
-    )
-    
-    func main() {
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("DEFAULT", "/utxo/getSnapshotsInfo", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
-    }
-    ```
-
-`DEFAULT /utxo/getSnapshotsInfo`
-
-Error
-
-<h3 id="default__utxo_getsnapshotsinfo-responses">Responses</h3>
-
-|Status|Meaning|Description|Schema|
-|---|---|---|---|
-
-<aside class="success">
-This operation does not require authentication
-</aside>
 
 ## blocks
 
@@ -373,7 +238,7 @@ This operation does not require authentication
 === "javascript"
 
     ```javascript
-    const inputBody = '{
+    const inputBody = `{
       "header": {
         "id": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
         "timestamp": 1524143059077,
@@ -459,7 +324,7 @@ This operation does not require authentication
         ]
       },
       "size": 0
-    }';
+    }`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json'
@@ -1440,9 +1305,9 @@ This operation does not require authentication
 === "javascript"
 
     ```javascript
-    const inputBody = '[
+    const inputBody = `[
       "string"
-    ]';
+    ]`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json'
@@ -4005,7 +3870,7 @@ This operation does not require authentication
 === "javascript"
 
     ```javascript
-    const inputBody = '{
+    const inputBody = `{
       "id": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
       "inputs": [
         {
@@ -4043,7 +3908,7 @@ This operation does not require authentication
         }
       ],
       "size": 0
-    }';
+    }`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json'
@@ -4471,7 +4336,7 @@ This operation does not require authentication
 === "javascript"
 
     ```javascript
-    const inputBody = '{
+    const inputBody = `{
       "id": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
       "inputs": [
         {
@@ -4509,7 +4374,7 @@ This operation does not require authentication
         }
       ],
       "size": 0
-    }';
+    }`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json'
@@ -7163,9 +7028,9 @@ This operation does not require authentication
 === "javascript"
 
     ```javascript
-    const inputBody = '{
+    const inputBody = `{
       "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
-    }';
+    }`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json'
@@ -10505,10 +10370,10 @@ This operation does not require authentication
 === "javascript"
 
     ```javascript
-    const inputBody = '{
+    const inputBody = `{
       "pass": "string",
       "mnemonicPass": "string"
-    }';
+    }`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json',
@@ -10715,12 +10580,12 @@ ApiKeyAuth ( Scopes: api_key )
 === "javascript"
 
     ```javascript
-    const inputBody = '{
+    const inputBody = `{
       "pass": "string",
       "mnemonic": "string",
       "mnemonicPass": "string",
       "usePre1627KeyDerivation": true
-    }';
+    }`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json',
@@ -10931,10 +10796,10 @@ ApiKeyAuth ( Scopes: api_key )
 === "javascript"
 
     ```javascript
-    const inputBody = '{
+    const inputBody = `{
       "mnemonic": "string",
       "mnemonicPass": "string"
-    }';
+    }`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json',
@@ -11141,9 +11006,9 @@ ApiKeyAuth ( Scopes: api_key )
 === "javascript"
 
     ```javascript
-    const inputBody = '{
+    const inputBody = `{
       "pass": "string"
-    }';
+    }`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json',
@@ -11536,9 +11401,9 @@ ApiKeyAuth ( Scopes: api_key )
 === "javascript"
 
     ```javascript
-    const inputBody = '{
+    const inputBody = `{
       "fromHeight": 0
-    }';
+    }`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json',
@@ -12140,9 +12005,9 @@ ApiKeyAuth ( Scopes: api_key )
 === "javascript"
 
     ```javascript
-    const inputBody = '{
+    const inputBody = `{
       "derivationPath": "m/1/2"
-    }';
+    }`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json',
@@ -13782,7 +13647,7 @@ ApiKeyAuth ( Scopes: api_key )
 === "javascript"
 
     ```javascript
-    const inputBody = '{
+    const inputBody = `{
       "targetAssets": [
         [
           "string",
@@ -13790,7 +13655,7 @@ ApiKeyAuth ( Scopes: api_key )
         ]
       ],
       "targetBalance": 0
-    }';
+    }`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json',
@@ -14695,7 +14560,7 @@ ApiKeyAuth ( Scopes: api_key )
 === "javascript"
 
     ```javascript
-    const inputBody = '{
+    const inputBody = `{
       "requests": [
         {
           "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
@@ -14718,7 +14583,7 @@ ApiKeyAuth ( Scopes: api_key )
       "dataInputsRaw": [
         "string"
       ]
-    }';
+    }`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json',
@@ -14987,7 +14852,7 @@ ApiKeyAuth ( Scopes: api_key )
 === "javascript"
 
     ```javascript
-    const inputBody = '{
+    const inputBody = `{
       "requests": [
         {
           "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
@@ -15010,7 +14875,7 @@ ApiKeyAuth ( Scopes: api_key )
       "dataInputsRaw": [
         "string"
       ]
-    }';
+    }`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json',
@@ -15270,7 +15135,7 @@ ApiKeyAuth ( Scopes: api_key )
 === "javascript"
 
     ```javascript
-    const inputBody = '{
+    const inputBody = `{
       "tx": {
         "id": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
         "inputs": [
@@ -15362,7 +15227,7 @@ ApiKeyAuth ( Scopes: api_key )
           }
         ]
       }
-    }';
+    }`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json',
@@ -15700,7 +15565,7 @@ ApiKeyAuth ( Scopes: api_key )
 === "javascript"
 
     ```javascript
-    const inputBody = '{
+    const inputBody = `{
       "requests": [
         {
           "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
@@ -15723,7 +15588,7 @@ ApiKeyAuth ( Scopes: api_key )
       "dataInputsRaw": [
         "string"
       ]
-    }';
+    }`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json',
@@ -15949,7 +15814,7 @@ ApiKeyAuth ( Scopes: api_key )
 === "javascript"
 
     ```javascript
-    const inputBody = '[
+    const inputBody = `[
       {
         "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
         "value": 1,
@@ -15963,7 +15828,7 @@ ApiKeyAuth ( Scopes: api_key )
           "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
         }
       }
-    ]';
+    ]`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json',
@@ -16383,7 +16248,7 @@ ApiKeyAuth ( Scopes: api_key )
 === "javascript"
 
     ```javascript
-    const inputBody = '{
+    const inputBody = `{
       "tx": {
         "id": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
         "inputs": [
@@ -16439,7 +16304,7 @@ ApiKeyAuth ( Scopes: api_key )
       "dataInputsRaw": [
         "string"
       ]
-    }';
+    }`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json',
@@ -16733,7 +16598,7 @@ ApiKeyAuth ( Scopes: api_key )
 === "javascript"
 
     ```javascript
-    const inputBody = '{
+    const inputBody = `{
       "tx": {
         "id": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
         "inputs": [
@@ -16799,7 +16664,7 @@ ApiKeyAuth ( Scopes: api_key )
       "dataInputsRaw": [
         "string"
       ]
-    }';
+    }`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json',
@@ -17304,7 +17169,7 @@ ApiKeyAuth ( Scopes: api_key )
 === "javascript"
 
     ```javascript
-    const inputBody = '[
+    const inputBody = `[
       {
         "id": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
         "inputs": [
@@ -17344,7 +17209,7 @@ ApiKeyAuth ( Scopes: api_key )
         ],
         "size": 0
       }
-    ]';
+    ]`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json',
@@ -17970,12 +17835,12 @@ ApiKeyAuth ( Scopes: api_key )
 === "javascript"
 
     ```javascript
-    const inputBody = '{
+    const inputBody = `{
       "pk": "0350e25cee8562697d55275c96bb01b34228f9bd68fd9933f2a25ff195526864f5",
       "w": "0366ea253123dfdb8d6d9ca2cb9ea98629e8f34015b1e4ba942b1d88badfcc6a12",
       "n": "0000000000000000",
       "d": 987654321
-    }';
+    }`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json',
@@ -18159,7 +18024,9 @@ To perform this operation, you must be authenticated by means of one of the foll
 ApiKeyAuth ( Scopes: api_key )
 </aside>
 
-## utxo
+## UTXO
+
+<a id="utxo_1"></a>
 
 ### getBoxesBinaryProof
 
@@ -18189,9 +18056,9 @@ ApiKeyAuth ( Scopes: api_key )
 === "javascript"
 
     ```javascript
-    const inputBody = '[
+    const inputBody = `[
       "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"
-    ]';
+    ]`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json',
@@ -18973,9 +18840,9 @@ This operation does not require authentication
 === "javascript"
 
     ```javascript
-    const inputBody = '[
+    const inputBody = `[
       "string"
-    ]';
+    ]`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json'
@@ -19370,6 +19237,7 @@ This operation does not require authentication
 ### getSnapshotsInfo
 
 <a id="opIdgetSnapshotsInfo"></a>
+<a id="getsnapshotsinfo_1"></a>
 
 > Code samples
 
@@ -19377,7 +19245,7 @@ This operation does not require authentication
 
     ```shell
     ## You can also use wget
-    curl -X GET /utxo/getSnapshotsInfo
+    curl http://127.0.0.1:9053/utxo/getSnapshotsInfo
     ```
 
 === "http"
@@ -19497,11 +19365,13 @@ This operation does not require authentication
 
 *Get information about locally stored UTXO snapshots*
 
+<a id="default__utxo_getsnapshotsinfo-responses"></a>
 <h3 id="getsnapshotsinfo-responses">Responses</h3>
 
 |Status|Meaning|Description|Schema|
 |---|---|---|---|
-|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|A list of saved snapshots|None|
+|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Local snapshot manifests by height|[SnapshotsInfo](#schemasnapshotsinfo)|
+|default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="success">
 This operation does not require authentication
@@ -19749,9 +19619,9 @@ This operation does not require authentication
 === "javascript"
 
     ```javascript
-    const inputBody = '{
+    const inputBody = `{
       "source": "string"
-    }';
+    }`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json',
@@ -19958,9 +19828,9 @@ ApiKeyAuth ( Scopes: api_key )
 === "javascript"
 
     ```javascript
-    const inputBody = '{
+    const inputBody = `{
       "source": "string"
-    }';
+    }`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json',
@@ -20531,7 +20401,7 @@ This operation does not require authentication
 === "javascript"
 
     ```javascript
-    const inputBody = '{
+    const inputBody = `{
       "script": "string",
       "namedConstants": {},
       "context": {
@@ -20667,7 +20537,7 @@ This operation does not require authentication
         "costLimit": 0,
         "initCost": 0
       }
-    }';
+    }`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json',
@@ -21014,7 +20884,7 @@ ApiKeyAuth ( Scopes: api_key )
 === "javascript"
 
     ```javascript
-    const inputBody = '{
+    const inputBody = `{
       "scanName": "Assets Tracker",
       "walletInteraction": "off",
       "removeOffchain": true,
@@ -21022,7 +20892,7 @@ ApiKeyAuth ( Scopes: api_key )
         "predicate": "containsAsset",
         "assetId": "02dada811a888cd0dc7a0a41739a3ad9b0f427741fe6ca19700cf1a51200c96bf7"
       }
-    }';
+    }`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json',
@@ -21235,9 +21105,9 @@ ApiKeyAuth ( Scopes: api_key )
 === "javascript"
 
     ```javascript
-    const inputBody = '{
+    const inputBody = `{
       "scanId": 0
-    }';
+    }`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json',
@@ -22164,10 +22034,10 @@ ApiKeyAuth ( Scopes: api_key )
 === "javascript"
 
     ```javascript
-    const inputBody = '{
+    const inputBody = `{
       "scanId": 0,
       "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"
-    }';
+    }`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json',
@@ -22580,7 +22450,7 @@ ApiKeyAuth ( Scopes: api_key )
 === "javascript"
 
     ```javascript
-    const inputBody = '{
+    const inputBody = `{
       "scanIds": [
         0
       ],
@@ -22601,7 +22471,7 @@ ApiKeyAuth ( Scopes: api_key )
         "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
         "index": 0
       }
-    }';
+    }`;
     const headers = {
       'Content-Type':'application/json',
       'Accept':'application/json',
@@ -27199,9 +27069,7 @@ Spending proof for transaction input
 
     ```json
     {
-      "availableManifests": [
-        {}
-      ]
+      "availableManifests": {}
     }
     ```
 
@@ -27209,7 +27077,7 @@ Spending proof for transaction input
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|availableManifests|[object]|true|none|Map of available manifests height -> manifestId|
+|availableManifests|object|true|none|Map from block height to manifest ID. An empty object means there are no saved manifests.|
 
 ### ErgoTransactionOutput
 <!-- backwards compatibility -->
@@ -29360,7 +29228,7 @@ request to extract prover hints from a transaction
 
     ```json
     {
-      "hint": "cmtWithSecret",
+      "hint": "cmtReal",
       "pubkey": {
         "op": 0,
         "h": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
@@ -29371,8 +29239,7 @@ request to extract prover hints from a transaction
       },
       "position": "string",
       "type": "dlog",
-      "a": "string",
-      "b": "string"
+      "a": "string"
     }
     ```
 
@@ -29385,7 +29252,7 @@ basic trait for prover commitments
 |hint|string|true|none|none|
 |pubkey|[SigmaBoolean](#schemasigmaboolean)|true|none|Algebraic data type of sigma proposition expressions|
 |position|string|true|none|none|
-|type|string|false|none|none|
+|type|string|true|none|none|
 |a|string|true|none|a group element of the commitment|
 |b|string|false|none|b group element of the commitment (needed for DHT protocol only)|
 
@@ -29422,15 +29289,15 @@ basic trait for prover commitments
       "position": "string",
       "type": "dlog",
       "a": "string",
-      "b": "string"
+      "secret": "<private hex value>"
     }
     ```
 
-commitment to secret along with secret (!) randomness
+This local commitment includes secret randomness. Keep it private.
 
 #### Properties
 
-*None*
+All fields of [Commitment](#schemacommitment) with `hint` set to `cmtWithSecret`, plus a required `secret` string containing the hex-encoded randomness.
 
 ### SecretProven
 <!-- backwards compatibility -->
