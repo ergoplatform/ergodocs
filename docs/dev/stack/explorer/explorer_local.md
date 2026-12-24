@@ -2,234 +2,112 @@
 
 ## Intro
 
-The Ergo Blockchain Explorer is your interface with the blockchain and provides four services.
+An Explorer combines a validating node, an indexer, a query API and a browser frontend. The [Explorer backend](https://github.com/ergoplatform/explorer-backend/tree/10.0.0) has separate services for confirmed and unconfirmed transactions.
 
-1. `modules/chain-grabber`: Dumps aggregated data blockchain -> database
-2. `modules/explorer-api`: Provides a set of HTTP API methods for querying on/off-chain data.
-3. `modules/utx-tracker`: Dumps unconfirmed transactions from the mempool to local database
-4. `modules/utx-broadcaster`: Broadcasts unconfirmed transactions to a set of known peers
+| Module | Role |
+| --- | --- |
+| `chain-grabber` | Reads blocks from the node and indexes chain data in PostgreSQL. |
+| `explorer-api` | Serves indexed data over HTTP. |
+| `utx-tracker` | Tracks unconfirmed transactions in the node's mempool. |
+| `utx-broadcaster` | Relays submitted transactions to configured peers. |
 
 ## Sources
 
-- [explorer-backend](https://github.com/ergoplatform/explorer-backend)
-- [explorer-frontend](https://github.com/ergoplatform/explorer-frontend)
+- [Explorer backend release](https://github.com/ergoplatform/explorer-backend/releases/tag/10.0.0)
+- [Explorer frontend](https://github.com/ergoplatform/explorer-frontend)
 
 ## Resources
 
-- [Deploying Explorer services with Docker Compose](https://github.com/ergoplatform/explorer-backend/wiki/Deploying-explorer-services-with-docker-compose)
-- [How to setup the Chain-Grabber module on a Raspberry Pi device](rpi-blockchain-explorer.md)
+- [Explorer stack](explorer-stack.md)
+- [Chain Grabber on Raspberry Pi](rpi-blockchain-explorer.md)
 - [Ergo Nix Toolkit](https://github.com/ergoplatform/ergo-nix)
 - [Ergo Bootstrap](https://github.com/ergoplatform/ergo-bootstrap)
-- [ergo-setup](https://github.com/abchrisxyz/ergo-setup) is a Docker based Ergo setup (Node, Explorer & GraphQL). Somewhat similar to Ergo Bootstrap except it offers much less options and is not NixOS-based.
+- [ergo-setup](https://github.com/abchrisxyz/ergo-setup)
 
 ## Running your own instance of Explorer
 
-First we'll create a working directory and `cd` into it.
+For local development, start with the [manual setup](#manual-instance) below. The following steps extend a running Chain Grabber with an API and web frontend. They assume the 10.0.0 backend checkout, mainnet and a dedicated local Redis instance.
+
+<a id="creating-env-files"></a>
+
+### Configure the services
+
+From the backend checkout root, copy the module settings into the private directory created during Chain Grabber setup. Review any existing files before overwriting them.
 
 ```bash
-mkdir explorer && cd "$_"
+for service in explorer-api utx-tracker utx-broadcaster; do
+  cp -i "modules/$service/src/main/resources/application.conf" "$HOME/.config/ergo-explorer/$service.conf"
+  chmod 600 "$HOME/.config/ergo-explorer/$service.conf"
+done
 ```
 
-### Creating env files
+Edit the copies. Preserve each module's remaining settings. The applications accept the path to the file as their first argument.
 
-> `.db_env`
-
-```bash
-echo "DB_URL=jdbc:postgresql://postgres:5432/explorer
-DB_USER=postgres
-DB_PASS=1234" > .db_env
-```
-
-> `.redis_env`
-
-```bash
-echo "REDIS_URL=redis://localhost:6379" > .redis_env
-```
-
-Additional configurations are made by adding entries to the `env_file` field in `docker-compose.yaml`. ie, `.http_env`
-
-### explorer-frontend
-
-```bash
-git clone https://github.com/ergoplatform/explorer-frontend
-sudo mkdir -p front/build
-sudo cp -r explorer-frontend/build /front
-sudo mkdir front/config
-sudo vi front/config/app.config.js
-sudo vi docker-compose.yaml
-```
+- In `explorer-api.conf` and `utx-tracker.conf`, set `db.url`, `db.user` and `db.pass` to match Chain Grabber. Use a dedicated database role and keep the password out of the frontend and Git.
+- In `explorer-api.conf`, set `http.host = "127.0.0.1"` and `http.port = 8080`. Set `redis-cache.url` to the same cache URL as Chain Grabber. The upstream [API configuration](https://github.com/ergoplatform/explorer-backend/blob/10.0.0/modules/explorer-api/src/main/resources/application.conf) uses port 6380 for this setting.
+- For mempool tracking or broadcasting, point `network.master-nodes` in the tracker and broadcaster configurations at your own node. Set `redis.url` consistently in the API and broadcaster. This setting is separate from `redis-cache.url`.
 
 ### explorer-backend
 
+Build the services you need. For example, to package the API as an executable JAR, run
+
 ```bash
-git clone https://github.com/ergoplatform/explorer-backend
-cd explorer-backend/modules
-
-# All vars for the .x_env files are listed
-# in default config of the corresponding service
-vi chain-grabber/src/main/resources/application.conf
-vi explorer-api/src/main/resources/application.conf
-vi utx-tracker/src/main/resources/application.conf
-vi utx-broadcaster/src/main/resources/application.conf
-
-# Create docker network 
-docker network create explorer-network
+sbt explorer-api/assembly
 ```
+
+Use the generated JAR path printed by sbt. To include unconfirmed transactions or broadcasting, build `utx-tracker/assembly` and `utx-broadcaster/assembly` separately. The [build definition](https://github.com/ergoplatform/explorer-backend/blob/10.0.0/build.sbt) sets a different main class for each service.
 
 ### Booting
 
-> Configure other services (such as: nginx, postgres, redis, adminer) according to their documentaion
+Set `api_jar` to the API assembly path from the previous step. In a separate terminal from Chain Grabber, run
 
 ```bash
-# Run from /explorer/
-docker-compose up -d
-
-# To make sure everything up and working.
-docker ps -a
+java -jar "${api_jar:?Set api_jar to the Explorer API assembly path}" "$HOME/.config/ergo-explorer/explorer-api.conf"
 ```
+
+From another terminal, check the API before starting the frontend.
+
+```bash
+curl --fail --show-error http://127.0.0.1:8080/api/v1/info
+```
+
+For each optional service, run its own assembly with the corresponding private configuration file. Keep the node's wallet API, Redis and PostgreSQL off the public network.
+
+### explorer-frontend
+
+The [frontend project](https://github.com/ergoplatform/explorer-frontend#custom-config) has its own build. Use the project's lockfile and `build` script to produce the static site. Serve the contents of `build/` with a web server that handles client-side routes. The example assumes a local frontend at `http://127.0.0.1:3000`.
 
 ### Files
->
-> paste the following into `app.config.js`
 
-- `apiUrl` points to your to backend API.
-- `environments.url` points to your frontend
+Serve the following JavaScript at `/config/app.config.js` on the frontend origin. The [frontend](https://github.com/ergoplatform/explorer-frontend/blob/master/src/config/environment.ts) appends `/api/v1` to `apiBaseUrl`. The legacy `apiUrl` includes its versioned path.
 
-```bash
-var __APP_CONFIG__ = {
-  apiUrl: 'https://api.ergoplatform.org',
-  alternativeLogo: false, // true by default
+```javascript
+window.__APP_CONFIG__ = {
+  apiBaseUrl: "http://127.0.0.1:8080",
+  apiUrl: "http://127.0.0.1:8080/api/v0",
+  alternativeLogo: false,
   environments: [
-     {
-       name: 'Mainnet',
-       url: 'https://explorer.ergoplatform.org',
-     },
-  ],
+    { name: "Mainnet", url: "http://127.0.0.1:3000" }
+  ]
 };
-
-if (typeof global !== 'undefined') {
-  global.__APP_CONFIG__ = __APP_CONFIG__;
-}
 ```
 
-> `docker-compose.yaml`
-
-```yaml
-version: '3.4'
-
-services:
-  nginx:
-    image: nginx:1.17.9-alpine
-    ports:
-      - "443:443"
-    volumes:
-      - /data/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-      - /data/nginx/ssl:/etc/ssl:ro
-      - /explorer/front/build:/usr/share/nginx/html
-      - /explorer/front/config:/usr/share/nginx/config
-    networks:
-      - explorer-network
-    depends_on:
-      - api
-  postgres:
-    image: postgres:11-alpine
-    shm_size: 2g
-    environment:
-      POSTGRES_PASSWORD: <password>
-    ports:
-      - "5432:5432"
-    volumes:
-      - /data/postgres:/var/lib/postgresql/data:rw
-    networks:
-      - explorer-network
-  redis:
-    image: redis:latest
-    restart: always
-    command: ["redis-server"]
-    ports:
-      - "127.0.0.1:6379:6379"
-    volumes:
-      - /data/redis:/usr/local/etc/redis
-    networks:
-      - explorer-network
-  adminer:
-    image: adminer:4-standalone
-    ports:
-      - "8082:8080"
-    networks:
-      - explorer-network
-  grabber:
-    image: oskin1/chain-grabber:latest
-    networks:
-      - explorer-network
-    env_file:
-      - .db_env
-    depends_on:
-      - postgres
-  api:
-    image: oskin1/explorer-api:latest
-    ports:
-      - "8081:8081"
-    networks:
-      - explorer-network
-    env_file:
-      - .db_env
-    depends_on:
-      - postgres
-      - redis
-  utx-tracker:
-    image: oskin1/utx-tracker:latest
-    networks:
-      - explorer-network
-    env_file:
-      - .db_env
-    depends_on:
-      - postgres
-  utx-broadcaster:
-    image: oskin1/utx-broadcaster:latest
-    networks:
-      - explorer-network
-    env_file:
-      - .redis_env
-    depends_on:
-      - redis
-
-networks:
-  explorer-network:
-    external: true
-```
+Check in the browser's network panel that the configuration loads and API requests go to your server. For remote users, use an HTTPS origin reachable from their browsers. A loopback URL points to the visitor's own machine. Use a same-origin reverse proxy or explicitly allow the frontend origin for cross-origin requests.
 
 ## Manual Instance
 
-### Prerequsites
+<a id="prerequsites"></a>
 
-```
-sudo apt update
-sudo apt full-upgrade
+### Prerequisites
 
-## SDKMAN
-curl -s "https://get.sdkman.io" | bash
-sdk install java
-sdk install sbt
+Follow the [Chain Grabber setup](rpi-blockchain-explorer.md) for the JDK, sbt, PostgreSQL role, schema and Redis cache. The same backend layout applies to other Linux hosts with those prerequisites. Verify that main-chain height is increasing before diagnosing a stale API response.
 
-## PostgreSQL
-sudo apt install postgresql
-sudo su postgres
-createuser ergo -P --interactive
-```
+### Docker Compose
 
-Load database schema
+The release also includes a [Compose example](https://github.com/ergoplatform/explorer-backend/blob/10.0.0/setup/docker-compose.yaml) in `setup/`. Review the older base images, database credentials, schema and port bindings before using it. The file mounts module configuration files from the checkout. Use private mounts for your edited settings. Inside containers, connect to PostgreSQL and Redis by their Compose service names, `postgres` and `redis`. A loopback address reaches only the current container.
 
-```
-psql
-create database explorer;
-\c explorer;
-\i /explorer-backend/modules/explorer-core/src/main/resources/db/V9__Schema.sql
-```
+Bind the API to the container interface and publish it to host loopback only, for example `127.0.0.1:8080:8080`. Check the edited Compose configuration from the repository root before building anything.
 
-```
-docker build explorer-backend/modules/chain-grabber/
-docker build explorer-backend/modules/chain-grabber/
-docker build explorer-backend/modules/chain-grabber/
-docker build explorer-backend/modules/chain-grabber/
+```bash
+docker compose -f setup/docker-compose.yaml config --quiet
 ```

@@ -101,9 +101,11 @@ Before proceeding, ensure the following:
 
 ### 2. Node Setup
 
+The commands below assume the binary is on your `PATH`. Otherwise use its absolute path.
+
 1. **Node Configuration:**
 
-    Update the `node_config.json` file with:
+    Keep `node_config.json` in a private working directory outside the checkout. Run the installed binary from that directory and restrict the file to your user. Configure the following fields.
 
     - `api_url`: Your Ergo node's API URL (e.g., `http://127.0.0.1:9053`).
     - `api_key`: API key from your Ergo node.
@@ -157,14 +159,14 @@ This fetches token details from the current set of Spectrum pools and saves them
 
     Use the `grid create` command to specify trading parameters:
 
-    ```bash
-    off-the-grid grid create -t <token_name> -v <total_value> -o <num_orders> -r <high>-<low> -i <grid_id>
+    ```text
+    off-the-grid grid create -t <token_name> -v <total_value> -o <num_orders> -r <low>-<high> -i <grid_id>
     ```
 
-    - `<token_name>`: Name of the token to trade.
+    - `<token_name>`: A known token name or a full token ID. Verify the ID before signing.
     - `<total_value>`: Total Ergo value for the grid.
     - `<num_orders>`: Number of grid orders.
-    - `<high>` and `<low>`: Price range for the grid.
+    - `<low>` and `<high>`: Enter the lower price first. The [CLI](https://github.com/Telefragged/off-the-grid/blob/master/cli/src/commands/grid/create.rs) requires the start price to be below the stop price.
     - `<grid_id>`: Unique identifier for the grid.
 
     **Example:**
@@ -191,7 +193,7 @@ This fetches token details from the current set of Spectrum pools and saves them
 
 2. **View Grid Details:**
 
-    ```bash
+    ```text
     off-the-grid grid details -i <grid_id>
     ```
 
@@ -201,7 +203,7 @@ This fetches token details from the current set of Spectrum pools and saves them
 
     Close or redeem grid orders with:
 
-    ```bash
+    ```text
     off-the-grid grid redeem -i <grid_id>
     ```
 

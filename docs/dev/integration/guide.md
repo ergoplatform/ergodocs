@@ -37,7 +37,7 @@ Running an independent node maximises security and performance.
 
 /// admonition | Swagger
     type: tip
-Ergo node offers a REST API accessible via HTTP. The complete API specification, in OpenAPI format, can be found [here](openapi.md). When the node is operational, access the user-friendly Swagger UI at `127.0.0.1:9053/swagger` or experiment with it [here](swagger_api.md). An optional [indexed node API](indexed-node.md) is also available.
+Ergo node offers a REST API accessible via HTTP. Check the [versioned API reference](openapi.md) against the Swagger UI served by your own node. When the node is operational, access the user-friendly Swagger UI at `127.0.0.1:9053/swagger` or experiment with it [here](swagger_api.md). An optional [indexed node API](indexed-node.md) is also available.
 ///
 
 Major wallet functionalities include:
@@ -62,7 +62,7 @@ Major wallet functionalities include:
 
 /// admonition | Dust Collection
     type: warning
-Wallets that receive continuous micro‑deposits must enable **dust collection**; otherwise transactions will time‑out or exceed the execution‑cost ceiling. The [dust‑collection guide](dust-collection.md) shows you how to automate sweeping, perform manual clean‑ups, and monitor UTXO counts.
+Frequent micro-deposits can leave a wallet with more inputs than it can spend in one transaction. Review [dust collection](dust-collection.md) and test your input-selection settings before relying on them.
 ///
 
 ### 2.3 Explorers & GraphQL Endpoints
@@ -98,7 +98,7 @@ The **[Transaction Lifecycle](transaction-lifecycle.md)** section walks throug
 
 | Mode            | Who must upgrade?       | Back‑compatibility          | Typical use                                | More                          |
 | --------------- | ----------------------- | --------------------------- | ------------------------------------------ | ----------------------------- |
-| **Soft‑fork**   | Miner majority (≥ 90 %) | ✅ old nodes keep syncing    | Protocol tweaks like EIP‑37 re‑emission    | [Soft‑fork](soft-fork.md)     |
+| **Soft‑fork**   | Miners meeting the activation threshold | ✅ old nodes keep syncing    | [EIP-27 re-emission](eip27.md)    | [Soft‑fork](soft-fork.md)     |
 | **Velvet‑fork** | Minority of miners      | ✅ 100 % backward compatible | Opt‑in features (e.g., NiPoPoW interlinks) | [Velvet‑fork](velvet-fork.md) |
 | **Hard‑fork**   | All nodes               | ❌ split if some stay old    | Only for critical consensus changes        | [Hard‑fork](hard-fork.md)     |
 
@@ -110,4 +110,4 @@ Ergo’s ASIC‑resistant **Autolykos** PoW requires large memory and favours of
 
 ### 4.3 Storage Rent
 
-Unspent boxes older than ≈ 4 years pay **storage rent** (\~0.14 ERG for a simple box). This recycles lost coins and keeps the UTXO set bounded. Rent rules live in [storage‑rent.md](rent.md).
+Once a box reaches an age of 1,051,200 blocks (about four years), a miner can collect [storage rent](rent.md). The charge depends on the serialized box size and the current fee factor.

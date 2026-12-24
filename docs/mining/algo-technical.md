@@ -75,7 +75,7 @@ This operation is performed \(N-1\) times to populate the list \(R\) with \(N\) 
 
 Once the list \(R\) is calculated, the algorithm enters a loop where it makes a nonce guess. The loop continues until a nonce is found that produces a hash less than a given target value.
 
-```bash
+```text
 Calculate r
 while true do
 ```
@@ -126,7 +126,7 @@ Using the index generated in *line 7*, the miner retrieves the corresponding **k
 
 Continuing the example above, the miner stores the following indexes:
 
-```json
+```text
 {0 | 46,131,392},
 {1 | 65,585,313},
 {2 | 12,624,314},
@@ -137,7 +137,7 @@ Continuing the example above, the miner stores the following indexes:
 
 Given the indexes above, the miner retrieves the following r values from **list R** stored in memory.
 
-```json
+```text
 {0 | 46,131,392} → _dropMsb(H(46,131,392||h||M))_
 {1 | 65,585,313} → _dropMsb(H(65,585,313||h||M))_
 {2 | 12,624,314} → _dropMsb(H(12,624,314||h||M))_

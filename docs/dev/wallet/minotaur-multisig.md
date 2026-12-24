@@ -136,12 +136,14 @@ Similarly, the same modal is displayed for a multi-sig wallet too.
 
 When a user enters his/her password into the modal, a commitment is generated, whose private part is stored locally, and then the following information is displayed in the form of a JSON string:
 
-```JSON
+The message sketches below use angle brackets for encoded values. The `MCR-` prefix belongs to the message envelope. Copy the actual wallet-generated message when coordinating signatures.
+
+```text
 MCR-{
   "tx": <reduced transaction bytes>,
   "boxes": [<encoded boxes>],
   "commitments": <commitments encoded>
-} 
+}
 ```
 
 A user must share this string with other wallets through any communication.
@@ -160,13 +162,13 @@ The process repeats until the last required signer generates his/her commitment.
 
 At this moment, the last signer signs the transaction and creates a JSON string containing the following information:
 
-```JSON
+```text
 {
   "tx": <reduced transaction bytes>,
   "boxes": [<encoded boxes>],
   "commitments": <commitments encoded>,
-  "simulated": [<list of simulated public keys for all inputs>]
-  "signed": [<list of all signed public keys for all inputs + my own public keys for all inputs>]
+  "simulated": [<list of simulated public keys for all inputs>],
+  "signed": [<list of all signed public keys for all inputs + my own public keys for all inputs>],
   "partialTx": <partially signed tx proposition bytes>
 }
 ```
@@ -217,10 +219,10 @@ Our implemented scenario for signing a transaction using this server is as follo
 - The first signer creates an unsigned transaction.
 - If the user selects the "sign via cosigning server" option, he/she sends the following JSON string to all other signers in the multi-sig wallet:
 
-```JSON
+```text
 {
   "type": "create",
-  "tx": <reduced tx>
+  "tx": <reduced tx>,
   "boxes": [<encoded boxes>]
 }
 ```
@@ -229,7 +231,7 @@ Other signers receive this JSON string and generate a party for it.
 
 The first signer also creates his/her commitment and sends the following JSON to all other party members:
 
-```JSON
+```text
 {
   "type": "commitment",
   "commitments": [<my encoded commitment for all inputs>]
@@ -241,12 +243,12 @@ The first signer also creates his/her commitment and sends the following JSON to
 - When the number of commitments reaches the required count,
   every wallet signs the transaction and sends it to all other signers in the following format:
 
-```json
+```text
 {
-  "type": "sign"
-  "simulated": [<list of simulated public keys; the first signer generated this list, and no one has changed it yet.>]
-  "signed": [<list of signatures in this transaction; everyone must append his/her public key to this list.>]
-  "partial": <partially signed tx in the base64 format>.
+  "type": "sign",
+  "simulated": [<list of simulated public keys; the first signer generated this list, and no one has changed it yet.>],
+  "signed": [<list of signatures in this transaction; everyone must append his/her public key to this list.>],
+  "partial": <partially signed tx in the base64 format>
 }
 ```
 - Every wallet, when it receives a new partially-signed transaction, checks the number of signatures on it:

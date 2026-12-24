@@ -40,13 +40,13 @@ Specifically, the problem that this topic is going to address is to bypass the n
 ### A Solution
 
 The off-chain service will allow dApps to register some requests by providing an address (which the user will deposit her assets) and some other specifications.
-This topic is just for getting feedback, and I still haven't designed the APIs to provide concrete examples, however:
+This proposed request illustrates the format. The `address` is the P2S deposit address discussed under Trusting Issues. The assembler waits for the assets specified by `startWhen`, which may arrive in multiple transactions.
 
 ```json
 {
-  "address":"address which user deposits to", // p2s address explained in Trusting Issues section
+  "address":"address which user deposits to",
   "returnTo":"address to return assets to in case of failure",
-  "startWhen":{ // start assembling when all needed assets are deposited maybe with multiple transactions
+  "startWhen":{
     "erg":1002000000,
     "d01bdce3959ff6b675f7ab40ec2479ca5ce1edf3ae6314631f09c0f9807752aa":71
   },

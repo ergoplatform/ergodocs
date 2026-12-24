@@ -17,7 +17,7 @@ In this post, we will walk through simple steps to generate a mnemonic phrase, c
 
 First, we need to install ErgoTool on our system from sources by following the [installation instructions](https://github.com/aslesarenko/ergo-tool#installation). In the directory where we cloned ErgoTool, there is the `ergo-tool.sh` script we will use to run commands. Run the following command to check that ErgoTool is installed correctly.
 
-```bash
+```console
 $ ./ergo-tool.sh help     
 the command name is not specified (run ergo-tool without arguments to list commands)
 
@@ -48,7 +48,7 @@ Next, use the generated Mnemonic to create storage with a master secret key.
 
 For better security, neither a mnemonic phrase nor password is required by ErgoTool to perform the transaction signing. Instead, the secret key from the encrypted storage is required to sign a spending transaction. We can generate a secret key and store it in encrypted storage using the `createStorage` command.
 
-```bash
+```console
 $ ./ergo-tool.sh help createStorage
 
 Command Name: createStorage
@@ -79,7 +79,7 @@ Keep your storage file and storage password in secret; anyone who obtains both y
 
 Secret storage contains a master secret key and can be used to compute both the public key and the pay-to-public-key address corresponding to that secret key. The `extractStorage` command is doing just that.
 
-```bash
+```console
 $ ./ergo-tool.sh help extractStorage
 
 Command Name: extractStorage
@@ -96,7 +96,7 @@ Here the command transforms the secret key to the corresponding public key and t
 
 In the same way, we can obtain the public key, private key and other data from the storage.
 
-```bash
+```console
 $ ./ergo-tool.sh extractStorage storage/secret.json secretKey mainnet
 Storage password> 
 55dfde63c9b6b4f47683592e85ee997ba2e93507f38ba3f9c82933bcfbc677ca
@@ -129,7 +129,7 @@ With a secret key stored securely in the encrypted storage file, we can use Ergo
 transfer coins from our address to some other recipient address. The command to do that is
 `send`.
 
-```bash
+```console
 ./ergo-tool.sh help send                                     
 
 Command Name: send
@@ -141,7 +141,7 @@ Doc page: https://aslesarenko.github.io/ergo-tool/api/org/ergoplatform/appkit/er
 
 The storage file is necessary to access the secret key and generate a signature. The ErgoTool will request a storage password to unlock and decipher the file content. The command `send` supports the `--dry-run` option, which forces ErgoTool to create the signed transaction, but instead of sending it to the blockchain, ErgoTool prints the transaction on the console.
 
-```bash
+```console
 $ ./ergo-tool.sh send --dry-run storage/E1.json 9hHDQb26AjnJUXxcqriqY1mnhpLuUeC81C4pggtK7tupr92Ea1K 5000000
 Storage password>
 Creating prover... Ok
@@ -198,7 +198,7 @@ Note the "ergoTree" scripts are deserialized and printed as abstract syntax tree
 
 If we exclude the `--dry-run` option, the transaction will be sent and included in the blockchain.
 
-```bash
+```console
 $ ./ergo-tool.sh send storage/E1.json 9hHDQb26AjnJUXxcqriqY1mnhpLuUeC81C4pggtK7tupr92Ea1K 5000000          
 Storage password>
 Creating prover... Ok

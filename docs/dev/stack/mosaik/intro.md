@@ -48,16 +48,16 @@ Let’s take a real look at Mosaik to get a feeling for the system. Clone the re
 
 ![Mosaik 1](../../../assets/img/mosaik/tutorial1-1.png)
 
-The column on the right gives you info on the input values that the current view holds, as well as the JSON model that is currently shown. Most space is reserved for the actual Mosaik app that is running. The debugger shows a simple built-in app demonstrating a few view elements and actions. Let’s take a closer look at the JSON on the right-hand side. If you copy it in a better-suited editor, you’ll see that its outermost object contains two properties:
+The column on the right shows the input values held by the current view and the JSON model. Here is the outer structure with the action and child lists left empty for clarity.
 
-```JSON
-    {
-      "actions": [...],
-      "view": {
-     "type": "Column",
-     "children": [...]
-      }
-    }
+```json
+{
+  "actions": [],
+  "view": {
+    "type": "Column",
+    "children": []
+  }
+}
 ```
 
 The Mosaik app consists of actions and view elements. Here, the root view element is a column. One of the child view elements is the label that shows the text “Label (alignment end, click it)
@@ -120,7 +120,7 @@ You can fire up the view elements and actions demo by calling the following comm
 
 After some compiling, the app is waiting to get fetched on port 8080:
 
-```bash
+```text
 Tomcat started on port(s): 8080 (http) with context path ''
 ```
 

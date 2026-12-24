@@ -26,12 +26,13 @@ We won’t cover the implementation of the UI side of your dApp here, but the co
 
 Spring provides an IDE, but it is not needed so you can work with the IDE of your choice. You’ll also need to have a Java Development Kit installed. If you don’t have one installed yet, use OpenJDK on Linux or install [Adoptium](https://adoptium.net/) on Windows. Head over and [generate a fresh Spring Boot project with the initializr](https://start.spring.io/). Change the information in the form as you like, for this tutorial you only need to add the “Spring web” dependency. If you don’t use Eclipse I would also recommend switching to “Gradle project”. Download and extract the generated project and open it with your IDE.
 
-You can start your application with Gradle by typing
+From the project directory, start the application with the Gradle wrapper. On macOS or Linux, run
 
 ```bash
-./gradlew bootRun // MacOS/Linux
-gradlew bootRun   // Windows
+./gradlew bootRun
 ```
+
+On Windows, run `.\gradlew.bat bootRun` in PowerShell.
 
 This prints out that the server is running on <http://localhost:8080/> now. But as we didn’t do something, it’s not of much use, so you can stop it with Ctrl-C.
 To get more familiar with how a REST API is implemented using Spring, you should now follow the [Spring Quick Start](https://spring.io/quickstart) and implement the Hello World endpoint before proceeding here.
@@ -83,7 +84,7 @@ Use the endpoint from the wallet application
 
 It’s all good to see the response in your browser, but of course you want to see this in a wallet app. If you have a mobile device with the Ergo wallet app 1.6 or higher installed and it is connected to the same network than the machine running the Spring Boot application, you can test this. Generally, you just need to replace the “http(s)” prefix with “ergopay” and wrap the URL into a QR code to scan it with the wallet app. In this specific case, you must also replace “localhost” (which is only correct on the same machine) with the IP address of your computer within the network. So the URL wrapped into the QR code should look something like this:
 
-```bash
+```text
 ergopay://192.168.0.1:8080/ergopay
 ```
 
@@ -179,13 +180,13 @@ Our endpoint only expects a single parameter: an address. We use this address to
 It is important to catch all exceptions that could be thrown and use the error messages in the response back to the user. For example, an exception will be thrown for every address that does not have enough balance to send 1 ERG. When you catch the exception like this, the user will get the error message presented — not a very beautiful one, there is lots of space left to polish this for a professional dApp. But if you don’t catch the error here, Spring will respond to the requesting wallet app with a server error, and you can place all bets that this will be more ugly for end users and won’t make your dApp look professional.
 When you now try this endpoint manually, you’ll need to add a testnet or mainnet address:
 
-```bash
+```text
 http://localhost:8080/roundTrip/<address>
 ```
 
 When trying the endpoint with your wallet app, you don’t need to do this — ErgoPay defines a placeholder that wallet applications fill with the address selected by the user. Wallets that support multiple addresses can use this placeholder to pass the chosen address into the `roundTrip` and `setAddress` flows. Wrap an address like this into a QR code to try:
 
-```bash
+```text
 ergopay://<yourIP>:8080/roundTrip/#P2PK_ADDRESS#
 ```
 

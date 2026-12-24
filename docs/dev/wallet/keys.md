@@ -14,7 +14,7 @@ Such a standard allows end users to move between different wallet software trivi
 
 The standard has five levels as part of its path:
 
-```bash
+```text
 m / 44' / coin_type' / account' / change / address_index
 ```
 
@@ -34,13 +34,13 @@ We will be using the word **ergo** summed based on the numerical values of the A
 
 Thus our path will look as such:
 
-```bash
+```text
 m / 44' / 429' / account' / change / address_index
 ```
 
 And the first default key pair for an Ergo wallet will be:
 
-```bash
+```text
 m / 44' / 429' / 0' / 0 / 0
 ```
 
@@ -58,19 +58,14 @@ That said, in the future new wallets are more than welcome to create a new EIP f
 
 ## Derived Addresses
 
-Ergo node uses a secret root key (derived from seed) for the *change* address. After switching to EIP-3, supported by CoinBarn and Yoroi around that time, the node switched to the same change address as in the wallets, thus deriving an address corresponding to `m/44’/429’/0’/0/0`. (originally `m/1/2`)
-
-[Read More](https://www.ergoforum.org/t/an-issue-with-change-address-of-node-wallet/2940)
+An EIP-3 wallet uses the external branch (`0`). The actual change address depends on the wallet. In the [reference node](wallet.md#sending-funds), an explicit change address must belong to the wallet. Older wallets may also use the root address. Compare the addresses returned by your wallet with a known receiving address during recovery.
 
 ## Deriving Addresses
 
-Navigate to `localhost:9053/swagger#/wallet/walletDeriveKey`
+On your trusted local node, [authorize in Swagger UI](swagger.md#authorization-process-via-swagger-ui), unlock the wallet and choose `POST /wallet/deriveKey`. Supply the path as a JSON object.
 
-Click ***"Try it out"***
-
-```bash
-"derivationPath": "m/44'/429'/0'/0/0" 
+```json
+{"derivationPath": "m/44'/429'/0'/0/0"}
 ```
 
-- The wallet needs to be unlocked, and you need to authorize on top right on swagger
-- Click execute and check the address you get in the response
+The [wallet route](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala) returns an `address`. Change only the last index to derive another address on the same branch. Check `GET /wallet/addresses` for addresses already tracked by the wallet.

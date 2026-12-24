@@ -65,7 +65,7 @@ parameter define a name and version tag for our image. When the build completes,
 image from Docker Desktop or command line and verify that your application works the same as run
 directly on your system. You can now push this image to remote Docker repositories to run it on
 other machines. There is also an [official dockerhub repository](https://hub.docker.com/) that
-you'll need to sign up for and push to to deploy on Flux.
+you'll need to sign up for and push to deploy on Flux.
 
 ## Deploy on Flux
 

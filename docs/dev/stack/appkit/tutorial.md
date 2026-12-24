@@ -327,7 +327,7 @@ at runtime.
 The experience for us (the developer using GraalVM) is quite similar to a conventional compiler like GCC. Note,
 we may need to run `./gradlew clean shadowJar` first.
 
-```shell
+```console
 $ ./gradlew clean shadowJar
 $ native-image --no-server \
  -cp build/libs/appkit-examples-3.1.0-all.jar\
@@ -360,7 +360,7 @@ To emphasize, this executable isn’t a mere launcher for the JVM. In fact, it d
 
 If we look at the libraries which `freezecoin` uses, you can see that it only uses standard system libraries. Thus, we can move just this one executable to another system that doesn't have a JVM installed, and it will run there without issue.
 
-```shell
+```console
 $ otool -L freezecoin    # ldd freezecoin on Linux
 freezecoin:
   /usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1252.50.4)
@@ -484,7 +484,7 @@ public class FreezeCoin {
 
 We can then compile down to a shared library and an automatically generated header file. Notice the use of the `--shared` option.
 
-```shell
+```console
 $ native-image --no-server \
  -cp build/libs/appkit-examples-3.1.0-all.jar\
  --report-unsupported-elements-at-runtime\

@@ -10,241 +10,165 @@ tags:
 
 # Ergo Platform Basic Starter Tutorial
 
-This tutorial will teach you the very basics of interacting with the ergo blockchain to receive
-and send funds for multiple programming languages. For more in-depth information on the different
-SDKs available, please refer to their specific pages.
+These examples derive a receiving address and prepare a payment. They use mainnet address formats. Use a disposable wallet for development and keep funds off it until you have verified the network, key derivation and transaction outputs. Never hard-code a real mnemonic, put one in browser code or send one to a node.
 
 ## Import the SDK
 
-Import the SDK for the build system you are using in your project.
+Choose one installation method. The JVM examples use [Appkit 6.0.0](https://github.com/ergoplatform/ergo-appkit/tree/v6.0.0) for Scala 2.12. Fleet and Ergpy are separate libraries.
 
 === "Gradle"
 
-     ```bash
-      implementation ("org.ergoplatform:ergo-appkit_2.12:6.0.0")
-     ```
+    ```kotlin
+    implementation("org.ergoplatform:ergo-appkit_2.12:6.0.0")
+    ```
 
 === "Maven"
 
-  <dependency>
-   <groupId>org.ergoplatform</groupId>
-   <artifactId>ergo-appkit_2.12</artifactId>
-   <version>6.0.0</version>
-  </dependency>
-    
+    ```xml
+    <dependency>
+      <groupId>org.ergoplatform</groupId>
+      <artifactId>ergo-appkit_2.12</artifactId>
+      <version>6.0.0</version>
+    </dependency>
+    ```
 
 === "SBT"
 
-  ```scala
-  libraryDependencies += "org.ergoplatform" %% "ergo-appkit" % "6.0.0"
-  ```
-    
+    ```scala
+    libraryDependencies += "org.ergoplatform" % "ergo-appkit_2.12" % "6.0.0"
+    ```
 
 === "npm"
 
-    ```bash 
-      npm install @fleet-sdk/core    
+    ```bash
+    npm install @fleet-sdk/core
     ```
 
 === "yarn"
 
-    ```bash 
-      yarn install @fleet-sdk/core    
+    ```bash
+    yarn add @fleet-sdk/core
     ```
 
 === "pip"
 
     ```bash
-      pip install ergpy    
+    python -m pip install ergpy
     ```
 
 ## Create keys and an address
 
-Ergo Platform uses public key cryptography to ensure that every transaction is secure: every personal wallet has a keypair consisting of a public key and a secret key. The public key is always safe to share — other people need it to verify that you authorized a transaction. It's like an email address.
-The secret key, however, is private information that proves you own — and gives you access to — your private wallet. It's like a password, and you should never share it with anyone.
+A mnemonic and its optional passphrase let the wallet derive a family of key pairs. Share the receiving address. Keep the mnemonic, passphrase and private keys secret.
 
-On Ergo, the secret key is usually a 15 words mnemonic seed phrase that is used to derive the internally used binary master key. From this master key, an infinite number of private and public keys can be derived with an index. So for every mnemonic seed phrase, there are existing multiple key pairs and addresses defined by an index. The main address is always at index 0.
-
-You can create this address from a mnemonic phrase the following way:
+The [Appkit examples](https://github.com/ergoplatform/ergo-appkit/blob/v6.0.0/common/src/main/java/org/ergoplatform/appkit/Address.java) use `org.ergoplatform.appkit` classes and `org.ergoplatform.sdk.SecretString`. They assume a securely supplied `mnemonic` string, an empty mnemonic passphrase and current derivation rules. Index `0` selects the first [EIP-3](eip3.md) address. A different passphrase or derivation mode produces a different wallet.
 
 === "Java"
 
-    ```Java 
-  String ergoAddress = Address.createEip3Address(
-          index,
-          NetworkType.MAINNET,
-          SecretString.create(mnemonic),
-          SecretString.empty(),
-          false
-        ).toString()
+    ```java
+    String ergoAddress = Address.createEip3Address(
+        0, NetworkType.MAINNET, SecretString.create(mnemonic),
+        SecretString.empty(), false
+    ).toString();
     ```
-    
 
 === "Kotlin"
 
-    ```java 
-  val ergoAddress = Address.createEip3Address(
-          index,
-          NetworkType.MAINNET,
-          SecretString.create(mnemonic),
-          SecretString.empty(),
-          false
-        ).toString()
+    ```kotlin
+    val ergoAddress = Address.createEip3Address(
+        0, NetworkType.MAINNET, SecretString.create(mnemonic),
+        SecretString.empty(), false
+    ).toString()
     ```
-    
 
 === "Scala"
 
     ```scala
     val ergoAddress = Address.createEip3Address(
-      index, 
-      NetworkType.MAINNET, 
-      SecretString.create(mnemonic),
-      SecretString.empty(),
-      false
+      0, NetworkType.MAINNET, SecretString.create(mnemonic),
+      SecretString.empty(), false
     ).toString
     ```
 
 === "JavaScript"
 
-      tbd
-    
+    With an authorized [wallet connector](eip-standards.md), ask the wallet for an address it controls. Here `ergo` is the connected wallet context. Run this in an async function or module.
+
+    ```javascript
+    const ergoAddress = await ergo.get_change_address();
+    ```
 
 === "Python"
 
+    Supply your local node URL as `node_url`. Keep the resulting `ergo` instance for the payment example.
+
     ```python
-    from jpype import java
-    from ergpy import helper_functions, appkit
+    from ergpy import appkit, helper_functions
 
     ergo = appkit.ErgoAppKit(node_url=node_url)
-    ergo_address = helper_functions.get_wallet_address(ergo=ergo, amount=1, wallet_mnemonic=mnemonic)[0]
-
-    # Proper exit()
-    helper_functions.exit()
+    ergo_address = helper_functions.get_wallet_address(
+        ergo=ergo, amount=1, wallet_mnemonic=mnemonic
+    )[0]
     ```
-
-Having the string representation of the address for your mnemonic, you can already receive payments.
 
 ## Sending payments
 
-If you created an address like described above and sent some ERG to it, you can send payments from this address.
-
-Sending payments on Ergo is always done within a transaction. Ergo follows Bitcoin's model: A transaction is a set of input boxes and output boxes. The input boxes are spent within a transaction, and output boxes are created. For a transaction to be valid, it must be signed with
-the private key of the address of the input boxes.
-
-So sending payments needs the following steps to be done:
-
-- Search for unspent boxes covering the amount to be send
-- Create an unsigned transaction with the input boxes found and output boxes for the payment recipient
-- Sign the transaction
-- Submit the transaction to the network
-
-Luckily, our SDKs help you by providing high-level methods for this common task.
+To send 1 ERG, select unspent boxes that cover the payment and transaction fee. Return any remaining ERG and tokens to a wallet you control. Check the destination address, amounts, change and fee before signing. These snippets illustrate different stages and stop before broadcast.
 
 === "Java"
 
-    ```Java
-    ErgoClient ergoClient = RestApiErgoClient.create(nodeUrl, NetworkType.MAINNET, "", RestApiErgoClient.getDefaultExplorerUrl(NetworkType.MAINNET));
+    Supply `nodeUrl` and `recipientAddress`. [`createForEip3Prover`](https://github.com/ergoplatform/ergo-appkit/blob/v6.0.0/lib-api/src/main/java/org/ergoplatform/appkit/BoxOperations.java) selects boxes for the EIP-3 addresses derived by the prover. This example prepares an unsigned transaction for review.
 
-    //address receiving the tx
+    ```java
+    ErgoClient client = RestApiErgoClient.create(
+        nodeUrl, NetworkType.MAINNET, "",
+        RestApiErgoClient.getDefaultExplorerUrl(NetworkType.MAINNET)
+    );
     Address recipient = Address.create(recipientAddress);
-    //amount to send
-    long amountToSend = 1000L * 1000L * 1000L // 1 ERG in nanoErgs
-    ergoClient.execute((BlockchainContext ctx) -> {
-        ErgoProver prover = ctx.newProverBuilder().withMnemonic(
-          SecretString.create(mnemonic),
-          SecretString.empty(),
-          false
-        ).withEip3Secret(0).build()
+    UnsignedTransaction unsignedTx = client.execute(ctx -> {
+        ErgoProver prover = ctx.newProverBuilder()
+            .withMnemonic(SecretString.create(mnemonic), SecretString.empty(), false)
+            .withEip3Secret(0)
+            .build();
 
-        String txId = BoxOperations.createForProver(prover, ctx)
-                .withAmountToSpend(amountToSend)
-                .withInputBoxesLoader(new ExplorerAndPoolUnspentBoxesLoader().withAllowChainedTx(true))
-                .send(recipient);
+        return BoxOperations.createForEip3Prover(prover, ctx)
+            .withAmountToSpend(1_000_000_000L)
+            .withInputBoxesLoader(new ExplorerAndPoolUnspentBoxesLoader())
+            .putToContractTxUnsigned(recipient.toErgoContract());
     });
     ```
-    
 
 === "JavaScript"
 
-    ```JavaScript
+    Give [Fleet](fleet.md) the current `creationHeight`, full unspent `inputs` from the wallet, a verified `recipientAddress` and your `ergoAddress` for change. The result is unsigned.
+
+    ```javascript
     import { TransactionBuilder, OutputBuilder } from "@fleet-sdk/core";
 
-    new TransactionBuilder(creationHeight);
-
-    type Box = {
-      boxId: string;
-      value: string | bigint;
-      assets: { tokenId: string; amount: string | bigint }[];
-      ergoTree: string;
-      creationHeight: number;
-      additionalRegisters: NonMandatoryRegisters;
-      index: number;
-      transactionId: TransactionId;
-    };
-
-    new TransactionBuilder(creationHeight)
+    const unsignedTx = new TransactionBuilder(creationHeight)
       .from(inputs)
-      .withDataFrom(dataInputs);
-
-    new TransactionBuilder(creationHeight)
-      .from(inputs)
-      .to(
-        new OutputBuilder(
-          "1000000", // amount of nanoErgs
-          "9gNvAv97W71Wm33GoXgSQBFJxinFubKvE6wh2dEhFTSgYEe783j" // recipient address
-        )
-    );
+      .to(new OutputBuilder(1_000_000_000n, recipientAddress))
+      .sendChangeTo(ergoAddress)
+      .payMinFee()
+      .build()
+      .toEIP12Object();
     ```
-
-
-    
 
 === "Python"
 
-    ```py
-    from jpype import java
-    from ergpy import helper_functions, appkit
+    [Ergpy's `simple_send`](https://github.com/mgpai22/ergpy/blob/main/ergpy/helper_functions.py) takes parallel lists of amounts in **ERG** and recipient addresses. It signs the transaction. Set `return_signed=True` to return the signed transaction without submitting it. Omitting this option broadcasts the payment.
 
-    ergo = appkit.ErgoAppKit(node_url=node_url)
-    amount_send = 1 # 1 ERG
-
-    helper_functions.simple_send(ergo=ergo, amount=amount_send, wallet_mnemonic=mnemonic,
-      receiver_addresses=recipient)
-
-    # Proper exit()
-    helper_functions.exit()
+    ```python
+    signed_tx = helper_functions.simple_send(
+        ergo=ergo,
+        amount=[1],
+        receiver_addresses=[recipient],
+        wallet_mnemonic=mnemonic,
+        return_signed=True,
+    )
     ```
-    
+
+Follow the [transaction lifecycle](transaction-lifecycle.md) to sign an unsigned transaction, submit the signed transaction once and verify its inclusion.
 
 ## Receiving payments
 
-You don’t actually need to do anything to receive payments: if a payer makes a successful
-transaction to send assets to you, those assets will automatically be added to your wallet.
-
-However, you may want to keep an eye out for incoming payments. For this, you can make use of
-our [Ergo Explorer API](https://api.ergoplatform.com/api/v1/docs/). The API's interfaces are
-shipping with some of our SDKs.
-
-=== "Java"
-
-    ```java 
-        // appkit ships with a Retrofit interface
-        DefaultApi ergoApiService = Retrofit.Builder()
-            .baseUrl(RestApiErgoClient.defaultMainnetExplorerUrl)
-            .addConverterFactory(GsonConverterFactory.create())
-            .build().create(DefaultApi.class)
-
-        // call methods on ergoApiService here
-    ```
-    
-
-=== "JavaScript"
-
-      tbd    
-    
-
-=== "Python"
-
-      tbd
-    
+Give the payer a verified receiving address for the same network. To monitor incoming payments, use [the explorer API](https://api.ergoplatform.com/api/v1/docs/) or [a synchronized indexed node](indexed-node.md). Match the actual output address, value, token IDs and amounts against the payment request. Check confirmations before crediting a deposit.

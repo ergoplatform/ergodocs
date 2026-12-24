@@ -71,11 +71,12 @@ This section provides the binary serialization format for parameters within cont
 
 Contract templates can also be serialized into JSON format, suitable for applications that require human-readable or editable templates. A sample JSON representation is as follows:
 
+This excerpt shows only the name and description. A complete template also needs the script and parameter data.
+
 ```json
 {
   "name": "rewardOutputScript",
-  "description": "holds mining rewards",
-  ...
+  "description": "holds mining rewards"
 }
 ```
 

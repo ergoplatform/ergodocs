@@ -96,7 +96,7 @@ to an object; if it does, it cannot be spent.
 <br>The second one ensures that the one spending the test is only the wallet with permissions to do so.
 <br>The third one ensures that reputation is delegated only to reputation proofs.
 
-```javascript
+```scala
 /*
 Reputation Proof  -   2Ud2Ryh6MkC8Lstg1BiSE86Vbs7FTBdChEMo2c3ZK3pyGaQoY2Ck9QQiz2n4vWP6
 

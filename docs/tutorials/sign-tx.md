@@ -8,7 +8,7 @@ tags:
   - Tutorial
   - Guide
 owner: docs
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-24
 source_repos:
   - repo: ergoplatform/sigma-rust
     branch: develop
@@ -25,57 +25,32 @@ source_of_truth:
 
 # Signing Transactions Using a Backend Wallet
 
-There are various scenarios where signing a transaction on the backend is necessary. This documentation provides instructions on how to accomplish this task using Ergo. We will outline two common use cases: NFT vending machine and off-chain bots that withdraw funds from contracts.
+A backend wallet can sign for a service that controls its own funds. For a user's funds, request a signature from their wallet. Never ask users to send a seed phrase to a server.
 
 ## Use Cases
 
 ### NFT Vending Machine
 
-In this use case, you may need to mint a token and send it to a user when their address is funded. To achieve this, it is recommended to define a wallet on your backend that can sign the transactions. The following code snippet demonstrates how this can be done:
+Check the payment and its confirmations against the order, then construct the minting transaction on the server. Verify the inputs, token quantities, recipient, change address and fee before signing. Track which payments have already been fulfilled so a retry cannot mint twice.
+
+The [dAppstep example](https://github.com/nirvanush/dappstep-play/blob/main/src/services/WalletFromMnemonics.ts) defines a project-local `SignerWallet` in TypeScript. The following helper assumes that module is available in your build. Call it only with an approved transaction and a service mnemonic retrieved from secure storage at runtime. Never expose it as an endpoint that signs arbitrary client input.
 
 ```javascript
-import SignerWallet from '../src/services/WalletFromMnemonics';
+import SignerWallet from "../src/services/WalletFromMnemonics";
 
-// Example transaction
-const unsignedTx = {
-  inputs: [...], 
-  outputs: [...],
-  ...
+export async function signApprovedPayment(unsignedTx, serviceMnemonic) {
+  const signer = await new SignerWallet().fromMnemonics(serviceMnemonic);
+  return signer.sign(unsignedTx);
 }
-
-// It is crucial to avoid storing the seed phrase in your code; always use a secret manager.
-const wallet = await new SignerWallet().fromMnemonics('add your 12-word seed phrase here');
-
-const signedTx = wallet.sign(unsignedTx);
-
-// The signed transaction can now be submitted to the mempool.
-
 ```
 
-Current `ergo-lib-wasm` versions keep `SigmaBoolean` JSON serialization as base-16 strings and track newer Rust dependency/toolchain updates. Pin the same package version in backend signing services and browser clients when serialized ErgoTree or SigmaBoolean values cross that boundary.
+The helper expects full boxes in `unsignedTx.inputs` and `unsignedTx.dataInputs`. Supply an empty `dataInputs` array if none are required. It returns the signed transaction as a JSON string. Submission and confirmation tracking are separate steps.
+
+The sample implementation uses `ergo-lib-wasm-browser`, fetches recent mainnet headers from an explorer and derives one key at `m/44'/429'/0'/0/0` with an empty mnemonic passphrase. For a Node.js service, adapt the bindings and block context to your runtime and network. Confirm that the derived key controls the inputs before funding a service wallet.
 
 ### Off-Chain Bot
 
-In this use case, an off-chain bot is responsible for withdrawing funds from a contract. Similar to the previous use case, you will need a backend wallet to sign the transactions. The code snippet below illustrates how to achieve this:
-
-```javascript
-import SignerWallet from '../src/services/WalletFromMnemonics';
-
-// Example transaction
-const unsignedTx = {
-  inputs: [...], 
-  outputs: [...],
-  ...
-}
-
-// It is crucial to avoid storing the seed phrase in your code; always use a secret manager.
-const wallet = await new SignerWallet().fromMnemonics('add your 12-word seed phrase here');
-
-const signedTx = wallet.sign(unsignedTx);
-
-// The signed transaction can now be submitted to the mempool.
-
-```
+A bot can use the same signing flow when a contract permits a withdrawal with the service key. Check the contract's spending conditions, the current boxes, and any required data inputs or context extensions. Verify that the transaction preserves any required successor box and sends funds only to the intended recipients. If another transaction spends an input first, re-read the chain state and validate the replacement transaction before signing again.
 
 ## Additional References
 

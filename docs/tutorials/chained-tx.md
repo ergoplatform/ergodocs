@@ -7,7 +7,7 @@ tags:
   - Tutorial
   - Guide
 owner: docs
-last_reviewed: 2026-05-26
+last_reviewed: 2026-12-24
 source_repos:
   - repo: mgpai22/ergpy
     branch: main
@@ -15,94 +15,85 @@ source_repos:
       - examples
 source_of_truth:
   - https://github.com/mgpai22/ergpy/tree/main/examples
+  - https://github.com/mgpai22/ergpy/blob/main/ergpy/helper_functions.py
+  - https://github.com/mgpai22/ergpy/blob/main/ergpy/appkit.py
 ---
 
 # Sending Chained Transactions
 
-Chained transactions allow you to spend outputs of off-chain transactions in a sequence.
-
-The following example, adapted from [ergpy examples](https://github.com/mgpai22/ergpy/tree/main/examples), demonstrates how to send chained transactions. It also includes information from GetBlok about a [Transaction Group framework](https://github.com/GetBlok-io/Subpooling#frameworks--abstractions) for sending large interrelated transactions.
+A child transaction can spend a specific output of its parent before the parent is confirmed. Here we sign two testnet transactions that send ERG back to the same disposable address. Each transaction pays a fee. See [how the boxes fit together](chained.md) for the dependencies.
 
 ## Establish a Connection to the Blockchain
 
-To begin, you need to establish a connection to the Ergo blockchain. Choose either the mainnet or testnet node URL and set it as the `node_url`.
+This example uses the [ergpy project](https://github.com/mgpai22/ergpy) and its Java Appkit bindings. It assumes a working ergpy installation and a synchronized [testnet node](testnet-resources.md) listening on loopback. Run the snippets in order in the same Python session.
 
 ```python
-# Assign a node_url, either mainnet or testnet
-node_url: str = "http://213.239.193.208:9052/"
+from getpass import GetPassWarning, getpass
+import warnings
 
+from ergpy import appkit, helper_functions
+
+node_url = "http://127.0.0.1:9052"
+if appkit.get_node_info(node_url).lower() != "testnet":
+    raise RuntimeError("Expected a local testnet node")
 ergo = appkit.ErgoAppKit(node_url=node_url)
 ```
 
 ## Wallet Mnemonic
 
-Next, define your wallet mnemonic, which is a sequence of words that acts as your wallet's secret key. Replace the example `wallet_mnemonic` with your own mnemonic.
+Use a separate testnet-only wallet with no mnemonic passphrase. Never use a production seed or put a phrase in source code. On a trusted local terminal, read the disposable phrase without echo and derive the first address.
 
 ```python
-wallet_mnemonic = "decline reward asthma enter three clean borrow repeat identify wisdom horn pull entire adapt neglect."
-
-receiver_addresses = [
-    "3WwdXmYP39DLmDWJ6grH9ArXbWuCt2uGAh46VTfeGPrHKJJY6cSJ",
-    "3WwuG9amNVDwkJdgT5Ce7aJCfeoafVmd9tag9AEiAZwgPi7pYX3w",
-    "3Wxk5oofZ3Laq2CpFW4Fi9YQiaep9bZr6QFg4s4xpzz4bi9tZq2U"
-]
-
-amount = [0.22, 0.33, 0.11]
-
-consecutive_transactions = 3
-
-# the amount of time in seconds the program will pause in between submitting transactions
-sleep_time = 0.5
-
-# here, we calculate the number of ergs required for the genesis outbox
-genesis_amount = [consecutive_transactions * (0.22 + 0.33 + 0.11) + (consecutive_transactions + 1) * 0.001]
-
-# wallet of the sender
-genesis_receiver = [""]
+with warnings.catch_warnings():
+    warnings.simplefilter("error", GetPassWarning)
+    mnemonic = getpass("Disposable testnet mnemonic: ").strip()
+if not mnemonic:
+    raise ValueError("A testnet mnemonic is required")
+sender = helper_functions.get_wallet_address(
+    ergo=ergo, amount=1, wallet_mnemonic=mnemonic
+)[0]
+print("Testnet address:", sender)
 ```
+
+Confirm the address matches your test wallet. Use confirmed, token-free testnet funds sufficient for a 0.1 ERG output, the parent's miner fee and any required change. If you need to fund the address first, wait for confirmation and refresh the node context before continuing.
 
 ## Create an Output Box
 
-Create an output box for the transaction by following the code snippet below. This code returns an outbox from the signed transaction.
+In [`simple_send`](https://github.com/mgpai22/ergpy/blob/main/ergpy/helper_functions.py), `return_signed=True` returns the signed transaction without submitting it. The first explicit parent output pays the sender. Pass that output to the child as an input so the helper does not select another box from the wallet.
 
 ```python
-genesis_tx = helper_functions.simple_send(ergo=ergo, amount=genesis_amount, wallet_mnemonic=wallet_mnemonic,
-                                          receiver_addresses=genesis_receiver, return_signed=True)
-genesis_outbox = appkit.get_outputs_to_spend(genesis_tx, 0)
+parent = helper_functions.simple_send(
+    ergo=ergo,
+    amount=[0.1],
+    receiver_addresses=[sender],
+    wallet_mnemonic=mnemonic,
+    return_signed=True,
+)
+parent_input = appkit.get_outputs_to_spend(parent, 0)
+if parent_input.get(0).getValue() != 100_000_000:
+    raise ValueError("Unexpected parent output value")
+
+child = helper_functions.simple_send(
+    ergo=ergo,
+    amount=[0.05],
+    receiver_addresses=[sender],
+    wallet_mnemonic=mnemonic,
+    input_box=parent_input,
+    return_signed=True,
+)
 ```
+
+The amounts passed to `simple_send` are in ERG. `getValue()` returns nanoERG. The child spends 0.1 ERG, sends 0.05 ERG back to the same address and returns change after its own fee. Inspect the signed transactions, including scripts, fees and change, before submission. Stop here for a signing-only exercise.
 
 ## Submit the Transactions
 
-Submit the transactions to the Ergo blockchain using the following code. This code submits the transaction to the node and prints the transaction ID (`txid`) to the console.
+[`ergo.txId`](https://github.com/mgpai22/ergpy/blob/main/ergpy/appkit.py) **submits** the transaction and returns its ID. Only run these lines if you intend to broadcast both transactions on testnet. Submit the parent first. If it fails, stop.
 
 ```python
-print(ergo.txId(genesis_tx))
-outBox_list = []
-
-for x in range(consecutive_transactions):
-    if x == 0:  # The first transaction gets the input box from the genesis outbox
-        tx_1 = helper_functions.simple_send(ergo=ergo, amount=amount, wallet_mnemonic=wallet_mnemonic,
-                                            receiver_addresses=receiver_addresses, input_box=genesis_outbox,
-                                            return_signed=True, chained=True)
-    elif x == consecutive_transactions - 1:  # The last transaction is not chained
-        tx_1 = helper_functions.simple_send(ergo=ergo, amount=
-
-amount, wallet_mnemonic=wallet_mnemonic,
-                                            receiver_addresses=receiver_addresses, input_box=outBox_list[x - 1],
-                                            return_signed=True)
-    else:  # Transactions in between get the input box from the prior chained transaction
-        tx_1 = helper_functions.simple_send(ergo=ergo, amount=amount, wallet_mnemonic=wallet_mnemonic,
-                                            receiver_addresses=receiver_addresses, input_box=outBox_list[x - 1],
-                                            return_signed=True, chained=True)
-    tx_1_outbox = appkit.get_outputs_to_spend(tx_1, 0)
-    outBox_list.append(tx_1_outbox)
-    time.sleep(sleep_time)
-
-# Submit the final transaction to the node
-print(ergo.txId(tx_1))
-
-time.sleep(sleep_time)
-helper_functions.exit()
+parent_id = ergo.txId(parent)
+print("Submitted parent:", parent_id)
+child_id = ergo.txId(child)
+print("Submitted child:", child_id)
 ```
 
-Feel free to adjust the code to suit your specific needs.
+If the node does not yet recognize the parent, check its mempool and confirmed chain before retrying the child. A fixed delay cannot guarantee acceptance. If the parent changes, rebuild the child against the correct new output. Track confirmations for both IDs as described in the [transaction lifecycle](transaction-lifecycle.md).

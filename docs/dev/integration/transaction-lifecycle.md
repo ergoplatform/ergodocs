@@ -13,14 +13,9 @@ Each section links to demo code, REST calls, and common hazards.
 
 ## 1  Address Creation
 
-Ergo follows BIP‑32/BIP‑44. One seed drives two deterministic chains:
+[EIP-3](https://github.com/ergoplatform/eips/blob/master/eip-0003.md) uses the path `m/44'/429'/account'/0/index`. The first address is `m/44'/429'/0'/0/0`. Use branch `0` for both deposits and change. A wallet that follows EIP-3 can miss funds sent to BIP-44's internal branch `1`.
 
-| Chain | Purpose                           |
-| ----- | --------------------------------- |
-| **0** | external – deposits and invoices  |
-| **1** | internal – change and dust sweeps |
-
-> **Best practice** Fix **chain = 1, index = 0** as the change address. The node sends every remainder there and cleans up dust.
+For change, select an address controlled by the wallet and verify the `changeAddress` returned by `GET /wallet/status`. Record the derivation path for each deposit address.
 
 ### 1.1 Programmatic derivation (preferred)
 
@@ -34,28 +29,18 @@ Ergo follows BIP‑32/BIP‑44. One seed drives two deterministic chains:
 | Go             | **ergo‑lib‑go**           | [https://github.com/sigmaspace-io/ergo-lib-go](https://github.com/sigmaspace-io/ergo-lib-go)                                       |
 | Go (early)     | **ergo‑golang**           | [https://github.com/azhiganov/ergo-golang](https://github.com/azhiganov/ergo-golang)                                               |
 
-A withdrawal must target **P2PK**. Other types break audit logic and UX.
-
-**Path template**
-
-```
-m / 44' / 429' / account' / chain / index
-```
+Validate the destination network and [address type](address.md). A service may restrict withdrawals to P2PK as a product policy. Ergo also supports script addresses.
 
 ### 1.2 Node wallet derivation
 
+[`GET /wallet/deriveNextKey`](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala) derives a new key each time it succeeds. Use your own unlocked node. In these examples, `ERGO_API_KEY` contains the [API key](swagger.md#accessing-the-api) configured locally.
+
 ```bash
-curl "http://localhost:9053/wallet/deriveNextKey" \
-  -H "accept: application/json" \
-  -H "api_key: hello"
+curl --fail --silent --show-error "http://127.0.0.1:9053/wallet/deriveNextKey" \
+  -H "api_key: ${ERGO_API_KEY:?Set ERGO_API_KEY}"
 ```
 
-```json
-{
-  "derivationPath": "m/44'/429'/0'/0/1",
-  "address": "9gF9QP33MoPc8uekF95VHdosL4KzgSz7Ec7MLEtuhx4uPAd3eZs"
-}
-```
+Store the returned `address` and `derivationPath`. If a request times out, check `GET /wallet/addresses` before requesting another key.
 
 ---
 
@@ -65,30 +50,22 @@ A raw transaction selects inputs, defines outputs, and declares a fee. No crypto
 
 ### 2.1 Input selection (UTXO lookup)
 
-* Explorer: `GET /transactions/boxes/byAddress/unspent`
-* Local node: `GET /wallet/boxes/unspent`
+* Explorer: [`GET /api/v1/boxes/unspent/byAddress/{address}`](https://api.ergoplatform.com/api/v1/docs/openapi)
+* Local node with authentication: `GET /wallet/boxes/unspent`
 
 ### 2.2 Binary bytes for each box
 
 ```bash
-curl http://localhost:9053/utxo/byIdBinary/{boxId}
+curl --fail "http://127.0.0.1:9053/utxo/byIdBinary/${BOX_ID:?Set BOX_ID}"
 ```
 
 Use the resulting `bytes` in `inputsRaw`.
 
 ### 2.3 Mempool exclusion
 
-Keep double‑spends out by checking the mempool:
+Use [the node's mempool API](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/TransactionsApiRoute.scala) to check candidate inputs. `GET /transactions/unconfirmed/inputs/byBoxId/{boxId}` looks for an unconfirmed spend of one box. `POST /transactions/unconfirmed/byErgoTree` takes a hex-encoded ErgoTree as a JSON string and finds matching transactions. `GET /transactions/unconfirmed` returns a page of results, with `offset` and `limit`.
 
-```http
-GET /transactions/unconfirmed/byErgoTree/{ergoTree}
-```
-
-or download the whole list:
-
-```http
-GET /transactions/unconfirmed
-```
+Reserve selected inputs in your application as well. A mempool lookup cannot prevent two concurrent withdrawals from choosing the same input.
 
 ### 2.4 Batch withdrawals
 
@@ -100,10 +77,7 @@ One transaction may pay many users:
 
 ### 2.5 Fee rule
 
-| Context          | Suggested fee             |
-| ---------------- | ------------------------- |
-| Standard wallet  | **0.001 ERG per box**     |
-| Many tiny inputs | raise above the guideline |
+A transaction pays a fee once, regardless of how many boxes it spends. The [v6.0.8 node configuration](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf) defaults to `ergo.wallet.defaultTransactionFee = 1000000` nanoERGs (0.001 ERG) and `ergo.node.minimalFeeAmount = 1000000` for local mempool admission. Check your node's settings and network conditions. A larger fee cannot make an oversized transaction valid.
 
 ---
 
@@ -111,19 +85,14 @@ One transaction may pay many users:
 
 ### 3.1 One‑call node workflow
 
-```http
-POST /wallet/payment/send
-```
+These [wallet routes](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala) require authentication and an unlocked wallet. Both sign **and broadcast**. Skip the separate broadcast step if either succeeds.
 
-Parameters
+| Route | JSON request body |
+| --- | --- |
+| `POST /wallet/payment/send` | An [array of payments](withdraw.md#step-4-making-a-transaction-to-spend-your-reward). The node adds the fee. |
+| `POST /wallet/transaction/send` | An object with `requests` and optional `fee` and `inputsRaw`. See the [manual input example](dust-collection.md). |
 
-| Field       | Role                       |
-| ----------- | -------------------------- |
-| `requests`  | target outputs             |
-| `fee`       | optional manual fee        |
-| `inputsRaw` | optional manual input list |
-
-The node picks inputs, signs, and broadcasts.
+Review the inputs, recipient addresses, amounts, tokens, change and fee before authorizing a payment. Use `POST /wallet/transaction/generateUnsigned` to prepare a transaction for inspection without broadcasting it.
 
 ### 3.2 Offline workflow
 
@@ -139,35 +108,19 @@ The node picks inputs, signs, and broadcasts.
 
 ### 4.1 Broadcast
 
-If you're using **Java (ergo‑appkit)**, serialize the signed transaction like this:
+For a transaction signed separately, save the signed JSON as `signed-tx.json`. Submit it once to your local node. Check the returned transaction ID against the one you signed.
 
-```java
-Json json = JsonCodecsWrapper.ergoLikeTransactionEncoder().apply(tx);
-System.out.println(json.toString());
+```bash
+curl --fail --show-error http://127.0.0.1:9053/transactions \
+  -H "Content-Type: application/json" \
+  --data-binary @signed-tx.json
 ```
-
-* **Public explorer**
-
-  ```bash
-  curl -X POST https://api.ergoplatform.com/api/v0/transactions/send \
-       -H "Content-Type: application/json" \
-       -d '{ ...signedTxJson... }'
-  ```
-
-* **Local node**
-
-  ```bash
-  curl -X POST http://localhost:9053/transactions \
-       -H "Content-Type: application/json" \
-       -d '{ ... }'
-  ```
 
 ### 4.2 Monitor
 
-* Explorer: `GET /transactions/{txId}` → `numConfirmations`
-* Node: `GET /transactions/unconfirmed/{txId}` returns 404 after confirmation
-
-A deposit becomes safe after **10 blocks (\~20 min)**.
+* `HEAD /transactions/unconfirmed/{txId}` checks whether **this node** has the transaction in its mempool. `GET /transactions/unconfirmed/byTransactionId/{txId}` returns its details. A missing entry can mean inclusion, eviction or that the node never received it.
+* Verify inclusion using [`GET /api/v1/transactions/{txId}`](https://api.ergoplatform.com/api/v1/docs/openapi) on the explorer and check `numConfirmations`, or use [`GET /blockchain/transaction/byId/{txId}`](indexed-node.md) on a synchronized indexed node. Verify the expected outputs and amounts as well.
+* Set a confirmation policy appropriate to your service. Keep tracking inclusion across reorganizations. Check the original transaction and its inputs before retrying a timed-out withdrawal.
 
 ---
 
@@ -175,12 +128,12 @@ A deposit becomes safe after **10 blocks (\~20 min)**.
 
 | Error                                                | Cause                           | Fix                                                               |
 | ---------------------------------------------------- | ------------------------------- | ----------------------------------------------------------------- |
-| `Server was not able to produce a timely response …` | Wallet needs hundreds of inputs | Set `profile="exchange"`, bump `maxInputs` to 300, and sweep dust |
-| `MaxInputsExceededError(…100)`                       | `maxInputs` at default 100      | Raise to 300 and restart                                          |
+| `Server was not able to produce a timely response …` | Slow query or input selection | Check whether the request succeeded before retrying. Review [dust collection](dust-collection.md). |
+| `MaxInputsExceededError` | Too many inputs for the wallet selector | Select fewer inputs or consolidate in smaller batches. |
 | `Estimated execution cost … exceeds the limit`       | Too many tiny inputs            | Split the payout or sweep dust                                    |
 | `invalid length XXX of Hex data`                     | Malformed `inputsRaw`           | Provide even‑length raw hex                                       |
 | `NotEnoughErgsError`                                 | `value + fee` exceeds inputs    | Add inputs or reduce outputs                                      |
-| Broadcast ok but no confirmation                     | Fee too low or node unsynced    | Check `/info`, raise fee, rebroadcast                             |
+| Broadcast accepted but no confirmation | Propagation delay, conflicting spend or low fee | Check `/info`, the mempool and the chain before considering a replacement. |
 
 ---
 
@@ -188,17 +141,12 @@ A deposit becomes safe after **10 blocks (\~20 min)**.
 
 | Question                              | Answer                                                                           |
 | ------------------------------------- | -------------------------------------------------------------------------------- |
-| `value` vs `assets`                   | `value` counts ERG. `assets` holds `{tokenId, amount}` pairs.                    |
-| `creationHeight` vs `inclusionHeight` | `creationHeight` comes from the sender. `inclusionHeight` marks the mined block. |
-| First confirmation block?             | Call `/blocks/{blockId}/header` and read `height`.                               |
-| Balance endpoint that sees mempool?   | `/wallet/balances/withUnconfirmed`                                               |
-| Minimum fee?                          | 0.001 ERG per box                                                                |
-| Safe confirmations?                   | 10 blocks                                                                        |
-| `boxId` formula?                      | SHA‑256 of serialized box bytes                                                  |
-| Withdraw to non‑P2PK?                 | Avoid in production                                                              |
-| Box expiry?                           | Yes, after four years. See `rent.md`.                                            |
-| Extra ports?                          | None. Wallet shares 9053.                                                        |
-| Whitelist my node IP?                 | Not required                                                                     |
+| `value` vs `assets` | `value` counts nanoERGs. `assets` holds `{tokenId, amount}` pairs. |
+| `creationHeight` vs `inclusionHeight` | The transaction specifies the creation height. Inclusion height identifies the block that included it. |
+| Balance including pending transactions? | `GET /wallet/balances/withUnconfirmed` |
+| How is `boxId` derived? | [BLAKE2b-256 of the serialized box bytes](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/data/shared/src/main/scala/org/ergoplatform/ErgoBox.scala). |
+| Do boxes expire? | After 1,051,200 blocks a box becomes eligible for [storage rent](rent.md). It does not disappear automatically. |
+| Wallet port? | The wallet shares the node REST API, normally `9053` on mainnet and `9052` on testnet. Keep it private. |
 
 ---
 

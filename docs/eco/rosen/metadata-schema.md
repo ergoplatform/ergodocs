@@ -36,7 +36,7 @@ Illustrative example:
   "to": "ergo",
   "toAddress": "9hJTi4GHb9cbLovbxJsAJ9TtU42CDnuWJ8w8Q4CfA3kpExRrAFw",
   "asset": "BTC",
-  "amount": "100000",            // minor units if applicable
+  "amount": "100000",
   "bridgeFee": "12212682",
   "networkFee": "190000",
   "memo": "optional user note",
@@ -48,7 +48,7 @@ Field notes:
 
 - to: constant indicating the target platform (“ergo”).
 - toAddress: Ergo destination for the minted rTokens.
-- asset/amount: asset identifier/symbol and quantity (format depends on source chain conventions).
+- asset/amount: asset identifier and quantity in the source chain’s units, using minor units where applicable.
 - bridgeFee/networkFee: values shown in the Rosen UI at submit time.
 - memo/nonce: optional, may be ignored by validators.
 
@@ -61,9 +61,9 @@ Purpose:
 Illustrative example:
 ```json
 {
-  "to": "chainx",                     // e.g., "bitcoin", "cardano", "ethereum", "bsc"
+  "to": "chainx",
   "toAddress": "bc1q.... or 0x.... or addr1....",
-  "asset": "rBTC",                    // burned representative token on Ergo
+  "asset": "rBTC",
   "amount": "100000",
   "bridgeFee": "12212682",
   "networkFee": "190000",
