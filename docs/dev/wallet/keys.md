@@ -58,7 +58,7 @@ That said, in the future new wallets are more than welcome to create a new EIP f
 
 ## Derived Addresses
 
-An EIP-3 wallet uses the external branch (`0`). The actual change address depends on the wallet. In the [reference node](wallet.md#sending-funds), an explicit change address must belong to the wallet. Older wallets may also use the root address. Compare the addresses returned by your wallet with a known receiving address during recovery.
+An EIP-3 wallet uses the external branch (`0`). The actual change address depends on the wallet. In the [reference node](wallet.md#sending-funds), an explicit change address must belong to the wallet. [Node versions 4.0.13 through 4.0.15](https://www.ergoforum.org/t/an-issue-with-change-address-of-node-wallet/2940) could send change to the root address even when the wallet did not display it. Compare the addresses returned by your wallet with a known receiving address during recovery.
 
 ## Deriving Addresses
 

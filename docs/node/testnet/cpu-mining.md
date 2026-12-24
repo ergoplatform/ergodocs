@@ -58,14 +58,14 @@ INFO  [tor.default-dispatcher-13] o.e.m.ErgoMiningThread - Trying nonce 4000
 INFO  [tor.default-dispatcher-13] o.e.m.ErgoMiningThread - Trying nonce 5000
 ```
 
-Your rewards will be sent to your `rewardPublicKey`, which is different from your wallet address.
+The [mining API](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/MiningApiRoute.scala) returns the miner's public key in `rewardPubkey`. Use `GET /mining/rewardAddress` for the address of the script that locks the reward.
 
 ```
 curl -X GET "http://127.0.0.1:9052/mining/rewardPublicKey" -H  "accept: application/json"
 ```
 
 /// admonition | Keep in mind
-Please note that blocks take 720 confirmations on Ergo.
+A [testnet mining reward](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/testnet.conf#L44) becomes spendable when the chain reaches the reward box's creation height plus 720 blocks.
 ///
 
 ## Resources

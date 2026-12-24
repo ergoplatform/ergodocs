@@ -20,7 +20,7 @@ source_of_truth:
 
 # Indexed Node API
 
-An indexed Ergo node serves historical blocks, transactions, boxes, tokens and balances under `/blockchain`. These examples follow the [v6.0.8 routes](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/BlockchainApiRoute.scala) and [JSON encoders](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/ApiExtraCodecs.scala). Check `/swagger` on your own node for the installed version. The [v5.0.15 reference](openapi.md) documents an older version.
+An indexed Ergo node serves historical blocks, transactions, boxes, tokens and balances under `/blockchain`. These examples follow the [v6.0.8 routes](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/BlockchainApiRoute.scala) and [JSON encoders](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/ApiExtraCodecs.scala). Check [Swagger UI](swagger.md#accessing-the-api) on your own node for the installed version. The [v5.0.15 reference](openapi.md) documents an older version.
 
 ## Enable the Index
 

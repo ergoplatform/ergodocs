@@ -20,7 +20,7 @@ Only enter recovery words in the recovery flow of a verified [wallet](wallets-ov
 ## I have my seed phrase but the wallet restored doesn't contain any ERG and is a different address
 
 1. Check the network and compare the address with an old receiving address. If it matches, check synchronization and wallet scan progress before attempting another restore.
-2. Verify the word order and spelling against your original backup. If you used a BIP-39 passphrase, you need the exact same one. The local password that unlocks the wallet file serves a different purpose.
+2. Verify the word order and spelling against your original backup. For English BIP-39 phrases, compare spellings offline with the [English word list](https://github.com/bitcoin/bips/blob/master/bip-0039/english.txt). Never type recovery words into a website or its search box. If you used a BIP-39 passphrase, you need the exact same one. The local password that unlocks the wallet file serves a different purpose.
 3. Check whether the old address used another account or index. Try [deriving additional addresses](#deriving-additional-addresses) in the restored wallet.
 4. Some older wallets used a [legacy derivation method](https://github.com/ergoplatform/ergo-appkit/pull/139). Check the originating wallet's compatibility instructions. The [node restore API](wallet-setup.md#initializing-the-wallet-for-the-first-time) exposes `usePre1627KeyDerivation` for this case. Verify a match to a known address before transferring funds.
 

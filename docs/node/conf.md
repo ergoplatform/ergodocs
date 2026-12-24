@@ -65,7 +65,7 @@ The `allowLocal` parameter controls whether the node accepts connections from si
 
 **About Time Settings**
 
-Include units on duration settings to avoid ambiguity. However, you can use duration units for convenience. Supported units include:
+Include units on duration settings to avoid ambiguity. Supported units include:
 
 - s, second, seconds
 - m, minute, minutes
@@ -110,31 +110,31 @@ Mainnet defaults to `ergo.node.rejectStorageRentTxs = true`, which keeps empty-p
 
 ### REST API Settings
 
-In the `scorex.restApi` section, you can configure the node's REST API parameters.
+> **Before starting the node**, override both `scorex.restApi.bindAddress` and `scorex.restApi.apiKeyHash`. The v6.0.8 [base configuration](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf#L440-L456) and [mainnet settings](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/mainnet.conf#L149-L157) bind to all IPv4 interfaces and include a publicly known example key hash.
 
-Use the `bindAddress` parameter to select the network interface and port where the REST API will accept incoming connections (e.g., `"127.0.0.1:9053"`).
-
-> **Warning!** For security reasons, avoid changing `bindAddress` from `"127.0.0.1"` (localhost) unless you fully understand the implications. Exposing the API directly to the internet is highly discouraged. For external access, use secure methods like [Nginx's `proxy_pass` module](http://nginx.org/en/docs/http/ngx_http_proxy_module.html) with HTTPS or [SSH port forwarding](http://blog.trackets.com/2014/05/17/ssh-tunnel-local-and-remote-port-forwarding-explained-with-examples.html).
+For a local node, set `scorex.restApi.bindAddress` to `"127.0.0.1:9053"` on mainnet or `"127.0.0.1:9052"` on testnet. Use an authenticated SSH tunnel for remote access. For a container, follow the [Docker networking instructions](docker.md).
 
 Use a unique, randomly generated API key for each node and keep it in a password manager. The `scorex.restApi.apiKeyHash` setting holds the 64-character hexadecimal BLAKE2b-256 digest of that key. A client sends the original key in the `api_key` header for protected requests.
 
-Generate the hash locally. For example, save this snippet in a local file and run it with Python 3 in a terminal. Enter the key at the hidden prompt. Only the hash should go in the configuration file.
+Generate the hash locally. Save this snippet in a file and run it in a terminal with Python 3.6 or newer. If Python is unavailable on the node, use a trusted computer and copy only the resulting hash to the node configuration.
 
 ```python
-from getpass import getpass
+from getpass import GetPassWarning, getpass
 from hashlib import blake2b
+from warnings import simplefilter
 
+simplefilter("error", GetPassWarning)
 key = getpass("Node API key: ")
 if not key:
     raise ValueError("The API key cannot be empty")
 print(blake2b(key.encode("utf-8"), digest_size=32).hexdigest())
 ```
 
-Replace the sample hash in `ergo.conf`, set `scorex.restApi.bindAddress` to `"127.0.0.1:9053"` for mainnet or `"127.0.0.1:9052"` for testnet, then restart the node. Keep the key out of online calculators, command history and logs.
+Set `scorex.restApi.apiKeyHash` in `ergo.conf` to the quoted hash and restart the node if it is running. Keep the key out of online calculators, command history and logs.
 
 > **Warning!** The API key is transmitted as plain text in the HTTP header and can be intercepted if the connection is not secured (e.g., using HTTPS or SSH tunneling). An attacker intercepting the key could potentially access wallet functions and transfer your funds! Always protect API access.
 
-The `corsAllowedOrigin` parameter configures Cross-Origin Resource Sharing (CORS) support for the REST API. Setting it to `"*"` allows requests from any origin, which is necessary for tools like the Swagger UI and web-based wallets interacting directly with the node API. You can restrict it to specific origins for enhanced security if needed. Read more about CORS [here](https://en.wikipedia.org/wiki/Cross-origin_resource_sharing).
+The v6.0.8 [HTTP service](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/ErgoHttpService.scala) sets `Access-Control-Allow-Origin: *` directly. Do not rely on `scorex.restApi.corsAllowedOrigin` to restrict browser access. If you need an origin allowlist, enforce it at a reverse proxy that replaces the upstream [CORS headers](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS) and restrict direct access to the node. Keep wallet routes private.
 
 ### API Performance, Timeouts, and Limits
 

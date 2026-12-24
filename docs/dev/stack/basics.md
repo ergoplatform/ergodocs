@@ -171,4 +171,53 @@ Follow the [transaction lifecycle](transaction-lifecycle.md) to sign an unsigned
 
 ## Receiving payments
 
-Give the payer a verified receiving address for the same network. To monitor incoming payments, use [the explorer API](https://api.ergoplatform.com/api/v1/docs/) or [a synchronized indexed node](indexed-node.md). Match the actual output address, value, token IDs and amounts against the payment request. Check confirmations before crediting a deposit.
+Give the payer a verified receiving address for the same network. The examples below query the [Explorer API](https://api.ergoplatform.com/api/v1/docs/) for that address's confirmed mainnet balance. The lookup discloses the address to the Explorer service. Use [your own indexed node](indexed-node.md#post-blockchainbalance) if you need to keep queries private.
+
+=== "Java"
+
+    With Appkit 6.0.0 and JDK 11, use the bundled [Explorer interface](https://github.com/ergoplatform/ergo-appkit/blob/v6.0.0/java-client-generated/src/main/java/org/ergoplatform/explorer/client/DefaultApi.java). The second argument leaves the optional minimum confirmation count unset.
+
+    ```java
+    import java.io.IOException;
+    import org.ergoplatform.explorer.client.DefaultApi;
+    import org.ergoplatform.explorer.client.ExplorerApiClient;
+
+    class BalanceReader {
+        static long confirmedNanoErgs(String ergoAddress) throws IOException {
+            DefaultApi api = new ExplorerApiClient("https://api.ergoplatform.com/")
+                .createService(DefaultApi.class);
+            var response = api.getApiV1AddressesP1BalanceConfirmed(ergoAddress, null).execute();
+            var balance = response.body();
+            if (!response.isSuccessful() || balance == null || balance.getNanoErgs() == null) {
+                throw new IOException("Balance lookup failed (HTTP " + response.code() + ")");
+            }
+            return balance.getNanoErgs();
+        }
+    }
+    ```
+
+=== "JavaScript"
+
+    Run this in an async function or module. Display the raw response to preserve integer amounts that can exceed JavaScript's safe integer range.
+
+    ```javascript
+    const response = await fetch(
+      `https://api.ergoplatform.com/api/v1/addresses/${ergoAddress}/balance/confirmed`
+    );
+    if (!response.ok) throw new Error(`Balance lookup failed (HTTP ${response.status})`);
+    console.log(await response.text());
+    ```
+
+=== "Python"
+
+    ```python
+    import json
+    from urllib.request import urlopen
+
+    url = f"https://api.ergoplatform.com/api/v1/addresses/{ergo_address}/balance/confirmed"
+    with urlopen(url, timeout=10) as response:
+        balance = json.load(response)
+    print(balance["nanoErgs"])
+    ```
+
+A balance alone cannot identify an individual payment. Match the transaction's output address, value, token IDs and amounts against the payment request. Check [confirmations](transaction-lifecycle.md#42-monitor) before crediting a deposit.

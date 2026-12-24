@@ -75,7 +75,9 @@ restApi {
 }
 ```
 
-This example keeps the mainnet REST API on localhost. Replace `REPLACE_WITH_YOUR_API_KEY_HASH` with a [locally generated API key hash](conf.md#rest-api-settings). For testnet use `127.0.0.1:9052`. The `timeout` setting limits request processing time. Set `corsAllowedOrigin` only if a browser client needs cross-origin access. The optional `publicUrl` advertises an externally accessible REST endpoint.
+This example keeps the mainnet REST API on localhost. Replace `REPLACE_WITH_YOUR_API_KEY_HASH` with a [locally generated API key hash](conf.md#rest-api-settings). For testnet use `127.0.0.1:9052`. The `timeout` setting limits request processing time. The optional `publicUrl` advertises an externally accessible REST endpoint.
+
+In v6.0.8 the [HTTP service](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/ErgoHttpService.scala) sets a wildcard CORS origin directly. Keep the API private even if you have set `corsAllowedOrigin`.
 
 ## Network Configuration
 

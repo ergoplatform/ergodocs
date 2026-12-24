@@ -46,16 +46,14 @@ java -jar ergo.jar --testnet -c ergo.conf
 
 * [Testnet Explorer](https://testnet.ergoplatform.com/)
 * [Testnet Faucet](https://testnet.ergofaucet.org/) - Get test ERG for development
-* [Nautilus Testnet Build](https://github.com/capt-nemo429/nautilus-wallet#testnet)
+* [Nautilus testnet build instructions](https://github.com/nautls/nautilus-wallet#build-for-production)
 
 ## Development Tools
 
-When configuring dApps for testnet, update these settings:
+Select testnet in your dApp or SDK. The setting names depend on the library.
 
-```
-node.url = "http://127.0.0.1:9052/"
-node.networkType = "TESTNET"
-explorer.url = "https://testnet.ergoplatform.com/"
-```
+- Use `http://127.0.0.1:9052/` for a local testnet node.
+- For Explorer API calls, the base URL is `https://api-testnet.ergoplatform.com`. Check [`GET /api/v1/info`](https://api-testnet.ergoplatform.com/api/v1/info) for the indexed height.
+- Use [Testnet Explorer](https://testnet.ergoplatform.com/) for links that users open in a browser.
 
 For a full walkthrough, see the [testnet node guide](testnet-full.md).

@@ -8,6 +8,8 @@ source_repos:
       - bindings/ergo-lib-wasm
 source_of_truth:
   - https://github.com/nautls/nautilus-wallet/blob/master/docs/dapp-connector/wallet-interaction.md
+  - https://github.com/nautls/nautilus-wallet/blob/v2.2.0/src/chains/ergo/signing.ts
+  - https://github.com/nautls/nautilus-wallet/blob/v2.2.0/src/common/origin.ts
   - https://github.com/ergoplatform/sigma-rust/tree/develop/bindings/ergo-lib-wasm
 tags:
   - Message Signing
@@ -35,9 +37,11 @@ export async function requestLogin(ergo, address, nonce) {
 }
 ```
 
-Send both values back over HTTPS. Nautilus signs a message with four fields, `nonce;origin;timestamp;randomHex`. Its timestamp is in Unix seconds. The last field contains 32 random bytes in hex.
+Send both values back over HTTPS. [Nautilus 2.2.0](https://github.com/nautls/nautilus-wallet/blob/v2.2.0/src/chains/ergo/signing.ts#L51-L54) signs four fields, `nonce;host;timestamp;randomHex`. The timestamp is in Unix seconds. The last field contains 32 random bytes in hex.
 
-On the server, reject malformed fields, a nonce that differs from the stored nonce, a different origin, or a stale or future timestamp outside your allowed clock skew. Compare the complete origin, including scheme and port, against your server configuration. Verify the proof for the **exact signed message** and expected address using an implementation compatible with `auth`. Atomically consume the unused, unexpired challenge for this session before granting access. A matching nonce by itself proves nothing.
+On the server, compare the signed [host](https://github.com/nautls/nautilus-wallet/blob/v2.2.0/src/common/origin.ts#L11-L17) exactly with `new URL(configuredOrigin).host`, using your trusted application origin. For example, `https://app.example:8443` signs `app.example:8443`, while `https://app.example` signs `app.example`. The signed field omits the scheme. Enforce HTTPS and validate the browser's request origin separately.
+
+Reject malformed fields, a mismatched host or nonce, and timestamps outside your allowed time window. Verify the proof over the [exact UTF-8 bytes of `signedMessage`](https://github.com/nautls/nautilus-wallet/blob/v2.2.0/src/chains/ergo/signing.ts#L69-L80) for the expected address. Atomically consume the unused, unexpired challenge for this session before granting access.
 
 ## Sign and verify application data
 
@@ -63,7 +67,7 @@ export function verifyApproval(address, data, proof) {
       return false;
     }
     const [publicKey] = signer.getPublicKeys();
-    return new Prover().verify(ErgoMessage.fromData(data), proof, publicKey);
+    return new Prover().verify(ErgoMessage.fromData(data, Network.Mainnet), proof, publicKey);
   } catch {
     return false;
   }

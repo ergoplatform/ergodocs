@@ -29,7 +29,7 @@ The Ergo Foundation received 4.43% of the total ERG emission to bootstrap protoc
 
 ## Mining and Emission Duration
 
-[EIP-27](eip27.md) redirects part of the original block reward to a reserve. At [mainnet height 2,080,800](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/mainnet.conf), the re-emission phase begins. The contract releases 3 ERG per block until the reserve runs out. Calendar dates depend on how quickly blocks are mined.
+[EIP-27](eip27.md) redirects part of the original block reward to a reserve. At [mainnet height 2,080,800](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/mainnet.conf), the re-emission phase begins. The contract releases 3 ERG per block until the reserve runs out. See the [ErgoWatch emission chart](https://ergo.watch/dashboards/emission) for the schedule. Calendar dates depend on how quickly blocks are mined.
 
 /// details | Sustaining Ergo Mining: Revenue Streams Beyond Emissions
 As the end of re-emission approaches, questions naturally arise about the mechanisms that will incentivize miners to continue securing the network. Fortunately, Ergo's architecture includes support for a variety of revenue streams designed to promote both network growth and long-term sustainability. See [this page](revenue.md) for more information.

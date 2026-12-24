@@ -8,7 +8,7 @@ Small deposits can leave a wallet with many low-value unspent boxes. Selecting a
 
 The [wallet selector](https://github.com/ergoplatform/ergo/blob/v6.0.8/ergo-wallet/src/main/scala/org/ergoplatform/wallet/boxes/ReplaceCompactCollectBoxSelector.scala) can add small boxes while building a payment. It runs during input selection. Restarting or scanning the wallet alone will never send a consolidation transaction.
 
-The following [v6.0.8 defaults](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf) are a starting point. Place overrides in `ergo.conf` under `ergo.wallet`.
+The following [v6.0.8 defaults](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf) are a starting point. Place overrides in `ergo.conf` under `ergo.wallet`. See [wallet input limits](conf-wallet.md#maximum-and-optimal-inputs).
 
 ```hocon
 ergo.wallet {
@@ -36,11 +36,17 @@ ergo.wallet {
 
 ## Manual Collection (fallback)
 
-Use [your local node](swagger.md#accessing-the-api). Set `ERGO_API_KEY` privately. List confirmed wallet boxes and paginate with `offset` and `limit` as needed.
+Use [your local node](swagger.md#accessing-the-api). In an interactive Bash terminal with [curl 7.55 or newer](https://curl.se/docs/manpage.html#-H), enter your API key at the hidden prompt. List confirmed wallet boxes and paginate with `offset` and `limit` as needed.
 
 ```bash
-curl --fail "http://127.0.0.1:9053/wallet/boxes/unspent?minConfirmations=10&limit=100" \
-  -H "api_key: ${ERGO_API_KEY:?Set ERGO_API_KEY}"
+(
+  set +x
+  IFS= read -rsp "Node API key: " key || exit 1
+  printf '\n' >&2
+  [ -n "$key" ] || exit 1
+  printf 'api_key: %s\n' "$key" | curl --disable --fail --silent --show-error \
+    --header @- "http://127.0.0.1:9053/wallet/boxes/unspent?minConfirmations=10&limit=100"
+)
 ```
 
 For each selected box, retrieve `GET /utxo/byIdBinary/{boxId}`. Copy the complete hex `bytes` string into `inputsRaw`. Use `POST /wallet/transaction/generateUnsigned` for a preview. The following template assumes **two ERG-only inputs** worth 26,000,000 nanoERGs in total, a fee of 1,000,000 nanoERGs and no change. Replace both hex placeholders and the destination, then recalculate the amount from your own inputs.
@@ -72,7 +78,7 @@ Check the actual outputs of the generated transaction. Use the [signing and broa
 | Sweep transaction shows few inputs                   | Few eligible inputs or a different config    | Check startup log for config path; confirm `wallet { … }` sits inside `ergo { … }`. |
 | `invalid length XXX of Hex data`                     | An `inputsRaw` entry has odd length | Remove wrappers and whitespace; every hex string must have even length.             |
 | `NotEnoughErgsError`                                 | Output + fee exceeds input total    | Lower the output amount, add inputs, or choose higher‑value boxes.                  |
-| Wallet fills again right after clean‑up              | Constant tiny deposits              | Keep the self‑payment cron job running or raise the minimum deposit limit.          |
+| Wallet fills again right after clean‑up              | Repeated tiny deposits              | Review deposit sources and check the cost of consolidating another batch. |
 
 ## Native Assets (tokens)
 

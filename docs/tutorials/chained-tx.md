@@ -25,7 +25,7 @@ A child transaction can spend a specific output of its parent before the parent 
 
 ## Establish a Connection to the Blockchain
 
-This example uses the [ergpy project](https://github.com/mgpai22/ergpy) and its Java Appkit bindings. It assumes a working ergpy installation and a synchronized [testnet node](testnet-resources.md) listening on loopback. Run the snippets in order in the same Python session.
+This example uses the [ergpy examples](https://github.com/mgpai22/ergpy/tree/main/examples) and its Java Appkit bindings. It assumes a working ergpy installation and a synchronized [testnet node](testnet-resources.md) listening on loopback. Run the snippets in order in the same Python session.
 
 ```python
 from getpass import GetPassWarning, getpass

@@ -44,5 +44,5 @@ Use this checklist for public or semi-public node hosts.
 
 - Use HTTPS for remote API access.
 - Add reverse-proxy rate limits before exposing transaction, mempool, wallet, or indexed query routes.
-- For browser apps, set CORS narrowly when you know the origin. `corsAllowedOrigin = "*"` is convenient but broad.
+- The [v6.0.8 HTTP service](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/ErgoHttpService.scala) sends a wildcard CORS origin. For browser clients, replace those headers at a trusted proxy, allow only the required origins and prevent direct access to the node.
 - Treat the plain `api_key` header as a secret; TLS or tunnels matter because config stores only the hash.

@@ -70,7 +70,7 @@ This option determines whether to keep spent transaction outputs or to delete th
 defaultTransactionFee = 1000000
 ```
 
-This sets the default transaction fee the wallet uses when a fee is not specified.
+The [payment route](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala) adds this fee in nanoERG for `POST /wallet/payment/send`. For `/wallet/transaction/generate`, `/wallet/transaction/generateUnsigned` and `/wallet/transaction/send`, include the `fee` field explicitly. The [request builder](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/nodeView/wallet/requests/RequestsHolder.scala) adds no fee output when that field is omitted.
 
 ## Use Pre-EIP3 Derivation
 

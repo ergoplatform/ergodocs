@@ -16,7 +16,9 @@ source_of_truth:
 
 A chain of transactions is a sequence of box dependencies. The child spends a box created by the parent. You can prepare both before broadcasting either, provided you know the exact parent output the child will consume.
 
-For a working sequence of Python calls, follow [Sending Chained Transactions](chained-tx.md). The example uses a disposable testnet address and two self-transfers.
+For a larger example, GetBlok’s [Subpooling transaction groups](https://github.com/GetBlok-io/Subpooling#transaction-group) show how one transaction can feed several independent chains.
+
+For a sequence of Python calls, follow [Sending Chained Transactions](chained-tx.md). The example uses a disposable testnet address and two self-transfers.
 
 ## Establish a Blockchain Connection
 

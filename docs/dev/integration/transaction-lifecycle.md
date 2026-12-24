@@ -33,11 +33,17 @@ Validate the destination network and [address type](address.md). A service may r
 
 ### 1.2 Node wallet derivation
 
-[`GET /wallet/deriveNextKey`](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala) derives a new key each time it succeeds. Use your own unlocked node. In these examples, `ERGO_API_KEY` contains the [API key](swagger.md#accessing-the-api) configured locally.
+[`GET /wallet/deriveNextKey`](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala) derives a new key each time it succeeds. Use your own unlocked node. In an interactive Bash terminal, enter the [API key](swagger.md#accessing-the-api) at the hidden prompt. This example uses [curl 7.55 or newer](https://curl.se/docs/manpage.html#-H) to read the header from standard input.
 
 ```bash
-curl --fail --silent --show-error "http://127.0.0.1:9053/wallet/deriveNextKey" \
-  -H "api_key: ${ERGO_API_KEY:?Set ERGO_API_KEY}"
+(
+  set +x
+  IFS= read -rsp "Node API key: " key || exit 1
+  printf '\n' >&2
+  [ -n "$key" ] || exit 1
+  printf 'api_key: %s\n' "$key" | curl --disable --fail --silent --show-error \
+    --header @- "http://127.0.0.1:9053/wallet/deriveNextKey"
+)
 ```
 
 Store the returned `address` and `derivationPath`. If a request times out, check `GET /wallet/addresses` before requesting another key.
@@ -90,7 +96,9 @@ These [wallet routes](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/
 | Route | JSON request body |
 | --- | --- |
 | `POST /wallet/payment/send` | An [array of payments](withdraw.md#step-4-making-a-transaction-to-spend-your-reward). The node adds the fee. |
-| `POST /wallet/transaction/send` | An object with `requests` and optional `fee` and `inputsRaw`. See the [manual input example](dust-collection.md). |
+| `POST /wallet/transaction/send` | An object with `requests`, an explicit `fee` and optional `inputsRaw`. See the [manual input example](dust-collection.md). |
+
+For `/wallet/transaction/send`, `/wallet/transaction/generate` and `/wallet/transaction/generateUnsigned`, omitting `fee` means the [request builder](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/nodeView/wallet/requests/RequestsHolder.scala) adds no fee output. A transaction below the node's minimum fee can be rejected.
 
 Review the inputs, recipient addresses, amounts, tokens, change and fee before authorizing a payment. Use `POST /wallet/transaction/generateUnsigned` to prepare a transaction for inspection without broadcasting it.
 
