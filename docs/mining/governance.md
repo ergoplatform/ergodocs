@@ -13,6 +13,6 @@ Ergo's governance model is designed to facilitate network upgrades and parameter
 
 Ergo implements various measures to prevent disruptive hard forks, such as pushing complexity to the application layer and enabling many features to be implemented via soft-forks. For more information on Ergo's forking mechanism, see the [Forking](forking.md) page.
 
-Miners can vote to change specific protocol parameters, as [outlined in the table on the Forking page](forking.md). Soft-forking changes that require 90% miner support can alter many aspects of Ergo, excluding critical elements like the maximum supply.
+Miners can vote on [individual protocol parameters](voting.md#parameters-table). An ordinary change needs a majority of blocks in a voting epoch. The standard [soft-fork process](soft-fork.md#voting-process) requires support in more than 90% of blocks over 32 epochs, followed by a 32-epoch activation delay.
 
-For detailed information on the voting process, including voting mechanics, system constants, and how to propose and vote for changes, refer to the dedicated [Voting](voting.md) page.
+See [Voting](voting.md) for the vote identifiers and [Voting Configuration Settings](conf-voting.md) for node configuration.

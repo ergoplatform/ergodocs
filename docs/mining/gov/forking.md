@@ -10,13 +10,13 @@ tags:
 
 Ergo's view is that disruptive hard forks should be avoided unless absolutely critical. Ergo implements various measures to prevent hard forks, such as pushing complexity to the application layer and enabling many things to be implemented via soft-forks.
 
-If a supermajority (90%+) of the network accepts a new feature, it is activated; however, old nodes that do not upgrade continue to operate normally and skip over this feature validation.
+The activation process depends on the proposed change. Standard [soft-fork voting](soft-fork.md#voting-process) uses a multi-epoch threshold followed by an activation delay. Other changes can specify their own signaling rules.
 
 ## Fork Types
 
-- [**Velvet-Fork**](velvet-fork.md): Only requires a minority of nodes to upgrade. Introduced by the NiPoPoW paper, the key idea is that you can use the scheme even if only some blocks in the chain include the interlink structure and allows for "gradual deployment" without harming the miners that haven't upgraded to the new rules. In this way, it acts similar to a soft fork in that clients that upgrade to new rules are still compatible with those that don't.
-- [**Soft-fork:**](soft-fork.md) Requires some nodes to upgrade. The recent re-emission Soft-Fork EIP37 was possible as it's enforced on miner nodes only via protocol rules. These can be approved with 90% support from miners.
-- [**Hard-Fork:**](hard-fork.md) Requires all nodes to upgrade.
+- A [velvet fork](velvet-fork.md) adds optional data that upgraded clients can use even when only some miners include it. [NiPoPoW](nipopows.md) interlinks are an example.
+- A [soft fork](soft-fork.md) narrows the set of valid blocks. Older nodes can accept compliant blocks without checking the new restrictions. [EIP-27](eip27.md) introduced re-emission through a soft fork.
+- A [hard fork](hard-fork.md) allows blocks that older nodes can reject. Nodes following the new rules must upgrade. [EIP-37](eip37.md) changed the difficulty adjustment algorithm this way.
 
 ## Additional Information
 
@@ -31,11 +31,4 @@ Ergo employs various measures to prevent disruptive hard forks:
 
 ## Fork Activation Process
 
-When a new feature or change is proposed, it goes through the following process:
-
-1. **Proposal and Discussion**: The proposed change is discussed and evaluated by the Ergo community and developers.
-2. **Consensus and Approval**: If the proposal gains consensus and is approved, it is scheduled for implementation.
-3. **Fork Type Determination**: Based on the nature of the change, it is determined whether a velvet-fork, soft-fork, or hard-fork is required.
-4. **Activation**: If a supermajority (90%+) of the network accepts the new feature, it is activated. Old nodes that do not upgrade continue to operate normally and skip over the new feature validation.
-
-By following this process and leveraging the various fork types, Ergo aims to maintain a stable and secure network while enabling continuous improvement and innovation.
+Check the individual EIP for the signal, voting window and activation height. For example, [EIP-27](eip27.md) counted blocks signaling an increase in the transaction output cost, while [EIP-37](eip37.md) used a separate, shorter voting window. Neither used the standard block-version voting schedule.

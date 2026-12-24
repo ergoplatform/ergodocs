@@ -5,32 +5,28 @@ tags:
 
 # Voting Configuration Settings
 
-The `voting` configuration is an important part of the system, allowing a node to propose changes to the network or vote on existing proposals. This can include soft-forks or the deactivation of specific rules.
+The [reference node](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/settings/VotingTargets.scala) reads miner preferences from `ergo.voting`. These settings affect the votes included in candidate blocks. Changing them on a node that only validates blocks does not cast a vote.
 
 ## Rules to Disable
 
-```bash
-"rulesToDisable" = []
+The `rulesToDisable` array contains validation rule IDs associated with a proposed protocol update. These are separate from parameter IDs. The [v6.0.8 mainnet profile](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/mainnet.conf) includes the following list for the 6.0 update.
+
+```conf
+ergo.voting.rulesToDisable = [215, 409]
 ```
 
-This configuration allows specifying an array of rule identifiers that you would like to propose for deactivation with a soft-fork. If you are not proposing any rules for deactivation, this can be left as an empty array.
-
-For example, if you want to propose the deactivation of the storage fee factor, you would list its ID here.
+This is a profile setting. Leave it inherited unless you are deliberately configuring a specific protocol update. Replacing the list with `[]` overrides the supplied list.
 
 ## Voting on Soft-Fork
 
-To propose or vote on a soft-fork, the `protocolVersion` must be increased by one in a block header. Once this is done, the node will automatically propose a soft-fork (at the beginning of an epoch) or vote for it.
+The [candidate generator](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/mining/CandidateGenerator.scala) tests whether `ergo.voting.120` equals `1` to request soft-fork support. Setting it to `0` withholds that signal. Signaling also depends on the protocol version, the network's starting height and the voting window. The setting cannot activate a fork by itself.
 
-As an example, suppose you want to vote on changing the target value for storage fee factor (ID: 1) to 1000000, you would use the following configuration:
+## Parameter targets
 
-```bash
-1 = 1000000
+For ordinary parameters, the [voting logic](https://github.com/ergoplatform/ergo/blob/v6.0.8/ergo-core/src/main/scala/org/ergoplatform/settings/Parameters.scala) compares the target with the current value. For example, parameter `1` is the storage fee factor.
+
+```conf
+ergo.voting.1 = 1000000
 ```
 
-Setting any non-zero value will vote for the soft-fork, while setting it to zero votes against it. For instance, to vote against a proposed change with ID 120, you would set:
-
-```bash
-120 = 0
-```
-
-The `voting` configurations allow for flexible network changes, promoting adaptability in the blockchain's operation as conditions or requirements change over time.
+This example requests movement toward a value of `1000000`. A higher target requests an increase, a lower target requests a decrease, and an equal target requests no change. The target does not directly set the network value.

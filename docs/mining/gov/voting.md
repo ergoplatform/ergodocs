@@ -1,62 +1,57 @@
 
 # Voting Cycles and Types of Changes
 
-Votes on foundational changes, such as block version, span **32 epochs** and demand a **90% miner consensus**. Everyday changes, like block size adjustments, require only a simple majority. Each block allows miners to cast votes for up to two everyday changes and one foundational change. These votes are included in the block's header.
+Miners signal preferences in the votes field of each block header. The reference client allows up to two ordinary parameter votes and one soft-fork signal per block. A [voting epoch](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf) on mainnet is 1,024 blocks. Difficulty adjustment follows a [separate schedule](eip37.md).
 
 ### Voting Mechanics
 
 #### Affirmative Votes
 
-To vote "Yes" for a change at the beginning of an epoch, a miner places the change's identifier directly into the block header.
+A positive parameter ID requests an increase. An ordinary change needs more than half of the blocks in one epoch to support the same direction, or **513 of 1,024**. For example, a vote of `1` supports raising the storage fee factor.
 
 #### Negative or Neutral Votes
 
-To vote "No" or abstain, a miner enters a zero value in place of the identifier byte in the block header.
+A negative parameter ID requests a decrease. For example, `-1` supports lowering the storage fee factor. Zero fills an unused slot. For a standard [soft fork](soft-fork.md), `120` signals support. Withholding support does not produce a separate negative vote.
 
 ### System Constants
 
-- Epoch length for voting: `1024` blocks
-- Epochs needed for foundational change: `32`
-- Epochs before activating approved foundational change: `128`
+The [approval predicates](https://github.com/ergoplatform/ergo/blob/v6.0.8/ergo-core/src/main/scala/org/ergoplatform/settings/VotingSettings.scala) use strict comparisons. Mainnet uses these windows for the standard block-version vote.
+
+| Stage | Mainnet setting |
+| --- | --- |
+| Voting | 32 epochs of 1,024 blocks each |
+| Approval | More than 90% of the 32,768 blocks, at least **29,492** signals |
+| Delay after approval | 32 more epochs before activation |
 
 ### Current Network Settings
 
-- Maximum block size: `1271009` bytes
-- Maximum box size: `4096` bytes
-- Maximum transaction size: `96kb`
+Read `parameters` in `GET /info` from a synchronized node. Check `height` inside that object to identify the parameter set. For example, to inspect the current block size and validation cost limits, run
+
+```bash
+curl -fsS http://127.0.0.1:9053/info | jq '.parameters | {height, blockVersion, maxBlockSize, maxBlockCost}'
+```
 
 ## Parameters Table
 
-The following table describes vote identifiers, default values (during launch), possible steps, and minimum and maximum values.
+The [reference client](https://github.com/ergoplatform/ergo/blob/v6.0.8/ergo-core/src/main/scala/org/ergoplatform/settings/Parameters.scala) defines the following defaults, step sizes and limits. The defaults for IDs 1–8 are launch values. ID 9 was introduced later. Actual network values can change by vote.
 
-- If the step is not defined in the table, its value is defined as $\max(\lfloor current\_value / 100 \rfloor, 1)$.
-- If the minimum value for a parameter is not defined, it equals zero.
-- If the maximum value is not defined, it equals `1,073,741,823`.
-
-A miner includes a parameter identifier ($id$) into the block header to propose or vote for increasing a parameter.
-
-If the miner supports decreasing the parameter, they would include ($-id$) into the block header.
-
-> Try out these parameters on [deadit.github.io/paizo/](https://deadit.github.io/paizo/)
+A variable step is one percent of the current value, rounded down, with a minimum step of one. A dash in a limit column means the client uses its fallback of zero for the lower bound or 1,073,741,823 for the upper bound. The client compares the current value to the relevant bound before taking a step.
 
 | ID | Description | Default | Step | Min | Max |
-|---|---|---|---|---|---|
-| 1 | Storage fee factor (per byte storage period) | 1250000 | 25000 | 0 | 2500000 |
-| 2 | Minimum monetary value of a box | 360 | 10 | 0 | 10000 |
-| 3 | Maximum block size | 524288 |  | 16384 |  |
-| 4 | Maximum cummulative computational cost of a block | 1000000 |  | 16384 |  |
-| 5 | Token access cost | 100 |  |  |  |
-| 6 | Cost per one transaction input | 2000 |  |  |  |
-| 7 | Cost per one data input | 100 |  |  |  |
-| 8 | Cost per one transaction output | 100 |  |  |  |
-| 120 | Soft-fork (increasing version of a block) |  |  |  |  |
-
-Parameter values are to be written into the extension section on the first block of a voting epoch, that is, in the extension of a block when its $height\,mod\,1024 = 0$.
-
-Parameters for the initial moment of time~$(height = 1)$ are hardcoded.
+| --- | --- | --- | --- | --- | --- |
+| 1 | Storage fee factor per byte per storage period | 1250000 | 25000 | 0 | 2500000 |
+| 2 | Minimum box value per byte in nanoERG | 360 | 10 | 0 | 10000 |
+| 3 | Maximum block size in bytes | 524288 | Variable | 16384 | — |
+| 4 | Maximum cumulative computational cost of a block | 1000000 | Variable | 16384 | — |
+| 5 | Token access cost | 100 | Variable | — | — |
+| 6 | Cost per transaction input | 2000 | Variable | — | — |
+| 7 | Cost per data input | 100 | Variable | — | — |
+| 8 | Cost per transaction output | 100 | Variable | — | — |
+| 9 | Subblocks per block | 30 | 1 | 2 | 2048 |
+| 120 | Soft-fork signal for a block-version increase | — | — | — | — |
 
 ## How to Propose and Vote for Changes
 
-To propose a change, a miner includes the vote identifier in the first block's header of a voting epoch. The header has three slots: two for everyday changes and one for soft forks. A zero should be set in any unoccupied slot. Votes can be arranged in any sequence.
+The first block of a voting epoch proposes the changes that miners can support during that epoch. For example, the header vote bytes `(1, 120, 0)` signal an increase to the storage fee factor and support for an eligible soft fork. The unused slot is zero.
 
-For example, if a miner proposes to increase the storage fee factor and also initiate a soft-fork, they would input `(0, 1, 120)` in the header slots.
+In the [node configuration](conf-voting.md), specify the desired target for an ordinary parameter. The miner compares that target with the current value to determine which direction to signal. A vote for a target cannot set the parameter to that value in one step.

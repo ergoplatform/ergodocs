@@ -30,29 +30,17 @@ This page aims to provide a background on Ergo and answers to some of the most f
 
 ## Background
 
-<details>
-<summary>What is Ergo?</summary>
+<details markdown="1">
+<summary markdown="span">What is Ergo?</summary>
 
-Ergo is a Resilient Platform for Contractual Money. It is designed to be a platform for applications with the main focus to provide an efficient, secure and easy way to implement financial contracts.
+Ergo is a proof-of-work blockchain for programmable money. Each [box](box.md) holds assets and an ErgoScript spending condition. A script can check who authorized a transaction, when the funds can move and which outputs the transaction must create.
 
-To achieve this goal, Ergo includes various technical and economic improvements to existing blockchain solutions. Every coin in Ergo is protected by a program in ErgoScript, which is a powerful and protocol friendly scripting language based on Σ-protocols. It specifies conditions under which a coin can be used: who can spend them, when, under what external conditions, to whom, and so on.
-
-Extended support of light nodes makes Ergo friendly for end users and allows it to run contracts on common devices such as mobile phones trustlessly. To be useful in the long-term, Ergo is strictly following a long‐term survivability approach — it uses widely-researched solutions that are not going to result in security issues in the future, while also preventing performance degradation over time with a new economic model.
-
-Finally, Ergo is a self‐amendable protocol, that allows it to absorb new ideas and improve itself in the future. The focuses on long‐term survivability and self‐amendability are what give Ergo its resiliency.
+Ergo supports [light clients](nipopows.md) and lets miners vote on changes to protocol parameters.
 
 </details>
 
-Ergo is a Resilient Platform for Contractual Money. It is designed to be a platform for applications with the main focus to provide an efficient, secure and easy way to implement financial contracts.
-
-To achieve this goal, Ergo includes various technical and economic improvements to existing blockchain solutions. Every coin in Ergo is protected by a program in ErgoScript, which is a powerful and protocol friendly scripting language based on Σ-protocols. It specifies conditions under which a coin can be used: who can spend them, when, under what external conditions, to whom, and so on.
-
-Extended support of light nodes makes Ergo friendly for end users and allows it to run contracts on common devices such as mobile phones trustlessly. To be useful in the long-term, Ergo is strictly following a long‐term survivability approach — it uses widely-researched solutions that are not going to result in security issues in the future, while also preventing performance degradation over time with a new economic model.
-
-Finally, Ergo is a self‐amendable protocol, that allows it to absorb new ideas and improve itself in the future. The focuses on long‐term survivability and self‐amendability are what give Ergo its resiliency.
-
-<details>
-<summary>Why '*Ergo*'?</summary>
+<details markdown="1">
+<summary markdown="span">Why the name *Ergo*?</summary>
 
 "Ergo" is a versatile term with deep roots in both Latin and Greek. In Latin, "ergo" serves as a conjunction meaning "therefore," commonly used to introduce logical conclusions. This reflects the cryptocurrency's design, which aims for logical, straightforward, and efficient use.
 
@@ -64,96 +52,74 @@ The name "Ergo" encapsulates both a philosophical approach and a practical appli
 
 </details>
 
-<details>
-<summary>Where can I see analytics on use?</summary>
+<details markdown="1">
+<summary markdown="span">Where can I see analytics on use?</summary>
 
 [analytics](analytics.md) provides an overview of various metrics available.
 
 </details>
 
-<details>
-<summary>How does it differ from Bitcoin?</summary>
+<details markdown="1">
+<summary markdown="span">How does it differ from Bitcoin?</summary>
 
 Ergo is a cryptocurrency that builds upon Bitcoin's UTXO model and extends it through the [eUTXO model](eutxo.md). Ergo allows more complex programmability by giving scripts access to transaction context, data inputs, registers, and other verified blockchain data. ErgoScript itself is bounded for predictable validation, while multi-stage protocols can express long-running workflows. This enables contractual money, where digital coins can be explicitly bound to executable spending conditions.
 
 </details>
 
-<details>
-<summary>What is contractual money?</summary>
+<details markdown="1">
+<summary markdown="span">What is contractual money?</summary>
 
 Contractual money is digital money that is bound to a contract in the form of executable code, which enforces specific rules and conditions for its usage. This is in contrast to traditional money, where contracts are external to the money itself and may be in the form of laws, corporate terms, or informal agreements. Contractual money allows for more precise control over how the money is spent and can be used to implement various use cases, such as [microcredit systems](microcredit.md) or local exchange trading systems.
 
 </details>
 
-<details>
-<summary>When was Ergo launched?</summary>
+<details markdown="1">
+<summary markdown="span">When was Ergo launched?</summary>
 
-Mainnet July 2019. Before this, there was *Ergo-First-Year-Token*
+Ergo mainnet launched in July 2019. Before launch, the project distributed [Ergo First Year Tokens (EFYT)](efyt.md) on Waves, starting with an airdrop of 100,000 tokens in May 2017. EFYT and ERG are different assets.
 
-**What is EFYT?**
-
-Ergo-First-Year-Token was airdropped and distributed on Waves DEX starting with a 100,000 EFYT airdrop in May 2017. EFYT served the dual purposes of helping build an early community of stakeholders and enthusiasts for Ergo and raising a small number of funds for the platform before launch to fund development, promotion etc. EFYT is strictly a Waves token and is not the same as ERG; the Ergo mainnet native token is mined after Ergo's mainnet launch.
-
-The max supply of EFYT is 1,970,945.0. This is 10% of the first year of Ergo token emission and the same amount of ERG that the Treasury will receive, meaning that the Treasury will have received 1,970,945.0 ERG during year 1, sufficient to swap the max supply of EFYT for ERG.
+The [launch plan](https://ergoplatform.org/en/blog/2019_05_20-curve/) capped EFYT at 1,970,945 tokens. The Treasury set aside part of its first-year allocation for the swap to ERG.
 
 </details>
 
-<details>
-<summary>Why 97,739,924?</summary>
+<details markdown="1">
+<summary markdown="span">Why 97,739,925 ERG?</summary>
 
-> A pre-agreed smart contract controls emission in Ergo, so we tried to have a simple enough emission curve with the total limited supply being close to 100M (and emission to be done in 8-10 years).
+The [emission rules](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/interpreter/shared/src/main/scala/org/ergoplatform/mining/emission/EmissionRules.scala) set a total of **97,739,925 ERG**. The [three genesis boxes](https://node.ergoscan.me/utxo/genesis) account for that total.
 
-The max supply is simply the amount needed to create the initial genesis state:
+- [Miner Reward Box](https://explorer.ergoplatform.com/en/addresses/2Z4YBkDsDvQj8BX7xiySFewjitqp2ge9c99jfes2whbtKitZTxdBYqbrVZUvZvKv6aqn9by4kp3LE1c26LCyosFnVnm6b6U1JYvWpYmL2ZnixJbXLjWAWuBThV1D6dLpqZJYQHYDznJCk49g5TUiS4q8khpag2aNmHwREV7JSsypHdHLgJT7MGaw51aJfNubyzSKxZ4AJXFS27EfXwyCLzW1K6GVqwkJtCoPvrcLqmqwacAWJPkmh78nke9H4oT88XmSbRt2n9aWZjosiZCafZ4osUDxmZcc5QVEeTWn8drSraY3eFKe8Mu9MSCcVU) holds the initial allocation of 93,409,132.5 ERG for miner rewards.
+- [Foundation treasury](https://explorer.ergoplatform.com/en/addresses/4L1ktFSzm3SH1UioDuUf5hyaraHird4D2dEACwQ1qHGjSKtA6KaNvSzRCZXZGf9jkfNAEC1SrYaZmCuvb2BKiXk5zW9xuvrXFT7FdNe2KqbymiZvo5UQLAm5jQY8ZBRhTZ4AFtZa1UF5nd4aofwPiL7YkJuyiL5hDHMZL1ZnyL746tHmRYMjAhCgE7d698dRhkdSeVy) received 4,330,791.5 ERG under a vesting contract.
+- The proof-of-no-premine box contains 1 ERG. Its script always evaluates to false.
 
-- A box with proof-of-no-premine (1 ERG)
-- [Foundation treasury](https://explorer.ergoplatform.com/en/addresses/4L1ktFSzm3SH1UioDuUf5hyaraHird4D2dEACwQ1qHGjSKtA6KaNvSzRCZXZGf9jkfNAEC1SrYaZmCuvb2BKiXk5zW9xuvrXFT7FdNe2KqbymiZvo5UQLAm5jQY8ZBRhTZ4AFtZa1UF5nd4aofwPiL7YkJuyiL5hDHMZL1ZnyL746tHmRYMjAhCgE7d698dRhkdSeVy) (4,330,791.5 ERG)
-- [Miner Reward Box](https://explorer.ergoplatform.com/en/addresses/2Z4YBkDsDvQj8BX7xiySFewjitqp2ge9c99jfes2whbtKitZTxdBYqbrVZUvZvKv6aqn9by4kp3LE1c26LCyosFnVnm6b6U1JYvWpYmL2ZnixJbXLjWAWuBThV1D6dLpqZJYQHYDznJCk49g5TUiS4q8khpag2aNmHwREV7JSsypHdHLgJT7MGaw51aJfNubyzSKxZ4AJXFS27EfXwyCLzW1K6GVqwkJtCoPvrcLqmqwacAWJPkmh78nke9H4oT88XmSbRt2n9aWZjosiZCafZ4osUDxmZcc5QVEeTWn8drSraY3eFKe8Mu9MSCcVU) with the required ERG for 2,080,800 Blocks according to the emission schedule until rewards equal 0 and storage rent and EIP-27-reemission-box takes over (93,409,132 ERG).
-
-The treasury box is protected by a vesting smart contract that ensures an initial unlocked amount and then only releases an amount of ERG that provides funds for 2.5 years (never exceeding 10% of the circulating supply). All of this results in these specific amounts.
-
-In total, this happens to be 97,739,924.5 ERG.
+You can check the amounts with `GET /utxo/genesis` on a mainnet node. Values are in nanoERGs. The [node creates the proof box](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/nodeView/state/ErgoState.scala) by setting aside 1 ERG from the foundation allocation.
 
 For proof-of-no-premine, the pre-genesis state in Ergo contains block hashes from Bitcoin and Eth and also headlines from the Guardian, Vedomosti and Xinhua around the moment of launch, which can be seen in [mainnet.conf](https://github.com/ergoplatform/ergo/blob/1935c95560a30b19cdb52c1a291e8a389ba63c97/src/main/resources/mainnet.conf#L11)
 
-```scala
-   /**
-    * Generates a genesis box that contains proofs of no premine.
-    * This is a long-living box with special bytes in registers.
-    * @param chainSettings Chain settings of the Ergo network
-    * @return The genesis box with the given properties
-    */
-  private def noPremineBox(chainSettings: ChainSettings): ErgoBox = {
-    // create a map of ErgoBox non-mandatory registers with the premine proofs
-    val proofsBytes = chainSettings.noPremineProof.map(b => ByteArrayConstant(b.getBytes("UTF-8")))
-    val proofs = ErgoBox.nonMandatoryRegisters.zip(proofsBytes).toMap
-    // create a genesis box with a value of CoinsInOneErgo, a proposition script of FalseLeaf, an empty tokens sequence, and the premine proofs in non-mandatory registers
-    createGenesisBox(EmissionRules.CoinsInOneErgo, Constants.FalseLeaf, Seq.empty, proofs)
-  }
+The corresponding mainnet box is shown below.
 
-```
-
-```JSON
- {
-"boxId": "b8ce8cfe331e5eadfb0783bdc375c94413433f65e1e45857d71550d42e4d83bd",
-"value": 1000000000,
-"ergoTree": "10010100d17300",
-"assets": [],
-"creationHeight": 0,
-"additionalRegisters": {
-  "R5": "0e42307864303761393732393334363864393133326335613261646162326535326132333030396536373938363038653437623064323632336337653365393233343633",
-  "R6": "0e464272657869743a20626f746820546f727920736964657320706c617920646f776e207269736b206f66206e6f2d6465616c20616674657220627573696e65737320616c61726d",
-  "R8": "0e45d094d0b8d0b2d0b8d0b4d0b5d0bdd0b4d18b20d0a7d0a2d09fd09720d0b2d18bd180d0b0d181d182d183d18220d0bdd0b02033332520d0bdd0b020d0b0d0bad186d0b8d18e",
-  "R7": "0e54e8bfb0e8af84efbc9ae5b9b3e8a1a1e38081e68c81e7bbade38081e58c85e5aeb9e28094e28094e696b0e697b6e4bba3e5ba94e5afb9e585a8e79083e58c96e68c91e68898e79a84e4b8ade59bbde4b98be98193",
-  "R4": "0e4030303030303030303030303030303030303031346332653265376533336435316165376536366636636362363934326333343337313237623336633333373437"
+```json
+{
+  "boxId": "b8ce8cfe331e5eadfb0783bdc375c94413433f65e1e45857d71550d42e4d83bd",
+  "value": 1000000000,
+  "ergoTree": "10010100d17300",
+  "assets": [],
+  "creationHeight": 0,
+  "additionalRegisters": {
+    "R4": "0e4030303030303030303030303030303030303031346332653265376533336435316165376536366636636362363934326333343337313237623336633333373437",
+    "R5": "0e42307864303761393732393334363864393133326335613261646162326535326132333030396536373938363038653437623064323632336337653365393233343633",
+    "R6": "0e464272657869743a20626f746820546f727920736964657320706c617920646f776e207269736b206f66206e6f2d6465616c20616674657220627573696e65737320616c61726d",
+    "R7": "0e54e8bfb0e8af84efbc9ae5b9b3e8a1a1e38081e68c81e7bbade38081e58c85e5aeb9e28094e28094e696b0e697b6e4bba3e5ba94e5afb9e585a8e79083e58c96e68c91e68898e79a84e4b8ade59bbde4b98be98193",
+    "R8": "0e45d094d0b8d0b2d0b8d0b4d0b5d0bdd0b4d18b20d0a7d0a2d09fd09720d0b2d18bd180d0b0d181d182d183d18220d0bdd0b02033332520d0bdd0b020d0b0d0bad186d0b8d18e"
+  },
+  "transactionId": "0000000000000000000000000000000000000000000000000000000000000000",
+  "index": 0
 }
 ```
 
-The code for the emission schedule can be found [here](https://github.com/ergoplatform/ergo/blob/e6086e23ecd45f1e01a3e4c0344f003cec1a5b11/src/test/scala/org/ergoplatform/mining/ErgoMinerPropSpec.scala#L24)
-
 </details>
 
-<details>
-<summary>What is the *Ergo Foundation*?</summary>
+<details markdown="1">
+<summary markdown="span">What is the *Ergo Foundation*?</summary>
 
 The [Ergo Foundation](ergo-foundation.md) is a community-driven entity focused on:
 
@@ -164,22 +130,22 @@ The [Ergo Foundation](ergo-foundation.md) is a community-driven entity focused o
 - Supporting truly decentralised infrastructure and;
 - Supporting privacy as a basic human right.
 
-To fund development, promotion, events, and any other activities which may advance the platform, Ergo has in place a Treasury, which will receive **4.43%** of the ERG released during emission. During the first two years post‐mainnet launch, the Treasury received 7.5 ERG per block.
+The [Treasury allocation](emission.md#ergo-foundation) was about **4.43%** of total supply. It funded development, community activities and the EFYT swap. During roughly the first two years the Treasury received 7.5 ERG per block.
 
 </details>
 
-<details>
-<summary>What is the [Emission Schedule](emission.md)?</summary>
+<details markdown="1">
+<summary markdown="span">How does the emission schedule work?</summary>
 
-Ergo has a maximum supply of **97,739,925** ERG, to be completed by 2045. The block reward lowers to 3 ERG in 2026. You can see this emission schedule on [ergo.watch](https://ergo.watch/emission)
+The [emission schedule](emission.md) is defined by block height. [EIP-27](eip27.md) sets aside part of the original rewards for later distribution. Starting at block 2,080,800, the re-emission contract releases 3 ERG per block. See the [emission chart](https://ergo.watch/emission) for estimated dates.
 
 </details>
 
 <a id="future-plans--ecosystem-growth"></a>
 ## Future Plans & Ecosystem Growth
 
-<details>
-<summary>What are Ergo's future plans, especially in terms of how you grow your ecosystem?</summary>
+<details markdown="1">
+<summary markdown="span">What are Ergo's future plans, especially in terms of how you grow your ecosystem?</summary>
 
 Position Ergo as a basis for unstoppable, grassroots economies, serving as a decentralized central bank digital currency (CBDC) for the people. See 'General Overarching Ergo Design and Implementation Roadmap' amongst other roadmaps here: [Roadmap](roadmap.md#resources)
 
@@ -206,8 +172,8 @@ We have dozens of volunteers who drive ergo forward already. We're not reliant o
 
 ## Artificial Intelligence (AI)
 
-<details>
-<summary>What is Ergo's view on the current AI agent space, as many ecosystems are trying to attract developers to build agents on top of their platforms?</summary>
+<details markdown="1">
+<summary markdown="span">What is Ergo's view on the current AI agent space, as many ecosystems are trying to attract developers to build agents on top of their platforms?</summary>
 
 Ergo blockchain is well-suited for Artificial Economic Intelligence (AEI) due to its simplicity in handling contracts, enabling easy issuance of peer-to-peer financial instruments like bonds. Its flexible contract templates allow for seamless modifications, supporting the evolutionary development of AEI-to-AEI agreements.
 
@@ -223,8 +189,8 @@ And there is an AI bot trained on all our docs, whitepapers and chats, available
 
 ## Privacy
 
-<details>
-<summary>How important is privacy for Ergo currently, and how do you plan to avoid the issues that some privacy-focused projects have faced, like legal challenges?</summary>
+<details markdown="1">
+<summary markdown="span">How important is privacy for Ergo currently, and how do you plan to avoid the issues that some privacy-focused projects have faced, like legal challenges?</summary>
 
 Privacy is a core principle for Ergo, considered a fundamental human right, and is implemented through opt-in protocols and robust cryptographic methods within its eUTXO model, ensuring strong protection while maintaining necessary transparency. To sidestep legal challenges, Ergo operates as a fully open-source platform with clear documentation and transparent development practices.
 
@@ -239,8 +205,8 @@ Contracts can't be shut down. We avoid legal challenges by pushing for completel
 <a id="competitiveness--differentiation"></a>
 ## Competitiveness & Differentiation
 
-<details>
-<summary>How do you see this space in terms of its competitiveness and how are you going to really differentiate yourself?</summary>
+<details markdown="1">
+<summary markdown="span">How do you see this space in terms of its competitiveness and how are you going to really differentiate yourself?</summary>
 
 There are very few smart contract platforms that align with the original vision for Bitcoin: Grassroots distribution (95% of tokens to the community), UTXO-based, Proof-of-Work, simple assumptions, avoiding exotic protocols or overcomplicating things. For building protocols that support real value, Ergo ticks all the boxes apart from market-share.
 
@@ -269,8 +235,8 @@ These are launching at an accelerated rate as the base layer maturity now allows
 
 ## Discussions
 
-<details>
-<summary>Why Scala?</summary>
+<details markdown="1">
+<summary markdown="span">Why Scala?</summary>
 
 Ergo's primary language is Scala. Similarly, the scripting language used by Ergo, ErgoScript, is also based on Scala, but the off-chain code can be written in any language. Developers have access to a growing selection of tools and Software Development Kits (SDKs) for JVM, Rust and JS/TS.
 
@@ -285,33 +251,26 @@ Scala has several features that set it apart from other JVM languages.
 
 </details>
 
-<details>
-<summary>How fast is Ergo?</summary>
+<details markdown="1">
+<summary markdown="span">How fast is Ergo?</summary>
 
-TPS (Transactions Per Second) is not a useful metric. On Ergo Reference Node v.5, TPS is estimated to be a minimum of 47.5 tx/s. However, transactions can happen in three scaling layers or levels:
+The [target block interval](conf-chain.md) is two minutes. Actual blocks can arrive earlier or later. A transaction can appear in a node's mempool before a miner includes it in a block, and each subsequent block adds a confirmation.
 
-- L0: Ergo Reference Nodes, which can be bootstrapped using [NiPoPoWs proofs](nipopows.md) and UTXO set snapshots.
-- L1: Ergo has extensions that allow for a wide variety of scaling solutions such as Sharding, Hydra, or BitcoinNG-style macroblocks.
-- L2 (off-chain): Ergo should be compatible with the Lightning Network, Rainbow Network, and many more. The implementation here will depend on the needs of the applications being built on Ergo.
-
-The general idea is that many transactions can happen in L1 or L2 and these transactions can be bundled and settled on the L0 layer of the Ergo blockchain using a single transaction. Thanks to the high flexibility of ErgoScript programming model, many different protocols are possible, each one solving scalability problem in a specific domain (like simple payment transactions).
-Ergo blockchain can be thought as common settlement layer for many L1/L2 protocols and applications.
-
-See the [scaling](scaling.md) page for more information.
+Throughput depends on transaction sizes, validation costs and the [current block limits](voting.md#current-network-settings). A single transaction can pay multiple recipients, so a transactions-per-second figure alone does not measure payment capacity. See [scaling](scaling.md) and [transaction confirmation](transaction-lifecycle.md).
 
 </details>
 
 ## Mining
 
-<details>
-<summary>What about energy consumption?</summary>
+<details markdown="1">
+<summary markdown="span">What about energy consumption?</summary>
 
 - [Proof of Work, Energy & Ergo](https://ergoplatform.org/en/blog/2022-03-29-proof-of-work-energy-and-ergo/)
 
 </details>
 
-<details>
-<summary>Why was non-outsourceability turned off?</summary>
+<details markdown="1">
+<summary markdown="span">Why was non-outsourceability turned off?</summary>
 
 Autolykos v1 originally had non-outsourceability built-in to prevent mining pools on Ergo. However, it became apparent that it's only possible to avoid pools with smart contracts. So, they  (the miners) turned it off so that not only larger players could take advantage of the loophole. Ergo is now focusing on memory hardness to keep mining as fair as possible, which should help prevent ASICs mining at least. There are also some improvements for pooling, e.g. Stratum 2 protocol.
 
@@ -323,8 +282,8 @@ Mining pools have certain benefits just now being exposed by Ergo, like more equ
 
 </details>
 
-<details>
-<summary>What about 51% Attacks?</summary>
+<details markdown="1">
+<summary markdown="span">What about 51% Attacks?</summary>
 
 Mining pools offer a buffer against network attacks as the hash rate is distributed across thousands of individual miners.
 
@@ -332,14 +291,14 @@ The memory hardened aspect of ergo also makes this attack vector more expensive 
 
 Usually, this attack is made for profit, and massive dumping occurs on an exchange as it is occurring. The attacker will dump tokens on a business and then "double-spend" them back into their wallet. The current exchange situation doesn't provide the liquidity for a viable offramp, and the rentable ASIC support isn't an option.
 
-Other coins like Ethereum classic are a bad comparisons, as they shared the same mining algorithm as Eth. One could buy more than 100% of the hash rate of eth classic on NiceHash, and it's not the same case for Ergo. Ergo also believes in the 'Good Miner' principle; in the case of Bitcoin - it was a good thing 51% existed.
+Other coins like Ethereum Classic are poor comparisons, as they shared the same mining algorithm as Eth. One could buy more than 100% of the hash rate of eth classic on NiceHash, and it's not the same case for Ergo. Ergo also believes in the 'Good Miner' principle; in the case of Bitcoin - it was a good thing 51% existed.
 
 </details>
 
-<details>
-<summary>How will miners be supported after emissions?</summary>
+<details markdown="1">
+<summary markdown="span">How will miners be supported after emissions?</summary>
 
-After the scheduled emissions conclude in 2045, miners on Ergo will continue to be incentivized through alternative methods. One such approach involves transaction fees and Miner Extracted Value (MEV). Transactions on Ergo generate fees paid in ERG, with a portion of these fees awarded to miners. MEV represents the total value miners can extract from a block using tactics like reordering, front-running, and other advanced techniques. Miners can increase their MEV earnings by efficiently executing transactions in high MEV blocks, which encourages them to contribute their hash power to the network.
+After the re-emission reserve is exhausted, miners on Ergo will continue to be incentivized through alternative methods. One such approach involves transaction fees and Miner Extracted Value (MEV). Transactions on Ergo generate fees paid in ERG, with a portion of these fees awarded to miners. MEV represents the total value miners can extract from a block using tactics like reordering, front-running, and other advanced techniques. Miners can increase their MEV earnings by efficiently executing transactions in high MEV blocks, which encourages them to contribute their hash power to the network.
 
 Another incentive for miners on Ergo is through [**Storage Rent**](storage-rent.md). This mechanism requires users to pay for the storage their data occupies on the network. Consequently, miners receive a consistent income stream, as they earn ERG from fees users pay for content storage. [This post](https://www.reddit.com/r/ergonauts/comments/xeke0b/discover_ergos_storage_rent_potential/) provides insight into future mining rewards from storage rent.
 
@@ -351,8 +310,8 @@ In summary, miners on Ergo are incentivized through transaction fees (including 
 
 </details>
 
-<details>
-<summary>Is Proof of Useful Work being considered?</summary>
+<details markdown="1">
+<summary markdown="span">Is Proof of Useful Work being considered?</summary>
 
 While [Proof of Useful Work (PoUW)](pouw.md) is an interesting concept, it is still in the research phase. Ergo, being open to implementing new ideas, is willing to explore PoUW. However, a radical change to Ergo's consensus mechanism that requires a [hard fork](hard-fork.md) would likely be beyond the scope and resources of Ergo's small core development team and limited budget.
 
@@ -368,8 +327,8 @@ The most realistic option, it seems, would be to launch a PoUW [sidechain](sidec
 
 </details>
 
-<details>
-<summary>How can I stake my ERG?</summary>
+<details markdown="1">
+<summary markdown="span">How can I stake my ERG?</summary>
 
 Ergo is a [PoW (**Proof of Work**)](autolykos.md) coin, not a PoS (**Proof of Stake**), which means that blocks are validated by miners, not by stakes; therefore, you can't stake ERG directly.
 
@@ -381,8 +340,8 @@ For more info on earning off your ERG, look at the [Yield guide](yield.md).
 
 </details>
 
-<details>
-<summary>Quantum</summary>
+<details markdown="1">
+<summary markdown="span">Quantum</summary>
 
 The development of practical quantum computers remains a subject of speculation, and their exact timeline is unclear. In anticipation of this potential threat, various post-quantum (PQ) digital signature schemes have been proposed, such as Lamport signatures. However, these PQ schemes often face limitations in terms of efficiency, thorough study, and standardization.
 
@@ -396,15 +355,15 @@ Until the threat of quantum computing becomes more imminent or tangible, it may 
 
 </details>
 
-<details>
-<summary>Atomic Composability</summary>
+<details markdown="1">
+<summary markdown="span">Atomic Composability</summary>
 
 Ergo's approach to scalability and atomic composability revolves around a combination of innovative and diverse solutions that address multiple layers of the protocol. By leveraging the Extended UTXO (eUTXO) model, advanced cryptography, and off-chain transactions, Ergo mitigates the scalability concerns that have plagued other blockchain platforms.
 
 </details>
 
-<details>
-<summary>Sharding</summary>
+<details markdown="1">
+<summary markdown="span">Sharding</summary>
 
 Sharding is a scaling technique in which the blockchain is divided into smaller, parallel chains, called shards, that can process transactions and smart contracts independently. This allows for increased throughput and parallelism while maintaining the security and decentralization properties of the main chain.
 
@@ -415,100 +374,93 @@ Ergo is designed to support sharding with its unique architecture. Ergo blocks h
 ## [EIPs](eip.md)
 
 <a id="what-is-ergos-approach-to-forking"></a>
-<details>
-<summary>What is Ergo's approach to Forking?</summary>
+<details markdown="1">
+<summary markdown="span">What is Ergo's approach to Forking?</summary>
 
-- **Velvet-Fork**: Only requires a minority of nodes to upgrade. Introduced by the NiPoPoW paper, the key idea is that you can use the scheme even if only some blocks in the chain include the interlink structure and allows for "gradual deployment" without harming the miners that haven't upgraded to the new rules. In this way, it acts similar to a soft fork in that clients that upgrade to new rules are still compatible with those that don't.
-- **Soft-fork**'s require some nodes to upgrade. Our recent re-emission Soft-Fork EIP37 was possible as it's enforced on miner nodes only via protocol rules. These can be approved with 90% support from miners.
-- **Hard-Fork** Requires all nodes to upgrade.
+- A [velvet fork](velvet-fork.md) introduces optional data, such as interlinks for [NiPoPoWs](nipopows.md).
+- A [soft fork](soft-fork.md) adds restrictions. Older nodes can accept compliant blocks without enforcing the new checks. [EIP-27](eip27.md) is the re-emission soft fork.
+- A [hard fork](hard-fork.md) can make blocks valid that older nodes reject. [EIP-37](eip37.md) changed the difficulty adjustment algorithm this way.
 
-Ergo follows a soft-forkability approach --- if a supermajority (90%+) of the network accepts a new feature, it is activated; however, old nodes that do not upgrade continue to operate normally and skip over this feature validation. Disruptive hard forks should be avoided in Ergo unless critical.
-
-</details>
-
-<details>
-<summary>EIP-0027</summary>
-
-With the updated emission schedule described in [EIP-0027](https://github.com/ergoplatform/eips/blob/master/eip-0027.md), re-emission (with 3 ERG re-emission rewards per block) would be enough for 4,566,336 blocks (~17.38 years).
+The [activation process](forking.md#fork-activation-process) depends on the proposal. The standard block-version vote requires more than 90% support over 32 epochs, followed by an activation delay.
 
 </details>
 
-<details>
-<summary>EIP-0037</summary>
+<details markdown="1">
+<summary markdown="span">EIP-0027</summary>
 
-The original Difficulty Adjustment Algorithm for Ergo worked well in most cases, including huge price drops, 100x initial difficulty misestimation during mainnet launch, and so on. However, the previous simplified and limitless version of the algorithm is bumpy. A big influx of mining hash rate over multiple epochs, especially with super-linear hash rate growth over time, may result in a huge difficulty spike. Similarly, a few slow epochs may cause a huge drop. Also, for dApps and other applications, it would be desirable to make difficulty readjustment more reactive (previously, readjustment takes place every 1024 blocks, and eight epochs, so about two weeks normally, are considered).
+[EIP-27](eip27.md) redirects part of the original reward into a reserve. Starting at height 2,080,800, the contract pays 3 ERG per block. The [proposal](https://github.com/ergoplatform/eips/blob/master/eip-0027.md) estimates 4,566,336 blocks of re-emission, about 17.38 years at the target interval.
 
-This was resolved with the [EIP-37](https://github.com/ergoplatform/eips/pull/79).
+</details>
 
-EIP37 is a hard fork which makes the difficulty adjustment more reactive by shortening epoch length, amplifying the weight of the last epoch and some limits on difficulty changes.
-The 'epoch length' is to be set to 128 blocks.
-It calculates the difficulty in two ways according to the past eight epochs of 128 blocks each.
-Then it takes an average from classic and predictive difficulties and limits the change so that the test can never be changed by more than 50% per epoch.
+<details markdown="1">
+<summary markdown="span">EIP-0037</summary>
 
-Broader conversations about [difficulty adjustments on ergoforum](https://www.ergoforum.org/t/diff-adjustment-potential-design-tradeoffs/3875)
+[EIP-37](eip37.md) made difficulty adjustment more responsive to changes in mining power. It shortened the difficulty epoch from 1,024 to 128 blocks. The node combines a prediction based on eight epochs with an estimate from the most recent epoch and limits the adjustment in either direction.
+
+See the [discussion of difficulty adjustment tradeoffs](https://www.ergoforum.org/t/diff-adjustment-potential-design-tradeoffs/3875).
 
 </details>
 
 ## General FAQs
 
-<details>
-<summary>Are there plans to put together a Plutus Pioneer-style program for ErgoScript?</summary>
+<details markdown="1">
+<summary markdown="span">Are there plans to put together a Plutus Pioneer-style program for ErgoScript?</summary>
 
 A: The Ergo Foundation aims to sponsor educational programs, and fostering talent is one of its core goals. The Foundation actively supports the development of educational initiatives for ErgoScript.
 
 </details>
 
-<details>
-<summary>How do you see the Ergo network funding development over time?</summary>
+<details markdown="1">
+<summary markdown="span">How do you see the Ergo network funding development over time?</summary>
 
 A: In the longer term, the Ergo network envisions a community development DAO that operates in parallel with the Ergo Foundation. Funding for this DAO could come from projects that tokenize on the Ergo Blockchain. By donating a portion of their tokens to the Ergo Foundation or the community DAO, projects can contribute to the ongoing funding of the network.
 
 </details>
 
-<details>
-<summary>To what extent can there be competition for dApps?</summary>
+<details markdown="1">
+<summary markdown="span">To what extent can there be competition for dApps?</summary>
 
 A: Competition among dApps is actively encouraged within the Ergo ecosystem. Competition is essential for fostering a vibrant DEFI environment. It enables traders to arbitrage across dApps, increases network activity, and improves market efficiency. The Ergo network welcomes competition as it creates opportunities for innovation and market growth.
 
 </details>
 
-<details>
-<summary>Free software tends to undercut incentives. How does Ergo address this?</summary>
+<details markdown="1">
+<summary markdown="span">Free software tends to undercut incentives. How does Ergo address this?</summary>
 
 A: While free software is highly valued in the blockchain community, Ergo acknowledges the need to strike a balance between incentivizing development and providing open-source solutions. Ergo's unique contract model, built on the Extended UTXO framework, requires the creation of infrastructure from scratch. By developing innovative tools and infrastructure, Ergo aims to attract developers and promote the growth of the ecosystem.
 
 </details>
 
-<details>
-<summary>Who is using Ergo? How does the user profile differ from other chains?</summary>
+<details markdown="1">
+<summary markdown="span">Who is using Ergo? How does the user profile differ from other chains?</summary>
 
 A: Ergo is still a young network, with primary users currently consisting of miners, developers, and investors. However, as Ergo continues to build tooling and infrastructure, it aims to cater to a broader range of markets and user profiles. Ergo's focus is on developing specialized solutions to support different projects and their unique requirements.
 
 </details>
 
-<details>
-<summary>Where does Ergo excel? What are its disadvantages compared to other chains?</summary>
+<details markdown="1">
+<summary markdown="span">Where does Ergo excel? What are its disadvantages compared to other chains?</summary>
 
 A: Ergo excels in several areas, leveraging the benefits of the Extended UTXO model, such as advanced privacy options with Sigma protocols, sidechain integration, and the potential to revolutionize SPV client implementation. However, Ergo recognizes that it lags behind in terms of mindshare compared to chains built on the Ethereum Virtual Machine (EVM). Ergo is actively working to overcome this challenge and believes that the market mindset will shift over time to embrace the resilience and privacy advantages offered by the network.
 
 </details>
 
-<details>
-<summary>How does Ergo address environmental concerns related to Proof-of-Work (PoW)?</summary>
+<details markdown="1">
+<summary markdown="span">How does Ergo address environmental concerns related to Proof-of-Work (PoW)?</summary>
 
 A: Ergo acknowledges that PoW is energy-intensive compared to Proof-of-Stake (PoS). However, Ergo's design is conservative, focusing on well-known and tested [Sigma protocols](sigma.md) for privacy. The network is designed to be upgradeable, allowing for the adoption of newer, resilient cryptographic frameworks in the future. Ergo values research and employs methods and cryptography that have been rigorously tested to ensure security and store of value properties.
 
 </details>
 
-<details>
-<summary>How is Ergo onboarding developers and cultivating its developer community?</summary>
+<details markdown="1">
+<summary markdown="span">How is Ergo onboarding developers and cultivating its developer community?</summary>
 
 A: Ergo recognizes the importance of documentation, developer tools, and educational resources in onboarding developers. The network is actively working on creating these resources to streamline the process of converting non-web3 developers to Ergo. Ergo offers [bounties](bounties.md), [hackathons](ergohack.md), and prizes to incentivize developers to learn, improve, and contribute to the Ergo ecosystem.
 
 </details>
 
-<details>
-<summary>Is Ergo supporting peer knowledge sharing and respecting proprietary IP?</summary>
+<details markdown="1">
+<summary markdown="span">Is Ergo supporting peer knowledge sharing and respecting proprietary IP?</summary>
 
 A: Ergo promotes open-source development and transparency. While intellectual property (IP) exists
 
@@ -516,57 +468,57 @@ A: Ergo promotes open-source development and transparency. While intellectual pr
 
 </details>
 
-<details>
-<summary>Are there signs of rivalry and synergy within the Ergo ecosystem?</summary>
+<details markdown="1">
+<summary markdown="span">Are there signs of rivalry and synergy within the Ergo ecosystem?</summary>
 
 A: Ergo's extended UTXO model and smart contract capabilities create opportunities for synergy within the ecosystem. Ergo is designed to support smart financial contracts and innovative frameworks. While competition naturally arises in the market, Ergo focuses on fostering collaboration and innovation through open-source code, allowing projects to leverage the network's tooling and infrastructure.
 
 </details>
 
-<details>
-<summary>How does Ergo improve infrastructure and develop human capital?</summary>
+<details markdown="1">
+<summary markdown="span">How does Ergo improve infrastructure and develop human capital?</summary>
 
 A: Ergo actively invests in improving infrastructure, offering incentives, expanding documentation, creating educational tools, and providing opportunities for developers to contribute to the core network. The network aims to attract and cultivate talent by offering resources and support for developers.
 
 </details>
 
-<details>
-<summary>Does Ergo subsidize certain projects, potentially undermining long-term innovation and competition?</summary>
+<details markdown="1">
+<summary markdown="span">Does Ergo subsidize certain projects, potentially undermining long-term innovation and competition?</summary>
 
 A: Ergo aims to provide a level playing field for all projects and promotes decentralization. While it may appear that certain projects receive subsidies, Ergo strives to ensure fair competition and prevent insider advantages. The network believes that long-term competitiveness should be based on technological merit and benefits to users rather than preferential treatment from the start.
 
 </details>
 
-<details>
-<summary>Does Ergo stimulate innovation and competition among its native projects?</summary>
+<details markdown="1">
+<summary markdown="span">Does Ergo stimulate innovation and competition among its native projects?</summary>
 
 A: Ergo encourages innovation and competition through open-source code and the development of unique smart contract frameworks. The network continuously works towards improving tooling, documentation, and resources to support developers and stimulate innovation within the ecosystem.
 
 </details>
 
-<details>
-<summary>How does the user profile of Ergo compare to other chains?</summary>
+<details markdown="1">
+<summary markdown="span">How does the user profile of Ergo compare to other chains?</summary>
 
 A: As a young network, Ergo's user profile primarily consists of miners, developers, and investors. However, as the ecosystem grows and expands its tooling, Ergo aims to attract users from diverse backgrounds and cater to different markets and industries.
 
 </details>
 
-<details>
-<summary>Which regions are adopting Ergo the most?</summary>
+<details markdown="1">
+<summary markdown="span">Which regions are adopting Ergo the most?</summary>
 
 A: Ergo's user base is globally distributed, with miners and investors coming from various regions. The network is still in its early stages, and as it develops further, adoption in different regions may vary based on market demands and specific use cases.
 
 </details>
 
-<details>
-<summary>How does Ergo strike a balance between encouraging peer knowledge sharing and respecting proprietary IP?</summary>
+<details markdown="1">
+<summary markdown="span">How does Ergo strike a balance between encouraging peer knowledge sharing and respecting proprietary IP?</summary>
 
 A: Ergo advocates for transparency and open-source development, considering the benefits it brings to the community. While proprietary IP exists, Ergo believes that open collaboration and community review lead to stronger projects and increased security. The network aims to provide replicable metrics and transparency, enabling developers to build on top of Ergo's open infrastructure.
 
 </details>
 
-<details>
-<summary>Are there signs of collaboration and synergy within the Ergo ecosystem?</summary>
+<details markdown="1">
+<summary markdown="span">Are there signs of collaboration and synergy within the Ergo ecosystem?</summary>
 
 A: Ergo was built to support smart financial contracts, and as the [eUTXO model](eutxo.md) and [ErgoScript](ergoscript.md) develop, new innovative frameworks are expected to emerge. The [ecosystem](use-cases-overview.md) benefits from the collaboration and specialization of developers and projects built on top of Ergo, fostering synergy within specific niches and industries.
 

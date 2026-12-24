@@ -69,7 +69,7 @@ Ergo was dedicated to ensuring a fair and equitable launch, reflecting Bitcoin's
 
 The mining protocol allocated a portion of the rewards to a treasury, managed by the non-profit Ergo Foundation, to bootstrap development and adoption. In its first 2.5 years, the Foundation accumulated 4,330,791.5 ERGs (4.43% of the total supply). For more information, visit the [Ergo Foundation](ergo-foundation.md), [Treasury](ef-treasury.md), [Votes](ef-votes.md), and [emission](emission.md) sections.
 
-- **Fixed Supply:** Ergo has a fixed supply of 97,739,924 coins, combating inflation.
+- **Fixed Supply:** Ergo's [emission schedule](emission.md) caps the supply at 97,739,925 ERG.
 - **Extended Emission Schedule:** Through EIP-27, Ergo's mining rewards are extended for approximately 17.38 years, enhancing sustainability and making $ERG more scarce and valuable over time.
 
 ## Why Ergo Embraces Proof-of-Work

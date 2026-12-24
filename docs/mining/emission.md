@@ -16,10 +16,10 @@ Prior to the mainnet,  '*Ergo-First-Year-Token*' (EFYT) was in circulation and s
 
 ## Total Supply and Allocation
 
-Ergo's total supply is capped at **97,739,925 ERGs** and distributed as follows:
+The [three genesis boxes](https://node.ergoscan.me/utxo/genesis) contain a total of **97,739,925 ERG**. The [reference node](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/nodeView/state/ErgoState.scala) creates them using the [emission rules](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/interpreter/shared/src/main/scala/org/ergoplatform/mining/emission/EmissionRules.scala).
 
-- **Genesis State Inclusions**: Includes 1 ERG for proof-of-no-premine and 4,330,791.5 ERGs for the [Foundation Treasury](https://explorer.ergoplatform.com/en/addresses/4L1ktFSzm3SH1UioDuUf5hyaraHird4D2dEACwQ1qHGjSKtA6KaNvSzRCZXZGf9jkfNAEC1SrYaZmCuvb2BKiXk5zW9xuvrXFT7FdNe2KqbymiZvo5UQLAm5jQY8ZBRhTZ4AFtZa1UF5nd4aofwPiL7YkJuyiL5hDHMZL1ZnyL746tHmRYMjAhCgE7d698dRhkdSeVy).
-- **Miner Rewards**: 93,409,132 ERGs, designated for 2,080,800 blocks, as per the emission schedule ([Miner Reward Box](https://explorer.ergoplatform.com/en/addresses/2Z4YBkDsDvQj8BX7xiySFewjitqp2ge9c99jfes2whbtKitZTxdBYqbrVZUvZvKv6aqn9by4kp3LE1c26LCyosFnVnm6b6U1JYvWpYmL2ZnixJbXLjWAWuBThV1D6dLpqZJYQHYDznJCk49g5TUiS4q8khpag2aNmHwREV7JSsypHdHLgJT7MGaw51aJfNubyzSKxZ4AJXFS27EfXwyCLzW1K6GVqwkJtCoPvrcLqmqwacAWJPkmh78nke9H4oT88XmSbRt2n9aWZjosiZCafZ4osUDxmZcc5QVEeTWn8drSraY3eFKe8Mu9MSCcVU)).
+- **Genesis State Inclusions**: Includes 1 ERG for proof-of-no-premine and 4,330,791.5 ERG for the [Foundation Treasury](https://explorer.ergoplatform.com/en/addresses/4L1ktFSzm3SH1UioDuUf5hyaraHird4D2dEACwQ1qHGjSKtA6KaNvSzRCZXZGf9jkfNAEC1SrYaZmCuvb2BKiXk5zW9xuvrXFT7FdNe2KqbymiZvo5UQLAm5jQY8ZBRhTZ4AFtZa1UF5nd4aofwPiL7YkJuyiL5hDHMZL1ZnyL746tHmRYMjAhCgE7d698dRhkdSeVy).
+- **Miner Rewards**: 93,409,132.5 ERG in the original emission box ([Miner Reward Box](https://explorer.ergoplatform.com/en/addresses/2Z4YBkDsDvQj8BX7xiySFewjitqp2ge9c99jfes2whbtKitZTxdBYqbrVZUvZvKv6aqn9by4kp3LE1c26LCyosFnVnm6b6U1JYvWpYmL2ZnixJbXLjWAWuBThV1D6dLpqZJYQHYDznJCk49g5TUiS4q8khpag2aNmHwREV7JSsypHdHLgJT7MGaw51aJfNubyzSKxZ4AJXFS27EfXwyCLzW1K6GVqwkJtCoPvrcLqmqwacAWJPkmh78nke9H4oT88XmSbRt2n9aWZjosiZCafZ4osUDxmZcc5QVEeTWn8drSraY3eFKe8Mu9MSCcVU)).
 
 The Treasury's funds were governed by a smart contract that released ERGs gradually over the first 2.5 years, without exceeding 10% of the circulating supply.
 
@@ -29,10 +29,10 @@ The Ergo Foundation received 4.43% of the total ERG emission to bootstrap protoc
 
 ## Mining and Emission Duration
 
-Ergo's block reward decreases by 3 ERG per block every quarter until 2026 and stabilizes at 3 ERG per block thereafter. The mining process is projected to continue until around 2045, extended from the original 2027 timeline with the passage of the [EIP27](eip27.md) soft-fork. For a visual overview, see the emission schedule on [ergo.watch](https://ergo.watch/emission).
+[EIP-27](eip27.md) redirects part of the original block reward to a reserve. At [mainnet height 2,080,800](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/mainnet.conf), the re-emission phase begins. The contract releases 3 ERG per block until the reserve runs out. Calendar dates depend on how quickly blocks are mined.
 
 /// details | Sustaining Ergo Mining: Revenue Streams Beyond Emissions
-As Ergo's emission schedule is set to conclude around the year 2045, questions naturally arise about the mechanisms that will incentivize miners to continue securing the network. Fortunately, Ergo's architecture includes support for a variety of revenue streams designed to promote both network growth and long-term sustainability. See [this page](revenue.md) for more information.
+As the end of re-emission approaches, questions naturally arise about the mechanisms that will incentivize miners to continue securing the network. Fortunately, Ergo's architecture includes support for a variety of revenue streams designed to promote both network growth and long-term sustainability. See [this page](revenue.md) for more information.
 ///
 
 ## Unique Aspects of Ergo's Emission

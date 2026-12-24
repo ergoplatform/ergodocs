@@ -21,6 +21,6 @@ The table links to the next useful page or sub-hub, keeping the sidebar staged i
 | [Forking](forking.md) | Ergo's view is that disruptive hard forks should be avoided unless absolutely critical. |
 | [Hard Forks](hard-fork.md) | In the context of the Ergo blockchain, a hard fork typically involves significant changes to the underlying consensus mechanism or core protocol rules, which require all... |
 | [Soft Forks](soft-fork.md) | A soft fork is a backward-compatible protocol update that introduces new rules or deactivates existing ones without requiring a hard fork. |
-| [Velvet Forks](velvet-fork.md) | Velvet forking is a novel approach introduced in the paper "A Wild Velvet Fork Appears! |
-| [On-chain Voting](voting.md) | Votes on foundational changes, such as block version, span 32 epochs and demand a 90% miner consensus. |
+| [Velvet Forks](velvet-fork.md) | How optional block data enables gradual adoption. |
+| [On-chain Voting](voting.md) | Parameter votes, soft-fork signals and activation delays. |
 | [Miners' Rights](miners-rights.md) | Revolutionizing Mining Incentives Through Smart Contract Architecture |

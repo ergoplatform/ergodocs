@@ -19,10 +19,9 @@ Bitcoin uses a relatively simple adjustment algorithm, but it can struggle with 
 
 ## Key Proposed Changes
 
-1. **Shorter Epoch Length**: Reducing the epoch length to 128 blocks, making the system more responsive.
-2. **Dual Calculations**: Use both a predictive method based on the last eight epochs and the classic Bitcoin-style method.
-3. **Predictive Limits**: Cap the changes in predictive difficulty to a maximum of 50% per epoch.
-4. **Overall Limits**: Finally, take an average of both calculated difficulties and limit changes to a maximum of 50% per epoch.
+The [mainnet profile](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/mainnet.conf) sets the difficulty epoch to 128 blocks. The separate [voting epoch](voting.md) remains 1,024 blocks.
+
+The [reference implementation](https://github.com/ergoplatform/ergo/blob/v6.0.8/ergo-core/src/main/scala/org/ergoplatform/mining/difficulty/DifficultyAdjustment.scala) calculates a predictive estimate over eight difficulty epochs and a Bitcoin-style estimate for the latest epoch. It constrains the predictive estimate to between half and one and a half times the previous difficulty, averages it with the Bitcoin-style estimate, then applies the same bounds to the result before encoding it.
 
 ## Simulation Results
 
@@ -30,10 +29,8 @@ We've simulated various scenarios including price fluctuations, consistent growt
 
 ## Activation Criteria
 
-- **Activation Window**: Between block #843,776 and block #851,969.
-- **Vote Requirement**: At least 232 votes for activation within the last 256 blocks.
-- **Vote Checking**: Voting status will be checked every 128 blocks.
+The [original proposal](https://github.com/ergoplatform/eips/blob/master/eip-0037.md#activation) specified a window after height 843,776 and before height 851,969. Activation required at least 232 signals in the preceding 256 blocks, checked at 128-block intervals.
 
 ## How To Upgrade
 
-To adopt these changes, please update to the Ergo reference protocol client version 4.0.100 or [newer](https://github.com/ergoplatform/ergo/releases).
+Support first appeared in reference client 4.0.100. For a current installation, follow the [node upgrade guide](upgrades.md) and verify the release before starting it.
