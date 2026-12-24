@@ -6,7 +6,7 @@ tags:
   - Termux
   - Installation
   - Guide
-  - RocksDB
+  - UTXO Mode
   - Digest Mode
   - proot
 ---
@@ -18,20 +18,12 @@ This guide provides an overview of the methods available using the [Termux](http
 
 ## Overview of Methods
 
-There are two primary approaches, depending on your needs and technical comfort level:
+Both examples use the standard JAR from the [v6.0.8 release](https://github.com/ergoplatform/ergo/releases/tag/v6.0.8). The node's state type determines what it stores. A Linux environment can help with native-library compatibility on Android.
 
 <a id="direct-termux-setup-digest-mode"></a>
-1.  **[Direct Termux Setup (Digest Mode)](termux-digest.md):**
-    *   **Recommended for most users.**
-    *   Runs the node directly within Termux.
-    *   Best suited for the resource-efficient `stateType="digest"` mode.
-    *   Simpler setup process.
 
-2.  **[Arch Linux via proot (RocksDB/UTXO Mode)](proot-rocksdb.md):**
-    *   **Advanced method.**
-    *   Required if you need to run `stateType="utxo"` (which uses RocksDB) or encounter specific database compatibility issues (e.g., LevelDB failures on `aarch64`).
-    *   Involves running an Arch Linux environment within Termux to provide `glibc` compatibility for RocksDB.
-    *   More complex setup and higher resource usage.
+1. **[Direct Termux setup (Digest)](termux-digest.md)** keeps the state digest and verifies transitions with proofs. Try this first when storage is limited.
+2. **[Linux via proot (UTXO)](proot-rocksdb.md)** runs the node inside a Debian user space and keeps the UTXO set. This example prunes older blocks to reduce storage use.
 
 /// details | One-Click App Attempt
     {type: tip, open: false}
@@ -46,31 +38,17 @@ There are two primary approaches, depending on your needs and technical comfort 
 
 ## Device Requirements
 
-Meeting these requirements is crucial for a stable experience:
-
-*   **OS:** Android version 7.0 or higher.
-*   **Storage:**
-    *   **Digest Mode:** ~5-10GB free space recommended initially. Actual usage after sync might settle around ~3GB, but bootstrapping can require more temporarily.
-    *   **UTXO Mode (via proot):** Significantly more, potentially 30GB+ depending on pruning (`blocksToKeep`). Archival mode (`blocksToKeep=-1`) is likely impractical on mobile storage.
-*   **RAM:** Minimum 1-2GB available *specifically for Termux/Java*. More RAM (e.g., 4GB+) provides a smoother experience, especially during sync. You will need to use the `-Xmx` Java flag to allocate memory appropriately.
+* Use an Android device supported by the [Termux project](https://github.com/termux/termux-app#installation). The proot example assumes a 64-bit ARM device.
+* Leave room for Java, native libraries and Android in addition to the heap specified by `-Xmx`. Confirm available memory before starting the node.
+* Check free space with `df -h .` in the node directory. Allow for temporary files used during synchronization.
 
 ## General Tips and Tricks (Apply to Both Methods)
 
-*   **Keyboard:** Consider installing a different keyboard app (like Hacker's Keyboard from F-Droid) if your default keyboard doesn't work well in Termux.
-*   **Background Operation:** Install `tmux` (`pkg install tmux` in Termux, or `pacman -S tmux` in the Arch environment) to run the node in a background session that persists even if you close the Termux app window.
-*   **Port Forwarding:** If you want your node to be reachable by external peers, configure port forwarding for TCP port 9030 on your home router to your Android device's local IP address.
-*   **Wallet Connection:** If using the Ergo Wallet App on the same device, you can often change its node setting to `http://127.0.0.1:9053` to connect to your local node.
-*   **Troubleshooting:** If the node fails to start, check common issues:
-    *   Correct Java version installed and selected (`java --version`).
-    *   Sufficient memory allocated via `-Xmx`. Try adjusting the value.
-    *   Correct Ergo node JAR file used (Standard vs. RocksDB variant, depending on the method and `stateType`).
-    *   Syntax errors in your `ergo.conf` file.
-    *   Insufficient free storage space on the device.
-    *   Permissions issues within Termux or the proot environment.
+* **Background operation.** A `tmux` session can survive a terminal disconnection. If Android stops the Termux process, it also stops the node.
+* **Local access.** Open `http://127.0.0.1:9053/panel` on the same device. Set your own API key. Keep the REST port private. Mainnet peers use TCP `9030`.
+* **Troubleshooting.** Check `java -version`, the JAR checksum, your working directory and the path to `ergo.conf`. For a native-library loading failure, try the [Linux user space](proot-rocksdb.md).
+* **Stopping.** Press `Ctrl+C` and wait for the node to shut down before closing the session.
 
 ## Disk Space Clarification
 
-*   **Digest Mode:** Typically settles around **~3GB** after sync with bootstrapping and moderate `blocksToKeep`.
-*   **UTXO Mode:** Requires significantly more storage (tens of GBs) due to storing the UTXO set state.
-
-Choose the method that best suits your needs and technical capabilities by following the links above for detailed steps.
+At Ergo's two-minute target interval, 720 blocks represent about one day. `blocksToKeep` limits retained block bodies. Headers, indexes, the wallet and any UTXO database also use storage. A pruned node cannot rescan a wallet through discarded history. Choose a [node mode](light-full-node.md) and retention window that fit your needs.

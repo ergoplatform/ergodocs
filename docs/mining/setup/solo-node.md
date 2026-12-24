@@ -1,36 +1,28 @@
 # Solo Node Configuration
 
-To be able to spend any ERG mined this way, you will need to include the [EIP27 rules](eip27.md) in your `ergo.conf` file which you run with the `.jar` as such
+On mainnet, enable `ergo.chain.reemission.checkReemissionRules` for mining and `ergo.wallet.checkEIP27` for the wallet to spend rewards under [EIP-27](eip27.md).
 
 ## Run
 
+Follow the [manual installation guide](manual.md). Run the verified node JAR (named `ergo.jar` here) with the configuration below.
+
 ```bash
-java -Xmx4g -jar ergo-5.0.4.jar --mainnet -c ergo.conf
+java -Xmx4g -jar ergo.jar --mainnet -c ergo.conf
 ```
 
 ## ergo.conf
 
-```bash
- ergo {
-   node {
-     mining = true
-   }
-    chain {
-      reemission {
-        checkReemissionRules = true
-      }
-    }
-    wallet {
-      checkEIP27 = true
-    }
- }
- 
- scorex {
-  restApi {
-     bindAddress = "127.0.0.1:9053"
-     apiKeyHash = "REPLACE_WITH_YOUR_API_KEY_HASH"
-   }
- }
+```conf
+ergo {
+  node.mining = true
+  chain.reemission.checkReemissionRules = true
+  wallet.checkEIP27 = true
+}
+
+scorex.restApi {
+  bindAddress = "127.0.0.1:9053"
+  apiKeyHash = "REPLACE_WITH_YOUR_API_KEY_HASH"
+}
 ```
 
 Replace `REPLACE_WITH_YOUR_API_KEY_HASH` with a [locally generated API key hash](conf.md#rest-api-settings). The example assumes the mining server runs on the same host as the node.

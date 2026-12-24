@@ -30,7 +30,7 @@ java -DsocksProxyHost=localhost -DsocksProxyPort=9050 -Xmx4G -jar ergo-*.jar --m
 
 Do not treat those JVM SOCKS flags as a complete privacy guarantee. A May 2026 node manual update warned that Akka / JDK NIO P2P paths can bypass `DsocksProxyHost`, so gossip may still leave over the normal network unless the whole process is isolated by OS-level routing, a container/network namespace, or another tested Tor-only setup.
 
-# Example Configuration File
+## Example Configuration File
 
 ```conf
 ergo {

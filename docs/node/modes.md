@@ -54,8 +54,8 @@ Here's a comparison of the main operational modes:
     * **Peer Relaying:** Digest nodes typically cannot relay transactions received from peers, as they don't validate them against the full UTXO set.
 
 3. **Wallet Restoration (Pruned & Digest Modes):**
-    * Nodes running with `blocksToKeep` set to a positive value (Pruned and Digest modes) **cannot** be used to restore wallets from seed phrases if those wallets were used *before* the oldest block kept by the node. They lack the historical transaction data needed for the scan.
-    * You **must** use an Archival Full Node (`blocksToKeep = -1`) or a trusted explorer service for restoring older wallets. For new wallets created and used *only* while the pruned/digest node is running, restoration might work, but using an archival node is the safest approach.
+    * The [v6.0.8 settings](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/settings/NodeConfigurationSettings.scala) classify full blocks as pruned if `blocksToKeep >= 0` **or** `utxoBootstrap = true`. The [wallet service](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/nodeView/wallet/ErgoWalletService.scala) rejects `POST /wallet/restore` in either case, regardless of the wallet's age.
+    * For [wallet recovery](wallet-setup.md#initializing-the-wallet-for-the-first-time), use a separate archival node synchronized from genesis with `ergo.node.blocksToKeep = -1` and `ergo.node.utxo.utxoBootstrap = false`. Changing these settings cannot reconstruct already discarded blocks. Never enter a mnemonic into a block explorer.
 
 4. **Resource Usage:**
     * The storage figures are estimates and depend heavily on the `blocksToKeep` setting and chain activity. A typical light/mobile setup using digest mode with bootstrapping might initially consume around 3GB.

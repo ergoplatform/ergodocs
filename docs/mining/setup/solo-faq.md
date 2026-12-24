@@ -2,7 +2,7 @@
 
 ## Why Aren't My Funds Visible in My Wallet?
 
-When you mine, the rewards are initially linked to a *time-and-pubkey lock script*, not your standard P2PK address. To make these funds visible in your wallet, you need to transfer all the funds to your own address in the node wallet. Once the transfer is confirmed on the chain, the Explorer will display them.
+First check that the wallet controls the mining key, has scanned the block containing the reward and has reached the reward's spending height. You can [check and rescan the wallet](withdraw.md#step-3-checking-your-balance) without transferring the funds.
 
 ## Why Do My Rewards Go to a Different Address?
 
@@ -10,7 +10,7 @@ Mining rewards are initially directed to UTXOs (Unspent Transaction Outputs) ass
 
 These UTXOs are not part of the node wallet before the locking height, so they are not included in your balance. However, they are stored in a special node application with `id = 9` (wallet application id = 10). You can locate them via the `/scan/unspentBoxes/9` API endpoint.
 
-After 720 confirmations, the wallet will display the mined rewards, even if they are still associated with long scripts instead of short P2PK addresses.
+Once the chain reaches the reward box’s creation height plus 720 blocks, the matching key can spend it. The explorer still shows the original reward script until the box is spent.
 
 ## How Do I Verify If a Block Is Mined by Me?
 
@@ -18,7 +18,7 @@ You can obtain your mining rewards address with the `/mining/rewardAddress` API 
 
 ```json
 {
-“rewardAddress”: “mPdcmQkPPvyMGoCDNg9oiasLyPpKJhHjgjpt89uJZE1oN9PJ9fKbdKDcfomtWoy3d1E7RFLTUbXbt1AS”
+  "rewardAddress": "mPdcmQkPPvyMGoCDNg9oiasLyPpKJhHjgjpt89uJZE1oN9PJ9fKbdKDcfomtWoy3d1E7RFLTUbXbt1AS"
 }
 ```
 
@@ -28,11 +28,11 @@ You can also obtain your "raw" public key via the `/mining/rewardPublicKey` endp
 
 ```json
 {
-“rewardPubkey”: “03aa53abda9e6c958ed6046e6092b901662a26a01a2029c417b1c3f29b4b1c2799”
+  "rewardPubkey": "03aa53abda9e6c958ed6046e6092b901662a26a01a2029c417b1c3f29b4b1c2799"
 }
 ```
 
-Then, you can check block headers (`pk` field) for this public key.
+Compare this key with the `powSolutions.pk` field of the block header.
 
 ## ​/mining​/solution API Endpoint
 

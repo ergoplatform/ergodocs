@@ -18,7 +18,7 @@ source_of_truth:
 
 # Node Configuration
 
-The `node{}` configuration section specifies general settings for the node view holder regime. It includes parameters for state type, extra index, block and transaction verification, mining configuration, memory pool management, and more.
+The `ergo.node` configuration section specifies general settings for the node view holder regime. It includes parameters for state type, extra index, block and transaction verification, mining configuration, memory pool management, and more.
 
 ## State Type
 
@@ -31,11 +31,11 @@ The `stateType` setting sets the type of state the node maintains. Possible opti
 ## Extra Index
 
 ```conf
-extraIndex = false
-extraCacheSize = 500
+ergo.node.extraIndex = false
+ergo.cache.history.extraCacheSize = 1000
 ```
 
-The `extraIndex` setting, if set to true, allows the node to store all transactions, boxes, addresses, and contract-template indexes used by indexed API routes. `extraCacheSize` sets the number of recently used extra indexes kept in memory.
+The `extraIndex` setting, if set to true, allows the node to store all transactions, boxes, addresses, and contract-template indexes used by indexed API routes. [`ergo.cache.history.extraCacheSize`](conf-cache.md#history) sets the number of recently used extra indexes kept in memory.
 
 Contract-template indexing hashes `ErgoTree.template` under the current version context. If an older or unversioned tree cannot expose a template, the node logs the failure and falls back to hashing the full ErgoTree bytes so indexing can continue instead of failing the extra indexer.
 
@@ -63,27 +63,25 @@ If `verifyTransactions` is set to true, the node will download block transaction
 blocksToKeep = -1
 ```
 
-The `blocksToKeep` setting defines the number of last blocks to keep with transactions and ADproofs. Only the header will be stored for other blocks.
+The default `blocksToKeep = -1` keeps all block bodies. A positive value limits the retained suffix of full blocks, including transactions and ADProofs. Headers remain available for older blocks. A wallet cannot rescan block bodies that have been discarded.
 
 ## PoPoW Bootstrap
 
-```conf
-PoPoWBootstrap = false
-```
-
-If `PoPoWBootstrap` is set to true, the node will download the Proof of Proof of Work (PoPoW) on node bootstrap.
+Use [`ergo.node.nipopow.nipopowBootstrap`](#nipopow-bootstrap) to bootstrap headers. On v6.0.8 it requires a configured genesis ID and either UTXO snapshot bootstrap or a nonnegative `blocksToKeep`. See the [settings checks](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/settings/ErgoSettingsReader.scala).
 
 ## Mining
 
 ```conf
 mining = false
 maxTransactionCost = 1000000
-maxTransactionSize = 98304 // 96 kb
+maxTransactionSize = 98304 // 96 KiB
 useExternalMiner = true
 internalMinersCount = 1
 internalMinerPollingInterval = 500ms
 miningPubKeyHex = null
 ```
+
+These are the [base defaults](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf). The [mainnet profile](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/mainnet.conf) overrides `maxTransactionCost` to `4900000` and [testnet](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/testnet.conf) sets it to `800000`.
 
 These settings determine if you are mining through the node, the maximum transaction cost and size to propagate, whether to use an external miner, the number of internal miner threads to spawn, how frequently to ask for new block candidates, and a dedicated public key for mining rewards.
 
@@ -93,7 +91,7 @@ These settings determine if you are mining through the node, the maximum transac
 offlineGeneration = false
 ```
 
-If `offlineGeneration` is set to true, the node will generate blocks while disconnected from the mainnet.
+The base setting is `false`. The mainnet profile sets it to `true`. When `mining` and `offlineGeneration` are both enabled, [the node starts the miner immediately](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/ErgoApp.scala).
 
 ## Keep Versions
 
@@ -141,7 +139,7 @@ The `blacklistedTransactions` setting is a list of hex-encoded identifiers of tr
 headerChainDiff = 100
 ```
 
-The `headerChainDiff` setting defines the number of blocks the node considers to be "close" in time when syncing the header chain.
+The node checks the latest header timestamp against `headerChainDiff × blockInterval`. At mainnet defaults this window is 100 × 2 minutes. Testnet uses 800 × 45 seconds. Check `fullHeight` separately to monitor block processing.
 
 ## Checkpoint
 
@@ -151,9 +149,9 @@ checkpoint = null
 
 The optional `checkpoint` pairs a height with a trusted block header ID. While processing full blocks through that height (inclusive), the node skips each transaction's stateless and stateful validation, including script execution. In UTXO mode, it still applies state changes and checks the resulting root. In Digest mode, ADProofs must still be present and their digest must match the header; this does not guarantee full proof validation through the checkpoint height. The header at the checkpoint height must match the configured `blockId`. Leave `checkpoint = null` to validate transactions from genesis.
 
-## ADProofs
+<a id="adproofs"></a>
 
- Suffix Length
+## ADProofs Suffix Length
 
 ```conf
 adProofsSuffixLength = 114688 // 112k
@@ -163,23 +161,31 @@ The `adProofsSuffixLength` setting specifies the length of the `ADProofs` suffix
 
 ## UTXO Bootstrap
 
+The [mainnet defaults](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/mainnet.conf) are nested under `ergo.node.utxo`.
+
 ```conf
-utxoBootstrap = false
-storingUtxoSnapshots = 2
-p2pUtxoSnapshots = 2
+ergo.node.utxo {
+  utxoBootstrap = false
+  storingUtxoSnapshots = 2
+  p2pUtxoSnapshots = 2
+}
 ```
 
-The `utxoBootstrap` setting, if set to true, allows the node to download and apply UTXO set snapshot and full-blocks after that. `storingUtxoSnapshots` sets the number of UTXO set snapshots to store, 0 means that they are not stored at all. `p2pUtxoSnapshots` sets the number of UTXO set snapshots for a height with the same id we need to find in the p2p network in order to start downloading it.
+Use `utxoBootstrap` to start a UTXO node from a snapshot and apply subsequent full blocks. `storingUtxoSnapshots` controls the number of locally saved snapshots. Zero disables local snapshot storage. `p2pUtxoSnapshots` sets the required number of matching snapshot announcements before downloading.
 
 ## NiPoPoW Bootstrap
 
+The mainnet defaults for header bootstrapping are independent of UTXO snapshot storage.
+
 ```conf
-nipopowBootstrap = false
-p2pNipopows = 2
-nipopowSuffix = 10
+ergo.node.nipopow {
+  nipopowBootstrap = false
+  p2pNipopows = 2
+  nipopowSuffix = 10
+}
 ```
 
-The `nipopowBootstrap` setting, if set to true, allows the node to download the Proof of Proof of Work (NiPoPoW) on node bootstrap. `p2pNipopows` sets the number of different proofs we are downloading from other peers and comparing with each other, before choosing the best one. `nipopowSuffix` sets the minimal suffix size for NiPoPoW proof.
+`nipopowBootstrap` enables a NiPoPoW proof for initial header synchronization. `p2pNipopows` sets how many proofs the node compares and `nipopowSuffix` sets the minimum proof suffix length. See the [Digest example](light-full-node.md) and [pruned UTXO setup](pruned-full-node.md).
 
 ## Storage Rent Policy
 
@@ -191,8 +197,10 @@ Reference-client [v6.0.8](https://github.com/ergoplatform/ergo/releases/tag/v6.0
 ergo.node.extraIndex = true
 ergo.node.mining = true
 ergo.node.storageRentCollection = true
+ergo.chain.reemission.checkReemissionRules = true
+ergo.wallet.checkEIP27 = true
 ```
 
-Wait for the extra index to catch up, using `/blockchain/indexedHeight`. Collection is disabled by default and needs both mining and the extra index. A rent claim is placed before mempool transactions; a conflicting transaction that spends an eligible box can be invalidated from this node's mempool when a candidate is rebuilt, even if this miner never finds a block. Other nodes' mempools are unaffected.
+On mainnet, the node requires `checkReemissionRules` for mining. Enable `checkEIP27` for the wallet to handle reward spends. Wait for the extra index to catch up, using `/blockchain/indexedHeight`. Collection is disabled by default and needs both mining and the extra index. A rent claim is placed before mempool transactions; a conflicting transaction that spends an eligible box can be invalidated from this node's mempool when a candidate is rebuilt, even if this miner never finds a block. Other nodes' mempools are unaffected.
 
 `ergo.node.storageRentTokenWhitelist` preserves listed tokens when a claim fully consumes a box: they are carried to the miner's proceeds instead of burned. Use lowercase hexadecimal token IDs; uppercase IDs do not match the canonical comparison. See [Storage rent spending](rent-spending.md) for the validation rules.

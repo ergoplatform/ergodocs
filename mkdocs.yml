@@ -910,7 +910,7 @@ nav:
               - Android:
                   - node/install/node-android.md
                   - Termux (Digest): node/install/node-android/termux-digest.md
-                  - Proot (RocksDB): node/install/node-android/proot-rocksdb.md
+                  - Linux via proot (UTXO): node/install/node-android/proot-rocksdb.md
           - Protocol & Networking:
               - node/protocol.md
               - P2P Overview: dev/p2p/p2p-protocol-overview.md

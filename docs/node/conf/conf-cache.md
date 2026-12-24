@@ -28,42 +28,44 @@ indexesCacheSize = 10000
 
 The `indexesCacheSize` setting determines the number of recently used indexes that will be kept in memory. In this configuration, the last 10000 indexes are stored.
 
+### Extra Index Cache Size
+
+```conf
+ergo.cache.history.extraCacheSize = 1000
+```
+
+This cache holds recently used extra indexes. It has no effect when [extra indexing](indexed-node.md) is disabled.
+
 ## Network
 
-### Invalid Modifiers Bloom Filter Capacity
+<a id="invalid-modifiers-bloom-filter-capacity"></a>
+<a id="invalid-modifiers-bloom-filter-expiration-rate"></a>
 
-```conf
-invalidModifiersBloomFilterCapacity = 10000000
-```
-
-The `invalidModifiersBloomFilterCapacity` setting specifies the maximum number of invalid modifiers that the DeliveryTracker will keep.
-
-### Invalid Modifiers Bloom Filter Expiration Rate
-
-```conf
-invalidModifiersBloomFilterExpirationRate = 0.1
-```
-
-The `invalidModifiersBloomFilterExpirationRate` setting defines the rate of element expiration when the capacity is full. It's represented as a non-zero fraction of 1. The lower the number, the more gradual the expiration. In this configuration, a rate of 0.1 is represented as 10 bloom filters expiring one by one.
+The [v6.0.8 configuration](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf) uses size and expiration settings under `ergo.cache.network`. The old Bloom filter capacity and expiration-rate keys are absent.
 
 ### Invalid Modifiers Cache Size
 
 ```conf
-invalidModifiersCacheSize = 10000
+ergo.cache.network.invalidModifiersCacheSize = 10000
 ```
 
-The `invalidModifiersCacheSize` setting determines the maximum number of invalid modifiers kept in the cache. Any modifiers beyond this number are kept in bloom filters.
+This bounds the number of invalid modifiers kept in the network cache.
 
 ### Invalid Modifiers Cache Expiration
 
 ```conf
-invalidModifiersCacheExpiration = 6h
+ergo.cache.network.invalidModifiersCacheExpiration = 4h
 ```
 
-The `invalidModifiersCacheExpiration` setting defines how long invalid modifiers are kept in the cache. In this configuration, they are kept for 6 hours.
+The default expiration interval is four hours.
 
 ## Mempool
 
-The mempool section has the same configuration options as the network section, with the same parameters, but they apply to the mempool rather than the network. In particular, these settings control how many invalid modifiers are kept in memory and how long they are kept before being removed.
+The mempool has a separate cache under `ergo.cache.mempool` with the same defaults.
 
-Overall, the cache configuration allows you to manage your memory usage and performance effectively, helping to keep your system running smoothly even under heavy load.
+```conf
+ergo.cache.mempool {
+  invalidModifiersCacheSize = 10000
+  invalidModifiersCacheExpiration = 4h
+}
+```

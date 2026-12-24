@@ -12,7 +12,7 @@ last_reviewed: 2026-05-27
 ## Back Up
 
 - node config overrides
-- `wallet.dat` and wallet mnemonic/seed material
+- the encrypted [wallet keystore](conf-wallet.md#secret-directory) (by default `wallet/keystore` under `ergo.directory`), plus a separate offline backup of the mnemonic and any mnemonic passphrase
 - Docker `.env` files
 - Rosen watcher and guard `local.yaml`
 - PostgreSQL dumps for guard, watcher, explorer, and custom indexers

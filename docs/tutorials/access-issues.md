@@ -10,69 +10,48 @@ tags:
 
 # Access Issues
 
-This page provides solutions to common access issues that users may encounter with their Ergo wallets. It covers scenarios where you have your seed phrase but the restored wallet doesn't contain any ERG or shows a different address, and situations where you do not have your seed phrase. It also provides instructions on deriving additional addresses and best practices for storing your seed securely.
+Keep the original wallet installation and backups intact while you investigate. Record a public receiving address or transaction ID from your own records so you can check the result of recovery.
 
 /// details | Your seed phrase / mnemonic
-     {type: info, open: true}
-A wallet is simply an *interface* for the blockchain, if you have your seed phrase, simply restore in one of our [wallets](wallets-overview.md)
+    {type: warning, open: true}
+Only enter recovery words in the recovery flow of a verified [wallet](wallets-overview.md) you control. Never share them with support, paste them into an explorer or use an online seed checker. Keep hardware-wallet recovery on the device.
 ///
 
 ## I have my seed phrase but the wallet restored doesn't contain any ERG and is a different address
 
-- **Were you using the Ergo mobile wallet or the Ergo Reference Client?**
-  - **Yes**: Try [deriving additional addresses](#deriving-additional-addresses).
-  - **Was the wallet created before October 18th, 2022?**
-    - **Yes**: There was a [BIP32 key derivation bug](https://github.com/ergoplatform/ergo-appkit/pull/139) impacting certain wallets. Verify if your wallet was affected using [satergo.com](https://satergo.com/) which [checks this for you](https://t.me/Satergo/9509) when you restore.
-- **How did you record your seed phrase?**
-  - **Written down**: Are any characters hard to read or ambiguous? Refer to the canonical [BIP-39 English wordlist](https://raw.githubusercontent.com/bitcoin/bips/master/bip-0039/english.txt) for clarification.
-  - **Screenshot**: Are you sure this mnemonic represents the wallet you are trying to recover?
+1. Check the network and compare the address with an old receiving address. If it matches, check synchronization and wallet scan progress before attempting another restore.
+2. Verify the word order and spelling against your original backup. If you used a BIP-39 passphrase, you need the exact same one. The local password that unlocks the wallet file serves a different purpose.
+3. Check whether the old address used another account or index. Try [deriving additional addresses](#deriving-additional-addresses) in the restored wallet.
+4. Some older wallets used a [legacy derivation method](https://github.com/ergoplatform/ergo-appkit/pull/139). Check the originating wallet's compatibility instructions. The [node restore API](wallet-setup.md#initializing-the-wallet-for-the-first-time) exposes `usePre1627KeyDerivation` for this case. Verify a match to a known address before transferring funds.
 
 ## I do not have my seed phrase
 
-- **using Yoroi?**:
-  - **Yes**: Decrypt the wallet using [yoroi-ergo-wallet-recover](https://github.com/satsen/yoroi-ergo-wallet-recover)
-- **iOS Terminus / Ergo Mobile Wallet**:
-  - **Do you still have access to the mobile wallet/Terminus but are facing a 'User not authenticated' error?**
-    - **Yes**: This error often indicates a change in device credentials, possibly due to biometric changes or system updates.
-    - **No**: Explore other recovery options
-  - **Were you using the iOS Beta version?**
-    - **Yes**: The developer may be able to reactivate the beta if asked nicely. Ensure to attempt resolving it yourself first.
+- If the wallet still opens, check its local backup or recovery options before uninstalling it, clearing app data, changing device credentials or resetting the device.
+- If you have an encrypted keystore and the password, preserve a copy before attempting a [restore](backups.md). A password by itself cannot reconstruct a lost keystore.
+- If you can still sign but cannot recover the original backup, prepare a separately backed-up wallet. Check the new address and verify a small transfer before moving remaining assets.
+- A public address, transaction ID or watch-only wallet can show balances but cannot authorize spending. Support cannot recreate missing private keys.
 
 ## Deriving Additional Addresses
 
-Ergo node uses a secret root key (derived from seed) for the change address
+[EIP-3](keys.md) uses `m/44'/429'/0'/0/0` for the first address in account 0. For the next address on that branch, change the last index to `1`.
 
 ### In the Ergo Mobile Wallet / Terminus
 
-Does the address that's been generated belong to the wallet you've restored? Check the derivation index and derive up to that number in `wallet config -> addresses -> derive more`
-
-Simply select the wallet
+Open the restored wallet's address list and use its option to derive more addresses. Compare each address with your records. Menu names vary by version.
 
 ### In the Reference Client/Node
 
-Navigate to `localhost:9053/swagger#/wallet/walletDeriveKey`
+On a trusted local node, [authorize in Swagger UI](swagger.md#authorization-process-via-swagger-ui) and check `GET /wallet/addresses`. Unlock the wallet before deriving more keys. To request the first address, choose `POST /wallet/deriveKey` and submit this JSON body.
 
-Click ***"Try it out"***
-
-```bash
-"derivationPath": "m/44'/429'/0'/0/0" 
+```json
+{"derivationPath": "m/44'/429'/0'/0/0"}
 ```
 
-- The wallet needs to be unlocked, and you need to authorize on top right on swagger
-- Click execute and check the address you get in the response
+Compare the returned `address` with your records. Use `GET /wallet/deriveNextKey` to derive the next available key. Lock the wallet again when finished.
 
 ## Best practices for storing your seed securely
 
-If you've followed the steps above and managed to recover your funds, please store your seed inline with these best practices below to avoid further issues.
-
-1. **Avoid Digital Storage**: Never store the seed phrase on digital devices prone to hacking.
-2. **Physical Writing**: Write the seed phrase on paper or durable materials like metal.
-3. **Secure Storage**: Keep it in a safe or lockbox, protected from theft and environmental damage.
-4. **Redundancy**: Have multiple copies in different secure locations.
-5. **Splitting**: Divide the seed phrase and store parts separately for added security.
-6. **No Cloud Storage**: Avoid using cloud services for storing the seed phrase.
-7. **Limit Access**: Restrict knowledge of the seed phrase's location to only essential individuals.
-8. **Regular Checks**: Periodically verify the condition and security of the stored seed phrase.
-9. **Use Reputable Services**: If using third-party storage, ensure they are trustworthy.
-10. **Stay Informed**: Keep up-to-date with security practices and threats.
-11. **Plan for Emergencies**: Arrange for the safe transfer of your seed phrase in case of death or incapacitation.
+- Write the complete phrase down offline in the original order and verify it. Avoid screenshots, email and cloud notes.
+- Protect the backup from theft, fire and water. Keep any mnemonic passphrase separately and make sure it can be recovered.
+- Avoid splitting words by hand. Losing one fragment could prevent recovery. If you use a wallet-supported recovery scheme, follow its backup and verification instructions.
+- If the phrase has been exposed, treat the wallet as compromised. Changing its app password cannot revoke another person's copy of the keys.

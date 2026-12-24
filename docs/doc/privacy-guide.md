@@ -131,15 +131,11 @@ The following topics are related to privacy and security in crypto, specifically
 
 #### Protecting Your Seed Phrases
 
-In crypto, your seed phrase is everything. This is the 15 to 24 words that can be used to restore your wallet on any device, without any more information. Most wallets will only show you this information at the time of creation, so you must take care to record it correctly and store it safely. This is the most sensitive information you possess; if your seed phrase is compromised, your funds are as good as stolen. If you lose your seed phrase, or copy it incorrectly, the funds in that wallet will not be accessible to you or anyone else. It is absolutely imperative that you double check and securely store your seed phrases. Failure to do so will result in a loss of funds, with no way to get them back.
+A recovery phrase can restore the keys to a wallet. [BIP-39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki) permits 12, 15, 18, 21 or 24 words. If you used an optional mnemonic passphrase, you also need that exact passphrase. A different one can produce a valid but empty wallet.
 
-So, what is the best way to store your seed phrase? The gold standard is to stamp or engrave your seed phrase into steel plates and store them securely in a private location. It is not advised to trust anyone else (including a safety deposit box) with seed phrase storage. However, you may wish to store only portions of your phrase with trusted parties, which you could access in an emergency. For example, you may store a third of your phrase with your parents and siblings, who would be trusted to give it back when you needed it. Kits for this purpose can be found on Amazon or through a number of private sellers. See examples here.
+Record the words offline in order, check the copy and protect it against theft, water and fire. Use a durable physical backup and keep any passphrase separately. Avoid photos, screenshots, cloud notes and online recovery forms. Verify recovery with a trusted wallet's local backup check before depending on the backup.
 
-If you are unable to obtain or store steel plates, or if you do not wish to immortalize every single wallet you use, there are less permanent options. Simply writing seed phrases on paper can be effective, so long as this paper is safely stored (in a book or picture frame, for example). In choosing this method, however, you are acknowledging that it will not survive a fire or flood. This method should not be used for wallets containing significant funds.
-
-It is important to note that storing seed phrases online is not advised. Exposing your phrase online to any extent is dangerous, no matter how secure your password is. Do not record your seed phrases in a google doc or anything similar. If you must record your seed phrase online, only do so in a non-obvious and encrypted way. An example of this is using steganography, which embeds a coded message into a digital image. That being said, please do not store your seed phrase directly online, including taking pictures of it or trying to scramble it yourself. Remember the calculations for brute forcing a password??? Don’t do it.
-
-For the highest level of security with your seed phrases, please also see the section below about private cold wallets and hardware wallets.
+See [Wallet access issues](access-issues.md) for help matching a restored wallet to a known address.
 
 ### Setting Up the Mixer
 

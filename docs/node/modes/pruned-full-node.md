@@ -16,9 +16,7 @@ This mode is akin to the *fast-sync* in Geth or Grothendieck and *warp-mode* in 
 
 ## Getting Started
 
-> Important: You cannot restore an old wallet with a pruned node. The recommended approach is to create a new wallet and transfer funds to it.
-
-May 2026 wallet-snapshot work proposed a narrower improvement for snapshot-bootstrapped nodes: after UTXO snapshot bootstrap, the wallet scans the UTXO set to rebuild confirmed wallet boxes and balances, then resumes normal block scanning after the snapshot height. Track [`ergoplatform/ergo#2337`](https://github.com/ergoplatform/ergo/pull/2337) for that implementation thread before relying on restored-wallet behavior in pruned / snapshot-based setups.
+> **Wallet recovery** — The [v6.0.8 wallet service](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/nodeView/wallet/ErgoWalletService.scala) rejects restoration when full blocks are pruned. Use an [unpruned node](wallet-setup.md#initializing-the-wallet-for-the-first-time) with the required history for recovery. The [snapshot wallet proposal](https://github.com/ergoplatform/ergo/pull/2337) closed without merging.
 
 Add the following `utxo` and `nipopow` sections to your node configuration to enable UTXO Set Snapshots.
 

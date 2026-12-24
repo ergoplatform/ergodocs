@@ -1,24 +1,26 @@
 # Chain Configuration Settings
 
-This section pertains to chain-specific settings, which should typically be left untouched unless you are planning to launch a new blockchain.
+The [v6.0.8 base settings](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf) are combined with the selected [mainnet](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/mainnet.conf) or [testnet](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/testnet.conf) profile. Let the node load these parameters under `ergo.chain`. Changing them can make your node incompatible with its peers.
 
 ### protocolVersion
 
 ```
-protocolVersion = 3
+protocolVersion = 4
 ```
 
-The `protocolVersion` parameter represents the version of the blockchain protocol that the client supports. Please refrain from manually adjusting this value; it should be managed by client developers.
+Both profiles set protocol version 4. This number is distinct from the node software release version.
 
 ### addressPrefix
 
 ```
-addressPrefix = 16
+addressPrefix = 0  # mainnet
 ```
 
 This parameter denotes the network address prefix. Currently, the reserved values are 0 for Ergo mainnet and 16 for Ergo testnet.
 
 ### Monetary Configuration
+
+These settings under `ergo.chain.monetary` describe the original mainnet schedule. [EIP-27](eip27.md) reallocates part of the miner reward to a later period. All monetary amounts below are in nanoERGs.
 
 #### fixedRatePeriod
 
@@ -42,15 +44,15 @@ This sets the number of coins (75 Ergo) to be issued every block during the `fix
 foundersInitialReward = 7500000000
 ```
 
-This parameter denotes the fraction of coins issued, that goes to the foundation during `fixedRatePeriod` (7.5 Ergo).
+The initial foundation allocation is 7.5 ERG per block during `fixedRatePeriod`.
 
 #### epochLength
 
 ```
- epochLength = 64800
+epochLength = 64800
 ```
 
-This represents the number of blocks between each reward reduction, set to occur every 90 days.
+The original emission schedule reduces the rate every 64,800 blocks after the fixed-rate period, approximately 90 days at the mainnet target interval. This is separate from the difficulty adjustment epoch.
 
 #### oneEpochReduction
 
@@ -70,44 +72,17 @@ This represents the delay (about 1 day) between the block being mined and the mi
 
 ### Reemission Configuration
 
-The parameters below are related to reemission settings of the protocol:
+The [mainnet profile](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/mainnet.conf) specifies the identifiers and injection box used by [EIP-27](https://github.com/ergoplatform/eips/blob/master/eip-0027.md). Use the profile supplied with your node. Empty identifiers would discard these network-specific values.
 
-```
-checkReemissionRules = false
-emissionNftId = ""
-reemissionTokenId = ""
-reemissionNftId = ""
-activationHeight = 777217
-reemissionStartHeight = 2080800
-injectionBoxBytesEncoded = ""
-```
-
-The exact roles and potential values of these parameters are not clarified in this document and would need further specification.
+| Mainnet setting | Block height | Meaning |
+| --- | ---: | --- |
+| `ergo.chain.reemission.activationHeight` | 777,217 | The re-emission rules take effect. |
+| `ergo.chain.reemission.reemissionStartHeight` | 2,080,800 | The reserve starts releasing 3 ERG per block. |
 
 ### noPremineProof
 
-```
-noPremineProof = [
-      "'Chaos reigns': what the papers say about the no-deal Brexit vote",
-      "习近平的两会时间|这里有份习近平两会日历，请查收！",
-      "ТАСС сообщил об обнаружении нескольких майнинговых ферм на столичных рынках",
-      "000000000000000000139a3e61bd5721827b51a5309a8bfeca0b8c4b5c060931",
-      "0xef1d584d77e74e3c509de625dc17893b22b73d040b5d5302bbf832065f928d03"
-    ]
-```
-
-The `noPremineProof` parameter includes the latest news from media outlets (the Guardian, Xinhua, Vedomosti) and existing cryptocurrency block IDs (Bitcoin, Ethereum) as evidence of no premine.
+The [mainnet proof](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/mainnet.conf) includes Bitcoin and Ethereum block hashes and contemporary news headlines. The [genesis box](faq.md#background) stores these values in its additional registers. The base file contains different example values.
 
 ### foundersPubkeys
 
-```
- foundersPubkeys = [
-      "039bb5fe52359a64c99a60fd944fc5e388cbdc4d37ff091cc841c3ee79060b8647",
-      "031fb52cf6e805f80d97cde
-
-289f4f757d49accf0c83fb864b27d2cf982c37f9a8b",
-      "0352ac2a471339b0d23b3d2c5ce0db0e81c969f77891b9edf0bda7fd39a78184e7"
-    ]
-```
-
-The `foundersPubkeys` parameter represents the public keys of the founders, expressed as group elements.
+The [genesis state builder](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/nodeView/state/ErgoState.scala) uses the founder public keys to construct a two-of-three condition for the foundation box. The keys are defined in the [base configuration](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf).

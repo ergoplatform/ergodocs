@@ -12,60 +12,34 @@ The node discovers peers through its P2P network. Use `knownPeers` only as boots
 
 ### Node Configuration
 
-Below is an example configuration for a testnet node:
+Use a separate working directory for testnet data. Save these overrides as `ergo.conf` there. Replace the placeholder with a [locally generated API key hash](conf.md#rest-api-settings). The [testnet profile](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/testnet.conf) supplies the network parameters and initial peers.
 
+```conf
+scorex.restApi {
+  apiKeyHash = "REPLACE_WITH_YOUR_API_KEY_HASH"
+  bindAddress = "127.0.0.1:9052"
+}
 ```
-ergo {
-  networkType = "testnet"
-  directory = "/ergo/.ergo"
-  node {
-    useExternalMiner = true
-    offlineGeneration = true
-    mining = true
-    mempoolCapacity = 10000
-    extraIndex = true
-    maxTransactionSize = 1000000
-    maxTransactionCost = 2000000
-  }
-  wallet.secretStorage.secretDir = ${ergo.directory}"/wallet/keystore"
-  chain {
-    genesisStateDigestHex = "cb63aa99a3060f341781d8662b58bf18b9ad258db4fe88d09f8f71cb668cad4502"
-    reemission {
-      checkReemissionRules = true
-    }
-  }
-}
 
-scorex {
-  restApi {
-    apiKeyHash = ""
-    bindAddress = "0.0.0.0:9052"
-  }
-  network {
-    bindAddress = "0.0.0.0:9022"
-    knownPeers = [
-      "213.239.193.208:9022",
-      "51.158.54.129:9022",
-      "51.89.40.122:9022"
-    ]
-    maxConnections = 100
-  }
-}
+Place your [verified node JAR](manual.md) in the same directory and start it with the testnet flag.
+
+```bash
+java -jar ergo.jar --testnet -c ergo.conf
 ```
 
 ### Important Configuration Options
 
-* **`knownPeers`**: Manually specify testnet peers to connect to
-* **`maxConnections`**: Default is around 30, can be increased for better network connectivity (may require more resources)
+* **`knownPeers`**: Override only when you have verified alternative testnet peers.
+* **`maxConnections`**: The default is 30. More connections can use more resources.
 * **`bindAddress`**: For REST API, use port 9052 for testnet (compared to 9053 for mainnet)
-* **`networkType`**: Must be set to "testnet"
+* **`--testnet`**: Selects the testnet profile.
 
 ## Port Reference
 
 | Service | Mainnet | Testnet |
 |---------|---------|---------|
 | REST API | 9053 | 9052 |
-| P2P Network | 9030 | 9022 |
+| P2P Network | 9030 | 9023 |
 | Address Prefix | (0) 0x00 | (16) 0x10 |
 
 ## Testnet Resources
@@ -79,9 +53,9 @@ scorex {
 When configuring dApps for testnet, update these settings:
 
 ```
-node.url = "http://213.239.193.208:9052/"
+node.url = "http://127.0.0.1:9052/"
 node.networkType = "TESTNET"
 explorer.url = "https://testnet.ergoplatform.com/"
 ```
 
-For detailed documentation on node setup and development, refer to the [official Ergo documentation](https://docs.ergoplatform.com/documents/).
+For a full walkthrough, see the [testnet node guide](testnet-full.md).

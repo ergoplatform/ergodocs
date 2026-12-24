@@ -43,28 +43,17 @@ If your node is stuck on Active Synchronization without a noticeable increase in
 
 ### Node Appears 'Synchronised' Even When It Isn't
 
-If your node appears synchronised even though the height doesn't match the latest one found on the [explorer](https://explorer.ergoplatform.com/), you can add this to your `.conf` file under `ergo { node {`:
-
-```conf
-# A node is considering that the chain is synced if sees a block header with timestamp no more
-# than headerChainDiff blocks on average from future
-# 800 blocks ~= 1600 minutes (~1.1 days)
-# headerChainDiff = 80
-```
-
-You might also be experiencing a [header downloading problem during synchronization](https://github.com/ergoplatform/ergo/issues/1657).
+Compare `headersHeight` and `fullHeight` from `GET /info` with a current tip on the same network. The node uses `ergo.node.headerChainDiff` multiplied by the target block interval to decide whether a header is recent. The default window is 200 minutes on mainnet and 10 hours on testnet. A recent header does not prove the node has applied every block. Check peer connectivity and the system clock before tuning [node settings](conf-node.md#header-chain-diff).
 
 ### Lowering `maxConnections`
 
 To alleviate some performance issues on later blocks, you can lower the default `maxConnections` from 30 to 10 in your `ergo.conf`:
 
-```bash
-network {
-    maxConnections = 10
-}
+```conf
+scorex.network.maxConnections = 10
 ```
 
-This makes the sync process slower but it should run more smoothly.
+Fewer simultaneous connections can reduce resource use, but may slow synchronization.
 
 ### Reverting Without Resyncing
 
@@ -72,12 +61,9 @@ The latest versions of the node will attempt to fix any errors on their own, but
 
 ### Resyncing From Scratch
 
-To resync, remove the following two directories and restart the node:
+Stop the node cleanly. Check the active data directory, wallet location and available disk space. Keep a backup of the configuration and wallet. The [default keystore](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf) lives **inside** `.ergo` at `wallet/keystore`. Deleting the entire data directory can destroy the only local copy.
 
-```bash
-rm -rf .ergo/state
-rm -rf .ergo/history
-```
+To test a fresh sync without disturbing the original databases, create a separate empty directory writable by the node and point `ergo.directory` at it before restarting. Check for overrides such as a custom wallet directory and keep the original node stopped. A fresh directory starts without the old wallet by default. If only the wallet is behind, check [wallet rescan requirements](withdraw.md#step-3-checking-your-balance) first.
 
 ## API Performance Issues
 
@@ -145,7 +131,7 @@ o.e.n.ErgoReadersHolder
 Got GetReaders request in state (None,None,None,None)
 ```
 
-If you continue to receive this message, it likely indicates database corruption, which can be caused by unexpected shutdowns. To resync, remove the directories `.ergo/state` and `.ergo/history`, then restart the node.
+If the warning persists, inspect earlier startup errors, disk space and permissions. This message alone cannot diagnose corruption. If you need a clean sync, follow [Resyncing From Scratch](#resyncing-from-scratch).
 
 ### 'Invalid Z Bytes'
 

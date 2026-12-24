@@ -205,7 +205,7 @@ CREATE TABLE shares_mypool1 PARTITION OF shares FOR VALUES IN ('mypool1');
             "address": "YOUR_REWARD_ADDR_GOES_HERE",
             // Block rewards go to the configured pool wallet address to later be paid out
             // to miners, except for a percentage that can go to, for examples,
-            // pool operator(s) as pool fees or or to donations address. Addresses or hashed
+            // pool operator(s) as pool fees or to a donation address. Addresses or hashed
             // public keys can be used. Here is an example of rewards going to the main pool
             // "op"
             "rewardRecipients": [

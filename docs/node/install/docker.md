@@ -1,84 +1,61 @@
 # Docker
 
-To run the latest Ergo version in mainnet as a console application with logs printed to console:
+These examples use the [v6.0.8 image](https://hub.docker.com/r/ergoplatform/ergo/tags) on mainnet. Use either the standalone command or Compose. Only one node should have a given data directory open at a time.
 
-```bash
-sudo docker run --rm -p 9030:9030 -p 127.0.0.1:9053:9053 -v /path/on/host/to/ergo/data:/home/ergo/.ergo ergoplatform/ergo --mainnet
+Create `ergo.conf` in your working directory and replace the placeholder with a [locally generated API key hash](conf.md#rest-api-settings). The REST service needs to listen on the container network interface for port forwarding to work. [Publish port 9053 on the host's loopback interface](https://docs.docker.com/engine/network/port-publishing/) and keep untrusted containers off the node's network.
+
+```conf
+scorex.restApi {
+  bindAddress = "0.0.0.0:9053"
+  apiKeyHash = "REPLACE_WITH_YOUR_API_KEY_HASH"
+}
 ```
 
-This will connect to Ergo mainnet with default config and open port 9030 globally and 9053 locally on the host system.
+The [image](https://github.com/ergoplatform/ergo/blob/v6.0.8/Dockerfile) runs as UID `9052`. On Linux, prepare a **new** directory for the data with `sudo install -d -m 0750 -o 9052 -g 9052 .ergo`. For existing data, check the mount path, permissions and backups before switching images. The container user needs write access to the data directory and read access to `ergo.conf`.
 
-All data will be stored in your host directory `/path/on/host/to/ergo/data`.
+```bash
+docker run --rm \
+  -p 9030:9030 \
+  -p 127.0.0.1:9053:9053 \
+  -v "$PWD/.ergo:/home/ergo/.ergo" \
+  -v "$PWD/ergo.conf:/etc/ergo.conf:ro" \
+  ergoplatform/ergo:v6.0.8 --mainnet -c /etc/ergo.conf
+```
+
+Check `http://127.0.0.1:9053/info` from the host. Port `9030` accepts incoming peer connections. Omit that mapping if you only want outbound connections.
 
 ## Docker Compose
 
-```yaml
-version: "3.8"
+Save this as `compose.yaml` beside `ergo.conf` and the prepared `.ergo` directory.
 
+```yaml
 services:
-  # Ergo blockchain node
   node:
-    image: ergoplatform/ergo
-    container_name: mn-ergo-node
-    command: --mainnet -c /etc/ergo.conf
+    image: ergoplatform/ergo:v6.0.8
+    command: ["--mainnet", "-c", "/etc/ergo.conf"]
     volumes:
       - ./.ergo:/home/ergo/.ergo
       - ./ergo.conf:/etc/ergo.conf:ro
     ports:
-      - 9053:9053
-      - 9030:9030
+      - "127.0.0.1:9053:9053"
+      - "9030:9030"
     restart: unless-stopped
-    # Increase or decrease the max heap value as required
     environment:
-        - MAX_HEAP=4G
+      _JAVA_OPTIONS: "-Xms1g -Xmx4g"
     logging:
       options:
         max-size: "10m"
         max-file: "3"
 ```
 
-Run the node with
-
 ```bash
-docker-compose up -d
+docker compose config --quiet
+docker compose up -d
+docker compose logs --tail 200 -f node
 ```
 
-Follow the logs with
-
-```bash
-docker logs -f mn-ergo-node -n 200
-```
-
-Note that the node's data will be saved in `.ergo` directory you must create beforehand and change its group :
-
-```bash
-chown -R 9052:9052 .ergo
-```
-
-Your config file must be in the same directory with name `ergo.conf`
-
-This will also limit the memory usage of node to 1400MB and cpu to 40%.
+`-Xmx4g` limits the Java heap. Allow additional memory for the JVM and database. The [v6.0.8 Dockerfile](https://github.com/ergoplatform/ergo/blob/v6.0.8/Dockerfile) sets `_JAVA_OPTIONS` when building the image, so changing `MAX_HEAP` alone at runtime leaves those JVM flags unchanged. This example sets no container CPU or memory limit.
 
 ## Running other versions
 
-To run specific Ergo version `<VERSION>` as a service with custom config `/path/on/host/system/to/myergo.conf`:
-
-```bash
-    sudo docker run -d \
-        -p 9030:9030 \
-        -p 127.0.0.1:9053:9053 \
-        -v /path/on/host/to/ergo/data:/home/ergo/.ergo \
-        -v /path/on/host/system/to/myergo.conf:/etc/myergo.conf \
-        -e MAX_HEAP=4G \
-        ergoplatform/ergo:<VERSION> --<networkId> -c /etc/myergo.conf
-```
-
-Available versions can be found on [Ergo Docker image page](https://hub.docker.com/r/ergoplatform/ergo/tags), for example, `v4.0.23`.
-
-This will connect to the Ergo mainnet or testnet following your configuration passed in `myergo.conf` and network flag `--<networkId>`. Every default config value would be overwritten with corresponding value in `myergo.conf`. `MAX_HEAP` variable can be used to control how much memory can the node consume.
-
-This command also would store your data in `/path/on/host/to/ergo/data` on host system, and open ports `9030` (node communication) globally and `9053` (REST API) locally on host system. The `/path/on/host/to/ergo/data` directory must has `777` permissions or has owner/group numeric id equal to `9052` to be writable by container, as `ergo` user inside Docker image (please refer to Dockerfile).
-
-Ergo node works normally behind NAT, so you can keep closed your `9030` port, hence other nodes could not discover and connect to yours one, only your node could initiate connections.
-
-It is also a good practice to keep closed REST API port `9053`, and connect to your node from inside another container in the same Docker network (this case not covered by this short quick start manual).
+Choose a published tag and replace `v6.0.8` in the image name. Review [upgrade and rollback guidance](upgrades.md) before reusing existing data. For testnet, use `--testnet`, a separate data directory, a testnet configuration and [the testnet port mappings](testnet-resources.md#port-reference). Update both the container's REST bind port and the host's loopback mapping.

@@ -55,14 +55,11 @@ To resolve this, you need to manually build the required SNAPSHOT dependency you
         cd sigmastate-interpreter 
         ```
 
-    * Check out the specific commit hash or branch corresponding to the required SNAPSHOT version identified in Step 1.
+    * Set `revision` to the verified commit hash or tag for the required SNAPSHOT from Step 1. If the release notes specify a branch, use its remote-tracking name (for example, `origin/develop`). Confirm the selected commit before building.
 
         ```bash
-        # Example using a specific commit hash
-        git checkout <commit_hash_specified_in_release_notes> 
-        
-        # Or, if a specific branch is indicated (less common for SNAPSHOTs)
-        # git checkout <branch_name>
+        git checkout --detach "${revision:?Set revision to the verified dependency revision}"
+        git log -1 --oneline
         ```
 
 4. **Publish Locally:**

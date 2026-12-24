@@ -1,6 +1,6 @@
 # Scorex Configuration
 
-### Network Settings
+## Network Settings
 
 The `scorex.network` section allows you to configure settings related to the P2P network.
 
@@ -10,7 +10,7 @@ You can use the `bindAddress` parameter to set the IP address of the local netwo
 
 **About Internet Address Settings**
 
-Internet Address settings follow the "<ip-address>:<port>" format. Note that the "<port>" component after the colon is crucial.
+Internet Address settings follow the `"<ip-address>:<port>"` format. Note that the `<port>` component after the colon is crucial.
 
 For the `bindAddress` setting, the port component is used to establish the network port number to which other Ergo nodes will connect. Please ensure that this port is externally accessible; otherwise, your node will only establish outgoing connections to the P2P network. If the specified port is already occupied by another application, your node won't start.
 
@@ -20,7 +20,7 @@ The `knownPeers` parameter stores a list of bootstrap nodes that your node will 
 
 **About Time Settings**
 
-All time span parameters are set in milliseconds. However, you can use duration units to shorten their values. The supported units include:
+Use explicit units for duration settings. The supported units include the following.
 
 * s, second, seconds
 * m, minute, minutes
@@ -37,7 +37,7 @@ The `handshakeTimeout` parameter can be used to set the time period to wait for 
 
 You can configure the UPnP settings using parameters that begin with `upnp`. These settings are typically useful only if you're running your Ergo node on a home network where the node can request your router to establish a tunnel. By default, this functionality is disabled. Use the `upnpEnabled` parameter to enable it.
 
-Taken from [application.conf#L354](https://github.com/ergoplatform/ergo/blob/49b9f0fe7d0eba1a5ff81e524353acdd9a3cc6dd/src/main/resources/application.conf#L354)
+These examples use [v6.0.8 application.conf](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf). Place each fragment under `scorex` in your local configuration.
 
 ## Execution Context
 
@@ -79,41 +79,22 @@ This example keeps the mainnet REST API on localhost. Replace `REPLACE_WITH_YOUR
 
 ## Network Configuration
 
+The [mainnet](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/mainnet.conf) and [testnet](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/testnet.conf) profiles set different peer lists, network identifiers and P2P ports. Inherit those values by starting with `--mainnet` or `--testnet`. Mainnet uses TCP `9030` and testnet uses TCP `9023`. These ports serve peer traffic separately from the REST API.
+
 ```conf
 network {
-    nodeName = "ergo-node"
-    appVersion = 5.0.1
-    agentName = "ergoref"
-    bindAddress = "0.0.0.0:9022"
-    magicBytes = [2, 2, 2, 2]
-    // declaredAddress details omitted for brevity...
     upnpEnabled = no
-    localOnly = false
-    upnp-gateway-timeout = 7s
-    upnp-discover-timeout = 3s
-    addedMaxDelay = 0ms
+    allowLocal = false
     handshakeTimeout = 30s
-    knownPeers = []
     getPeersInterval = 2m
     maxConnections = 30
     connectionTimeout = 1s
     peerEvictionInterval = 1h
-    // More settings omitted for brevity...
 }
 ```
 
-The `network` configuration section contains numerous settings related to the P2P network, such as node name (`nodeName`), application version (`appVersion`), agent name (`agentName`), network bind address (`bindAddress`), magic bytes (`magicBytes`), UPnP settings, and more.
+`allowLocal` controls P2P access for local addresses. It has no effect on the REST API bind address.
 
 ## NTP Configuration
 
-```conf
-ntp {
-    server = "pool.ntp.org"
-    updateEvery = 30m
-    timeout = 30s
-}
-```
-
-The `ntp` configuration section specifies the Network Time Protocol (NTP) server to use for time synchronization (`server`), how frequently to update the time (`updateEvery`), and the timeout
-
- for server responses (`timeout`).
+Keep the host clock synchronized using the operating system's time service. The v6.0.8 reference configuration has no `scorex.ntp` section.

@@ -1,5 +1,7 @@
 # Wallet Configuration
 
+Use these settings under `ergo.wallet` in `ergo.conf`. The secret directory belongs under `ergo.wallet.secretStorage` and encryption parameters under `ergo.wallet.secretStorage.encryption`. See the [v6.0.8 defaults](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf).
+
 ## Secret Storage
 
 ### Secret Directory
@@ -84,9 +86,7 @@ This setting determines whether to use the pre-EIP3 key derivation scheme or not
 dustLimit = null
 ```
 
-The `dustLimit` sets the minimum amount of tokens that can be included in a transaction output. If it's set to null (default), there is no minimum limit.
-
-For example, with `dustLimit = 1000000`, the node wallet will ignore boxes to self that contain less than .001 ERG.
+The [wallet scan](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/nodeView/wallet/WalletScanLogic.scala) compares each box's value in nanoERGs with this optional threshold. With `dustLimit = 1000000`, it ignores boxes worth **0.001 ERG or less**, even if they carry valuable tokens. Leave it at `null` to disable this filter. The setting has no effect on the minimum value required to create an output.
 
 ## Maximum and Optimal Inputs
 
@@ -97,37 +97,19 @@ optimalInputs = 3
 
 ### Configuration Parameters Explained
 
-- **maxInputs**: Defines the hard upper limit on how many input boxes can be included in a single transaction. This prevents transactions from becoming excessively large, which could impact network performance.
-
-- **optimalInputs**: Controls the target number of inputs the wallet attempts to use when building transactions, playing a crucial role in UTXO management.
+`maxInputs` caps the wallet's automatic input selection. `optimalInputs` is a target for consolidating small boxes when building a transaction. Neither overrides network validation limits.
 
 ### How Optimal Inputs Works
 
-The wallet's box selector uses the `optimalInputs` parameter as a threshold for dust collection. When creating a transaction:
-
-- If the transaction naturally requires fewer inputs than `optimalInputs`, the wallet will automatically add small-value UTXOs (dust) from your wallet to reach this target number.
-- If adding more inputs would exceed `maxInputs`, the wallet respects the maximum limit.
+With `optimalInputs = 3`, a payment needing one input can include up to two additional small inputs if suitable boxes are available. The [selector](https://github.com/ergoplatform/ergo/blob/v6.0.8/ergo-wallet/src/main/scala/org/ergoplatform/wallet/boxes/ReplaceCompactCollectBoxSelector.scala) recalculates change after adding inputs. It does not send background transactions.
 
 ### Benefits of This Approach
 
-1. **Automatic Dust Management**: Small UTXOs that would otherwise accumulate in your wallet are gradually consumed, preventing wallet bloat.
-
-2. **Efficient UTXO Set**: By consolidating multiple small UTXOs into fewer, larger ones, the wallet maintains an efficient UTXO set.
-
-3. **Improved Performance**: With fewer UTXOs to process, wallet operations become faster and more efficient.
-
-For example, if `optimalInputs = 3` and your payment only requires one input box, the wallet will automatically select two additional small-value UTXOs to include in the transaction, resulting in fewer total UTXOs after the transaction completes.
-
-This mechanism works alongside the `dustLimit` setting (if configured) to optimize wallet performance, which is especially valuable for high-transaction environments like exchanges.
+Consolidating eligible boxes during ordinary payments can reduce the number of inputs needed later. For high-volume wallets, see [Dust Collection](dust-collection.md).
 
 ## Test Mnemonic and Keys Quantity
 
-```conf
-# testMnemonic = "ozone drill grab fiber curtain grace pudding thank cruise elder eight picnic"
-# testKeysQty = 5
-```
-
-These settings are used for testing purposes. If a `testMnemonic` is set, the wallet will operate in test mode, using this mnemonic seed. The `testKeysQty` determines the number of keys to generate for the test.
+`testMnemonic` and `testKeysQty` are for isolated tests only. Never put a real wallet mnemonic in a configuration file or use a test wallet to receive funds.
 
 ## Tokens Whitelist
 
@@ -135,7 +117,7 @@ These settings are used for testing purposes. If a `testMnemonic` is set, the wa
 tokensWhitelist = null
 ```
 
-If set, the wallet will automatically burn non-whitelisted tokens from inputs when making transactions. If it's null, no tokens will be automatically burnt.
+**An empty list (`[]`) targets all input tokens for burning.** With a nonempty list the wallet targets every unlisted input token. If it's null, no tokens will be automatically burnt.
 
 ## Check EIP27
 

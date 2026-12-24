@@ -31,7 +31,7 @@ Use this checklist for public or semi-public node hosts.
 - Replace default `scorex.restApi.apiKeyHash`; default config uses Blake2b256 hash of `hello`.
 - Store wallet seeds, watcher mnemonics, guard mnemonics, DB passwords, and RPC tokens outside shared config snippets.
 - Prefer environment variables where Rosen and other Docker deployments support them.
-- Back up `wallet.dat`, mnemonics, `.env`, and local config files offline.
+- Back up the [wallet keystore](conf-wallet.md#secret-directory), `.env` and local configuration securely. Keep an offline copy of the mnemonic and any mnemonic passphrase separate from the node.
 
 ## Host Layout
 

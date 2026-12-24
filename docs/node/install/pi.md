@@ -1,6 +1,6 @@
 ---
 owner: docs
-last_reviewed: 2026-10-21
+last_reviewed: 2026-12-24
 source_repos:
   - repo: ergoplatform/ergo
     branch: master
@@ -14,59 +14,31 @@ source_of_truth:
 
 ## Getting Started
 
-The Raspberry Pi is small, inexpensive, and meets the requirements to run an Ergo full node.
-
-Alternatively to the simple instructions below, see [Tutorial: Running an Ergo Full Node on a Headless Raspberry Pi](https://github.com/ccgarant/ergo-full-node-raspi) for a more comprehensive start to finish setup guide.
+This example runs a pruned [Digest node](light-full-node.md) on a Raspberry Pi. For applications that query the full UTXO set, choose a [pruned UTXO node](pruned-full-node.md) instead.
 
 ### Prerequisites
 
-- Pi4 with 4gb RAM or above is optimal.
-- Due to the intensive disk I/O, a SSD with 64GB+ is preferred.
+The example assumes a Raspberry Pi 4 or later with at least 4 GB of RAM and a 64-bit Raspberry Pi OS installation. Use an SSD for the node data and allow room for temporary sync files. Storage requirements vary by node mode and retention window.
 
-### Preperation
+<a id="preperation"></a>
 
-```
-sudo apt update && sudo apt upgrade -y
-sudo apt install default-jdk -y
-```
+### Preparation
 
-Install the Java JDK
+Install the Java runtime and check the active version.
 
-```
-sudo apt install default-jdk
+```bash
+sudo apt update
+sudo apt install default-jre-headless
+java -version
 ```
 
 #### SWAP Size
 
-The Raspberry Pi is a very powerful device but it has some limitations which prevent it from syncing a full Ergo node quickly and efficiently. Below are a few things you can do to ensure a smooth setup process.
-
-Increase the swap space your Pi has access to
-
-```bash
-sudo dphys-swapfile swapoff
-sudo nano /etc/dphys-swapfile
-```
-
-Increase to `4096` (MB)
-
-```bash
-CONF_SWAPSIZE=4096
-```
-
-Then re-enable the swap and reboot.
-
-```bash
-sudo dphys-swapfile setup
-sudo dphys-swapfile swapon
-sudo reboot now
-```
+Check available memory and swap with `free -h` and `swapon --show`. If the system starts swapping heavily, reduce the Java heap or free memory before continuing. Swap management varies between Raspberry Pi OS releases.
 
 #### More tips
 
-- WiFi has less issues than Ethernet
-- Make sure your Pi is in a well-vented area.
-- Disable your screen-saver for the sync.
-- [Using ZRAM](https://ikarus.sg/using-zram-to-get-more-out-of-your-raspberry-pi/)
+Keep the device ventilated, use a reliable power supply and maintain a stable connection during synchronization. For additional headless setup notes, see the [Raspberry Pi node tutorial](https://github.com/ccgarant/ergo-full-node-raspi).
 
 ### Quick Start
 
@@ -74,40 +46,33 @@ Follow [manual setup](manual.md) to download and verify the JAR. On a 4 GB Pi, t
 
 ## Light Mode
 
-Use a [locally generated API key hash](conf.md#rest-api-settings) in place of `REPLACE_WITH_YOUR_API_KEY_HASH`. This example configures local API access on mainnet.
+For a **fresh** data directory, put the following in `ergo.conf`. Supply a [locally generated API key hash](conf.md#rest-api-settings). This example follows the [reference client's stateless mode](https://github.com/ergoplatform/ergo/blob/v6.0.8/README.md).
 
 ```conf
-ergo {
-    node {
-        mining = false
-    }
+ergo.node {
+  stateType = "digest"
+  verifyTransactions = true
+  blocksToKeep = 2160
+  mining = false
+  nipopow.nipopowBootstrap = true
+  utxo.utxoBootstrap = false
+}
 
-}      
-        
-scorex {
-    restApi {
-        bindAddress = "127.0.0.1:9053"
-        apiKeyHash = "REPLACE_WITH_YOUR_API_KEY_HASH"
-    }
+scorex.restApi {
+  bindAddress = "127.0.0.1:9053"
+  apiKeyHash = "REPLACE_WITH_YOUR_API_KEY_HASH"
 }
 ```
 
-There are several configuration options that can be tweaked in your `ergo.conf` file. The upstream [`application.conf`](https://github.com/ergoplatform/ergo/blob/master/src/main/resources/application.conf) documents the available defaults.
+The node bootstraps headers using NiPoPoWs, verifies state transitions with proofs and retains about three days of block bodies at the two-minute target interval. It does not store the full UTXO set. Keep existing archival or UTXO node data separate.
 
-Current upstream configs use `allowLocal` for local, site-local, and loopback P2P access. Older notes may still refer to `localOnly`; treat that as the old name when comparing guides against current `application.conf`.
+### Launch
 
-- `skipV1TransactionsValidation`: Skip validation of transactions before block 417,792
-- `blocksToKeep` denotes the number of blocks to keep with transactions and `ADproofs`.
-- `stateType` with the options `utxo` and `digest`.
-  - `utxo` keep full utxo set, that allows to validate arbitrary block and generate ADProofs. (default)
-  - `digest` - keep state root hash only and validate transactions via ADProofs.
-- `maxConnections`: The maximum amount of peers the node should try and connect to over the P2P layer.
-
-#### Launch
-
-```
+```bash
 java -Xmx2g -jar ergo.jar --mainnet -c ergo.conf
 ```
+
+Check `http://127.0.0.1:9053/info` on the Pi. To reach the panel from another machine, use an SSH tunnel and keep the REST API bound to loopback.
 
 ## Resources
 

@@ -6,8 +6,8 @@ Please do not GPU mine the testnet! It prevents CPU miners from winning any bloc
 ///
 
 ## Getting Set-up
->
-> Please refer to [node](install.md) for basic node set-up up to this point.
+
+Follow the [node installation guide](install.md) first. Use a separate directory for testnet.
 
 To CPU mine on the testnet, your `testnet.conf` should look like this.
 
@@ -24,7 +24,7 @@ To CPU mine on the testnet, your `testnet.conf` should look like this.
   scorex {
 
   network {
-      bindAddress = "0.0.0.0:9022"
+      bindAddress = "0.0.0.0:9023"
       nodeName = "ergo-testnet"
       #knownPeers = []
     }
@@ -41,10 +41,10 @@ Replace `REPLACE_WITH_YOUR_API_KEY_HASH` with a [locally generated API key hash]
 Then run
 
 ```
-java -Xmx4G -jar ergo-*.jar --testnet -c testnet.conf
+java -Xmx4G -jar ergo.jar --testnet -c testnet.conf
 ```
 
-Make sure your wallet is initialised and unlocked, providing you're fully syncronised you should see an output like this indicating that you are mining.
+Initialize and unlock the testnet wallet. Once the node is synchronized, the logs should resemble the following.
 
 ```
 INFO  [ef-critical-dispatcher-15] o.e.m.CandidateGenerator$ - Assembling a block candidate for block #120866 from 1 transactions available

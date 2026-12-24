@@ -14,7 +14,7 @@ To run the node in light mode, you need to adjust specific settings in your `erg
 **Core Settings:**
 
 * **`ergo.node.stateType = "digest"`**: This is the key setting that enables light-fullnode mode. Instead of storing the full UTXO set, the node only maintains the authenticated root hash of the state and validates state transitions using ADProofs contained in the blocks. See [`stateType`](conf-node.md#state-type) for details.
-* **`ergo.node.blocksToKeep = 1440`** (Example): This setting controls how many of the most recent blocks are stored with full transaction data. Older blocks will only have their headers stored. Setting it to `-1` keeps all blocks (similar to an archive node but still in digest state). A common value is `1440` (roughly one day). See [`blocksToKeep`](conf-node.md#blocks-to-keep) for details.
+* **`ergo.node.blocksToKeep = 1440`** (Example): This setting controls how many of the most recent blocks are stored with full transaction data. Older blocks will only have their headers stored. Setting it to `-1` keeps all blocks (similar to an archive node but still in digest state). A common value is `1440` (roughly two days). See [`blocksToKeep`](conf-node.md#blocks-to-keep) for details.
 
 **Bootstrapping Options:**
 
@@ -29,7 +29,7 @@ Bootstrapping is the initial synchronization process. A pruned Digest node can u
 ergo {
   node {
     stateType = "digest"
-    blocksToKeep = 1440 // Keep ~1 day of full blocks
+    blocksToKeep = 1440 // Keep about two days of full blocks
     mining = false      // Usually false for light nodes
 
     # Bootstrap headers with NiPoPoW; keep UTXO snapshots disabled:
@@ -43,8 +43,8 @@ ergo {
 
 scorex {
   restApi {
-    # Set your API key hash for security
-    apiKeyHash = "YOUR_API_KEY_HASH_HERE" 
+    bindAddress = "127.0.0.1:9053"
+    apiKeyHash = "REPLACE_WITH_YOUR_API_KEY_HASH"
   }
   # Optional: Adjust network settings if needed
   # network { ... } 
@@ -53,14 +53,15 @@ scorex {
 
 In this example configuration:
 
+* Replace `REPLACE_WITH_YOUR_API_KEY_HASH` with a [locally generated hash](conf.md#rest-api-settings).
 * `stateType = "digest"` enables the core light-fullnode mode.
-* `blocksToKeep = 1440` keeps roughly the last day's worth of full blocks.
+* `blocksToKeep = 1440` retains about two days of full blocks at the two-minute target interval.
 * `nipopowBootstrap = true` is enabled for faster initial sync using NiPoPoW proofs.
 
 ## Resource Considerations
 
 * **Memory (RAM):** While lighter than archive mode, digest nodes still require sufficient RAM, especially during bootstrapping. Users have reported needing to increase the JVM heap space using the `-Xmx` flag (e.g., `java -Xmx1G -jar ...` or higher) particularly when bootstrapping on resource-constrained devices like mobile phones. Monitor your node's memory usage.
-* **Disk Space:** Significantly lower than archive mode. With `nipopowBootstrap` and a reasonable `blocksToKeep` value (like 1440), the storage footprint after sync can be relatively small (potentially under 1GB, but this can vary).
+* **Disk space.** Pruning reduces storage for older block bodies. Leave room for headers, the wallet and temporary synchronization data.
 * **CPU:** Validation still requires CPU power, but generally less than an archive node maintaining the full UTXO set database.
 
 ## Wallet Compatibility

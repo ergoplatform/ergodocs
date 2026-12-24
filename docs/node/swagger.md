@@ -42,30 +42,24 @@ Once the node is running, the API endpoints are typically accessible at `127.0.0
 
 For read-only examples, [ErgoScan’s public Swagger UI](https://node.ergoscan.me/swagger) exposes node endpoints over HTTPS. Wallet routes are disabled and [rate limits](https://api.ergoscan.me/docs#limits) apply. Keep API keys and wallet operations on your own trusted node.
 
-To access protected API routes (like wallet operations), you must provide your API key (the secret phrase/password you set in the node configuration) in the `api_key` HTTP header of your requests. Alternatively, you can authorize your session directly within the Swagger UI interface by clicking the `Authorize` button and entering your API key there.
-
-> Note: Most wallet-related and node-control methods in the API are protected. You will need to provide the correct API key (hashed using Blake2b in your configuration file) to access these methods.
+For protected routes, send the original node API key in the `api_key` HTTP header. The node stores its BLAKE2b-256 hash in [`scorex.restApi.apiKeyHash`](conf.md#rest-api-settings). The API key, wallet encryption password and mnemonic are different secrets. Never enter a recovery phrase in the authorization dialog.
 
 ## Authorization Process via Swagger UI
 
-1. Navigate to the Swagger UI page (e.g., `127.0.0.1:9053/swagger`).
-2. Click the green `"Authorize"` button located near the top right.
-3. A dialog box will appear. Enter your plain text API key (the secret phrase you configured) into the `Value` field.
-4. Click `"Authorize"` within the dialog, then `"Close"`.
+1. Open your trusted local node's Swagger UI at `http://127.0.0.1:9053/swagger`.
+2. Choose **Authorize** and enter your original API key in the **Value** field.
+3. Select **Authorize**, then **Close**.
+4. Try `GET /wallet/status`. A successful response confirms that the node accepted the key. Check `isInitialized` and `isUnlocked` separately.
 
-Your browser session is now authorized to access protected endpoints.
-
-For example, navigate to the `GET /wallet/addresses` endpoint, click `"Try it out"`, and then `"Execute"`. If authorized correctly, you should see the list of addresses managed by your node's wallet.
-
-> Note: The Swagger UI authorization mechanism might appear to accept any input in the `Value` field. However, API calls to protected endpoints will fail if the provided API key does not match the `apiKeyHash` configured in your node. If you encounter authorization errors despite entering the correct key, potential causes include typos, incorrect hashing of the key in the config file, or, rarely, node database issues (try restarting the node first; a resync might be needed in severe cases).
+The dialog can accept a value before the server checks it. If a protected request fails authorization, check the node address, the supplied key and the hash in the active configuration. Restart the node after changing that configuration. Authorization failures do not require a blockchain resync.
 
 ## Main Methods
 
 Here are some of the main methods you can use:
 
 - `/wallet/init` and `/wallet/restore`: Initialize a new wallet (generates a secret mnemonic phrase) or restore an existing wallet from its mnemonic phrase.
-- `/wallet/unlock`: Unlock the wallet using the configured wallet password (distinct from the API key). The wallet is typically unlocked automatically after initialization/restoration but locks upon node restart.
-- `/wallet/lock`: Lock the wallet, requiring the wallet password for subsequent operations.
+- `POST /wallet/unlock`: Unlock the wallet with its encryption password when `GET /wallet/status` reports `isUnlocked: false`.
+- `GET /wallet/lock`: Lock the wallet after use. Confirm the change with `GET /wallet/status`.
 - `/wallet/payment/send`: Send a simple payment transaction.
 - `/wallet/status`: Get the current status of the wallet (locked/unlocked).
 - `/wallet/deriveNextKey`: Derive the next key/address according to the EIP-3 derivation path.
@@ -116,11 +110,13 @@ These return indexed block data with the header, resolved indexed transactions, 
 
 ### Example: Deriving Addresses
 
-To derive a specific address, navigate to the `/wallet/deriveKey` endpoint, click *"Try it out"*, and enter the desired derivation path in the `derivationPath` field. For example, to derive the first standard address:
+Authorize on your local node and unlock the wallet. Select `POST /wallet/deriveKey` and choose **Try it out**. To derive the first [EIP-3 address](keys.md), supply the complete JSON object.
 
-```bash
-"derivationPath": "m/44'/429'/0'/0/0" 
+```json
+{"derivationPath": "m/44'/429'/0'/0/0"}
 ```
+
+Choose **Execute** and check the returned `address`. The node tracks derived addresses. Use `GET /wallet/addresses` to see the current list.
 
 ## Indexed API Recovery
 

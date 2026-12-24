@@ -36,7 +36,7 @@ source_of_truth:
 
 ## Initialize Wallet
 
-To initialize the wallet, restart the node and navigate to the [panel](http://127.0.0.1:9053/panel) (Swagger UI). Set the API key using the secret phrase you configured previously. Remember to use the **plain text secret phrase**, not the hash stored in the configuration file. In our example, this is the string `hello`.
+Open the [local node panel](http://127.0.0.1:9053/panel). The panel and [Swagger UI](swagger.md#authorization-process-via-swagger-ui) are separate interfaces. Configure a unique [node API key](conf.md#rest-api-settings) first. Enter the original API key in the panel's API key field. Keep the wallet password, recovery phrase and mnemonic passphrase out of that field. Never reuse a public example key.
 
 ![set API key](https://user-images.githubusercontent.com/23208922/69916579-b7ca1680-1482-11ea-880e-251c8139a613.png)
 
@@ -59,7 +59,7 @@ Make sure to copy this sentence accurately and store it securely offline. You wi
 
 ### Restore Wallet from Earlier
 
-To restore an existing wallet, paste your previously saved mnemonic sentence into the 'Mnemonic' field in the Restore-wallet form (or the `mnemonic` field in the `/wallet/restore` API request). Enter a secure password to encrypt the restored wallet file. Leave the 'Mnemonic password' field empty unless your original mnemonic was created with a BIP-39 passphrase; in that case, enter the passphrase here.
+Use your own trusted, unpruned node with an uninitialized wallet. Enter the saved mnemonic in its local restore form, choose a new wallet encryption password, and supply the exact original BIP-39 passphrase if one was used. Leave the mnemonic passphrase empty otherwise. See [the restore request](wallet-setup.md#initializing-the-wallet-for-the-first-time) for the required `usePre1627KeyDerivation` setting. Compare the resulting addresses with known receiving addresses before using the wallet.
 
 ![restore wallet](https://user-images.githubusercontent.com/23208922/71127599-66a37c00-2211-11ea-9b9e-9a69ac80c306.png)
 
@@ -73,7 +73,7 @@ To verify the wallet is initialized or restored correctly, you can retrieve its 
 
 Recent node versions also refresh the wallet's tracked public-key cache during initialization and restore. After either flow, `/wallet/deriveNextKey` can derive additional EIP-3 or legacy keys without losing the already tracked keys. Wallet restore remains disabled on pruned nodes.
 
-May 2026 wallet-snapshot work proposed scanning the UTXO set after snapshot bootstrap so a wallet can rebuild confirmed boxes and balances, then resume normal scanning after the snapshot height. See [`ergoplatform/ergo#2337`](https://github.com/ergoplatform/ergo/pull/2337) for that implementation thread.
+The [snapshot wallet proposal](https://github.com/ergoplatform/ergo/pull/2337) closed without merging. In [v6.0.8](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/nodeView/wallet/ErgoWalletService.scala), restoring an existing wallet requires full block history.
 
 ![Get addresses](https://user-images.githubusercontent.com/23208922/69978955-5b82f780-1553-11ea-85b6-413c63a46334.png)
 

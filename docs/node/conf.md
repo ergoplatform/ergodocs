@@ -6,7 +6,7 @@ tags:
   - application.conf
   - testnet.conf
 owner: docs
-last_reviewed: 2026-10-14
+last_reviewed: 2026-12-24
 source_repos:
   - repo: ergoplatform/ergo
     branch: master
@@ -18,9 +18,7 @@ source_of_truth:
 
 # Overview of Node Configuration Files
 
-Welcome to the node configuration files documentation. This section provides a comprehensive guide to the various configuration files crucial for setting up and managing an Ergo node. These files contain essential parameters for controlling and fine-tuning different aspects of the Ergo protocol, ranging from node operation and blockchain management to wallet functionality and voting mechanisms.
-
-Included in this section is the main configuration file, [application.conf](https://github.com/ergoplatform/ergo/blob/master/src/main/resources/application.conf), along with several others that each serve specific purposes in the node's overall functioning.
+The reference node loads [`application.conf`](applicationconf.md) and network-specific defaults. Keep your own overrides in `ergo.conf` and supply the network explicitly, for example `java -jar ergo.jar --mainnet -c ergo.conf`.
 
 - [application.conf](https://github.com/ergoplatform/ergo/blob/master/src/main/resources/application.conf): The principal configuration file containing the primary settings for the Ergo protocol.
   - [node](conf-node.md): Configures node-specific parameters.
@@ -43,7 +41,7 @@ Feel free to navigate through each file's documentation for a deeper understandi
 
 The root configuration section `ergo` encompasses essential application parameters and various other configuration subsections. There is also another root section, `scorex`, which contains parameters inherited from the [Scorex project](https://github.com/ScorexFoundation/Scorex).
 
-The `directory` parameter allows you to define a path to the base application directory. You can use environment variables to override configuration parameters. For instance, the base directory path is constructed relative to the user's `HOME` environment variable by default. Refrain from enclosing references to environment variables in quotation marks, as they will be treated as literal strings and not resolved.
+The default `ergo.directory` is `.ergo` under the working directory (`user.dir`) of the node process. The [base configuration](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf) also reads the optional `DATADIR` environment variable. For an explicit override in `ergo.conf`, create the target directory and grant the node user write access first.
 
 ### Network Settings
 
@@ -67,7 +65,7 @@ The `allowLocal` parameter controls whether the node accepts connections from si
 
 **About Time Settings**
 
-All time span parameters are specified in milliseconds by default. However, you can use duration units for convenience. Supported units include:
+Include units on duration settings to avoid ambiguity. However, you can use duration units for convenience. Supported units include:
 
 - s, second, seconds
 - m, minute, minutes
@@ -86,31 +84,13 @@ You can configure UPnP (Universal Plug and Play) settings using parameters start
 
 **Wallet Settings**
 
-In the `ergo.wallet` section, you can configure the node's built-in wallet.
+Configure the built-in wallet under [`ergo.wallet`](conf-wallet.md). The default encrypted keystore directory is `.ergo/wallet/keystore` relative to the node's working directory. Check `ergo.directory` and `ergo.wallet.secretStorage.secretDir` if you use a different location.
 
-Use the `dlogSecretsNumber` parameter to specify the number of Schnorr secret keys (private keys corresponding to `ProveDlog` public keys) to generate or manage within the wallet.
-
-The `scanningInterval` parameter allows you to set the rescanning interval for uncertain boxes (boxes whose spending status might be temporarily unknown during chain reorganizations).
-
-You can use the `seed` parameter (a Base64 encoded string) to restore an existing wallet on a new node. If you don't have an existing wallet seed, comment out this parameter. When the node starts for the first time, it will generate a new wallet with a random seed, which will be displayed in the application log.
-
-**Warning!**
-
-The wallet file (`wallet.dat` by default) is crucial. Ensure you store it in a safe, protected location and back it up regularly.
-
-It is strongly advised to remove the `seed` parameter from the configuration file after the wallet has been successfully initialized or restored. If an attacker gains access to your seed phrase, they can access all funds associated with that wallet across all derived addresses!
+Keep a secure offline backup of the mnemonic and any mnemonic passphrase. Use [wallet restoration](wallet-setup.md) on a trusted local node. Never store a recovery phrase or private key in `ergo.conf`.
 
 **Blockchain Settings**
 
-In the `ergo.chain` section, you can select or customize blockchain parameters (primarily relevant for custom networks or testnets).
-
-Use the `blockInterval` parameter to set the target time interval between blocks (in seconds).
-
-The `epochLength` parameter defines the length of an epoch (in blocks) used for difficulty recalculation and storage rent adjustments.
-
-The `useLastEpochs` parameter specifies the number of most recent epochs used for difficulty recalculation.
-
-You can modify the Proof-of-Work algorithm or related parameters using the `powScheme` section.
+The network supplies the consensus parameters in `ergo.chain`. The mainnet target `blockInterval` is `2m`. The difficulty parameters `epochLength` and `useLastEpochs` are separate from the monetary schedule under `ergo.chain.monetary` and the voting parameters under `ergo.chain.voting`. Leave these settings unchanged when joining an existing network.
 
 **Node Settings**
 
@@ -118,13 +98,11 @@ In the `ergo.node` section, you can configure parameters related to the node's o
 
 Use the `mining` parameter (previously `enable`) to enable or disable block generation (mining) on the node. By default, it's disabled (`mining = false`).
 
-A node with `offlineGeneration = false` (default) will only attempt mining once it is fully synchronized and connected to the network. Setting `offlineGeneration = true` allows the node to mine blocks even when offline or not fully synced (useful for testing or private networks).
-
-You can adjust your node's mining delay after discovering a new block using the `miningDelay` parameter (in milliseconds).
+In [v6.0.8](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/ErgoApp.scala), `offlineGeneration = true` lets an enabled miner start immediately. This setting is `false` in the base configuration and `true` in the [mainnet profile](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/mainnet.conf). It does not enable mining by itself.
 
 The default `blockCandidateGenerationInterval` is `60s`, so mining nodes regenerate block candidates about once per minute unless configured otherwise.
 
-The default testnet configuration currently advertises network `appVersion = 6.0.8`. Mainnet and testnet chain settings use `protocolVersion = 4`, which corresponds to the 6.0 interpreter feature set.
+The v6.0.8 base configuration advertises `appVersion = 6.0.8`. Mainnet and testnet chain settings use `protocolVersion = 4`, which corresponds to the 6.0 interpreter feature set.
 
 ### Storage Rent Admission and Collection
 
@@ -132,7 +110,7 @@ Mainnet defaults to `ergo.node.rejectStorageRentTxs = true`, which keeps empty-p
 
 ### REST API Settings
 
-In the `scorex.rest-api` section, you can configure the node's REST API parameters.
+In the `scorex.restApi` section, you can configure the node's REST API parameters.
 
 Use the `bindAddress` parameter to select the network interface and port where the REST API will accept incoming connections (e.g., `"127.0.0.1:9053"`).
 
