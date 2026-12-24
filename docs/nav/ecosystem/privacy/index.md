@@ -16,7 +16,7 @@ Some entries below are not listed directly in the sidebar because they are resea
 ## Tools & Projects
 
 | Page | Status | What you'll find |
-| --- | --- |
+| --- | --- | --- |
 | [ErgoMixer](ergomixer/index.md) | Live / runnable | Non-custodial mixing, Android guide, safety notes, identifiability notes, FAQ, and token page. |
 | [SigmaJoin](sigmajoin.md) | Proof of concept | Research protocol for outsourced, non-interactive mixing based on ZeroJoin ideas. |
 | [SCypher](scypher.md) | Unverified project | Blockchain-hosted seed phrase encryption and recovery utility; security/privacy-adjacent rather than a transaction privacy tool. |

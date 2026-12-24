@@ -179,7 +179,7 @@ Need help figuring out where to start developing? This [introduction to Mosaik](
     "content": "",
     "image": "../../assets/img/dev-grid/jvm.png",
 
-    "url": "../lang/jvm.md"
+    "url": "../scs/sigmastate-interpreter.md"
   },
   {
     "title": "Sigma-Rust",

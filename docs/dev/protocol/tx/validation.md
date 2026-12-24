@@ -26,9 +26,9 @@ The validation of a single transaction is divided into two stages: stateless che
 
 > Note: For the total input amount of an asset, we do not require strict equality of the input and output amounts: the output amount could be less than the input amount (or zero).
 
-### Full-Block Validation Rules
+## Full-Block Validation Rules
 
-The following rules apply for block validation when a node is verifying transactions ($VerifyTransactions = 1$):
+These checks cover transactions and state transitions in a full block when `ergo.node.verifyTransactions = true`. For the reward schedule, see [Emission](emission.md).
 
 - Every transaction in a block must reference inputs from the UTXO set or created by previous transactions in the block.
 - Note: An input cannot refer to an output of a subsequent block transaction.
@@ -37,5 +37,3 @@ The following rules apply for block validation when a node is verifying transact
 - The root hash of the authenticated UTXO set after applying the block transactions must match the one in the header.
 - For a node maintaining UTXO, the hash of the calculated state transformations proof must match the one announced in the block's header.
 - The header must be valid (refer to header validation rules).
-
-> TODO: (Mention emission rules. The extractEmissionBox function may have bugs. Extension validation rules need to be added.)

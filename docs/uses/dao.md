@@ -4,7 +4,7 @@ DAO stands for [Decentral Autonomous Organizations](https://www.investopedia.com
 
 ## Paideia
 
-[Paideia.im](https://paideia.im) is a A Web3 DAO Management Software Suite whose purpose is to create a functional, secure, and well-documented DAO software suite that supports DAOs as they form and develop. It will make it easy for anyone to initiate a DAO, distribute tokens using various methods, create proposals and collect votes. It will help various organizations share funds in a secure and fair way.
+[Paideia.im](https://paideia.im) is a Web3 DAO management suite whose purpose is to create a functional, secure, and well-documented DAO software suite that supports DAOs as they form and develop. It will make it easy for anyone to initiate a DAO, distribute tokens using various methods, create proposals and collect votes. It will help various organizations share funds in a secure and fair way.
 
 ## ErgoTeam
 

@@ -123,7 +123,7 @@ Another process or user sharing the same memory address space could potentially 
 
 ​
 
-# PoW validation
+## PoW validation
 
 ​After previously reviewing the security of the Autolykos PoW, we performed another round of review focusing on its latest verification logic, and notably, the changes in the commit [eb0f85a](https://github.com/ergoplatform/ergo/commit/eb0f85ac48b0ee8194c12369faf4cc5f16954af9).
 

@@ -8,10 +8,17 @@ from dataclasses import dataclass
 from html.parser import HTMLParser
 from pathlib import Path
 import posixpath
+import re
 import sys
 from urllib.parse import unquote, urlsplit
 
 SITE_HOSTS = frozenset({"docs.ergoplatform.com", "docs.ergoplatform.org"})
+# Markdown inside an HTML block can survive the build as literal text. Also
+# catch a doubled closing bracket, which prevents a normal link from rendering.
+RAW_LINK = re.compile(
+    r"\[[^\[\]\n]{1,240}\]\]?\((?:https?://[^\s)]+|[^\s()]+\.md(?:[?#][^\s)]*)?)\)"
+)
+LITERAL_TAGS = frozenset({"code", "pre", "kbd", "samp", "script", "style", "textarea"})
 
 
 class PageParser(HTMLParser):
@@ -21,8 +28,15 @@ class PageParser(HTMLParser):
         self.duplicate_ids: set[str] = set()
         self.named_anchors: set[str] = set()
         self.links: set[str] = set()
+        self.raw_links: set[str] = set()
+        self.article_depth = 0
+        self.literal_depth = 0
 
     def handle_starttag(self, tag, attrs):
+        if tag == "article":
+            self.article_depth += 1
+        if tag in LITERAL_TAGS:
+            self.literal_depth += 1
         attrs = dict(attrs)
         if element_id := attrs.get("id"):
             if element_id in self.ids:
@@ -33,6 +47,16 @@ class PageParser(HTMLParser):
         key = "href" if tag == "a" else "src" if tag == "img" else None
         if key and attrs.get(key):
             self.links.add(attrs[key])
+
+    def handle_endtag(self, tag):
+        if tag == "article" and self.article_depth:
+            self.article_depth -= 1
+        if tag in LITERAL_TAGS and self.literal_depth:
+            self.literal_depth -= 1
+
+    def handle_data(self, data):
+        if self.article_depth and not self.literal_depth and "](" in data:
+            self.raw_links.update(RAW_LINK.findall(data))
 
 
 @dataclass(frozen=True, order=True)
@@ -55,6 +79,8 @@ def audit(
             pages[name] = parser
     issues = []
     for page, parsed in sorted(pages.items()):
+        for raw_link in parsed.raw_links:
+            issues.append(Issue(page, raw_link, "unrendered Markdown link"))
         for element_id in parsed.duplicate_ids:
             issues.append(Issue(page, f"#{element_id}", "duplicate HTML id"))
         for link in sorted(parsed.links):

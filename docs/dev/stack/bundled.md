@@ -17,7 +17,7 @@
     "title": "Desktop",
     "content": "",
     "image": "../../assets/img/dev-grid/bundled.png",
-    "url": "mobile.md"
+    "url": "desktop.md"
  }]
 
 ::/cards::

@@ -11,10 +11,10 @@
     "url": "../lang/jvm.md"
   },
   {
-    "title": "JavaFX",
-    "content": "",
+    "title": "Java",
+    "content": "Use AppKit in a Java desktop application.",
     "image": "../../assets/img/dev-grid/jvm.png",
-    "url": "../lang/jvm.md"
+    "url": "../lang/java.md"
   },
   {
     "title": "Rust",

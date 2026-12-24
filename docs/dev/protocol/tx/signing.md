@@ -10,7 +10,7 @@ With this data, the signer (or prover) of an input begins by reducing the guardi
 - If the expression still contains predicates over the context, it means more than context is needed to evaluate some predicates over it. The prover can look into its own not yet revealed secrets to extend context. If the secrets are found, the prover evaluates the expression further and proceeds to the next step if there is nothing more to evaluate. Otherwise, the prover aborts.
 - If the expression contains only expressions over secret information provable via $\Sigma$-protocols, this is the most common case, and we will explain it further.
 
-Complex expressions, such as $dlog(x_1) \lor (dlog(x2) /\ dlog(x3))$, where $dlog(x)$ means "prove me knowledge of a secret $w$, such as for a known group with generator $g$, $g^w = x$, via a non-interactive form of the Schnorr protocol", may be encountered. Internally, this expression is represented as a tree (TODO). This proof is to be proven and then serialized into a binary spending proof (which could be included in a transaction) as follows:
+Complex expressions, such as $dlog(x_1) \lor (dlog(x2) /\ dlog(x3))$, where $dlog(x)$ means "prove me knowledge of a secret $w$, such as for a known group with generator $g$, $g^w = x$, via a non-interactive form of the Schnorr protocol", may be encountered. Internally, this expression is represented as a tree. The prover uses that tree to produce the spending proof for an input.
 
 **Steps for Proving a Tree:**
 
@@ -25,6 +25,4 @@ Complex expressions, such as $dlog(x_1) \lor (dlog(x2) /\ dlog(x3))$, where $dlo
 6. **Top-down:** The challenge for every real child of every real $\lor$ and $\land$ is computed as follows. If $\lor$, then the challenge for the one real child of $\lor$ is equal to the XOR of the challenge of $\lor$ and the challenges for all the simulated children of $\lor$. If $\land$, then the challenge for every real child of $\land$ is equal to the challenge of the $\land$.
     - **Note:** Simulated $\land$ and $\lor$ only have simulated descendants, so there is no need to recurse down from them.
 
-Finally, to obtain a flat binary string containing $(e, z)$ pairs (challenge and prover's response for a leaf sub-protocol) from the tree, follow these steps: (TODO)
-
-<!---TODO: -->
+The interpreter serializes the completed proof tree with [`SigSerializer.toProofBytes`](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/interpreter/shared/src/main/scala/sigmastate/SigSerializer.scala). The resulting bytes go in the spending proof for the corresponding input.

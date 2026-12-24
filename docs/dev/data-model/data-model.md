@@ -186,7 +186,7 @@ Ergo employs a robust, stateless transaction validation approach:
 * **Transaction Construction & Signing**: See [Transaction Composition](composing.md), [Transaction Format](format.md), and [Signing](signing.md).
 * **On-Chain Verification**: [Transaction Validation](validation.md) and [Merkle Proofs](tx-merkle.md).
 * **Script Validation**: Detailed in [ErgoTree Script Validation](script-validation.md) and the [ErgoScript Language Specification](lang-spec.md).
-* **Execution Environment**: Access blockchain state via [Context Variables](blockchain-context.md), ensure deterministic [evaluation](evaluation.md), and apply [cost constraints]](jitc.md).
+* **Execution Environment**: Access blockchain state via [Context Variables](blockchain-context.md), ensure deterministic [evaluation](evaluation.md), and apply [cost constraints](jitc.md).
 
 ### 9.2 Consensus Algorithm & Storage Rent
 
@@ -214,7 +214,7 @@ Ergo employs a robust, stateless transaction validation approach:
 
 * Parallel transaction validation inherent in the [eUTXO model](eutxo.md).
 * Stateless validation reduces computational and storage overhead.
-* [Just-in-time costing]](jitc.md) ensures resource use is always checked.
+* [Just-in-time costing](jitc.md) ensures resource use is always checked.
 
 For more information see the [scaling](scaling.md) section.
 

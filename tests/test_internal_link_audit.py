@@ -66,6 +66,30 @@ class InternalLinkAuditTest(unittest.TestCase):
             [("api/index.html", "#box", "duplicate HTML id")],
         )
 
+    def test_detects_unrendered_links_in_prose_and_details(self):
+        _, issues = self.run_audit({
+            "index.html": (
+                '<article><details><summary>Help</summary>[Guide](guide.md#start) '
+                '[Site](https://example.com/)</details><p>[Cost]](cost.md)</p></article>'
+            ),
+            "guide/index.html": '<h1 id="start">Guide</h1>',
+        })
+        self.assertEqual(
+            {issue.link for issue in issues},
+            {"[Guide](guide.md#start)", "[Site](https://example.com/)", "[Cost]](cost.md)"},
+        )
+        self.assertTrue(all(issue.reason == "unrendered Markdown link" for issue in issues))
+
+    def test_ignores_markdown_examples_and_bibliography(self):
+        _, issues = self.run_audit({
+            "index.html": (
+                '<nav>[Header](nav.md)</nav><article><pre><code>[Code](file.md)</code></pre>'
+                '<code>[Inline](page.md)</code><script>"[JS](script.md)"</script>'
+                '<p>Reference [@author] (details).</p></article>'
+            )
+        })
+        self.assertEqual(issues, [])
+
     def test_empty_directory_has_no_pages(self):
         self.assertEqual(self.run_audit({}), (0, []))
 

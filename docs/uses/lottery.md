@@ -3,7 +3,9 @@ owner: docs
 last_reviewed: '2026-05-29'
 ia_status: directory
 ---
-# Background
+# The Lottery
+
+## Background
 
 The concept discussed in this post is inspired by the idea of [Proof-of-Activity as a Smart Contract](https://www.ergoforum.org/t/proof-of-activity-as-a-smart-contract/132).
 
@@ -13,7 +15,7 @@ The underlying approach is essentially based on "proof-of-stake". This means tha
 
 The fundamental method behind both proof of stake and proof of activity is *follow-the-satoshi*. This method selects a random satoshi from all the generated ones, and the holder of that satoshi becomes eligible for the reward. If the satoshi is selected uniformly, this process resembles a lottery system.
 
-# The Lottery
+## Lottery design { #the-lottery-design }
 
 The focus of this post is not on proof of stake or proof of activity. Instead, it is about replicating the follow-the-satoshi protocol to establish a provably fair lottery system. It's worth noting that a similar lottery system is currently live in the COMET project.
 
