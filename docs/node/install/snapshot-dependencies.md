@@ -18,72 +18,58 @@ When [building the Ergo node from source](build-from-source.md), especially when
 
 ## The Problem
 
-* **What are SNAPSHOTs?** SNAPSHOT versions represent unstable, work-in-progress builds of libraries (like `sigmastate-interpreter`, `scorex-util`, etc.) that are not yet officially released.
-* **Why they cause issues:** The standard build process (`sbt assembly`) tries to download dependencies from remote repositories (like Maven Central). SNAPSHOT versions are typically *not* published to these public repositories.
-* **Error Message:** If the Ergo node version you are trying to build depends on a SNAPSHOT version (e.g., `6.0.0-RC2-SNAPSHOT`) that isn't available remotely or locally, the build will fail with errors indicating unresolved dependencies or artifacts not found.
+A `SNAPSHOT` is a development build. If sbt cannot resolve it, check which version, repository and Scala binary version the node expects. A missing artifact, a repository access problem and a Scala version mismatch need different fixes.
 
 ## The Solution: `sbt publishLocal`
 
-To resolve this, you need to manually build the required SNAPSHOT dependency yourself and publish it to your *local* SBT repository (usually located at `~/.ivy2/local` on Linux/macOS or `%USERPROFILE%\.ivy2\local` on Windows). The Ergo node build process can then find the dependency locally.
+If the required build is unavailable remotely, [`publishLocal`](https://www.scala-sbt.org/1.x/docs/Publishing.html) can install it in your local Ivy repository, usually `~/.ivy2/local`. Use a trusted source revision. Loading an sbt project runs build code.
 
 ## Steps
 
-1. **Identify the Required SNAPSHOT Dependency:**
-    * Check the `build.sbt` file in the root of the Ergo node source code (for the specific tag or branch you checked out, e.g., `v6.0.0-RC2`).
-    * Look for lines defining versions for core libraries, like:
+The example below reconstructs the dependency selection for **Ergo v6.0.0-RC2**, a historical release candidate. Start in a clean node checkout named `ergo` with that tag selected. Run the commands in order, stopping on any error. For other versions, use the revisions and Scala versions from their own builds.
 
-        ```scala
-        val sigmastateVersion = "6.0.0-RC2-SNAPSHOT" 
-        // or similar for scorexVersion, etc.
-        ```
+1. **Identify the required dependency.**
+    * The node’s [build](https://github.com/ergoplatform/ergo/blob/v6.0.0-RC2/build.sbt#L42-L47) requests this version unless `SIGMASTATE_VERSION` overrides it.
 
-    * Note the exact SNAPSHOT version string (e.g., `"6.0.0-RC2-SNAPSHOT"`) and the corresponding library's repository URL (usually found nearby in `build.sbt` or in the project's main README/documentation). For `sigmastate-interpreter`, it's typically `https://github.com/ergoplatform/sigmastate-interpreter.git`.
-    * **Important:** Sometimes, specific Release Notes or developer announcements for an RC will specify the exact *commit hash* within the dependency's repository that corresponds to the required SNAPSHOT. Using the correct commit hash is crucial for compatibility. If unsure, check release notes or ask in developer channels.
+      ```scala
+      val sigmaStateVersion = "5.0.14-518-ca2df921-SNAPSHOT"
+      ```
 
-2. **Clone the Dependency Repository:**
-    * Clone the repository of the required library:
+    * This node build [defaults to Scala 2.12.18](https://github.com/ergoplatform/ergo/blob/v6.0.0-RC2/build.sbt#L6-L14). With sbt’s `%%` dependency syntax, it needs `sigma-state_2.12`. A `sigma-state_2.13` build cannot satisfy that dependency.
 
-        ```bash
-        # Example for sigmastate-interpreter
-        git clone https://github.com/ergoplatform/sigmastate-interpreter.git
-        ```
+2. **Clone the dependency beside the node checkout.**
+    * Use a full clone with tags. [This dependency derives its version from Git](https://github.com/ergoplatform/sigmastate-interpreter/blob/ca2df921254717c52bcf5459af3f9756233bc2d0/build.sbt#L78-L81).
 
-3. **Navigate and Checkout the Correct Commit/Branch:**
-    * Change into the cloned dependency's directory:
+      ```bash
+      cd .. && git clone https://github.com/ergoplatform/sigmastate-interpreter.git
+      ```
 
-        ```bash
-        cd sigmastate-interpreter 
-        ```
+3. **Select the matching revision.**
+    * Check out the [commit identified by `ca2df921`](https://github.com/ergoplatform/sigmastate-interpreter/commit/ca2df921254717c52bcf5459af3f9756233bc2d0). When investigating a different SNAPSHOT, confirm the revision with the project’s release notes or maintainers.
 
-    * Set `revision` to the verified commit hash or tag for the required SNAPSHOT from Step 1. If the release notes specify a branch, use its remote-tracking name (for example, `origin/develop`). Confirm the selected commit before building.
+      ```bash
+      cd sigmastate-interpreter &&
+        git checkout --detach ca2df921254717c52bcf5459af3f9756233bc2d0
+      ```
 
-        ```bash
-        git checkout --detach "${revision:?Set revision to the verified dependency revision}"
-        git log -1 --oneline
-        ```
+4. **Verify the version and publish locally.**
+    * [This revision defaults to Scala 2.13](https://github.com/ergoplatform/sigmastate-interpreter/blob/ca2df921254717c52bcf5459af3f9756233bc2d0/build.sbt#L61-L64). [Select Scala 2.12.18](https://www.scala-sbt.org/1.x/docs/Cross-Build.html) for each sbt invocation.
 
-4. **Publish Locally:**
-    * Run the `sbt publishLocal` command within the dependency's directory. This compiles the library and installs the SNAPSHOT version into your local Ivy repository.
+      ```bash
+      sbt "++ 2.12.18" "show sigma / scalaVersion" "show sigma / version"
+      ```
 
-        ```bash
-        sbt publishLocal
-        ```
+    * Check that the `sigma` project reports `2.12.18` and `5.0.14-518-ca2df921-SNAPSHOT`. If either differs, stop and check the revision, tags and build settings before publishing.
 
-    * Wait for the process to complete successfully.
+      ```bash
+      sbt "++ 2.12.18" publishLocal
+      ```
 
-5. **Return and Build Ergo Node:**
-    * Navigate back to the main Ergo node source directory:
+5. **Return to the node checkout and build.**
+    * Confirm that `SIGMASTATE_VERSION` is unset or matches the version you just published.
 
-        ```bash
-        cd ../ergo 
-        ```
+      ```bash
+      cd ../ergo && sbt assembly
+      ```
 
-    * Now, run the Ergo node build command again:
-
-        ```bash
-        sbt assembly
-        ```
-
-    * The build should now find the locally published SNAPSHOT dependency and proceed.
-
-**Note:** If the Ergo node version depends on *multiple* SNAPSHOT libraries, you will need to repeat steps 2-4 for each required dependency before attempting the final `sbt assembly` in the Ergo node directory. Always refer to the specific release information for the version you are building.
+For multiple missing dependencies, verify and publish each one under the coordinates the node requests before building the node.

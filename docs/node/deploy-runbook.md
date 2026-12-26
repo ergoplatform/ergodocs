@@ -70,8 +70,8 @@ The reference client’s [mainnet settings](https://github.com/ergoplatform/ergo
 - Keep `scorex.network.maxConnections` sized for the host; default config uses `30`.
 - If accepting inbound peers, configure `scorex.network.declaredAddress` or UPnP and open the P2P port.
 - Current upstream `application.conf` uses `allowLocal` for site-local, link-local, and loopback P2P access. Older notes may still mention `localOnly`.
-- Treat `ergo.wallet.seed`, watcher mnemonics, PostgreSQL passwords, and API keys as secrets. Prefer env vars where supported.
-- For API users, set `scorex.restApi.apiKeyHash` to a Blake2b256 hash of a new API key; do not leave the example hash.
+- Protect the node wallet keystore and keep an offline backup of the mnemonic and any mnemonic passphrase. Use the [wallet setup procedure](wallet-setup.md). The node’s `testMnemonic` option is for tests only.
+- Set `scorex.restApi.apiKeyHash` to the Blake2b256 hash of a unique API key. Bind REST to loopback unless you have set up a private network with access controls.
 
 ## Indexed API Checklist
 
@@ -90,32 +90,22 @@ Watch `indexedHeight` separately from node sync height. A node can be chain-sync
 
 ## Rosen Watcher Checklist
 
-The Docker deployment flow is:
-
-```shell
-git clone https://github.com/rosen-bridge/operation.git
-cd operation/watcher
-cp env.template .env
-touch config/local.yaml
-sudo chown -R 3000:3000 logs
-docker compose pull
-docker compose up -d
-```
+Start with the [watcher setup](watcher.md#docker-deployment-shape). Configure both `.env` and `config/local.yaml` before starting any containers.
 
 Minimum configuration pieces:
 
-- `.env`: PostgreSQL password, user, database, and port.
-- `local.yaml`: `network`, watcher API key hash, Ergo mnemonic, Ergo node/explorer source, initial height, and per-chain source config.
-- `api.apiKeyHash`: generated with `npx @rosen-bridge/cli@2.2.0 blake2b-hash YOUR_API_KEY`.
+- Use `.env` for the PostgreSQL settings, `MNEMONIC`, `API_KEY_HASH` and any required RPC credentials.
+- Use `config/local.yaml` for `network`, the Ergo endpoints, scanner heights and the observed chain’s settings.
+- For `api.apiKeyHash` or `API_KEY_HASH`, use the [watcher hash format](rosen-preq.md#secure-api-key-hash-blake2b). Use a separate key and hexadecimal digest for the node.
 - `ergo.type`: `node` or `explorer`; if using a node, enable `extraIndex` for reliable watcher health fields.
-- `initialHeight`: choose a recent height. Changing it after startup does not rewind an existing watcher database; remove volumes if you need a rescan.
+- `ergo.initialHeight` sets the starting Ergo height. Other scanners can use a separate field, such as `bitcoin.initial.height`. Changing it after startup does not rewind an existing watcher database; preserve the original volumes and [test a backup](backups.md#rosen-postgresql-backups) before planning any rebuild.
 - `observation.confirmation`: tune per watched chain. Source docs recommend `9` for Ergo, `1` for Bitcoin, `20` for Ethereum, `25` for Cardano, and `300` for Binance.
 
 For a Handshake watcher, add a `handshake` section to `local.yaml`. Upstream currently supports RPC endpoints only: set `type: rpc`, `rpc.url`, an optional `rpc.timeout`, and `initial.height` near the latest Handshake block. `HANDSHAKE_RPC_USERNAME` and `HANDSHAKE_RPC_PASSWORD` can supply authentication instead of putting credentials in the config. Source docs recommend `observation.confirmation: 2` for Handshake. After startup, changing the Handshake initial height does not rewind an existing watcher; remove volumes and update both the Ergo and Handshake initial heights if a rescan is needed. See the [upstream Handshake configuration](https://github.com/rosen-bridge/operation/blob/dev/docs/watcher/deploy-docker.md#handshake-config-just-for-handshake-watchers).
 
-Keep mnemonic and API hash in env vars where possible, not directly in shared config snippets.
+Keep the dedicated watcher mnemonic and hash out of shared snippets. The standard Compose file passes `.env` to both the service and the database.
 
-Optional watcher observability uses Compose `logger` and `monitoring` profiles. Deploy the observability stack first for same-host mode, copy the logger/monitoring env templates, and use the upstream permission commands `chmod -R ao+rX ./alloy ./prometheus-agent` and `chmod o+x ./prometheus-agent/entrypoint.sh` before startup.
+For optional [watcher monitoring](watcher.md#monitoring-agents), check the mounts and configure the destination before enabling the profiles. Guards use a [different Alloy file and log path](guard.md#docker-setup-shape).
 
 ## Rosen Guard Checklist
 

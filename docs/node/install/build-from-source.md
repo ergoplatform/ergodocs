@@ -20,7 +20,7 @@ While downloading the pre-compiled JAR from the [Ergo GitHub releases page](http
 ## Prerequisites
 
 * **Git:** [Install Git](https://git-scm.com/downloads) if you don't have it.
-* **Java Development Kit (JDK):** A compatible JDK is required (typically JDK 9 or higher). Check the specific version recommendations in the main [Ergo repository README](https://github.com/ergoplatform/ergo#requirements). OpenJDK is recommended.
+* **Java Development Kit (JDK):** Match the JDK used to build the version you selected. For example, the [v6.0.8 release workflow](https://github.com/ergoplatform/ergo/blob/v6.0.8/.github/workflows/release-binaries.yml#L89-L101) uses Temurin 8.
 * **SBT (Scala Build Tool):** [Install SBT](https://www.scala-sbt.org/download.html).
 
 ## Build Steps
@@ -37,30 +37,24 @@ While downloading the pre-compiled JAR from the [Ergo GitHub releases page](http
     cd ergo
     ```
 
-3. **Checkout Specific Version (Optional):**
-    * To build the absolute latest development code (potentially unstable), stay on the default branch (`master`).
-    * To build a specific release or release candidate (RC), check out the corresponding tag using `git checkout <tag_name>`. Find tags on the [releases page](https://github.com/ergoplatform/ergo/releases/).
+3. **Select a version.** A fresh clone starts on the default branch. For a release, verify the tag and check it out explicitly. The following example selects `v6.0.8`. Replace the tag to build another release.
 
-        ```bash
-        # Example for a specific release
-        git checkout v5.0.10 
-        
-        # Example for a Release Candidate
-        git checkout v6.0.0-RC2 
-        ```
+    ```bash
+    git checkout --detach refs/tags/v6.0.8
+    ```
 
 4. **Handle SNAPSHOT Dependencies (If Applicable):**
-    * Some development versions, especially **Release Candidates**, may depend on unreleased `SNAPSHOT` versions of libraries (like `sigmastate-interpreter`). If the next step fails due to missing SNAPSHOT dependencies, you **must** build and publish these dependencies locally first.
+    * Some development versions, especially **Release Candidates**, may depend on unreleased `SNAPSHOT` versions of libraries (like `sigmastate-interpreter`). If a required artifact is unavailable from the configured repositories, you can build the matching revision and publish it locally. Check the Scala version too.
     * **See the dedicated guide: [Handling SNAPSHOT Dependencies](snapshot-dependencies.md)**
+
 5. **Compile the JAR:**
     * Run the SBT `assembly` task. This compiles the code and packages the node and all its dependencies into a single executable JAR file.
 
-        ```bash
-        sbt assembly
-        ```
+      ```bash
+      sbt assembly
+      ```
 
-    * The resulting JAR file will be located in the `target/scala-*/` directory within the `ergo` project folder (e.g., `target/scala-2.13/ergo-*.jar`). The exact name will include the version number.
-6. **Locate the JAR:** Find the generated `ergo-*.jar` file in the `target/scala-*/` directory. You can now move this JAR file to your desired node installation folder (e.g., the `ergo` folder created in the [Manual Setup guide](manual.md)).
+6. **Locate the JAR.** The [v6.0.8 build](https://github.com/ergoplatform/ergo/blob/v6.0.8/build.sbt#L7-L13) defaults to Scala 2.12 and names the assembly [`ergo-<version>.jar`](https://github.com/ergoplatform/ergo/blob/v6.0.8/build.sbt#L127). Look under `target/scala-2.12/` for this version. If you chose a different Scala version, check its matching target directory.
 
 ## Alternative: Docker Build
 

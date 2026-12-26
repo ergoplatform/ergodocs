@@ -83,19 +83,19 @@ Before proceeding, ensure the following:
 2. **Build with Cargo or Nix:**
     - **With Nix:** (Recommended for simplicity)
 
-        ```bash
-        nix build
-        ```
+      ```bash
+      nix build
+      ```
 
-        The executable is placed in `./result/bin/off-the-grid`.
+      The executable is placed in `./result/bin/off-the-grid`.
 
     - **With Cargo:**
 
-        ```bash
-        cargo build --release
-        ```
+      ```bash
+      cargo build --release
+      ```
 
-        The executable is in `./target/release/off-the-grid`.
+      The executable is in `./target/release/off-the-grid`.
 
 ---
 

@@ -24,6 +24,7 @@ source_of_truth:
   - https://github.com/rosen-bridge/utils/tree/dev/packages/cli
   - https://github.com/rosen-bridge/watcher/releases/tag/6.2.2
   - https://github.com/rosen-bridge/watcher/releases/tag/6.4.0
+  - https://github.com/rosen-bridge/watcher/releases/tag/6.4.1
 ---
 
 # Ergo Rosen Bridge Watcher Setup
@@ -34,32 +35,27 @@ The current Docker deployment source supports watcher configurations for `ergo`,
 
 ### Handshake watchers
 
-The upstream Docker deployment also documents `network: handshake` watchers. Handshake watchers use an RPC connection only: set `handshake.rpc.url` and, if the endpoint requires it, `timeout`, `username` and `password`; under Docker you can supply `HANDSHAKE_RPC_USERNAME` and `HANDSHAKE_RPC_PASSWORD` instead of putting credentials in `local.yaml`. Set `handshake.initial.height` to the latest Handshake block and `observation.confirmation: 2`. The initial height applies only on first start; changing it later requires removing volumes and updating both the Ergo and Handshake initial heights.
+For Handshake, use [watcher 6.4.1](https://github.com/rosen-bridge/watcher/releases/tag/6.4.1) or a later release with the lock-address detection fix. Set `network: handshake`. Handshake watchers use an RPC connection only: set `handshake.rpc.url` and, if the endpoint requires it, `timeout`, `username` and `password`; under Docker you can supply `HANDSHAKE_RPC_USERNAME` and `HANDSHAKE_RPC_PASSWORD` instead of putting credentials in `local.yaml`. Set `handshake.initial.height` to the latest Handshake block and `observation.confirmation: 2`. Changing the initial height does not reset an existing database. For a fresh scan, [back up and test a restore](backups.md#rosen-postgresql-backups) first, then configure both initial heights with a new, empty database.
 
 ```yaml
 network: handshake
-api:
-  apiKeyHash: <your api key hash>
 ergo:
   type: node
-  initialHeight: <latest ergo height>
-  mnemonic: <your wallet mnemonic>
+  initialHeight: 1234567
   node:
-    url: https://example.node.com
+    url: https://ergo-node.example.org
 handshake:
   type: rpc
   rpc:
-    url: <your rpc url>
+    url: https://handshake-rpc.example.org
     timeout: 10
-    username: <your rpc username>
-    password: <your rpc password>
   initial:
-    height: <latest handshake height>
+    height: 200000
 observation:
   confirmation: 2
 ```
 
-See the upstream [Handshake configuration](https://github.com/rosen-bridge/operation/blob/dev/docs/watcher/deploy-docker.md#handshake-config-just-for-handshake-watchers).
+Replace both sample heights and URLs. This example uses the [shared environment settings](#docker-deployment-shape) for credentials. See the upstream [Handshake configuration](https://github.com/rosen-bridge/operation/blob/dev/docs/watcher/deploy-docker.md#handshake-config-just-for-handshake-watchers).
 
 See also:
 
@@ -86,6 +82,8 @@ sequenceDiagram
 
 ## Watcher Setup Guides
 
+Use the [current Docker setup](#docker-deployment-shape) for credentials, permissions and configuration, and follow the [PostgreSQL backup instructions](backups.md#rosen-postgresql-backups) before upgrades. The community tutorials below include older releases and may show different commands.
+
 //// details | Tutorials
      {type: info, open: true}
 /// details | Pre-requisites
@@ -98,7 +96,7 @@ There is a [General Watchers app Tutorials Playlist](https://youtube.com/playlis
      {type: info, open: false}
 
 - Follow along as QX guides you through a [Windows Watcher installation](https://www.youtube.com/watch?time_continue=2&v=bQ2sviHtOQA&embeds_referring_euri=https%3A%2F%2Fwww.therefour.org%2F&embeds_referring_origin=https%3A%2F%2Fwww.therefour.org&source_ve_path=Mjg2NjY&feature=emb_logo)
-- [Rosen Bridge Watcher — Windows Setup Guide](https://medium.com/@goatspark/rosen-bridge-watcher-windows-setup-guide-4040815e0a74)
+- [Rosen Bridge Watcher — Windows Setup Guide](https://medium.com/@goatspark/rosen-bridge-watcher-windows-setup-guide-4040815e0a74) (2023)
 ///
 /// details | Mac
      {type: info, open: false}
@@ -114,61 +112,84 @@ Below you'll find some frequently asked questions as well as common issues and t
 
 ## Docker Deployment Shape
 
-The source deployment flow is:
+For a **new** installation, check the [watcher Compose file](https://github.com/rosen-bridge/operation/blob/82f0da2d3c4713a9f738704b4a240033fbe6ed5c/watcher/docker-compose.yaml) and [environment template](https://github.com/rosen-bridge/operation/blob/82f0da2d3c4713a9f738704b4a240033fbe6ed5c/watcher/env.template). If you already have a watcher, back up your files and compare them with the template. Do not overwrite an existing `.env` or `config/local.yaml`.
 
 ```shell
-git clone https://github.com/rosen-bridge/operation.git
-cd operation/watcher/
-cp env.template .env
-touch config/local.yaml
-sudo chown -R 3000:3000 logs
-docker compose pull
-docker compose up -d
+git clone https://github.com/rosen-bridge/operation.git &&
+  cd operation/watcher &&
+  (
+    umask 077
+    printf '%s\n' '/watcher/.env.logger' '/watcher/.env.monitoring' >> ../.git/info/exclude &&
+      cp env.template .env &&
+      cp env.logger.template .env.logger &&
+      cp env.monitoring.template .env.monitoring
+  )
 ```
 
-Set PostgreSQL values in `.env`:
+The [Compose override](https://github.com/rosen-bridge/operation/blob/82f0da2d3c4713a9f738704b4a240033fbe6ed5c/watcher/docker-compose.override.yaml) references `.env.logger` and `.env.monitoring`. Some Compose versions read them even with the profiles off. These copies stay private and the local Git exclusions keep them out of new commits. Leave `COMPOSE_PROFILES` empty for the basic setup.
 
-```shell
-POSTGRES_PASSWORD=
-POSTGRES_USER=
-POSTGRES_DB=
+Stay in `operation/watcher`. Edit `.env` privately. These are file entries, not commands. Replace every placeholder and keep the other template settings you need.
+
+```dotenv
+POSTGRES_PASSWORD=REPLACE_WITH_RANDOM_ALPHANUMERIC_PASSWORD
+POSTGRES_USER=REPLACE_WITH_DATABASE_USER
+POSTGRES_DB=REPLACE_WITH_DATABASE_NAME
 POSTGRES_PORT=5432
+API_KEY_HASH='REPLACE_WITH_COMPLETE_WATCHER_HASH'
+MNEMONIC='REPLACE_WITH_DEDICATED_WATCHER_MNEMONIC'
+WATCHER_HOST=127.0.0.1
+WATCHER_PORT=3030
 ```
 
-On macOS, source docs also call out `sudo chmod -R 707 logs`.
+- Use a new, empty wallet dedicated to the watcher. Back up its mnemonic offline. Never reuse a personal wallet or a collateral wallet. The [operator guide](https://github.com/rosen-bridge/operation/blob/82f0da2d3c4713a9f738704b4a240033fbe6ed5c/docs/watcher/deploy-docker.md#ergo-config-essential-for-all-watchers) warns against loading this mnemonic into a multi-address wallet.
+- Follow the [watcher API key instructions](rosen-preq.md#secure-api-key-hash-blake2b). Preserve the single quotes around the entire salted value. Compose can interpret unquoted `$` sequences as variables.
+- In the supplied stack, **both `db` and `service` receive `.env`**. Protect the file, backups and Docker access. Never post the file, raw logs or expanded Compose configuration. Keep the dashboard on loopback and use [SSH forwarding](rosen-preq.md#networking) for remote access.
+- Keep the database on its internal port, `5432`, unless you have also configured PostgreSQL to listen elsewhere. `WATCHER_PORT` changes the published UI port. The database has no host port in this stack.
+
+The [watcher image](https://github.com/rosen-bridge/watcher/blob/6.4.1/Dockerfile) runs as UID 3000. Give it write access to the logs directory and read access to the configuration. On Linux with the default UID mapping, for a fresh checkout you can use `sudo chown 3000:3000 logs`. With Docker Desktop or user namespaces, check the bind-mount permissions for your setup. Avoid world-writable logs.
 
 ## `local.yaml` Essentials
 
-Minimum shared fields:
+Save the following as `config/local.yaml` for an Ergo watcher. Replace the sample height with a recent integer and the reserved example URL with a node reachable from **inside** the service container. The example assumes the [Docker environment mappings](https://github.com/rosen-bridge/watcher/blob/6.4.1/docker/custom-environment-variables.yaml) above.
 
 ```yaml
 network: ergo
-api:
-  apiKeyHash: <your api key hash>
 ergo:
   type: node
-  initialHeight: <latest ergo height>
-  mnemonic: <your watcher mnemonic>
+  initialHeight: 1234567
   node:
-    url: https://example.node.com
-  explorer:
-    url: https://api.ergoplatform.com
+    url: https://ergo-node.example.org
+observation:
+  confirmation: 9
 ```
 
-[Rosen CLI 2.2.0](https://github.com/rosen-bridge/utils/blob/dev/packages/cli/CHANGELOG.md) declares Node.js `^24.24.0` and npm `^11.21.3`. Use `npx @rosen-bridge/cli@2.2.0 blake2b-hash YOUR_API_KEY` to compute `api.apiKeyHash`. Prefer `.env` variables such as `API_KEY_HASH`, `MNEMONIC`, RPC credentials, and API tokens instead of placing secrets directly in `local.yaml`.
+A container's `127.0.0.1` points to the container itself. Use a private, reachable endpoint. If the node runs in the same Docker network, use its [service name and container port](https://docs.docker.com/compose/how-tos/networking/). Keep node administration off the public Internet.
 
-For all watcher types, choose a recent `initialHeight`. Once a watcher has scanned from an initial block, changing this value does not rewind existing data. Remove volumes only when you intentionally want a fresh scan.
+Every watcher needs the Ergo section. For another network, use the relevant [chain settings](#source-and-confirmation-matrix) and its own observation count. For example, a [Bitcoin watcher](bitcoin-watcher.md#example-configuration-for-bitcoin-watcher) needs both `ergo.initialHeight` and `bitcoin.initial.height`. Changing a starting height does not rewind an existing database.
+
+Only after configuring both files, validate the Compose model, start the stack and check its health:
+
+```shell
+docker compose config -q &&
+  docker compose pull &&
+  docker compose up -d &&
+  docker compose ps
+```
+
+[`config -q`](https://docs.docker.com/reference/cli/docker/compose/config/) checks Compose configuration without printing secrets. It cannot check the watcher's YAML or your endpoints. Check the `db` and `service` health status before opening `http://127.0.0.1:3030`.
 
 ## Source and Confirmation Matrix
 
 | Watched network | Source options | Recommended confirmations in source docs |
 | --- | --- | --- |
 | Ergo | `node` or `explorer` | `9` |
-| Cardano | `koios` or `ogmios` | `25` |
+| Cardano | `koios`, `ogmios` or [`blockfrost`](https://github.com/rosen-bridge/watcher/blob/6.4.1/src/config/config.ts#L390-L432) | `25` |
 | Bitcoin | `rpc` or `esplora` | `1` |
 | Ethereum | `rpc` | `20` |
 | Binance | `rpc` | `300` |
-| Doge | `rpc` list | chain-specific |
+| Doge | `rpc` list | `10` |
+| Bitcoin Runes | Bitcoin source plus `unisat` or `ordiscan` | `1` |
+| Handshake | `rpc` | `2` |
 | Firo | `electrumx` (recommended) or `rpc` | `8` |
 
 For Firo, current source docs recommend ElectrumX because direct JSON-RPC support may be removed. The default ElectrumX port is `50002`; `reconnectDelay` is optional. RPC credentials can be supplied through `FIRO_RPC_USERNAME` and `FIRO_RPC_PASSWORD`. A Firo watcher uses `network: firo`, a recent `firo.initial.height`, and still includes the shared Ergo node, mnemonic, and initial-height settings.
@@ -184,13 +205,9 @@ observation:
 
 ## July 2026 Cardano scanner update
 
-Watcher operators should upgrade to [watcher-service 6.2.2](https://github.com/rosen-bridge/watcher/releases/tag/6.2.2). Rosen's release notes report that guards rejected 84 invalid Cardano events during an unsuccessful July 21 attack. The release adds final transaction-result checks to the Koios and Ogmios scanners so failed on-chain transactions are ignored, then rescans the affected blocks and redeems related commitments where possible.
+[Watcher service 6.2.2](https://github.com/rosen-bridge/watcher/releases/tag/6.2.2) introduced the Cardano scanner fix. Use a supported release that includes the fix. Rosen's release notes report that guards rejected 84 invalid Cardano events during an unsuccessful July 21 attack. That release added final transaction-result checks to the Koios and Ogmios scanners so failed on-chain transactions are ignored, and included a rescan of affected blocks to redeem related commitments where possible.
 
-```shell
-docker compose pull
-docker compose down
-docker compose up -d
-```
+Review the [upgrade procedure](#working-with-docker) before changing images.
 
 ## Monitoring Agents
 
@@ -200,16 +217,25 @@ The watcher Compose override includes optional monitoring agents:
 - `COMPOSE_PROFILES=monitoring` starts Prometheus Agent, Node Exporter, and cAdvisor for host and container metrics.
 - `COMPOSE_PROFILES=logger,monitoring` enables both profiles.
 
-Set `IS_SAME_HOST=true` only when the Grafana, Prometheus, and Loki stack is on the watcher host; deploy that stack first so its external networks exist. For a remote stack, set `IS_SAME_HOST=false` and configure the remote URLs and optional basic-auth values in `.env.logger` and `.env.monitoring`. The logger profile also requires JSON file logging with `createSymlink: true` so Alloy can tail `current.log`.
+For same-host monitoring, set `IS_SAME_HOST=true` and deploy the observability stack first so the external networks exist. For a remote stack, set `IS_SAME_HOST=false`. Configure the following files before enabling a profile.
 
-Before starting either monitoring profile, apply the current upstream permissions:
+| File | Settings |
+| --- | --- |
+| `.env` | Set `COMPOSE_PROFILES` and `IS_SAME_HOST` here. For remote logging set `LOKI_URL` here too. The Compose override sets the URL from the project environment and overrides the value in the logger file. |
+| `.env.logger` | Use `LOKI_USERNAME` and `LOKI_PASSWORD` if required. |
+| `.env.monitoring` | Set `PROMETHEUS_URL` for remote write, `PROMETHEUS_LABEL_HOST` and any required credentials. |
+
+Use HTTPS for remote credentials. For Alloy, enable [JSON file logging](https://github.com/rosen-bridge/operation/blob/82f0da2d3c4713a9f738704b4a240033fbe6ed5c/docs/watcher/deploy-docker.md#monitoring-agents-configuration) with `createSymlink: true` and verify that `logs/current.log` is readable through the mount.
+
+!!! warning "Review host access before enabling metrics"
+    The `monitoring` profile mounts the host filesystem read-only and `/var/run` read-write into cAdvisor. Review these mounts and the host PID namespace used by Node Exporter before enabling it.
+
+For the supplied agent configuration files, allow the container users to read the templates and execute the entrypoint. Keep credentials in the private environment files outside these directories.
 
 ```shell
-chmod -R ao+rX ./alloy ./prometheus-agent
-chmod o+x ./prometheus-agent/entrypoint.sh
+chmod a+rx ./alloy ./prometheus-agent ./prometheus-agent/entrypoint.sh
+chmod a+r ./alloy/config.alloy ./prometheus-agent/prometheus-agent.yaml.template
 ```
-
-The symbolic modes remain effective when the host uses a restrictive umask such as `007`.
 
 ## Watcher FAQs
 
@@ -322,18 +348,18 @@ You don't need to manually watch and approve transactions, the software will han
 To interact with a headless server, you can use SSH (Secure Shell) to establish a secure connection. You can also forward ports to access specific services on the server. In the example below, we are using SSH to forward the local port 3030 to port 3030 on the server. This allows us to access a service running on port 3030 of the server as if it was running on our local machine.
 
 ```bash
-ssh -L 3030:127.0.0.1:3030 user@watcher-server
+ssh -N -L 127.0.0.1:3030:127.0.0.1:3030 user@watcher-server
 ```
 
 In this command:
 
 - `ssh` is the command to start the SSH client program.
-- `-L 3030:127.0.0.1:3030` specifies that the local port 3030 should be forwarded to port 3030 on the server. `127.0.0.1` is the loopback IP address, which refers to the server itself in this context.
+- `-N` skips the remote shell. `-L 127.0.0.1:3030:127.0.0.1:3030` specifies that the local port 3030 should be forwarded to port 3030 on the server. `127.0.0.1` is the loopback IP address, which refers to the server itself in this context.
 - `user@watcher-server` specifies the username and the server to connect to. Replace `user` with your actual username and `watcher-server` with the actual hostname or IP address of your server.
 ///
 
 /// details | Security Considerations
-{type: warning, open: false}
+    {type: warning, open: false}
 
 - Keep your watcher machine and Docker installation updated with the latest security patches.
 - Do not reuse your watcher's RPC password anywhere else.
@@ -341,43 +367,16 @@ In this command:
 - Consider running the watcher in a dedicated VM or container for isolation.
 - Regularly monitor your watcher's logs and web UI for any signs of issues.
 - Keep your collateral wallet secure, as the wallet owner has control over unstaking collateral.
-  ///
+///
 
 /// details | Monitoring and Alerting
-{type: info, open: false}
-Maintaining high watcher uptime is critical to avoid collateral penalties. Consider setting up external monitoring and alerting:
-
-- Use services like Uptime Robot or Pingdom to monitor your watcher's web UI and alert you if it goes down.
-- Use a service like Healthchecks.io to monitor your watcher's log for error keywords and send alerts.
-- The Rosen team's monitoring will alert in Telegram/Discord if your watcher is down, but additional self-monitoring is strongly recommended.
-  ///
+    {type: info, open: false}
+Monitor the watcher from a trusted host. Check service health, scanner progress and the chain tip. Send alerts on downtime or a stalled scanner. Keep the dashboard private and exclude credentials and raw logs from alerts.
+///
 
 /// details | Using a Config File for Environment Variables
-{type: info, open: false}
-Instead of specifying environment variables in the `docker-compose.yml` file, you can use a separate `.env` file. This keeps your compose file cleaner and allows for easier management of environment variables.
-
-Create a `.env` file in the same directory as your `docker-compose.yml` with the following content:
-
-```shell
-CURRENT_NETWORK=BITCOIN
-DATABASE_URL=file:/app/services/watcher/data/database/data.sqlite
-HTTP_PORT=3030
-LOGGER_LEVEL=info
-```
-
-Update your `docker-compose.yml` to reference these variables:
-
-```yaml
-services:
-  service:
-    image: rapidfort/postgresql:16.0.0
-    container_name: watcher_btc
-    env_file:
-      - .env
-    # ... rest of the service definition
-```
-
-Docker Compose will automatically load the variables from the `.env` file.
+    {type: info, open: false}
+Use the [upstream template](https://github.com/rosen-bridge/operation/blob/82f0da2d3c4713a9f738704b4a240033fbe6ed5c/watcher/env.template) and [shared setup](#docker-deployment-shape). The stack runs separate `service` and PostgreSQL `db` containers. Leave their images in place. Set `network` in `config/local.yaml` and `WATCHER_PORT` in `.env`. The legacy SQLite `DATABASE_URL`, `CURRENT_NETWORK` and `HTTP_PORT` example does not configure this stack.
 ///
 
 ## Troubleshooting
@@ -387,84 +386,30 @@ Docker Compose will automatically load the variables from the `.env` file.
 /// details | scanner is out of sync
      {type: danger, open: false}
 
-Your scanner is out of sync. You need to wait until it scan all blocks. The service runs every 3 minutes or so. Depending on when it calls and blocks produced it may drop a block sync here and there but catches up in most cases.
-
-Alternatively you can delete docker volumes and restart your watcher with newer initial height
-
-Then it doesn't need to scan that much blocks to be synced
-
-```bash
-docker compose down --volumes
-```
-
-Then update the `local.yaml` initial height
-
-Then rerun the watcher
+Compare the scanner height with its source over several polling intervals. Check connectivity and service logs. A slow catch-up alone is not a reason to delete persistent data. If a fresh scan is necessary, first [back up and verify the database](backups.md#rosen-postgresql-backups) and preserve the original installation.
 ///
 
 /// details | Permit Health Broken
      {type: danger, open: false}
 
-By default, the permit health warning parameter is set to 100. This is adjustable locally by adding the following into your local.yaml and adjusting as neccessary
-
-```yaml
-healthCheck:
-  permit:
-     warnCommitmentCount: 1 # amount of permits left before giving a warning
-     criticalCommitmentCount: 0 # amount of permits left it is critical
-```
-
-Adjust the numbers as you wish.
-
-`warnCommitmentCount` will change the warning to yellow when the available Permits reduce to the number.
-
-`criticalCommitmentCount` will change to red when the available Permits reduce to this number.
+Check the number of permits available for commitments. [Watcher 6.4.1 defaults](https://github.com/rosen-bridge/watcher/blob/6.4.1/config/default.yaml#L162-L178) set `healthCheck.permit.warnCommitmentCount` to `4` and `criticalCommitmentCount` to `0`. Changing an alert threshold does not replenish permits.
 ///
 /// details | watcher-db-1 is unhealthy
      {type: danger, open: false}
 > dependency failed to start: container watcher-db-1 is unhealthy
 
-- Your .env file might be missing? turn on view file extensions like in the video, are you sure it's .env and not .env.txt?
-- update your local.yaml with the current ergo blockheight
-
-As a last resort, some ssers are reporting that this issue can be fixed by pruning existing images and rebuilding
-
-```
-docker system prune -a
-```
-
-**As long as you don't have other docker images to worry about.**
-
+From the correct watcher directory, check `docker compose ps` and `docker compose logs --tail=100 db` privately. Verify the PostgreSQL settings in `.env`, disk space, storage permissions and the database image version. The [database health check](https://github.com/rosen-bridge/operation/blob/82f0da2d3c4713a9f738704b4a240033fbe6ed5c/watcher/docker-compose.yaml#L3-L17) uses `pg_isready`. Changing the chain height cannot fix it.
 ///
 
 /// details | Lock, Unlock 500 Error
      {type: danger, open: false}
 
-If you're receiving a 500 Error while trying to lock or unlock your ERG and/or RSN, it could possibly be from having an insufficient box value on chain. **This is fixed in the latest release, please update if you have not done so already.**
-
-Update with
-
-```
-docker-compose pull
-docker-compose down
-docker-compose up -d
-```
-
-please check your service logs first. If you see a warning indicating "Box value BoxValue(1100000) is too low, minimum value for box size of ..."
-
-To rectify, add the following to your local.yaml in the "ergo:" section with one tab indent. (should be the same indent as `initialHeight`).
-
-```yaml
-  minBoxValue: '2000000'
-```
-
+Check the private service logs for the underlying error before retrying. If the error concerns a minimum box value, compare your overrides with [the release defaults](https://github.com/rosen-bridge/watcher/blob/6.4.1/config/default.yaml#L106-L119). Version 6.4.1 already sets `ergo.minBoxValue` to `'2000000'` nanoERG.
 ///
 
-/// details | UnhandeledPromiseRejection
+/// details | Scanner error after a rollback
      {type: danger, open: false}
-> UnhandeledPromiseRejection, promise rejected with reason Object.....LifeCycle script start failed
-
-There is a issue in ogmios roll backward after a fork. Fix is a work in progress.
+Check source synchronization and the watcher release notes. Preserve the database, record the affected height and share only redacted diagnostics with maintainers.
 ///
 
 /// details | The requested image's platform (linux/amd64) does not match the detected host platform
@@ -486,22 +431,18 @@ docker compose logs
 /// details | Updating your watcher
      {type: info, open: false}
 
+Back up configuration and [PostgreSQL](backups.md#rosen-postgresql-backups). Review the target release and any migrations. Check image pins in `.env`. For a compatible image update:
+
 ```bash
-docker-compose pull
-docker-compose down
-docker-compose up -d
+docker compose config -q && docker compose pull && docker compose up -d
+docker compose ps
 ```
 
 ///
 
 /// details | Restarting your watcher
      {type: info, open: false}
-You can restart your watcher instance simply by running the following command from within the same folder the `docker-compose.yaml` is stored.
-
-```bash
-docker compose up -d
-```
-
+For a process restart with unchanged settings, use `docker compose restart service`. [Restart does not apply changed environment variables](https://docs.docker.com/reference/cli/docker/compose/restart/). Use `docker compose up -d` after changing `.env`. Restart the service after changing the contents of its mounted `config/local.yaml`.
 ///
 
 /// details | no configuration files provided: not found
@@ -512,41 +453,10 @@ Check you're in the correct directory. You should be executing `docker compose` 
 
 /// details | Dumping databases
      {type: info, open: false}
-
-```bash
-docker compose down
-docker volume remove watcher_postgres-data
-#---edit block height in YAML after this step
-docker compose up -d
-```
-
+Follow [Rosen PostgreSQL backups](backups.md#rosen-postgresql-backups) with `db` running. Removing `watcher_postgres-data` deletes the volume and produces no dump.
 ///
 
-/// details | Clearing Volumes
-     {type: info, open: false}
-You may wish to clear Docker volumes for a number of reasons, e.g. changing Initial_Height to sync. To do so run the following Docker command from the Watcher directory
-
-```bash
-docker compose down --volumes
-```
-
-Re-initiate the Watcher with
-
-```bash
-docker compose up -d
-```
-
-///
-
-/// details | Clean Slate
-     {type: info, open: false}
-If you want to remove everything and start from scratch
-
-```bash
-docker ps -a
-docker compose down
-docker rm CONTAINERID1 CONTAINERID2 CONTAINERID3
-```
-
-then delete the folder and start fresh
+/// details | Clearing volumes or rebuilding
+     {type: danger, open: false}
+The [Compose project](https://github.com/rosen-bridge/operation/blob/82f0da2d3c4713a9f738704b4a240033fbe6ed5c/watcher/docker-compose.yaml) stores PostgreSQL and Nginx logs in named volumes. Removing them destroys persistent data. Keep verified backups and use an isolated replacement for a planned migration. A routine restart or update does not need volume removal. Do not run a second active watcher with the same wallet.
 ///

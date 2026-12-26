@@ -2,80 +2,99 @@
 
 ## Opcodes
 
-|   Code |   Operation |   Comment |
-|--- |--- |--- |
-|   1 | $LT(left: Value[SInt], right: Value[SInt])$$ |    |
-|   2 | $LE(left: Value[SInt], right: Value[SInt])$   |    |
-|   3 | $GT(left: Value[SInt], right: Value[SInt])$   |    |
-|   4 | $GE(left: Value[SInt], right: Value[SInt])$   |    |
-|   5 | $EQ$[$T1 <: SType, T2 <: SType$]$(left: Value[T1], right: Value[T2])$   |    |
-|   6 | $NEQ$[$T1 <: SType, T2 <: SType$]$(left: Value[T1], right: Value[T2])$   |    |
-|   7 | $OR(input: Value[SCollection[SBoolean]])$   |    |
-|   8 | $AND(input: Value[SCollection[SBoolean]])$   |    |
-|   9 | $CAND(sigmaTrees: Seq[SigmaTree])$   |    |
-|   10 | $COR(sigmaTrees: Seq[SigmaTree])$   |    |
-|   11 | $Plus(left: Value[SInt], right: Value[SInt])$   |    |
-|   12 | $Minus(left: Value[SInt], right: Value[SInt])$   |    |
-|   13 | $Xor(left: Value[SByteArray], right: Value[SByteArray])$   |    |
-|   14 | $AppendBytes(left: Value[SByteArray], right: Value[SByteArray])$   |    |
-|   15 | $Exponentiate(left: Value[SGroupElement], right: Value[SBigInt])$   |    |
-|   16 | $MultiplyGroup(left: Value[SGroupElement], right: Value[SGroupElement])$   |    |
-|   17 | $IntToByteArray(input: Value[SInt])$   |    |
-|   18 | $ByteArrayToBigInt(input: Value[SByteArray])$   |    |
-|   19 | $CalcBlake2b256(input: Value[SByteArray])$   |    |
-|   20 | $ProveDiffieHellmanTuple(gv: Value[SGroupElement], hv: Value[SGroupElement], uv: Value[SGroupElement], vv: Value[SGroupElement])$   |    |
-|   21 | $IsMember(tree: Value[SAvlTree], key: Value[SByteArray], proof: Value[SByteArray])$   |    |
-|   22 | $IntConstant(value: Long)$  |    |
-|   23 | $TaggedInt(id: Byte)$   |    |
-|   24 | $BigIntConstant(value: BigInteger)$   |    |
-|   25 | $TaggedBigInt(id: Byte)$   |    |
-|   26 | $ByteArrayConstant(value: Array[Byte])$   |    |
-|   27 | $TaggedByteArray(id: Byte)$   |    |
-|   28 | $PropConstant(value: Array[Byte])$   |    |
-|   29 | $TaggedProp(id: Byte)$   |    |
-|   30 | $AvlTreeConstant(value: AvlTreeData)$   |    |
-|   31 | $TaggedAvlTree(id: Byte)$   |    |
-|   32 | $GroupElementConstant(value: GroupElement)$   |    |
-|   33 | $GroupGenerator$   |    |
-|   34 | $TaggedGroupElement(id: Byte)$   |    |
-|   35 | $BooleanConstant(val value: Boolean)$   |    |
-|   36 | $TaggedBoolean(id: Byte)$   |    |
-|   37 | $TaggedBox(id: Byte)$   |    |
-|   38 | $ConcreteCollection$[$V <: SType$]$(value: IndexedSeq[Value[V]])$   |    |
-|   39 | $MapCollection$[$IV <: SType, OV <: SType](input: Value[SCollection[IV]], id: Byte, mapper: Transformer[IV, OV])$   |    |
-|   40 | $Exists$[$IV <: SType](input: Value$[SCollection[IV]], id: Byte, relations: Relation[_,_]*)$ |    |
-|   41 | $ForAll$[$IV <: SType](input: Value[SCollection[IV]], id: Byte, relations: Relation[_, _])$  |    |
-|   42 | $Fold$[$IV <: SType](input: Value[SCollection[IV]], id: Byte, zero: Value[IV], accId: Byte, foldOp: TwoArgumentsOperation[IV, IV, IV])$   |    |
-|   43 | $ByIndex$[$V <: SType](input: Value[SCollection[V]], index: Int)$   |    |
-|   44 | $SizeOf$[$V <: SType](input: Value[SCollection[V]])$   |    |
-|   45 | $ExtractHeight(input: Value[SBox])$   |    |
-|   46 | $Height$   | ??? |
-|   47 | $ExtractAmount(input: Value[SBox])$   |    |
-|   48 | $ExtractScript(input: Value[SBox])$   |    |
-|   49 | $ExtractBytes(input: Value[SBox])$   |    |
-|   50 | $ExtractId(input: Value[SBox])$   |    |
-|   51 | $ExtractRegisterAs$[$V <: SType](input: Value[SBox], registerId: RegisterIdentifier, default: Option[Value[V]] = None)$   |    |
-|   52 | $TxOutput(outIndex: Int)$   |    |
-|   53 | $ProveDlog(value: Value[SGroupElement])$   |    |
+An ErgoTree expression can contain constants and operations. To decode an expression, first identify the format at the current position. The [value reader](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/data/shared/src/main/scala/sigma/serialization/ValueSerializer.scala#L397-L410) treats a leading byte up to `LastConstantCode` as the start of a constant. For operations it looks up the byte in the serializer registry. The first byte of a whole ErgoTree is its header.
+
+[Ergo node 6.0.8](https://github.com/ergoplatform/ergo/blob/v6.0.8/build.sbt#L46-L51) uses Sigma-State 6.0.7 by default. In that version [`LastConstantCode` is 112](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/core/shared/src/main/scala/sigma/ast/TypeCodes.scala#L10-L33). The [opcode definitions](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/data/shared/src/main/scala/sigma/serialization/OpCodes.scala) add a shift to that base. For example, `LtCode` uses a shift of 31, so its byte is `112 + 31 = 143` (`0x8f`).
+
+The table gives selected *unsigned* byte values. For the operands that follow each opcode, consult the [registered serializers](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/data/shared/src/main/scala/sigma/serialization/ValueSerializer.scala) and the [serialization guide](serialization.md).
+
+| Interpreter constant | Decimal | Hex |
+| --- | ---: | --- |
+| `TaggedVariableCode` | 113 | `0x71` |
+| `ValUseCode` | 114 | `0x72` |
+| `ConstantPlaceholderCode` | 115 | `0x73` |
+| `SubstConstantsCode` | 116 | `0x74` |
+| `LongToByteArrayCode` | 122 | `0x7a` |
+| `ByteArrayToBigIntCode` | 123 | `0x7b` |
+| `ByteArrayToLongCode` | 124 | `0x7c` |
+| `DowncastCode` | 125 | `0x7d` |
+| `UpcastCode` | 126 | `0x7e` |
+| `TrueCode` | 127 | `0x7f` |
+| `FalseCode` | 128 | `0x80` |
+| `GroupGeneratorCode` | 130 | `0x82` |
+| `ConcreteCollectionCode` | 131 | `0x83` |
+| `TupleCode` | 134 | `0x86` |
+| `SelectFieldCode` | 140 | `0x8c` |
+| `LtCode` | 143 | `0x8f` |
+| `LeCode` | 144 | `0x90` |
+| `GtCode` | 145 | `0x91` |
+| `GeCode` | 146 | `0x92` |
+| `EqCode` | 147 | `0x93` |
+| `NeqCode` | 148 | `0x94` |
+| `IfCode` | 149 | `0x95` |
+| `AndCode` | 150 | `0x96` |
+| `OrCode` | 151 | `0x97` |
+| `AtLeastCode` | 152 | `0x98` |
+| `MinusCode` | 153 | `0x99` |
+| `PlusCode` | 154 | `0x9a` |
+| `XorCode` | 155 | `0x9b` |
+| `MultiplyCode` | 156 | `0x9c` |
+| `DivisionCode` | 157 | `0x9d` |
+| `ModuloCode` | 158 | `0x9e` |
+| `MinCode` | 161 | `0xa1` |
+| `MaxCode` | 162 | `0xa2` |
+| `HeightCode` | 163 | `0xa3` |
+| `InputsCode` | 164 | `0xa4` |
+| `OutputsCode` | 165 | `0xa5` |
+| `LastBlockUtxoRootHashCode` | 166 | `0xa6` |
+| `SelfCode` | 167 | `0xa7` |
+| `MinerPubkeyCode` | 172 | `0xac` |
+| `MapCollectionCode` | 173 | `0xad` |
+| `ExistsCode` | 174 | `0xae` |
+| `ForAllCode` | 175 | `0xaf` |
+| `FoldCode` | 176 | `0xb0` |
+| `SizeOfCode` | 177 | `0xb1` |
+| `ByIndexCode` | 178 | `0xb2` |
+| `AppendCode` | 179 | `0xb3` |
+| `SliceCode` | 180 | `0xb4` |
+| `FilterCode` | 181 | `0xb5` |
+| `ExtractAmountCode` | 193 | `0xc1` |
+| `ExtractScriptBytesCode` | 194 | `0xc2` |
+| `ExtractBytesCode` | 195 | `0xc3` |
+| `ExtractBytesWithNoRefCode` | 196 | `0xc4` |
+| `ExtractIdCode` | 197 | `0xc5` |
+| `ExtractRegisterAs` | 198 | `0xc6` |
+| `ExtractCreationInfoCode` | 199 | `0xc7` |
+| `ProveDlogCode` | 205 | `0xcd` |
+| `ProveDiffieHellmanTupleCode` | 206 | `0xce` |
+| `GetVarCode` | 227 | `0xe3` |
+| `SigmaAndCode` | 234 | `0xea` |
+| `SigmaOrCode` | 235 | `0xeb` |
+
+The [SigmaBoolean serializer](sigmaboolean.md#exploring-sigmaboolean-structure) has its own set of node codes. In particular, the bytes for a proposition tree and for an expression that constructs a proposition can differ.
 
 ## UnknownByteArray
 
+A byte collection has type `Coll[Byte]` in ErgoScript. The interpreter calls this [`SByteArray`](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/core/shared/src/main/scala/sigma/ast/SType.scala#L811-L824). A [byte array constant](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/data/shared/src/main/scala/sigma/ast/values.scala#L638-L650) carries a type and data. It has no separate `UnknownByteArray` opcode.
+
 ## TaggedVariable
 
-- [Remove unused TaggedVariable node #657](https://github.com/ScorexFoundation/sigmastate-interpreter/pull/657)
-  
+[`TaggedVariable` is deprecated](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/data/shared/src/main/scala/sigma/ast/values.scala#L449-L475). Version 6.0.7 [retains its serializer](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/data/shared/src/main/scala/sigma/serialization/ValueSerializer.scala#L94-L98) for code `0x71`. For new expressions, distinguish local value references (`ValUse`) from reads of a context extension variable (`GetVar`).
+
 ## SGroupElement
 
-The 'S' in front of `SGroupElement` refers to the sigma state code under the ErgoScript. When working on the ErgoScript directly, you will use `GroupElement`.
+[`SGroupElement`](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/core/shared/src/main/scala/sigma/ast/SType.scala#L604-L609) is the interpreter type for an ErgoScript `GroupElement`. See how a [P2PK script](sigmaboolean.md#serializing-sigmaboolean-from-a-p2pk-address) uses a compressed public key.
 
 ## Blockchain related objects
 
 ### BoxLeafConstant
 
+The [`BoxConstant` constructor](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/data/shared/src/main/scala/sigma/ast/values.scala#L555-L557) creates a constant with type `SBox`. To access the box being spent in an ErgoScript expression, use `SELF`.
+
 ### SAvlTree (AvlTreeData)
 
-- ["AvlTree" -> SAvlTree](https://github.com/ScorexFoundation/sigmastate-interpreter/blob/fe7319f6ddd131d4bc02f46313f3590721f39f3b/parsers/shared/src/main/scala/sigmastate/lang/Types.scala#L40)
-
-- [case class AvlTreeData(digest: ADDigest](https://github.com/ScorexFoundation/sigmastate-interpreter/blob/fe7319f6ddd131d4bc02f46313f3590721f39f3b/interpreter/shared/src/main/scala/sigmastate/AvlTreeData.scala#L54)
+The interpreter represents the ErgoScript `AvlTree` type as [`SAvlTree`](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/core/shared/src/main/scala/sigma/ast/SType.scala#L889-L894). [`AvlTreeData`](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/core/shared/src/main/scala/sigma/data/AvlTreeData.scala#L40-L54) includes a digest, flags for allowed operations, the key length and an optional fixed value length.
 
 ## Height
+
+[`HEIGHT`](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/data/shared/src/main/scala/sigma/ast/values.scala#L1477-L1488) reads the current height from the evaluation context as an `Int`. The expression serializes to `0xa3`. The actual height comes from the context during evaluation.

@@ -27,32 +27,33 @@ This guide covers the manual setup process for running an Ergo full node. For al
 1. **Create a Configuration File (`ergo.conf`):**
     * In your `ergo` folder, create a text file named `ergo.conf`.
     * This file overrides default node settings. Only add settings you need to change.
-    * Before starting the node, replace `REPLACE_WITH_YOUR_API_KEY_HASH` with a [locally generated API key hash](conf.md#rest-api-settings). This mainnet example keeps REST access on the local machine.
+    * Generate a random API key for this node and keep it secret. Before starting the node, replace `REPLACE_WITH_YOUR_API_KEY_HASH` with its [locally generated hash](conf.md#rest-api-settings). This mainnet example binds REST to loopback.
 
-        ```conf
-        ergo {
-            node {
-                mining = false // Disable mining unless intended
-            }
-        }
-        scorex {
-            restApi {
-                bindAddress = "127.0.0.1:9053"
-                apiKeyHash = "REPLACE_WITH_YOUR_API_KEY_HASH"
-            }
-        }
-        ```
+      ```conf
+      ergo {
+          node {
+              mining = false // Disable mining unless intended
+          }
+      }
+      scorex {
+          restApi {
+              bindAddress = "127.0.0.1:9053"
+              apiKeyHash = "REPLACE_WITH_YOUR_API_KEY_HASH"
+          }
+      }
+      ```
 
+    * Keep the API private. In v6.0.8 the [HTTP service](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/ErgoHttpService.scala#L25-L38) sends a wildcard CORS header regardless of `corsAllowedOrigin`.
     * For more configuration options, see the [Configuration Files documentation](conf.md).
 
 2. **Launch Your Node:**
     * Open a terminal or command prompt in your `ergo` folder.
     * Run the node using the `java -jar` command, specifying the JAR file, network (`--mainnet` or `--testnet`), and configuration file (`-c`). Allocate sufficient memory using `-Xmx`.
 
-        ```bash
-        # Example for mainnet with 4GB RAM allocated
-        java -Xmx4G -jar ergo.jar --mainnet -c ergo.conf
-        ```
+      ```bash
+      # Example for mainnet with 4GB RAM allocated
+      java -Xmx4G -jar ergo.jar --mainnet -c ergo.conf
+      ```
 
     * Adjust `-Xmx4G` based on your system's available RAM (e.g., `-Xmx2G`, `-Xmx8G`). More RAM generally improves performance, especially during sync.
     * Use your actual JAR filename. For testnet, change the flag to `--testnet` and the REST bind address to `127.0.0.1:9052`.

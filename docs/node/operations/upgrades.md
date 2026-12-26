@@ -49,21 +49,12 @@ source_of_truth:
 
 ## Rosen Guard Database Migration Pattern
 
-Rosen guard source docs include a Docker DB image migration flow:
+The [upstream migration](https://github.com/rosen-bridge/operation/blob/82f0da2d3c4713a9f738704b4a240033fbe6ed5c/docs/guard/migrate-database.md) addresses a specific retired PostgreSQL image. Routine guard upgrades do not require deleting the database.
 
-```shell
-docker compose down service
-docker compose exec -T db pg_dump -U POSTGRES_USER POSTGRES_DB > dump_guard_db.bak
-docker compose down
-docker volume rm guard_postgres-data
-git pull
-docker compose pull
-docker compose up -d db
-docker compose exec -T db psql -U POSTGRES_USER -d POSTGRES_DB < dump_guard_db.bak
-docker compose up -d
-```
-
-Verify restore with `\dt` and confirm expected tables such as `block_entity`, `collateral_entity`, `event_trigger_entity`, and `transaction_entity`.
+1. Record the current image, PostgreSQL major version, Compose project, volume names and database role. Schedule downtime and stop writes. With the standard stack, `docker compose stop service` stops the guard while `db` remains available.
+2. [Export and verify the database](backups.md#rosen-postgresql-backups). Preserve the original volume and the guard's other persistent state.
+3. Restore into a fresh database compatible with the target image. Check for errors and compare the schema, migration records and recent data with the original.
+4. Confirm the target database and credentials before starting the guard. Check service health and retain the original backup for rollback. Keep only one active instance of the signing service.
 
 ## Reference Client 6.0.8
 

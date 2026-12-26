@@ -81,10 +81,10 @@ To test a fresh sync without disturbing the original databases, create a separat
     - **Check:** Monitor the node's memory usage using system tools (like `htop`, Task Manager) or JVM monitoring tools if available. Look for high memory usage approaching the allocated limit.
     - **Solution:** Increase the maximum heap size allocated to the JVM using the `-Xmx` flag in your node startup command. For example, if you are running with `-Xmx4G`, try increasing it to `-Xmx6G` or `-Xmx8G` (ensure your system has enough physical RAM).
 
-        ```bash
-        # Example startup command with increased memory:
-        java -Xmx6G -jar ergo-*.jar --mainnet -c ergo.conf
-        ```
+      ```bash
+      # Mainnet example. Use the exact filename of your verified JAR.
+      java -Xmx6G -jar ergo.jar --mainnet -c ergo.conf
+      ```
 
     - Restart the node after changing the `-Xmx` value.
 

@@ -1,6 +1,6 @@
 ---
 owner: docs
-last_reviewed: 2026-06-08
+last_reviewed: 2026-12-26
 source_repos:
   - repo: ScorexFoundation/sigmastate-interpreter
     branch: develop
@@ -12,71 +12,69 @@ source_of_truth:
 
 # SigmaBoolean
 
-SigmaBoolean is a crucial data type in ErgoScript that represents propositions proven using Sigma protocols. It is derived from the base type [`ProveDlog`](global-functions.md#provedlog), which is used for discrete logarithm proofs. What sets SigmaBoolean apart is its dual functionality - it is used by the prover to construct the proof and by the verifier to check the proof. This dual role makes SigmaBoolean a key player in creating and verifying proofs within [ErgoScript](ergoscript.md).
-
-As an algebraic data type in SigmaScript and SigmaDsl, SigmaBoolean allows developers to use boolean-like logic when working with [Sigma Propositions](sigma-prop.md). It's worth noting that SigmaBoolean is a recursive data structure, which adds complexity to the parsing process.
+`SigmaBoolean` is the interpreter's representation of a proposition, such as a requirement to prove knowledge of the secret corresponding to a public key. In ErgoScript, expressions that represent these conditions have type `SigmaProp`.
 
 ## Exploring SigmaBoolean Structure
 
-To gain a deeper understanding of SigmaBoolean, let's examine its structure:
+A [`SigmaBoolean`](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/core/shared/src/main/scala/sigma/data/SigmaBoolean.scala#L12-L21) describes a tree. Its `size` counts nodes, and `opCode` identifies the node for serialization. A `ProveDlog` leaf holds a public key. A conjunction, disjunction or threshold node combines child propositions.
 
-```scala
-/** SigmaBoolean represents the algebraic data type of sigma proposition expressions.
- * 
- */
-trait SigmaBoolean {
-  /** A unique identifier for the node class, used during serialization. */
-  val opCode: OpCode
-  /** Returns the number of nodes in the proposition tree, indicating its size. */
-  def size: Int
-}
-```
-
-In Ergo, a node class represents a specific type or category of nodes within the proposition tree. Each node class has unique attributes and behaviors that dictate its interactions with other nodes and contribute to the overall tree structure. These node classes are identified by their [`opCodes`](lang-ops.md#opcodes), which correspond to various logical operations or conditions within the proposition tree. These operations can include AND (&&), OR (||), and THRESHOLD, as well as conditions like proveDlog and proveDHtuple.
-
-By strategically combining and arranging these node classes, developers can construct intricate proposition trees that define the conditions and requirements for validating Ergo transactions. To determine the `size` of the proposition tree, developers can use the size method, which counts the number of nodes in the tree. This count provides an estimate of the tree's complexity or magnitude.
-
-For the current code, refer to [SigmaBoolean.scala](https://github.com/ScorexFoundation/sigmastate-interpreter/blob/develop/core/shared/src/main/scala/sigma/data/SigmaBoolean.scala).
+The [proposition codes](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/core/shared/src/main/scala/sigma/data/SigmaPropCodes.scala) describe this tree. For example, `CAND` uses `0x96`. The ErgoTree expression `SigmaAnd` that builds a conjunction has a different [operation code](lang-ops.md#opcodes), `0xea`.
 
 ## Serializing SigmaBoolean from a P2PK Address
 
-You may want to serialize a SigmaBoolean from a [P2PK (Pay-to-Public-Key)](public-keys.md) address when you need to create a proof of knowledge for a specific public key. This process allows developers to create complex smart contracts. By encoding SigmaBoolean from a P2PK address, developers can define detailed contract conditions, improve privacy, ensure smooth interoperability, customize contract logic, enhance security audits, and support cross-platform compatibility.
+A [P2PK address](address_types.md) contains a compressed public key. Choose the byte format required by the receiving API. For a standard P2PK address, let `K` be the complete 33-byte compressed key. Each row below shows the bytes in order.
 
-Serializing SigmaBoolean from a P2PK  address involves several steps:
+| Representation | Hex layout | Bytes |
+| --- | --- | ---: |
+| Decoded address | `01` (mainnet) or `11` (testnet), `K`, four checksum bytes | 38 |
+| Raw `SigmaBoolean` (`ProveDlog`) | `cd`, `K` | 34 |
+| Serialized `SigmaProp` constant | `08 cd`, `K` | 35 |
+| Standard P2PK ErgoTree | `00 08 cd`, `K` | 36 |
 
-1. **Decode P2PK Address**: Begin by decoding the P2PK address using Base58 encoding.
+The [address decoder](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/data/shared/src/main/scala/org/ergoplatform/ErgoAddress.scala#L289-L316) checks the network and checksum. The [proposition serializer](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/core/shared/src/main/scala/sigma/data/SigmaBoolean.scala#L35-L46) writes the node code followed by its data. Preserve the key's first byte (`02` or `03`). Replacing it can change the key. Neither the address prefix nor its checksum belongs in the proposition.
 
-2. **Extract Public Key Bytes**: From the decoded data, remove the first byte, retain the last 4 bytes, and prepend it with `0xCD, 0x03`.
+### Reading a Base58 address (TypeScript) { #serialization-with-bs58-typescript }
 
-3. **Incorporate Instruction Code**: Integrate the `ProveDlog` instruction code with the public key bytes by prepending "08cd" to the bytes. This produces a serialized SigmaBoolean value.
-
-### Serialization with bs58 (TypeScript)
-
-Alternatively, you can use bs58 for serialization in TypeScript:
+A Base58 decoder such as `bs58` only gives you bytes. Validate the address first. This example uses [Fleet Core 0.12.0](https://github.com/fleet-sdk/fleet/blob/a742312ea5cf0339c407bccfbda3243fdd52a8e5/packages/core/src/models/ergoAddress.ts) and `@fleet-sdk/crypto` 0.11.0. Pass the expected network explicitly.
 
 ```typescript
-const decodedBuffer = bs58.decode(ergoAddress);
-const rawBytes = Uint8Array.from(decodedBuffer);
-const slicedBytes = rawBytes.subarray(2, rawBytes.length - 4);
-const combinedBytes = new Uint8Array([0xCD, 0x03, ...slicedBytes]);
-const sigmaBoolean = Buffer.from(combinedBytes).toString('base64');
+import { AddressType, ErgoAddress, Network } from "@fleet-sdk/core";
+import { base58 } from "@fleet-sdk/crypto";
+
+export function p2pkProposition(text: string, expected: Network): Uint8Array {
+  const address = ErgoAddress.decode(text);
+  const bytes = base58.decode(text);
+  if (address.network !== expected || bytes.length !== 38 ||
+      bytes[0] !== expected + AddressType.P2PK) {
+    throw new Error("Expected a P2PK address on the selected network");
+  }
+  const key = bytes.subarray(1, 34);
+  return Uint8Array.of(0xcd, ...key);
+}
 ```
 
 ### Serialization using Fleet (TypeScript)
 
-Here's how you can serialize SigmaBoolean using [Fleet](fleet.md) in TypeScript:
+For a typed constant, [Fleet](fleet.md) can extract the key and [serialize the constant](https://github.com/fleet-sdk/fleet/blob/7d06847afea124c5fdc71c0e8d813db0a1791978/packages/serializer/src/sigmaConstant.ts) directly. This standalone example uses `@fleet-sdk/core` 0.12.0 and `@fleet-sdk/serializer` 0.11.0.
 
 ```typescript
-// Extract the public key from the encoded address
-const pk = ErgoAddress.fromBase58("address_here").getPublicKeys()[0];
+import { AddressType, ErgoAddress, Network } from "@fleet-sdk/core";
+import { SGroupElement, SSigmaProp } from "@fleet-sdk/serializer";
 
-// For base64 encoding (typically required for ergopay):
-const encodedProp = base64.encode(SSigmaProp(SGroupElement(pk)).toBytes());
-
-// Without base64 encoding:
-const encodedProp = SSigmaProp(SGroupElement(pk)).toHex();
+export function p2pkConstant(text: string, expected: Network): Uint8Array {
+  const address = ErgoAddress.decode(text);
+  if (address.network !== expected ||
+      ErgoAddress.getAddressType(text) !== AddressType.P2PK) {
+    throw new Error("Expected a P2PK address on the selected network");
+  }
+  const [key] = address.getPublicKeys();
+  if (!key || key.length !== 33) throw new Error("Invalid public key");
+  return SSigmaProp(SGroupElement(key)).toBytes();
+}
 ```
+
+If an API requires Base64 or hex, encode the requested byte sequence once. Check whether it expects a proposition, a typed constant or a full script.
 
 ### ErgoTree and its Role in Transactions
 
-The [ErgoTree](ergotree.md) plays a vital role in Ergo transactions as it encompasses the spending conditions required for a box to be spent. To create an ErgoTree, it is necessary to prepend `0x00` (header byte) to the serialized SigmaBoolean. This step is not just a formality, but a crucial operation that enables the creation of intricate spending conditions. By supporting complex logical constructs, ErgoTree enhances the flexibility of contract design and strengthens the security of Ergo transactions.
+The [standard P2PK script](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/data/shared/src/main/scala/org/ergoplatform/ErgoAddress.scala#L94-L106) stores one `SigmaProp` constant inline after a `00` header. For this script the header comes before the entire typed constant, including the `08` type byte. Other [ErgoTrees](ergotree.md) can use different headers, separate constants and more complex expressions. Use the appropriate script serializer for those cases.

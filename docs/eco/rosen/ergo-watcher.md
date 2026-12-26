@@ -22,124 +22,52 @@ Keep `network: ergo` for a watcher observing Ergo. The [Handshake RPC settings](
 
 ## Clone the Repository and Prepare the Environment
 
-First, clone the operational repository and navigate to the appropriate directory:
-
-```shell
-git clone https://github.com/rosen-bridge/operation.git
-cd operation/watcher/
-```
-
-Create and configure the environment file from the template provided:
-
-```shell
-cp env.template .env
-# Edit the .env file to set POSTGRES_PASSWORD, POSTGRES_USER, POSTGRES_DB, and POSTGRES_PORT
-```
+Use the [shared watcher setup](watcher.md#docker-deployment-shape) to prepare `operation/watcher/.env`. Configure the files **before** bringing up containers. The old `rosen_mac_install.sh` installer is retired. If you used it, review node API exposure and the API key, and check where the wallet mnemonic was entered or stored. Do not share terminal output or configuration files.
 
 ## Configure Environment Variables and Permissions
 
-Set up necessary environment variables in the `.env` file and adjust file permissions:
-
-```shell
-# Example environment variables setting
-POSTGRES_PASSWORD=your_password # a random alphanumeric password without special characters (like $%!-#)
-POSTGRES_USER=your_user # a random name
-POSTGRES_DB=your_db # a random name
-POSTGRES_PORT=5432 # 5432 is set as default, you can change it
-# Set permissions and create local.yaml
-sudo chown -R 3000:3000 logs
-touch config/local.yaml
-```
-
-For MacOS users, adjust the permissions for the `logs` directory:
-
-```shell
-sudo chmod -R 707 logs
-```
+Set the PostgreSQL values, `MNEMONIC` and `API_KEY_HASH` in the private `.env` file. Use a new, dedicated watcher wallet. The [watcher hash and node API digest](rosen-preq.md#secure-api-key-hash-blake2b) have different formats. Check that the service can read `config/local.yaml` and write to `logs`.
 
 ## Configure Docker for ARM Devices (if applicable)
 
-/// details | Raspberry Pi ARM
-     {type: info, open: false}
-
-If you're running on a Raspberry Pi ARM device, specify an ARM-compatible Docker image and adjust the volume mapping in the docker-compose file:
-
-```yaml
-# Example docker-compose configuration for ARM64v8
-db:
-  image: arm64v8/postgres:16.0
-  env_file:
-    - .env
-  volumes:
-    - postgres-data:/var/lib/postgresql/data/
-  networks:
-    - rosen_network
-  restart: always
-  healthcheck:
-    test: ['CMD-SHELL', 'pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB']
-    interval: 10s
-    timeout: 5s
-    retries: 3
-```
-
-///
+Check image support for your architecture before deployment. The [current Compose file](https://github.com/rosen-bridge/operation/blob/82f0da2d3c4713a9f738704b4a240033fbe6ed5c/watcher/docker-compose.yaml) uses PostgreSQL 17.0. Avoid switching major versions or changing the data mount to work around an image compatibility issue. For an existing installation, [back up and test a restore](backups.md#rosen-postgresql-backups) first.
 
 ## Pull Docker Images and Start the Watcher
 
-Before starting the watcher, pull the necessary Docker images and run the service:
-
-```shell
-docker compose pull
-docker compose up -d
-```
-
 ### Configure the `local.yaml` File for Ergo
 
-Set up the `local.yaml` configuration file specifically for the Ergo network:
+Replace the URL with an indexed node on a private network accessible from the container. Replace the sample height with a recent Ergo block height. The [Ergo watcher example](https://github.com/rosen-bridge/operation/blob/82f0da2d3c4713a9f738704b4a240033fbe6ed5c/docs/watcher/deploy-docker.md#ergo-config-essential-for-all-watchers) uses nine observation confirmations.
 
 ```yaml
 network: ergo
-api:
-  apiKeyHash: 'YOUR_API_KEY_HASH'
 ergo:
   type: node
-  initialHeight: <latest height>
-  mnemonic: 'YOUR_WALLET_MNEMONIC'
+  initialHeight: 1234567
   node:
-    url: 127.0.0.1:9053
+    url: https://ergo-node.example.org
 observation:
-  confirmation: 10
+  confirmation: 9
 ```
 
-Make sure to use the actual values and URLs as per your setup requirements.
+The node URL needs a scheme. `127.0.0.1` inside the watcher container refers to that container. Use the node's private hostname or a service name on a shared Docker network. Keep the node REST API private.
 
 ## Start the Watcher and Monitor
 
-After configuring all files and setting up the environment, start the watcher:
+From `operation/watcher`, after saving the configuration:
 
 ```shell
-docker compose up -d
+docker compose config -q &&
+  docker compose pull &&
+  docker compose up -d &&
+  docker compose ps
 ```
 
-Access the watcher UI by visiting `http://localhost:3030` to monitor network information and health status.
+Check service health and scanner progress at `http://127.0.0.1:3030`.
 
 ### Optional Monitoring Agents
 
-Upstream Docker configuration can start Alloy/log shipping and host/container metrics through Compose profiles. Deploy the observability stack first when it shares this host, set `COMPOSE_PROFILES=logger,monitoring` in `.env`, and create `.env.logger` and `.env.monitoring` from their templates. Before startup, apply the current permission commands:
-
-```shell
-chmod -R ao+rX ./alloy ./prometheus-agent
-chmod o+x ./prometheus-agent/entrypoint.sh
-```
-
-Use a JSON file logger with a `current.log` symlink when Alloy ships watcher logs. See the upstream deployment guide for same-host and remote-observability settings.
+The [monitoring profiles](watcher.md#monitoring-agents) are optional. Review the host mounts, log destination and credentials before enabling either profile. Keep existing environment files when upgrading.
 
 ## Note
 
-- Adjust the `apiKeyHash` and `mnemonic` in the `local.yaml` or through the `.env` file for added security.
-- Ensure your Docker environment is properly configured, especially when deploying on different architectures like ARM.
-- Regularly update your configuration files and Docker images to keep up with network changes and software updates.
-
-/// admonition | For tips, troubleshooting, FAQs, and other information, please refer to the main [watcher documentation](watcher.md).
-    type: info
-///
+Changing `ergo.initialHeight` after the watcher has scanned blocks will not rewind its database. Check the [troubleshooting guide](watcher.md#troubleshooting) before attempting a rescan.

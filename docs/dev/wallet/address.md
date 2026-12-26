@@ -1,9 +1,8 @@
 # Addresses
 
-- Addresses in Ergo are short strings that correspond to specific scripts and serve as a means to protect a [box](box.md).
-- Unlike Bitcoin (BTC), where addresses store a single amount, in Ergo's [eUTXO](eutxo.md) model, a box contains [registers](registers.md) that can store various values, including its native tokens.
-- So, each [box](box.md) has an ERG amount and may or may not have a bunch of `{tokenid, token amount}` pairs, all in the UTXO model.
-- Unlike account-based models like eth, ergo tokens are *native* and are not smart contracts.
+An address encodes the information needed to construct a spending condition for an Ergo [box](box.md). In Ergo's [eUTXO](eutxo.md) model, the same address can correspond to many unspent boxes. A wallet calculates the balance by adding up those boxes.
+
+Each box holds an ERG amount and can also hold native tokens as pairs of token ID and amount. Its [registers](registers.md) can carry additional data.
 
 ## Address Types
 
