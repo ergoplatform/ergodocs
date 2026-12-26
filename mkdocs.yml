@@ -861,6 +861,7 @@ nav:
           - "First Contract: Height-Locked Savings Box": dev/tutorials/height-locked-savings-box.md
           - Testing Contracts with MockChain: dev/tutorials/mockchain-contract-testing.md
           - Price a Sale from an Oracle Data Input: dev/tutorials/oracle-priced-sale.md
+          - Lock a Payment Behind a Secret: dev/tutorials/hash-locked-payment.md
           - Chained Transactions: tutorials/chained-tx.md
           - Hardware Wallets: dev/tutorials/hardware-wallet-integration.md
           - Sign Transactions:
