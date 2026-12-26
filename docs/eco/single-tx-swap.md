@@ -4,7 +4,6 @@ tags:
   - Escrow
   - P2P Trading
   - dApp
-  - dApp-Live
 owner: docs
 last_reviewed: '2026-05-29'
 source_repos:

@@ -4,7 +4,6 @@ tags:
   - Intelligence Platform
   - Analytics
   - dApp
-  - dApp-InDev
 owner: docs
 last_reviewed: 2026-12-23
 ia_status: directory

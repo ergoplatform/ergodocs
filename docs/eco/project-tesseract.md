@@ -1,46 +1,42 @@
 ---
 tags:
   - Project Tesseract
-  - ErgoGames.io
+  - ErgoGames
   - Gaming
   - NFT
   - dApp
-  - dApp-InDev
 owner: docs
-last_reviewed: '2026-05-29'
+last_reviewed: '2026-12-26'
 ia_status: directory
 source_of_truth:
-- https://ergogames.io
-source_watch_note: Historical/planned game page; no verified public GitHub repository
- found.
+  - https://github.com/ergoplatform/ergodocs/blob/747cc610257491e649520afa644b7acde57ea32f/docs/eco/project-tesseract.md
+source_watch_note: Historical proposal with no verified release or public code repository.
 ---
 
-# Project Tesseract: An Inside Look at ErgoGames.io's Upcoming Release
+# Project Tesseract { #project-tesseract-an-inside-look-at-ergogamesios-upcoming-release }
 
 ## Overview
 
-Project Tesseract is an ambitious new game under development by ErgoGames.io, a gaming platform known for its integration of blockchain technology and NFTs. After the planned release of Digigoats, the team at ErgoGames.io will be channeling their focus entirely into Project Tesseract. The game is poised to introduce groundbreaking features and a captivating gameplay experience that revolves around collecting, breeding, and battling monsters. Each monster in the game will exist as a non-fungible token (NFT), enabling players to sell and trade them freely.
+Project Tesseract was a proposal from ErgoGames for a monster collection and battle game following [DigiGoats](digigoats.md). The [2023 project description](https://github.com/ergoplatform/ergodocs/blob/747cc610257491e649520afa644b7acde57ea32f/docs/eco/project-tesseract.md) outlined the following plans.
 
 ## Key Features
 
 ### Monster Collection and NFTs
 
-One of the most exciting aspects of Project Tesseract is the use of NFTs for each monster. This means that every monster is unique and can be owned, sold, or traded on the blockchain. Players will have the opportunity to collect various kinds of monsters, each with its own set of attributes and abilities.
+Players would collect, breed and battle monsters. An NFT would represent each monster so players could trade it.
 
 ### Open Source Development
 
-ErgoGames.io will open-source Project Tesseract's game code on Github, making it possible for the community to follow the development progress closely. This move signifies the team’s commitment to transparency and community involvement.
+The team planned to publish the game code on GitHub.
 
 ### Interoperability with Ephemeral Bridge
 
-Project Tesseract will utilize ErgoGames.io's Ephemeral Bridge technology. This tool bridges data between a player's Nautilus wallet and their local device, pulling NFT data directly without requiring the game to be hosted on a website. Essentially, the Ephemeral Bridge will enable seamless interaction between the blockchain and the gaming environment.
+The proposed Ephemeral Bridge would let the game read NFT data from the player's Nautilus wallet on a local device.
 
 ### Discord Integration
 
-The game will also feature Discord integration, allowing real-time communication between players and facilitating the announcement of in-game events and player achievements. The Discord integration is still in the Beta stage but has shown promising results in early testing.
+The team proposed Discord for player communication and announcements about events and achievements.
 
 ## Availability and Access
 
-While specific release dates and more in-depth features are yet to be announced, the game is expected to follow after the release of Digigoats. It is highly anticipated within the community, given the success and innovation demonstrated in previous projects by ErgoGames.io.
-
-For more information and updates, you can follow [ErgoGames.io](https://ergogames.io) on their official website and social media channels.
+ErgoDocs has no verified release or download for Project Tesseract. The former ErgoGames domain redirects to an unrelated site. Do not connect a wallet or download software there.

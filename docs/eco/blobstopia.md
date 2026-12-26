@@ -3,7 +3,7 @@ tags:
   - Blobstopia
   - Gaming
   - dApp
-  - dApp-Live
+  - dApp-Inactive
 ia_status: directory
 owner: docs
 last_reviewed: '2026-05-29'

@@ -2,10 +2,7 @@
 
 ## Overview
 
-/// details | Tip
-     {type: tip, open: true}
-Be sure to check out [ErgoGames.io](https://ergogames.io), a platform dedicated to showcasing games developed for the Ergo Blockchain.
-///
+See the [project directory](project-directory.md) for the status of each game. Some entries below describe historical projects.
 
 ## Recent updates
 
@@ -31,13 +28,13 @@ Be sure to check out [ErgoGames.io](https://ergogames.io), a platform dedicated 
      {type: success, open: true}
 [BlitzTCG](blitz.md) aims to revolutionize traditional TCG (*Trading Card Game*) gameplay.
 ///
-/// details | Digigoats
-     {type: success, open: true}
-[DigiGoats](digigoats.md) is game developed by the Screaming ERGoat Wine Club. Feed, Train and Battle your Ergoat to reach the top of the leaderboards. Screaming ERGoats are one of a kind NFTs exclusive to the Ergo Blockchain.
-///
-/// details | Project Tesseract
+/// details | DigiGoats (Historical)
      {type: note, open: false}
-[Project Tesseract](project-tesseract.md) is an ambitious new game under development by ErgoGames.io
+[DigiGoats](digigoats.md) was a game from the Screaming ERGoat Wine Club in which players fed, trained and battled their Ergoats.
+///
+/// details | Project Tesseract (Historical)
+     {type: note, open: false}
+[Project Tesseract](project-tesseract.md) proposed a game for collecting and battling NFT monsters.
 ///
 /// details | Monster Pub Brawl (Paused)
      {type: warning, open: false}
@@ -51,9 +48,9 @@ Be sure to check out [ErgoGames.io](https://ergogames.io), a platform dedicated 
 [Grand Gambit](grand-gambit.md), is the pioneering casino on Ergo. It offers a variety of games that can be played using ERG and several other tokens. The platform is compatible with both desktop and mobile devices, although currently only Android is supported.
 
 ///
-/// details | BlobsTopia (Inactive)
-     {type: success, open: true}
-[Blob's Topia](blobstopia.md) is now live. The first ever Blobs fighter game powered by Ergo. While the game is not currently being updated or improved, it is still operational and available for enjoyment.
+/// details | Blobstopia (Inactive)
+     {type: warning, open: false}
+[Blobstopia](blobstopia.md) used smart contracts to represent fighters and settle bets between players.
 ///
 /// details | NightOwl (Inactive)
      {type: warning, open: false}

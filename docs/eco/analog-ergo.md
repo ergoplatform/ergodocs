@@ -4,7 +4,6 @@ tags:
   - Marketplace
   - Atomic Swaps
   - dApp
-  - dApp-InDev
 owner: docs
 last_reviewed: 2026-05-26
 source_repos:

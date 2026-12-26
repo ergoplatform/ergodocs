@@ -43,7 +43,7 @@ BlockHost provisions VMs from on-chain subscriptions and uses NFTs for access cr
 | [The Field](the-field.md) | [Oracle dashboard](https://multi-oracle-dashboard.vercel.app/) | Pre-launch / audit fixes | 2026-07-01 |
 | [ChainCash](chaincash.md) | [GitHub](https://github.com/BetterMoneyLabs) | Prototype / research | 2026-07-01 |
 | [Spectrum Finance](spectrum.md) | [spectrum.fi](https://spectrum.fi) | Infrastructure running | 2023-09-19 |
-| [Palmyra](palmyra.md) | [palmyra.app](https://palmyra.app/) | Live, usable | None verified |
+| [Palmyra](palmyra.md) | [Palmyra Pro](https://www.palmyraecosystem.com/) | Supply-chain tools. ComDEX trading access unconfirmed | None verified |
 | [P2P Trading](p2p-trading.md) | - | Overview | None verified |
 
 ### Governance & Community

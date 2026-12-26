@@ -267,7 +267,7 @@ This is the clearest short-form view of what is in the pipeline. Items are group
 | In flight | Rosen Bridge operations, chain/service maintenance, and [Lithos](lithos.md) mainnet mining | Maintain live bridge paths and mining infrastructure while their components continue evolving. |
 | In flight | Spectrum, SigmaUSD, Dexy, Gluon, SigmaFi, Duckpools, Oracle Pools, Paideia, wallets, explorers, [eBiome](ebiome.md), and ecosystem utilities | Keep established application and data infrastructure usable while individual projects continue at different maintenance levels. |
 | Testnet / validation | Matrix DevNet / 6.5.x, Lithos's separate testnet client, [Rust node](rust-node.md), SANTA, `sigma-rust`, [ergots](ergots.md), [Matrix Pulse](matrix-pulse.md) | Test protocol-breaking changes, mining decentralization, independent implementation behavior, and Matrix observability before any production claims. |
-| Alpha / prototype | [ChainCash](chaincash.md) / Basis, [Machina Finance](machina-finance.md), [Etcha](etcha.md), Degens.World tooling, [Ergo Marketplace](ergo-marketplace.md), Palmyra, Crystal Pool, Mew Finance, agent-wallet flows | Build application-layer experiments on Ergo while contracts, wallet support, UX, and risk assumptions are still changing. |
+| Alpha / prototype | [ChainCash](chaincash.md) / Basis, [Machina Finance](machina-finance.md), [Etcha](etcha.md), Degens.World tooling, [Ergo Marketplace](ergo-marketplace.md), Crystal Pool, Mew Finance, agent-wallet flows | Build application-layer experiments on Ergo while contracts, wallet support, UX, and risk assumptions are still changing. |
 | Research / standards | [Sub-blocks](subblocks.md), [Braid](braid.md) / Sigma Chains / sidechains, NiPoPoW bootstrapping, pruned/light operation, EIP-44, EIP-46, EIP-47, Bulletproof-related work | Keep protocol and standards work moving through papers, EIPs, implementation review, and test environments. |
 | Public beta / ecosystem services | [ErgoNames](ergonames.md), Reputation System, The Field, FIMOs, privacy-preserving voting, SigmaJoin, trustless relays, Sigmanauts miner tooling, and advanced wallet/signing flows | Track identity, coordination, privacy, and miner-facing services as they move from beta or research into durable infrastructure. |
 | Governance / operations | EF future handover, treasury/vote reporting, Sigmanauts responsibilities, [GitCircles](gitcircles.md), DevDAO-funded work, docs/source-watch maintenance | Make ecosystem responsibilities and funding trails easier to inspect as work becomes less Foundation-centered. |
@@ -427,7 +427,7 @@ The emphasis in 2026 is validation and application work on top of the 6.x stack,
 | Status | Projects |
 | --- | --- |
 | Live / user-facing | [Spectrum](spectrum.md), [SigmaUSD](sigmausd.md), [Dexy](dexy.md), [Gluon](gluon.md), [SigmaFi](sigmafi.md), [Duckpools](duckpools.md), [ErgoRaffle](ergoraffle.md), [Auction House](ergo-auctions.md), [SkyHarbor](skyharbor.md), [Rosen Bridge](rosen.md), Oracle Pools. |
-| Alpha / public testing | [Machina Finance](machina-finance.md), [Etcha](etcha.md), [Degen Wallet and Degens.World apps](degens-world.md), [Mew Finance](mew-finance.md), [Palmyra ComDEX](palmyra.md), [Crystal Pool](crystal-pool.md). |
+| Alpha / public testing | [Machina Finance](machina-finance.md), [Etcha](etcha.md), [Degen Wallet and Degens.World apps](degens-world.md), [Mew Finance](mew-finance.md), [Crystal Pool](crystal-pool.md). |
 | Prototype / research | [ChainCash](chaincash.md), Basis, agent-credit experiments, [Braid](braid.md), Sigma Chains, [Ergo Marketplace](ergo-marketplace.md), [OptionCoin](optioncoin.md), [Analog Ergo](analog-ergo.md), and other monetary / sidechain designs. |
 | Public beta / watch | [ErgoNames](ergonames.md), [Moria Finance](moria-finance.md), [The Field](the-field.md), [Reputation System](reputation-system.md), [Night Owl](nightowl.md), [ergo-use-x402](ergo-use-x402.md), and other legacy or early-stage ecosystem apps. |
 | Needs careful wording | Options, derivatives, monetary systems, and bridge expansions should be described by current repo status, not assumed future launch dates. |
@@ -1039,7 +1039,7 @@ Every new addition to our growing DeFi ecosystem contributes to the expansion of
 - [x] [single-tx-swap](single-tx-swap.md) (trustless p2p swaps)
 - [x] [TokenJay](https://tokenjay.app/app/#purchases) (p2p escrow)
 - [x] Crooks Finance (buying, trading, and staking meme cryptocurrency tokens)
-- [ ] [PalmyraComDex](palmyra.md) (commodities DEX) ([Alpha live](https://palmyra.app/)!)
+- [ ] [Palmyra ComDEX](palmyra.md) (proposed commodities marketplace)
 - [ ] [Crystal Pool](crystal-pool.md) (instant L1 order-based trading)
 - [ ] [Machina Finance](machina-finance.md) (grid DEX)
 - [x] [Mew Finance](https://mewfinance.com/)

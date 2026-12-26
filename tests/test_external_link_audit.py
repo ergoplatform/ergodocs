@@ -104,6 +104,7 @@ class ExternalLinkClassificationTests(unittest.TestCase):
                 <a href="https://missing.example">Missing</a>
                 <a href="https://timeout.example">Timeout</a>
                 <a href="https://blocked.example">Blocked</a>
+                <a href="https://z.example/guide">Guide</a>
                 """,
                 encoding="utf-8",
             )
@@ -120,6 +121,8 @@ class ExternalLinkClassificationTests(unittest.TestCase):
                     return {"status": 404, "final_url": url, "error": None}
                 if url == "https://blocked.example":
                     return {"status": 403, "final_url": url, "error": None}
+                if url == "https://z.example/guide":
+                    return {"status": 200, "final_url": "https://other.example/", "error": None}
                 return {
                     "status": None,
                     "final_url": None,
@@ -142,9 +145,32 @@ class ExternalLinkClassificationTests(unittest.TestCase):
         self.assertEqual(results["https://missing.example"]["outcome"], "actionable")
         self.assertEqual(results["https://timeout.example"]["outcome"], "warning")
         self.assertEqual(results["https://blocked.example"]["outcome"], "warning")
-        self.assertEqual(report["summary"], {"ok": 1, "warning": 2, "actionable": 1})
+        self.assertEqual(results["https://z.example/guide"]["outcome"], "warning")
+        self.assertEqual(report["summary"], {"ok": 1, "warning": 3, "actionable": 1})
+        rendered = audit.render_markdown(report)
+        self.assertLess(rendered.index("homepage of other.example"), rendered.index("HTTP 403"))
+        self.assertEqual(calls["https://z.example/guide"], 1)
         self.assertEqual(calls["https://missing.example"], 2)
         self.assertEqual(calls["https://blocked.example"], 1)
+
+    def test_homepage_redirects_get_review_even_after_http_success(self) -> None:
+        for source, target, expected in (
+            ("https://old.example/", "https://other.example/", "warning"),
+            ("https://old.example/article", "https://old.example/", "warning"),
+            ("https://old.example/stats", "https://new.example/home", "warning"),
+            ("https://old.example/post", "https://old.example/index.html", "warning"),
+            ("https://old.example/?id=42", "https://old.example/", "warning"),
+            ("http://old.example", "https://www.old.example/", "ok"),
+            ("http://old.example/index.html", "https://old.example/", "ok"),
+            ("https://old.example/a", "https://new.example/a", "ok"),
+            ("https://old.example/a", "https://new.example/?id=42", "ok"),
+            ("https://old.example/a", "https://old.example/#a", "ok"),
+        ):
+            with self.subTest(source=source, target=target):
+                outcome, reason = audit.classify_attempt({"status": 200, "final_url": target}, url=source)
+                self.assertEqual(outcome, expected)
+                if expected == "warning":
+                    self.assertIn("homepage of " + audit.parsed_host(target), reason)
 
     def test_invalid_url_is_actionable_without_retry(self) -> None:
         attempt = audit.check_url("https://example.com:bad", 1, 1)

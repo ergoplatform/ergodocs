@@ -15,7 +15,7 @@ Regardless, individuals should have the ability to secure their assets, especial
 
 The combination of digital communication and digital currency can provide a solution to this issue.
 
-For Bitcoin, one potential solution could be the [Blockstream satellite network](https://blockstream.com/satellite/). However, the satellite signal is susceptible to jamming. Alternatives include email (typically the last to be blocked) or other low-bandwidth, non-interactive communication methods (fax, modem call over a landline to a bulletin board system, mail).
+[Blockstream Satellite](https://blockstream.github.io/satellite/) illustrates how a receiver can obtain Bitcoin blockchain data by satellite. Broadcasting a transaction still requires a return channel. The example below considers how two people could exchange transaction data by email or another low-bandwidth channel.
 
 Let's consider a scenario where Alice wants to purchase *X* ERGs from Bob (paying with cash), but their area has limited or no Internet access. Bob owns a box protected by a public key (stored locally). The protocol could proceed as follows.
 

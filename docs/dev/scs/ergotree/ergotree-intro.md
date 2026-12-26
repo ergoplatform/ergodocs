@@ -24,5 +24,5 @@ The language for writing contracts on the blockchain must have several propertie
 These are the novel first-class features of the Ergo platform, which it provides for user applications.
 
 - It has a complementary frontend language called [ErgoScript](ergoscript.md), whose syntax is inspired by Scala/Kotlin and shares a common subset with Java and C#; thus, if you are proficient in any of these languages, you will likely feel comfortable using ErgoScript as well.
-- ErgoScript aims to address a large audience of programmers with minimum surprise and a low [WTF](https://www.itworld.com/article/2833252/the-most-wtf-y-programming-languages.html) ratio.
+- ErgoScript uses familiar syntax to help programmers read and write spending conditions.
 - Last but not least, ErgoTree, as a core language of the Ergo platform, should be optimized for compact storage and fast execution.

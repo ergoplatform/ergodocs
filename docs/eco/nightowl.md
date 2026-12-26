@@ -4,7 +4,6 @@ tags:
   - Casino
   - Gaming
   - dApp
-  - dApp-InDev
 ia_status: directory
 owner: docs
 last_reviewed: '2026-05-29'

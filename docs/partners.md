@@ -74,13 +74,7 @@ These contributions strengthen the ecosystem and help accelerate adoption.
 
 Development within Ergo is primarily coordinated and funded by the [Development DAO](https://app.paideia.im/devdao). The Ergo Foundation does not directly manage most development work.  
 
-**Ecosystem developer stats:**
-
-- 10 core protocol and wallet developers  
-- 300+ community developers  
-- 100+ active weekly dev chat contributors  
-- 140+ projects building on Ergo  
-- Top 100 project by developer activity ([Artemis](https://artemis.xyz))
+For a view of public development activity, see the [Ergo section of the Electric Capital Developer Report](https://www.developerreport.com/ecosystems/ergo).
 
 **How to engage:**
 

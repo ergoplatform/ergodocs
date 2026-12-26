@@ -32,7 +32,7 @@ When Rosen adds a new network, typical opportunities open up immediately for LPs
 
 | Opportunity | Ergo (Spectrum) | Cardano (Minswap/Spectrum) | Ethereum (Uniswap) | BSC (PancakeSwap) | Tutorials/Guides |
 |---|---|---|---|---|---|
-| Provide LP for bridged rsTokens (e.g., rsERG/ETH, rsBTC/XY) | [Spectrum DEX](spectrum.md) | Minswap (https://app.minswap.org/) / Spectrum | Uniswap (https://app.uniswap.org/) | PancakeSwap (https://pancakeswap.finance/) | Uniswap rsERG LP guide: [rsERGLP.md](rsERGLP.md) • DEX overview: [dex.md](dex.md) • Minswap Docs: https://docs.minswap.org • PancakeSwap Docs: https://docs.pancakeswap.finance |
+| Provide LP for bridged rsTokens (e.g., rsERG/ETH, rsBTC/XY) | [Spectrum DEX](spectrum.md) | [Minswap](https://minswap.org/) / Spectrum | Uniswap (https://app.uniswap.org/) | [PancakeSwap](https://pancake.xyz/) | Uniswap rsERG LP guide: [rsERGLP.md](rsERGLP.md) • DEX overview: [dex.md](dex.md) • Minswap Docs: https://docs.minswap.org • [rsERG/USDT on BNB Chain](rsERGLP-BNB.md) |
 | Swap/Trade bridged rsTokens | [Spectrum DEX](spectrum.md) | Minswap / Spectrum | Uniswap | PancakeSwap | DEX overview: [dex.md](dex.md) • Uniswap Help: https://support.uniswap.org |
 | Lend/Borrow (when listed by protocol) | [DuckPools](duckpools.md) | [Liqwid](https://app.liqwid.finance/) | Varies by listings | Varies by listings | [DuckPools](duckpools.md) • Liqwid Docs: https://docs.liqwid.finance |
 | Options/Derivatives (where available) | [SigmaO](sigmao.md) | — | — | — | [sigmao.md](sigmao.md) |

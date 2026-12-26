@@ -251,10 +251,33 @@ def needs_retry(attempt: dict[str, Any]) -> bool:
     )
 
 
-def classify_attempt(attempt: dict[str, Any]) -> tuple[str, str]:
+def homepage_redirect(url: str, final_url: str | None) -> bool:
+    """Catch lost deep links and moves to a different site's homepage."""
+    if not final_url or url == final_url:
+        return False
+    before, after = parsed_host(url), parsed_host(final_url)
+    if not before or not after:
+        return False
+    home_paths = {"", "home", "index.html"}
+    destination = urlparse(final_url)
+    if (
+        destination.path.strip("/").lower() not in home_paths
+        or destination.params or destination.query or destination.fragment
+    ):
+        return False
+    source = urlparse(url)
+    return bool(
+        source.path.strip("/").lower() not in home_paths or source.params or source.query
+        or before.removeprefix("www.") != after.removeprefix("www.")
+    )
+
+
+def classify_attempt(attempt: dict[str, Any], *, url: str = "") -> tuple[str, str]:
     status = attempt.get("status")
     error = attempt.get("error")
     if isinstance(status, int) and status < 400:
+        if homepage_redirect(url, attempt.get("final_url")):
+            return "warning", f"HTTP {status} redirected to the homepage of {parsed_host(attempt['final_url'])}"
         return "ok", f"HTTP {status}"
     if status in {404, 410}:
         return "actionable", f"HTTP {status} after retry"
@@ -345,7 +368,7 @@ def audit_site(
     results: list[dict[str, Any]] = []
     for url in urls:
         final = attempts[url][-1]
-        outcome, reason = classify_attempt(final)
+        outcome, reason = classify_attempt(final, url=url)
         results.append(
             {
                 "url": url,
@@ -407,6 +430,8 @@ def render_markdown(report: dict[str, Any]) -> str:
     summary = report["summary"]
     actionable = [item for item in report["results"] if item["outcome"] == "actionable"]
     warnings = [item for item in report["results"] if item["outcome"] == "warning"]
+    # Keep possible lost or repurposed domains above the warning table cutoff.
+    warnings.sort(key=lambda item: not homepage_redirect(item["url"], item.get("final_url")))
     lines = [
         "# External Link Audit",
         "",
@@ -431,7 +456,7 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines.extend(
         [
             "",
-            "Warnings include access controls, rate limits, server errors, ordinary connection failures, and timeouts. They do not create an issue automatically.",
+            "Check homepage redirects for lost articles and repurposed domains. Warnings also include access controls, rate limits, server errors, ordinary connection failures, and timeouts. They do not create an issue automatically.",
             "",
         ]
     )

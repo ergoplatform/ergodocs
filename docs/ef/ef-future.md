@@ -26,14 +26,7 @@ source_of_truth:
 
 ## Initial Role of the Ergo Foundation
 
-The Ergo Foundation's initial role was to bootstrap the Ergo ecosystem in the early years and build the necessary infrastructure to facilitate adoption, addressing the 'hard side' of Ergo. This has led to the vibrant ecosystem we see today, with:
-
-- Over 300 community developers
-- More than 100 active contributors in the weekly developer chat on Discord
-- Hosting multiple [events](events-overview.md) annually
-- Over 140 projects developing on Ergo (see [ErgoLand](https://ergoland.ergoplatform.com/) for an overview)
-- Consistently ranked among the top 100 for development activity on [artemis.xyz](https://app.artemis.xyz/developer-activity?ecosystemValue=Ergo)
-
+The Ergo Foundation helped establish infrastructure and support adoption in the early years of the network. Explore the [events archive](events-overview.md) and [ErgoLand project directory](https://ergoland.ergoplatform.com/) for examples of community activity. The [Electric Capital Developer Report](https://www.developerreport.com/ecosystems/ergo) tracks public development activity on Ergo.
 
 ## The Future
 

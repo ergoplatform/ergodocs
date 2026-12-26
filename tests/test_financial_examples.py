@@ -1,4 +1,4 @@
-"""Recalculate published amounts in integer nanoERG using EIP-15 and ergo v6.0.8."""
+"""Check published financial examples against source rules and verified contracts."""
 
 from decimal import Decimal
 from pathlib import Path
@@ -17,6 +17,25 @@ def amounts(section):
     for row in section.splitlines():
         if row.startswith("| $"):
             yield tuple(Decimal(cell.strip().strip("$%")) for cell in row.strip("|").split("|"))
+
+
+class RosenLiquidityExample(unittest.TestCase):
+    def test_bsc_pair_and_fee_match_the_linked_v3_pool(self):
+        # BSC block 141690940. Checked via token0, token1, fee, decimals and
+        # PancakeV3Factory.getPool, plus Rosen's mainnet Erg map at c512022.
+        guide = page("tutorials/rsERGLP-BNB.md")
+        tokens = (
+            ("rsERG", "0xe0e8a04242f35b95dc64b07e0eae23a8e43a78e4", 9),
+            ("USDT", "0x55d398326f99059ff775485246999027b3197955", 18),
+        )
+        pool = "0x609fc7345c5f98ef610650cba921a52a0cea9291"
+        for name, address, decimals in tokens:
+            self.assertIn(f"| {name} | `{address}` | {decimals} decimals |", guide)
+        fee = 2500
+        self.assertIn(f"| `{pool}` | {Decimal(fee) / 10_000}% fee tier |", guide)
+        self.assertIn(f"fee `{fee}`", guide)
+        links = re.findall(r"https://pancake\.xyz/liquidity/pool/bsc/([^)]*)", guide)
+        self.assertEqual([link.lower() for link in links], [pool])
 
 
 class SigmaUsdExamples(unittest.TestCase):

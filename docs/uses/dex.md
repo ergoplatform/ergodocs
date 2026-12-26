@@ -41,9 +41,9 @@ Their benefits are for people who don’t want to give up the custody of their f
 [GuapSwap](guapswap.md) is a fully decentralized smart contract profit swapping service on the Ergo Blockchain.
 
 ///
-/// details | Palmyra ComDEX (MVP Live)
-     {type: success, open: true}
-[Palmyra ComDEX](palmyra.md), the flagship product of [zenGate](zengate.md), is an innovative ecosystem that enables the tokenization and listing of certified commodities for spot and futures trading on a global scale.
+/// details | Palmyra ComDEX (Proposal)
+     {type: note, open: false}
+[Palmyra ComDEX](palmyra.md) proposed a marketplace for certified commodities. The current Palmyra site describes supply-chain tools.
 ///
 
 /// details | Machina Finance (In Development)

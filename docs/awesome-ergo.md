@@ -591,8 +591,7 @@
 - [ErgoStats iOS](https://github.com/ach2swift/ErgoStats) – iOS app for network stats. [`Swift`]
 - [Ergo Tokenautics](https://github.com/babygrenade/ergo-tokenautics) – token distribution analysis tool. [`Python`]
 - [Ergo Token Analysis (Freebyo)](https://github.com/freeboy0/ergo-token-analysis) – token analysis tools. [`Python`?]
-- [Developer Activity (Artemis)](https://app.artemis.xyz/developer-activity?ecosystemValue=Ergo) – tracks dev activity via GitHub commits.
-- [Developer Activity (DeveloperReport)](https://www.developerreport.com/ecosystems/ergo) – alternative dev activity view.
+- [Developer Activity (DeveloperReport)](https://www.developerreport.com/ecosystems/ergo) – public development activity on Ergo.
 - [Ergo Node Metrics Report Notebook](https://github.com/ergoplatform/ergo/blob/master/metrics/Report.ipynb) – Jupyter notebook for node performance metrics. [`Python`]
 - [Ergo Notebooks (Glasgowm)](https://github.com/glasgowm148/ergo-notebooks) – collection of Jupyter notebooks for analysis. [`Python`]
 - [ergo-status](https://github.com/bdkent/ergo-status) – community-run network status dashboard. [`JS/TS`?]

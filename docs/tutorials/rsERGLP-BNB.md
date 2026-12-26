@@ -10,115 +10,70 @@ tags:
   - DeFi
   - Tutorial
   - Guide
+owner: docs
+last_reviewed: '2026-12-26'
+source_of_truth:
+  - https://github.com/rosen-bridge/contract/blob/c512022ef6c396f7ad22140bd49c26c0db01b192/tokensMap/Erg.mainnet-public-launch.json
+  - https://developer.pancake.xyz/contracts/v3/addresses
+  - https://docs.pancake.xyz/earn/pancake-pools/liquidity-guide
 ---
 
 # Guide: How to Use rsERG on BNB Chain with PancakeSwap
 
-This tutorial takes you from zero to providing liquidity. You will bridge ERG to BNB Chain with Rosen, verify rsERG on BNB Chain, and then create a spot liquidity position on PancakeSwap.
-
----
+This example follows ERG from Ergo through Rosen Bridge to an rsERG/USDT V3 liquidity position on BNB Smart Chain (BSC). PancakeSwap [now uses the name Pancake](https://blog.pancake.xyz/articles/pancake). Bridging and providing liquidity are separate operations, each with its own fees and risks.
 
 ## Step 1: Prerequisites
 
-1. **Install a BNB Chain-compatible wallet:** Install [MetaMask](https://metamask.io/en-GB) or any wallet supporting BSC (e.g., Enkrypt from MyEtherWallet).
-2. **Add BNB Chain to your wallet:** In Metamask you can go to Settings -> Networks -> BNB, or use [Chainlist](https://chainlist.org/) for a one-click network add, or add it manually (Chain ID `56`, RPC `https://bsc-dataseed.binance.org`, etc.).
-3. **Fund the wallet with BNB:** You'll need BNB for gas fees on BNB Smart Chain. A few dollars' worth is sufficient for several transactions.
-4. **Prepare ERG in an Ergo wallet:** Use a wallet like Nautilus holding the ERG you want to bridge.
-5. **Obtain USDT (BSC-USD):** You will need a stablecoin like USDT on the BNB Chain to pair with your rsERG in the liquidity pool. You can acquire this on a centralized exchange and withdraw to your BNB wallet, or swap for it on PancakeSwap using BNB.
-
-!!! tip
-    It's advisable to use one consistent BNB Chain address for all your actions (receiving the bridge, trading, liquidity, etc.). This makes it easier to track funds and manage token approvals from one place.
-
----
+- An Ergo wallet holding enough ERG for the transfer and fees.
+- A wallet you control on [BNB Smart Chain mainnet](https://docs.bnbchain.org/bnb-smart-chain/developers/wallet-configuration/) (chain ID `56`). Keep enough BNB for the gas estimates shown by your wallet, including any approvals and a later withdrawal.
+- The pool's USDT token on BSC if your chosen price range requires it. A matching ticker on another network is insufficient.
 
 ## Step 2: Bridge ERG to BNB Chain with Rosen
 
-1. **Open Rosen Bridge:** Go to the [Rosen Bridge dApp](https://app.rosen.tech/).
-2. **Select Source and Target:** Set the source chain to **Ergo** and the target chain to **BNB Chain**.
-3. **Enter Destination Address:** Paste your BNB Chain wallet address (from MetaMask) as the destination. Double-check that it's the correct BSC address.
-4. **Select Asset and Amount:** Choose **ERG** as the token to bridge, and enter the amount you want to send.
-5. **Review Fees:** Rosen will display the bridge fee and network fees. Review these before confirming.
-6. **Confirm and Submit:** Proceed with the bridge. You will need to approve the transaction in your Ergo wallet (e.g., Nautilus) - it will create and sign an Ergo transaction to lock your ERG in the bridge.
-7. **Track the Status:** Stay on the Rosen page; in the "Events" or status section of the app you can monitor your bridge transaction progress. It will show when the transfer is completed.
-
-!!! note "Notes"
-    - If Rosen shows an "insufficient ERG" error despite having enough ERG, use Nautilus's **Wallet Optimization** feature to consolidate small UTXOs. This can clear the error.
-    - Bridging is not instant. Transfers typically complete in about **1-2 hours**, but this can vary with network conditions. Be patient and monitor the status.
-    - Keep your Ergo wallet open until you see the Ergo transaction submitted.
-
----
+1. In [Rosen Bridge](https://app.rosen.tech/), choose Ergo as the source, BNB Chain as the destination and ERG as the asset. Confirm that the route is available.
+2. Enter the amount and your **own BSC receiving address**. Never use the pool or token contract as the destination.
+3. Check the address, route, minimum amount, fees and expected receipt. Review the lock transaction in your Ergo wallet before signing.
+4. Save the source transaction ID and follow the transfer in [Rosen Events](https://app.rosen.tech/events). Wait for the destination transfer to complete before using the tokens.
 
 ## Step 3: Verify and Import rsERG on BNB Chain
 
-Once the bridge is complete, you will receive rsERG tokens on BNB Chain. Before you can use them on PancakeSwap, you need to make them visible in your wallet and in the exchange interface.
+Compare the **full contract addresses** in your wallet and the pool. The [Rosen mainnet token map](https://github.com/rosen-bridge/contract/blob/c512022ef6c396f7ad22140bd49c26c0db01b192/tokensMap/Erg.mainnet-public-launch.json) lists the wrapped ERG contract under `binance`.
 
-1. **Go to PancakeSwap:** Open [PancakeSwap](https://pancakeswap.finance/).
-2. **Import the rsERG Token:**
-    - Navigate to the "Swap" feature.
-    - Click on the token selection dropdown (usually showing 'BNB' by default).
-    - Paste the official rsERG token contract address for BNB Chain: `0xe0E8a04242f35b95DC64b07E0eAe23A8e43A78e4`.
-    - PancakeSwap will find the token. Click "Import" and accept the warning. You should now see rsERG in the swap options and your balance if the bridge was successful.
-3. **Add Token to Wallet:** It's also a good idea to add rsERG as a custom token in your MetaMask wallet for easy tracking. Use the same contract address (`0xe0E8a04242f35b95DC64b07E0eAe23A8e43A78e4`) when importing.
+| BSC contract | Address | Check |
+| --- | --- | --- |
+| rsERG | `0xe0e8a04242f35b95dc64b07e0eae23a8e43a78e4` | 9 decimals |
+| USDT | `0x55d398326f99059ff775485246999027b3197955` | 18 decimals |
+| rsERG/USDT V3 pool | `0x609fc7345c5f98ef610650cba921a52a0cea9291` | 0.25% fee tier |
 
-!!! warning "Risk Note"
-    Liquidity for rsERG on BNB Chain can be low. This means large swaps can incur significant **price impact (slippage)**. When providing liquidity, be aware of the current token prices and the pool's depth.
-
----
+If the transfer is confirmed but rsERG is missing from the token list, select BSC and [display the token in MetaMask](https://support.metamask.com/manage-crypto/tokens/how-to-display-tokens-in-metamask/) using the rsERG contract. Importing a token only affects the wallet display. Stop if a contract address differs or a warning is unexplained.
 
 ## Step 4: Provide Liquidity on PancakeSwap
 
-Providing liquidity means you supply two tokens (in this case, rsERG and USDT) to PancakeSwap's pool, earning a share of trading fees in return. **Ensure you understand impermanent loss and the volatility of ERG before providing liquidity**.
-
-1. **Navigate to the Liquidity Pool:** Go directly to the [rsERG/USDT pool on PancakeSwap](https://pancakeswap.finance/liquidity/pool/bsc/0x609fC7345C5F98ef610650CBa921A52A0ceA9291).
-2. **Connect Your Wallet:** Click "Connect Wallet" on PancakeSwap and select your wallet (e.g., MetaMask). Ensure it's connected to the BNB Chain network.
-3. **Add Liquidity:** Press the "Add Liquidity" button.
-4. **Approve Tokens:** If this is your first time using rsERG or USDT on PancakeSwap, you must approve each token. You'll be prompted to allow PancakeSwap to spend your tokens. It's a good security practice to set a specific approval limit rather than unlimited.
-5. **Enter Liquidity Amounts:**
-    - Specify how much rsERG or USDT you want to deposit. The interface will automatically calculate the required amount of the other token based on the current pool ratio.
-    - It's possible to use only one asset if the price is outside the active range, but typically you will need both.
-6. **Set Price Range (PancakeSwap V3):**
-    - PancakeSwap V3 uses concentrated liquidity. You must set a **price range** for your position. Your liquidity will only earn fees when the trading price is within this range.
-    - A narrow range offers higher potential fees but carries a higher risk of the price moving outside your range (at which point you stop earning fees) and experiencing more significant impermanent loss. A wider range is safer but less capital-efficient.
-7. **Review and Confirm:** The interface will show your position details. Double-check everything, then click "Add" and confirm the transaction in your wallet. Once confirmed, you'll receive an NFT representing your liquidity position.
-
-!!! success "Good Practices"
-    - Start with a small position to familiarize yourself with how V3 liquidity works.
-    - Check the pool's depth and recent volume. A pool with low liquidity means your addition or removal can significantly affect the price. Low volume also means fee earnings might be low.
-    - Monitor impermanent loss: If ERG's price moves a lot relative to USDT, the value of your LP position will fluctuate. Be prepared to adjust or remove liquidity if needed.
-
----
+1. Open the [rsERG/USDT V3 pool](https://pancake.xyz/liquidity/pool/bsc/0x609fC7345C5F98ef610650CBa921A52A0ceA9291) on BSC. Compare the token pair, pool address and fee tier with the table. The same pair can have several pools.
+2. Check liquidity and activity. For an independent check, the [Pancake V3 factory](https://developer.pancake.xyz/contracts/v3/addresses) on BSC should return the pool above for `getPool` with the two token addresses and fee `2500`.
+3. Choose **Add Liquidity** and select a price range. For a direct V3 deposit, a range containing the current price normally requires both assets. A range entirely above or below the current price uses one asset and earns no swap fees until the price moves into range.
+4. Enter the amount. Review the quoted amounts, price range and minimums. If the interface proposes a swap, review its price impact separately.
+5. Check the network, contract requesting access and allowance for each approval. Limit approvals to the amounts you intend to deposit. An approval alone does not create a position.
+6. Review the final transaction and gas estimate before signing. After confirmation, check that your wallet owns the new V3 position.
 
 ## Step 5: Manage Your Position and Safety Checks
 
-1. **Track Your LP Position:** View your position under PancakeSwap's **Liquidity** page. It will show your current pool share, value, and unclaimed fees. You can manage your position (add more, remove, or claim fees) from here. The position is represented by an NFT in your wallet; do not transfer this NFT unless you intend to transfer ownership of your liquidity.
-2. **Keep BNB for Fees:** Always maintain a small BNB balance in your wallet for transaction fees (closing positions, removing liquidity, claiming rewards, revoking approvals).
-3. **Review token approvals.** Check the network, token and spender before revoking an allowance you no longer need. Disconnecting a wallet from a dApp leaves its token approvals in place. See [MetaMask’s guide to revoking approvals](https://support.metamask.io/more-web3/learn/how-to-revoke-smart-contract-allowances-token-approvals/).
-
----
+- **Track the position.** [V3 positions](https://docs.pancake.xyz/earn/pancake-pools) are NFTs. Check the active range, underlying token amounts and uncollected fees. A 0.25% swap fee tier is not a guaranteed return. The position can be worth less than holding the two assets separately.
+- **Plan for withdrawal.** Follow the [liquidity guide](https://docs.pancake.xyz/earn/pancake-pools/liquidity-guide) to remove liquidity and collect fees. The assets you receive depend on the price and range.
+- **Review allowances.** Disconnecting a wallet leaves token approvals in place. See [MetaMask’s guide to revoking approvals](https://support.metamask.io/more-web3/learn/how-to-revoke-smart-contract-allowances-token-approvals/).
 
 ## Troubleshooting Common Issues
 
-**Problem:** Rosen Bridge UI shows "insufficient ERG for fees," preventing bridging.  
-**Cause:** Your ERG might be fragmented into many small inputs (UTXOs).  
-**Fix:** Open Nautilus and run **Wallet Optimization** to consolidate your UTXOs. After optimization, try the bridge again.
+**Insufficient ERG.** Check the minimum transfer, the fee estimate and the spendable balance in your selected Ergo wallet. A balance error alone does not establish that you need to consolidate boxes.
 
-**Problem:** Your bridge transaction on BNB Chain is stuck in "pending".  
-**Cause:** Network congestion or low gas fee.  
-**Fix:** In MetaMask, find the pending transaction and use the "Speed Up" option to resubmit it with a higher gas price.
+**Pending bridge transfer.** Check the source transaction and Rosen event first. The [bridge guards](https://github.com/rosen-bridge/guard-service) handle the destination transaction. The recipient cannot speed up that transaction in MetaMask. Avoid submitting another transfer while the first is unresolved.
 
-**Problem:** After bridging, the rsERG token doesn't show up in your MetaMask asset list.  
-**Cause:** MetaMask doesn't automatically add custom tokens.  
-**Fix:** Manually import the token in MetaMask using the contract address: `0xe0E8a04242f35b95DC64b07E0eAe23A8e43A78e4`.
+**Pending wallet transaction.** For a BSC approval or liquidity transaction you submitted yourself, check its hash and status before considering [MetaMask's replacement options](https://support.metamask.com/manage-crypto/transactions/how-to-speed-up-or-cancel-a-pending-transaction/).
 
-**Problem:** A swap on PancakeSwap shows an unexpectedly high price impact.  
-**Cause:** rsERG liquidity is low.  
-**Fix:** Reduce the swap amount and consider splitting your trade into smaller chunks. Always review the price impact percentage before confirming a swap.
-
----
+**High price impact.** Check the token addresses, trade size, route and pool depth. Splitting an order does not guarantee a better total execution price.
 
 ## Quick Reference Links
 
-- **PancakeSwap:** [https://pancakeswap.finance/](https://pancakeswap.finance/)
-- **rsERG/USDT Liquidity Pool:** [https://pancakeswap.finance/liquidity/pool/bsc/0x609fC7345C5F98ef610650CBa921A52A0ceA9291](https://pancakeswap.finance/liquidity/pool/bsc/0x609fC7345C5F98ef610650CBa921A52A0ceA9291)
-- **rsERG on DexTools:** [https://www.dextools.io/app/en/bnb/pair-explorer/0x609fc7345c5f98ef610650cba921a52a0cea9291](https://www.dextools.io/app/en/bnb/pair-explorer/0x609fc7345c5f98ef610650cba921a52a0cea9291)
-- **Rosen Bridge dApp:** [https://app.rosen.tech](https://app.rosen.tech)
+- [Rosen Bridge](https://app.rosen.tech/)
+- [Pancake](https://pancake.xyz/)
+- [rsERG/USDT pool data on DEXTools](https://www.dextools.io/app/en/bnb/pair-explorer/0x609fc7345c5f98ef610650cba921a52a0cea9291)

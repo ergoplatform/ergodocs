@@ -99,10 +99,12 @@ Build and scan locally:
 
 ```bash
 .venv/bin/python -m mkdocs build --site-dir /tmp/ergodocs-link-audit
-.venv/bin/python tools/external_link_audit.py scan /tmp/ergodocs-link-audit \
+.venv/bin/python tools/external_link_audit.py scan /tmp/ergodocs-link-audit --docs-dir docs \
   --json-report /tmp/external-link-audit.json \
   --markdown-report /tmp/external-link-audit.md
 ```
+
+With `--docs-dir docs` the audit checks generated edit and source links against local Markdown paths before making network requests. It flags redirects from an article to a homepage or from one site's root to another's for manual review, even when the destination returns HTTP 200. Check that the new site still belongs to the project.
 
 Confirmed `404`, `410`, malformed URL, DNS, TLS, and redirect failures are actionable after retry. Access controls, rate limits, server errors, ordinary connection errors, and timeouts remain warnings for rechecking.
 
