@@ -6,7 +6,7 @@ tags:
   - Compiler
   - Interpreter
 owner: docs
-last_reviewed: 2026-10-21
+last_reviewed: 2026-12-26
 source_repos:
   - repo: ergoplatform/sigmastate-interpreter
     branch: develop
@@ -22,6 +22,8 @@ source_repos:
     paths:
       - ergo-wallet
 source_of_truth:
+  - https://github.com/ergoplatform/sigmastate-interpreter/releases/tag/v6.0.9
+  - https://github.com/ergoplatform/sigmastate-interpreter/releases/tag/v6.0.8
   - https://github.com/ergoplatform/sigmastate-interpreter/releases/tag/v6.0.6
   - https://repo1.maven.org/maven2/org/scorexfoundation/sigma-state_2.12/6.0.6/sigma-state_2.12-6.0.6.pom
   - https://github.com/ergoplatform/sigmastate-interpreter/releases/tag/v6.0.2
@@ -46,6 +48,8 @@ This library is integral to the operation of the [Ergo Node](https://github.com/
 
 ## Recent updates
 
+- [Sigma SDK v6.0.9](https://github.com/ergoplatform/sigmastate-interpreter/releases/tag/v6.0.9) restores numeric JSON encoding for `Long` values. Check the [compatibility notes](#json-compatibility-for-long-values) before exchanging data with 6.0.8.
+- [Sigma SDK v6.0.8](https://github.com/ergoplatform/sigmastate-interpreter/releases/tag/v6.0.8) checks the types inside collections, options and tuples against explicit type annotations. For example, the [compiler rejects](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.8/sc/shared/src/test/scala/sigmastate/lang/SigmaTyperTest.scala) `val X: Coll[Int] = Coll(1L, 2L)` because the elements are `Long` values. The [`SecretString` documentation](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.8/sdk/shared/src/main/scala/org/ergoplatform/sdk/SecretString.scala#L29-L72) also clarifies that `erase()` can be called again, but `getData()` throws after erasure.
 - `Aug 21`: [Sigma SDK v6.0.6](https://github.com/ergoplatform/sigmastate-interpreter/releases/tag/v6.0.6) was released and published to Maven Central.
 - v6.0.6 adds drift-check golden tests for specification generators, Bitcoin transaction-parsing examples including amount-bound outputs, checked compiler handling for non-OOM `VirtualMachineError` failures during typechecking, and better selector errors and source positions.
 - `Jun 24`: [Sigma SDK v6.0.5](https://github.com/ergoplatform/sigmastate-interpreter/releases/tag/v6.0.5) was released.
@@ -92,11 +96,23 @@ While the sigmastate-interpreter library provides the low-level primitives neces
 To start using the sigmastate-interpreter in your Scala project, add the following dependency to your SBT configuration:
 
 ```scala
-libraryDependencies += "org.scorexfoundation" %% "sigma-state" % "6.0.7"
+libraryDependencies += "org.scorexfoundation" %% "sigma-state" % "6.0.9"
 ```
 
 For more advanced usage and direct interaction with the ErgoTree and Sigma protocols, refer to the detailed [Sigma Language documentation](sigma-lang.md).
 
-## Candidate JSON Compatibility
+<a id="candidate-json-compatibility"></a>
 
-[Development work for the 6.0.8 candidate](https://github.com/ergoplatform/sigmastate-interpreter/pull/1119) encodes SDK `Long` values as decimal JSON strings to preserve integers beyond JavaScript's exact numeric range. Decoders accept strings and legacy numeric values. Preserve large values as strings or arbitrary-precision integers when crossing a JavaScript boundary. This is candidate-branch behavior, not a claim about every published 6.0.7 client.
+## JSON compatibility for Long values
+
+The same `SLong` value has different JSON representations across Sigma SDK releases. For example, `DataJsonEncoder.encodeData` produces the following output.
+
+| Sigma SDK | Encoded JSON | Accepted by `decodeData` for `SLong` |
+| --- | --- | --- |
+| [6.0.7](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/sdk/shared/src/main/scala/org/ergoplatform/sdk/DataJsonEncoder.scala#L174) | `9007199254740993` | Number |
+| [6.0.8](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.8/sdk/shared/src/main/scala/org/ergoplatform/sdk/DataJsonEncoder.scala#L174-L181) | `"9007199254740993"` | Number or decimal string |
+| [6.0.9](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.9/sdk/shared/src/main/scala/org/ergoplatform/sdk/DataJsonEncoder.scala#L174) | `9007199254740993` | Number |
+
+The SDK's [6.0.8 JSON codecs](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.8/sdk/shared/src/main/scala/org/ergoplatform/sdk/JsonCodecs.scala#L71-L86) also changed the representation of box values, token amounts and timestamps. Version 6.0.9 uses the standard Circe numeric encoding again. Check the node API schema separately for REST responses.
+
+When reading 6.0.8 data with `DataJsonEncoder` in 6.0.9, convert quoted `SLong` values to exact JSON integers before decoding. In JavaScript, use a lossless parser for numeric values outside the safe integer range. Converting an already rounded `Number` to `BigInt` cannot recover the original digits.

@@ -38,7 +38,12 @@ Moreover, the growth of Sigma Chains will accelerate development and increase Er
 
 In a merged-mining design, a miner commits to another chain's data in an Ergo block candidate. The other chain still needs its own rules for verifying and accepting that commitment.
 
-The [Ergo 6.0.8 mining API](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/api/openapi.yaml) defines `POST /mining/candidateWithTxsAndPk` with transactions and a miner public key. [Node PR #3028](https://github.com/ergoplatform/ergo/pull/3028) proposes an optional `extension` field for an external miner's commitment. The proposal is open. Software targeting the published node should not depend on it.
+The [Ergo 6.0.8 mining API](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/api/openapi.yaml) defines `POST /mining/candidateWithTxsAndPk` with transactions and a miner public key. Two alternative proposals would let an external miner add commitments to the candidate.
+
+- [Node PR #3028](https://github.com/ergoplatform/ergo/pull/3028) takes a single optional `extension` entry and returns its proof in `proof.extensionProof`.
+- [Node PR #3037](https://github.com/ergoplatform/ergo/pull/3037) takes an ordered list of up to 16 entries in `extension` and returns one proof per entry in `proof.extensionProofs`, in request order.
+
+Both proposals are under review. Clients targeting 6.0.8 should omit `extension` and cannot rely on either proof field.
 
 ## Empowering Portable Projects and dApps
 

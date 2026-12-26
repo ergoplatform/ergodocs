@@ -63,5 +63,6 @@ Be sure to check out [ErgoGames.io](https://ergogames.io), a platform dedicated 
 
 ## Developer Resources
 
+- The [ergo-rng dice example](https://github.com/twobitEDD/ergo-rng/blob/94e43ff19e37d48842113a878da92b778d52f1bb/examples/dice-node/dice.ts) requests two rolls with a client seed. It calls `verifyDraw` with anchors supplied by the service and prints the checks that still need independent verification.
 - [ObolFlip](https://github.com/ObolFlip) client can be used for taking bets on a flip or for managing flips and earning revenue, depending on what's legal in your location. You can even deploy it on a server and let other users do bets, earning extra revenue for withdrawals.
 - [Hypo10use](https://github.com/hypo10use/quid-games) an example project built as part of Ergo Hack 2 and Ergo Hack 3

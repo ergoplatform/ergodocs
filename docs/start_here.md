@@ -136,10 +136,12 @@ Linux deploys are stricter than local macOS builds:
 
 ## Before Finishing Changes
 
-Run:
+Run the tests and audits from the repository root.
 
 ```bash
+.venv/bin/python -m unittest discover -s tests
 .venv/bin/python tools/source_watch.py scan --strict
+.venv/bin/python tools/source_watch_inventory.py --check
 .venv/bin/python tools/nav_audit.py --strict
 .venv/bin/python tools/structure_audit.py --strict
 git diff --check
@@ -150,3 +152,17 @@ git diff --check
 ## Rendered Link Checks
 
 `tools/internal_link_audit.py --site-dir <build-directory> --strict` checks rendered local links, images and heading anchors with exact filename casing. It also flags duplicate HTML IDs on the same page. Run it after MkDocs so basename links and card URLs are resolved as readers see them. This check runs in Docs quality CI.
+
+## Documentation regression tests
+
+Pull requests and the main branch build run the same unit tests. The tests compare the copyable code with its rendered text and check the Sigma SDK JSON examples against values observed in the published releases.
+
+The Rosen backup drill uses a temporary PostgreSQL cluster on a private Unix socket. It tests the reviewed scripts in `tests/fixtures/` against synthetic data and compares those scripts with the documentation. It checks a real restore and verifies that failed and truncated exports preserve earlier backups. It never contacts Docker. Run it as a non-root user with PostgreSQL server tools available through `pg_config`.
+
+The Fleet tests check four tutorials against reviewed code, parse the TypeScript with Node.js and run the oracle price calculation. For a full type check and all 39 MockChain tests, point `FLEET_TUTORIAL_MODULES` at a trusted installation of the [hash-locked payment tutorial](hash-locked-payment.md) packages, including `@fleet-sdk/serializer@0.11.0`. From the docs repository, run the following with the path to that project's `node_modules` directory.
+
+```bash
+FLEET_TUTORIAL_MODULES=/path/to/hashlock/node_modules .venv/bin/python -m unittest tests.test_fleet_tutorials
+```
+
+The runner never installs packages or runs shell commands from the tutorials. When a code block changes, review the diff before updating its project digest in `tests/test_fleet_tutorials.py`. Rerun the full suite with the pinned tools before committing the new digest. Local runs without PostgreSQL or a compatible Node.js skip the corresponding checks. GitHub Actions requires both tools.

@@ -9,6 +9,8 @@ Monero remains a proposed Rosen integration. The current [RCS-003 design review]
 
 Production gaps include disposition of unclaimed deposits, restart before signing and partial settlement, permanent Guard absence and real 3-of-4 custody, and payout reorg/finality policy after rewards. A laboratory two-confirmation terminal state is not a production finality policy. The separate FCMP++/CARROT experiment has no Ergo settlement leg or qualified new-address journey. Design acceptance, ordinary dependency installation and production qualification remain open.
 
+A separate [Rosen Intents prototype](https://github.com/kushti/rosen-intents/blob/8a6cd9426283a550dc735681de916fffd442cca5/specs/monero-implementation.md) uses a pool of operators. Five of eight admitted operators independently verify Monero payment evidence off chain. Ergo contracts check the operators' signatures and the transitions of the deal. This prototype is separate from the RCS-003 bridge proposal.
+
 The wallet-RPC examples below describe an earlier multisig proof of concept for engineering experiments. They are not a current production integration or a sufficient launch checklist.
 
 See also: [Concepts & Assumptions](concepts-assumptions.md), [Token Transfer Flows](token-transfer-flows.md), [Rosen Guards](rosen-guard.md), [Watcher](watcher.md)

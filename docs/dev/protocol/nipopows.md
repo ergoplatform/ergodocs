@@ -81,6 +81,8 @@ For implementation research, [sdaveas/nipopow-verifier](https://github.com/sdave
 
 [Ergo NiPoPoW V2](https://github.com/a-shannon/ergo-nipopow-v2) explores sampling and incremental proofs of header history. The proposed [EIP-0054](https://github.com/ergoplatform/eips/pull/111) describes optional, read-only transport for precomputed certificates and continuation data. The [node implementation](https://github.com/ergoplatform/ergo/pull/3010) is under review. Clients must still verify downloaded data and should not assume a public node serves `/nipopow/v2/*`.
 
+For a specific payment, pass its 64-character hexadecimal transaction ID as the fourth argument to `fetchLiveBlockProofBundle` in [`@ergo-nipopow-v2/light-wasm` 0.4.8](https://github.com/a-shannon/ergo-nipopow-v2/blob/5256b99b5875c4d342cd78478e2910432ebeb22e/packages/light-wasm/README.md). With the default index selector, the node chooses which transaction to return. If you assemble the JSON yourself, a `merkle_tx_proof` requires a matching `expected_tx_id`.
+
 ## Conclusion
 
 Non-interactive Proof-of-Proof-of-Work (NIPoPoWs) is a groundbreaking technology that enables efficient verification of blockchain events without requiring direct network access or full block header downloads. Its applications span light clients, light miners, sidechains, and cross-chain communication, offering enhanced accessibility, scalability, and interoperability for blockchain networks.

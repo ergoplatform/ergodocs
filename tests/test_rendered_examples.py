@@ -1,9 +1,9 @@
 """Check what a reader can copy after MkDocs processes nested lists."""
 
 from html import unescape
+import json
 from pathlib import Path
 import re
-from textwrap import dedent
 import unittest
 
 import markdown
@@ -16,9 +16,15 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class RenderedExamplesTest(unittest.TestCase):
-    def test_nested_commands_survive_rendering(self):
+    def test_copyable_examples_survive_rendering(self):
         config = load_config(config_file=str(ROOT / "mkdocs.yml"))
         for name in (
+            "dev/tutorials/hash-locked-payment.md",
+            "dev/tutorials/height-locked-savings-box.md",
+            "dev/tutorials/mockchain-contract-testing.md",
+            "dev/tutorials/oracle-priced-sale.md",
+            "eco/rosen/guard.md",
+            "node/operations/backups.md",
             "node/install/build-from-source.md",
             "node/install/manual.md",
             "node/install/snapshot-dependencies.md",
@@ -33,11 +39,31 @@ class RenderedExamplesTest(unittest.TestCase):
                     extension_configs=config.mdx_configs,
                 )
                 blocks = re.findall(r"<pre\b[^>]*>(.*?)</pre>", html, re.S)
-                fences = re.findall(r"^[ \t]*```[^\n]*\n(.*?)^[ \t]*```[ \t]*$", source, re.M | re.S)
+                fences = re.findall(r"^([ \t]*)```[^\n]*\n(.*?)^\1```[ \t]*$", source, re.M | re.S)
                 self.assertTrue(fences)
-                expected = [dedent(block).rstrip("\n") for block in fences]
+                # Remove only list indentation. Console output can have meaningful leading spaces.
+                expected = [
+                    "\n".join(line.removeprefix(indent) for line in block.rstrip("\n").splitlines())
+                    for indent, block in fences
+                ]
                 actual = [unescape(re.sub(r"<[^>]+>", "", b)).rstrip("\n") for b in blocks]
                 self.assertEqual(actual, expected)
+
+    def test_sdk_long_examples_retain_json_type_and_precision(self):
+        # Observed with DataJsonEncoder.encodeData/decodeData from each sigma-state_2.12 JAR.
+        source = (ROOT / "docs/dev/scs/sigmastate-interpreter.md").read_text(encoding="utf-8")
+        rows = re.findall(r"^\| \[(6\.0\.[789])\]\([^)]*\) \| `([^`]+)` \| ([^|]+) \|$", source, re.M)
+        expected = {
+            "6.0.7": (9007199254740993, "Number"),
+            "6.0.8": ("9007199254740993", "Number or decimal string"),
+            "6.0.9": (9007199254740993, "Number"),
+        }
+        self.assertCountEqual([v for v, _, _ in rows], expected.keys())
+        for version, encoded, accepted in rows:
+            with self.subTest(version=version):
+                value = json.loads(encoded)
+                self.assertIs(type(value), type(expected[version][0]))
+                self.assertEqual((value, accepted), expected[version])
 
     def test_opcode_table_uses_unsigned_wire_values(self):
         source = (ROOT / "docs/dev/scs/sigma/lang-ops.md").read_text(encoding="utf-8")

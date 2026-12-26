@@ -57,7 +57,7 @@ Save this file as `tsconfig.json`.
 
 ## Step 2: Write the contract and the spending transaction
 
-Registers are written when a box is created. The secret is only known when the box is spent, so it travels in a [context variable](ergoscript-whitepaper.md#context-extension-and-hashing) instead. The spender attaches the variable to one input, and the script reads it with [`getVar`](global-functions.md#getvar). In Fleet, you attach it with [`setContextExtension`](https://github.com/fleet-sdk/fleet/blob/master/packages/core/src/models/ergoUnsignedInput.ts).
+The contract commits to the hash of the secret at compile time. The recipient reveals the secret when claiming the payment, so it travels in a [context variable](ergoscript-whitepaper.md#context-extension-and-hashing). The spender attaches the variable to one input, and the script reads it with [`getVar`](global-functions.md#getvar). In Fleet, you attach it with [`setContextExtension`](https://github.com/fleet-sdk/fleet/blob/master/packages/core/src/models/ergoUnsignedInput.ts).
 
 Save this file as `src/hashlock.ts`.
 

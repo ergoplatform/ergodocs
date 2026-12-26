@@ -2,7 +2,7 @@
 tags:
   - JavaScript
 owner: docs
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-26
 source_repos:
   - repo: fleet-sdk/fleet
     branch: master
@@ -18,6 +18,7 @@ source_repos:
     paths:
       - README.md
 source_of_truth:
+  - https://github.com/fleet-sdk/fleet/releases/tag/%40fleet-sdk/core%400.13.0-beta.3
   - https://github.com/fleet-sdk/fleet/releases/tag/%40fleet-sdk/core%400.13.0-beta.0
   - https://github.com/fleet-sdk/fleet/blob/master/packages/core/src/builder/transactionBuilder.ts
   - https://github.com/fleet-sdk/fleet
@@ -44,12 +45,20 @@ July 2025 dev updates said Fleet `v0.10.0` added `AvlTree` serialization support
 
 ## Trying Fleet 0.13
 
-The `0.13.0-beta.0` packages are prereleases and require Node.js 22 or later. Keep the versions pinned in the 0.12 tutorials when reproducing their results.
+The 0.13 prereleases below require Node.js 22 or later. Keep the versions pinned in the 0.12 tutorials when reproducing their results.
+
+The first beta (`0.13.0-beta.0`) changes several defaults.
 
 - [Core](https://github.com/fleet-sdk/fleet/releases/tag/%40fleet-sdk/core%400.13.0-beta.0) applies the minimum box value to ERG-only change. A build can select another input or raise `InsufficientInputs` if the remaining change would be too small. Check the final input set and change outputs. `valuePerByte` controls the calculation for change boxes.
 - [Wallet](https://github.com/fleet-sdk/fleet/releases/tag/%40fleet-sdk/wallet%400.13.0-beta.0) automatically looks up keys only for P2PK inputs. Pass an explicit `KeyMap` entry by input index for other scripts. Use `null` for an input requiring no proof. Signing verifies the contents of spending and data inputs against their box IDs.
-- [Serializer](https://github.com/fleet-sdk/fleet/releases/tag/%40fleet-sdk/serializer%400.13.0-beta.0) reads ErgoTrees without the size flag and rejects gaps and unexpected keys in additional registers.
+- [Serializer](https://github.com/fleet-sdk/fleet/releases/tag/%40fleet-sdk/serializer%400.13.0-beta.0) reads ErgoTrees without the size flag and rejects gaps and unexpected keys in additional registers. When computing a transaction ID during deserialization, it preserves context variable order and [keeps the last value of a repeated key](https://github.com/fleet-sdk/fleet/pull/259).
 - [MockChain](https://github.com/fleet-sdk/fleet/releases/tag/%40fleet-sdk/mock-chain%400.13.0-beta.0) evaluates `HEIGHT` at `chain.height`. Version 0.12.0 uses `chain.height + 1`. Adjust height-boundary tests when migrating and use `mockBlockchainStateContext()` when you need a custom context.
+
+When moving to `0.13.0-beta.3`, check the following cases.
+
+- If a context variable refers to a particular output, [Core](https://github.com/fleet-sdk/fleet/releases/tag/%40fleet-sdk/core%400.13.0-beta.3) can resolve its final index during `build()`. On an `ErgoUnsignedInput`, use `input.setContextExtension({ 0: ctx => SInt(ctx.outputIndex(output)) })` with the same output builder that you pass to the transaction.
+- By default, `TransactionBuilder.build()` throws `InsufficientBoxValue` for an output below the minimum, including the fee output. [MockChain and `execute()`](https://github.com/fleet-sdk/fleet/releases/tag/%40fleet-sdk/mock-chain%400.13.0-beta.3) also check outputs against `minValuePerByte`.
+- [Serializer](https://github.com/fleet-sdk/fleet/releases/tag/%40fleet-sdk/serializer%400.13.0-beta.3) throws when `SConstant.from()` reads an integer or length past the end of the input. Use `decode()` to get `undefined` on failure, or `decodeAs(register, SColl(SLong))` to require a particular type.
 
 ## Testing a first contract
 

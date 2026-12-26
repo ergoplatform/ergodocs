@@ -171,7 +171,7 @@ Month buckets summarize roadmap-relevant changes from the latest docs sweep. Use
 
 #### December
 
-- The [reference node release](https://github.com/ergoplatform/ergo/releases/tag/v6.0.8) is v6.0.8. The [v6.0.9 release PR](https://github.com/ergoplatform/ergo/pull/2719) and the [mining candidate extension proposal](https://github.com/ergoplatform/ergo/pull/3028) remain open.
+- The [reference node release](https://github.com/ergoplatform/ergo/releases/tag/v6.0.8) is v6.0.8. The [v6.0.9 candidate](https://github.com/ergoplatform/ergo/pull/3051) is under review. Two proposals for [merged mining](sigma-chains.md#revitalizing-proof-of-work-with-merged-mining) would let miners supply [one commitment](https://github.com/ergoplatform/ergo/pull/3028) or [several commitments](https://github.com/ergoplatform/ergo/pull/3037).
 - [Nautilus](nautilus.md) switched to the hergmes relay in v2.1.0 and moved SigmaUSD operations into Swap in v2.2.0. [Mosaik](mosaik.md) added version 3 UI options with version negotiation for older executors.
 - [Lithos](lithos.md) 1.1.0 enables LithosDex V2 on mainnet and testnet. Version 1.1.1 corrects fill accounting and adds a full-size quote for streams.
 - [Rosen Guard](guard.md) 13 derives cold-storage limits from minimum bridge fees. The [Rosen watcher and guard apps](rosen.md) have separate 4.5.6 releases.
@@ -193,7 +193,7 @@ Month buckets summarize roadmap-relevant changes from the latest docs sweep. Use
 #### October
 
 - [Ergo node](install.md): [v6.0.8](https://github.com/ergoplatform/ergo/releases/tag/v6.0.8) adds optional native storage-rent collection, durable extra-index recovery, and temporary `503` responses for affected indexed reads during checkpoint/rollback recovery. Mainnet filters empty-proof rent claims from the mempool while accepting valid claims in blocks; see [configuration](conf-node.md).
-- [Sigma SDK](sigmastate-interpreter.md): [v6.0.7](https://github.com/ergoplatform/sigmastate-interpreter/releases/tag/v6.0.7) drops Scala 2.11 support. [ergots](ergots.md) advances AVL+ to `0.7.0` and expands VM/cost conformance work, while the JVM implementation remains the consensus reference.
+- [Sigma SDK v6.0.9](https://github.com/ergoplatform/sigmastate-interpreter/releases/tag/v6.0.9) restores numeric JSON encoding for `Long` values after [6.0.8 used decimal strings](sigmastate-interpreter.md#json-compatibility-for-long-values). [ergots](ergots.md) advances AVL+ to `0.7.0` and expands VM/cost conformance work, while the JVM implementation remains the consensus reference.
 - [Rust node](rust-node.md): `mwaddip/ergo-node-rust` [v0.8.4](https://github.com/mwaddip/ergo-node-rust/releases/tag/v0.8.4) bounds parser nesting. [arkadianet/ergo v0.13.0](https://github.com/arkadianet/ergo/releases/tag/v0.13.0) moves wallet operations to a separate daemon and adds offline backup/verification tools. Both remain experimental; migration needs a backup and is not safely reversible after keystore conversion.
 - [Lithos](lithos.md): [v1.0.3](https://github.com/Lithos-Protocol/Lithos-Client/releases/tag/v1.0.3) supports mainnet commitments and mining. Its [launcher](https://github.com/Lithos-Protocol/Lithos-Launcher) coordinates node/client readiness; miners still need a synchronized extra index and the commitment activation delay.
 - [Wallets](wallets-overview.md): [Argus](https://github.com/arkadianet/Argus/releases) is in the release-signed beta line, with recovery-language and legacy-derivation handling improvements. It remains experimental and unaudited.
@@ -202,7 +202,7 @@ Month buckets summarize roadmap-relevant changes from the latest docs sweep. Use
 - [Contract tooling](ergoscript.md): Lean models in `ergotree-lean` and Eidos provide scoped proof and differential-test evidence; neither establishes deployed-contract safety by itself.
 - [Rosen](rosen.md): BCH, Zcash, Monero, Solana and Avalanche work remains in design/local-validation/upstream-review stages. Local demonstrations do not expand supported live routes.
 - [ChainCash/Basis](chaincash.md): [PR #16](https://github.com/BetterMoneyLabs/basis-tracker/pull/16) merged contract and server remediation; later multi-collateral work separates token-denominated debts under one tracker and changes token-contract compatibility. Existing deployments need separate migration checks. [Dexy](dexy.md) incident/recovery work remains subject to its own source and deployment checks.
-- [Storage rent](rent-spending.md): EIPs 51–53 propose refresh/grace/attestation rules; current node admission policy and collection support do not activate those proposals. [v6.0.9](https://github.com/ergoplatform/ergo/pull/2719) is a release candidate under review.
+- [Storage rent](rent-spending.md) proposals in EIPs 51–53 cover refresh, grace periods and attestations. Current node admission policy and collection support do not activate those proposals.
 - [Lithos](lithos.md): mainnet 1.0.6 adds candidate keepalive, updated storage-rent scan settings, wallet seeding and reservation recovery. The earlier 1.0.5 upgrade adds difficulty forwards, reward sweeps and a statistics migration; follow the current configuration and operator notes.
 - [Nautilus](nautilus.md): 1.3.6 fixes connector request handling, exposes partial signing through `sign_tx_inputs`, and checks transaction well-formedness in `submit_tx`, following 1.3.4's wallet search and recovery-word interaction improvements. Browser-store availability is checked separately from source releases.
 - [Machina](machina-finance.md): [SDK v0.1.0](https://github.com/machinafi/sdk/releases/tag/v0.1.0) uses owner-side bid/ask creation prices, adds grid metrics and custom contracts, and recompiles bundled contracts to ErgoTree v1. Addresses change and default wrappers reject older v2 boxes; SDK publication does not establish production DEX availability.
@@ -287,7 +287,7 @@ This is the clearest short-form view of what is in the pipeline. Items are group
 | Area | Status |
 | --- | --- |
 | Reference node | **Released / prerelease**: v6.0.8 is stable. The separately published v6.1.7 RocksDB prerelease belongs to the earlier 6.0.7 line; the 6.5.0 Matrix build is for DevNet testing. |
-| Sigma / ErgoScript | **Released**: Sigma SDK 6.0.x has shipped through 6.0.7; Scala 2.11 support has been removed. |
+| Sigma / ErgoScript | [Sigma SDK 6.0.9](sigmastate-interpreter.md) is released. Scala 2.11 support ended with the move to 6.0.7. |
 | AppKit | **Released**: AppKit 6.0.1 was released in August 2026 on Sigma SDK 6.0.6. |
 | Rust / TypeScript stack | **Active implementation research**: `sigma-rust`, `mwaddip/ergo-node-rust`, `arkadianet/ergo`, `ergots`, and SANTA runners are differential-testing surfaces, not replacements for the JVM consensus authority unless upstream marks a path stable. |
 | Scaling | **Research / testnet**: sub-blocks, Braid / merged-mined sidechain design, NiPoPoW bootstrapping, pruned operation, and devnet testing remain active tracks. |
