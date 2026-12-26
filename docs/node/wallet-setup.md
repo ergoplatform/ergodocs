@@ -8,19 +8,16 @@ tags:
   - BIP32
   - BIP39
 owner: docs
-last_reviewed: 2026-08-25
+last_reviewed: 2026-12-26
 source_repos:
-  - repo: ergoplatform/ergo-wallet
-    branch: master
-    paths:
-      - src/main/resources/wordlist
   - repo: ergoplatform/ergo
     branch: master
     paths:
+      - ergo-wallet/src/main/resources/wordlist
       - src/main/scala/org/ergoplatform/nodeView/wallet/ErgoWalletService.scala
       - src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala
 source_of_truth:
-  - https://github.com/ergoplatform/ergo-wallet/tree/master/src/main/resources/wordlist
+  - https://github.com/ergoplatform/ergo/tree/master/ergo-wallet/src/main/resources/wordlist
   - https://github.com/ergoplatform/ergo/tree/master/src/main/scala/org/ergoplatform/nodeView/wallet/ErgoWalletService.scala
   - https://github.com/ergoplatform/ergo/tree/master/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala
 ---
@@ -39,7 +36,7 @@ Wallet-related settings are managed in the `ergo.wallet` section of the node con
 
 * `seedStrengthBits`: Specifies the bit-length (entropy) for newly generated seeds. A higher value results in a longer, more secure mnemonic phrase. Options: `128, 160, 192, 224, 256`. The [v6.0.8 default](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf) is `160` (15 words).
 * `secretStorage.secretDir`: Selects the encrypted keystore directory, by default `wallet/keystore` under `ergo.directory`.
-* `mnemonicPhraseLanguage`: Sets the language for generating or restoring mnemonic phrases. Options: `"chinese_simplified", "chinese_traditional", "english", "french", "italian", "japanese", "korean", "spanish"`. Default is "english".
+* `mnemonicPhraseLanguage`: Selects the word list used when generating a mnemonic. For recovery, supply the original phrase exactly as recorded. Options: `"chinese_simplified", "chinese_traditional", "english", "french", "italian", "japanese", "korean", "spanish"`. Default is "english".
 
 ## Initializing the Wallet for the First Time
 

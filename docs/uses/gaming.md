@@ -22,7 +22,7 @@ Be sure to check out [ErgoGames.io](https://ergogames.io), a platform dedicated 
 ///
 /// details | SigmaValley (Inactive)
      {type: warning, open: false}
-[SigmaValley](sigmavalley.md) is the first metaverse on the Ergo blockchain; it aims to be a caricaturesque and up-to-date visualization of the Ergo ecosystem. It was inspired by the Silicon Valley TV series Intro.
+[SigmaValley](sigmavalley.md) was a virtual map of the Ergo ecosystem with plots for participants and projects.
 ///
 ////
 

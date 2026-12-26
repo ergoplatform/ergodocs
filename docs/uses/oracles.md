@@ -78,7 +78,8 @@ For an easy docker setup see [easy-ergo-oracle](https://github.com/reqlez/ergo-e
 
 The Delphi Project aimed to facilitate exploration, operation, and launching of decentralized oracles on the Ergo blockchain.
 
-- [Final Report](https://hackmd.io/@abchris/S1dHZcwyc)
+- [Oracle tools](https://github.com/thedelphiproject/ergo-oracle-tools-js)
+- [Oracle statistics backend](https://github.com/thedelphiproject/ergo-oracle-stats-backend)
 
 ## Legacy ERG/USD Connector Availability
 

@@ -5,7 +5,7 @@ tags:
 ---
 # Transactions
 
-Each Ergo transaction is an **atomic state transition operation**, which means that it *destroys* a [box](box.md) from the state and creates new ones.
+An Ergo transaction consumes one or more [boxes](box.md) and creates new ones. The state change is atomic. If validation fails, none of the inputs are spent.
 
 ## Anatomy
 
@@ -14,7 +14,7 @@ Each transaction executed on Ergo consists of **these three things**.
 - `One or more` **Input boxes**
   - This is the source of your funds for the transaction.
   - These boxes must already exist and will be destroyed by the transaction.  
-  - The guard script in each box will be evaluated and must return `true` for the transaction to be considered valid.
+  - Each spending input must satisfy its guarding conditions or an applicable [storage rent rule](rent-spending.md).
 - `One or more` **Output boxes**  
   - This is your destination of funds.
   - These boxes will be created.
@@ -24,11 +24,12 @@ Each transaction executed on Ergo consists of **these three things**.
 
 ### Data Inputs
 
-- [**Data inputs**](read-only-inputs.md) are a unique concept created by Ergo, which were added to Cardano with the *Vasil* Hardfork. These allow multiple transactions to share a data-input box, storing only a single reference to the box in the block.
+Many transactions can use the same [data input](read-only-inputs.md) while the referenced box remains available. Each transaction includes the box ID in its own [data input list](format.md#transaction-serialization). Reading the box leaves its ERG and tokens in place.
 
 ## Overview
 
-- If the transaction is spending boxes protected by a non-trivial script, its inputs should also contain *proof of spending correctness* - context extension (user-defined key-value map) and data inputs (links to existing boxes in the state) that you may use during script reduction to crypto, signatures that satisfies the remaining cryptographic protection of the script.
+- A spending input carries a proof and a context extension. The extension supplies any input-specific values needed during script evaluation. A transaction's data inputs are listed separately.
+- Include all outputs, including change and any [miner fee](min-fee.md), when [checking the balance](validation.md).
 - Transactions are not encrypted, meaning you can publicly view transactions included in blocks.
 
 ## Tools

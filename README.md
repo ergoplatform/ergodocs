@@ -175,7 +175,7 @@ Use pull requests for documentation and tooling changes. If you are unsure where
 
 Pull requests touching docs or tooling run the docs quality workflow. Main branch deploys through [Deploy and verify live site](https://github.com/ergoplatform/ergodocs/actions/workflows/ci.yml).
 
-The Linux build job runs the tests, a strict MkDocs build and the internal link audit. A separate job publishes the generated site and checks the public deployment marker and homepage. File paths are case-sensitive and new pages must be committed.
+The Linux build job runs the [regression tests](docs/start_here.md#documentation-regression-tests), including all four Fleet tutorials, then builds with strict MkDocs checks and audits internal links. A separate job publishes the generated site. A final job compares changed pages, code examples, the search index and the sitemap with the build. File paths are case-sensitive and new pages must be committed.
 
 ## Repository Hygiene
 

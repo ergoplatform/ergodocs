@@ -31,7 +31,7 @@ The open P2P Escrow service is a smart contract that facilitates trustless, priv
 
 ##### How to use P2P Escrow
 
-1. Visit [TokenJay](http://tokenjay.app)
+1. Visit [TokenJay](https://tokenjay.app/)
 2. Connect your wallet by scanning the QR code
 3. Navigate to 'Your Token Sales'
 4. Click 'Start New Sale'

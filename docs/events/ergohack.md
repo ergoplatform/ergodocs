@@ -355,7 +355,7 @@ Several ErgoHack IX ideas remain useful prompts for future builders. Treat this 
 1. **Azorus**: An intelligence platform for UTXO Blockchains. ([Demo](https://www.youtube.com/watch?v=SD8bDf-nxTQ))
 2. **ergo-graphql**: GraphQL API for Ergo data access. ([GitHub](https://github.com/capt-nemo429/ergo-graphql), [Report](pdf/ergo-graphql_-_Final_Report.pdf))
 3. **dAppStep**: Interactive JavaScript tutorials for dApp developers (nodejs/javascript stack). ([Source](https://github.com/nirvanush/dappstep-play), [Report](https://drive.google.com/drive/folders/1s1iiJwybYkX4FrNBM-OpcjvLKItUbmVB))
-4. **ErgoSock & Ergonode (Satergo Team)**: Network crawler (ErgoSock) and mapper (Ergonodes) visualizing node state and network health. ([ergonodes.net](http://ergonodes.net/), [ErgoSock Report](pdf/ergosock.pdf), [Ergonodes Report](pdf/ergonodes.pdf), [GitHub](https://github.com/Satergo/Ergonnection))
+4. **ErgoSock & Ergonode (Satergo Team)**: Network crawler (ErgoSock) and mapper (Ergonodes) visualizing node state and network health. ([ergonodes.net](https://ergonodes.net/), [ErgoSock Report](pdf/ergosock.pdf), [Ergonodes Report](pdf/ergonodes.pdf), [GitHub](https://github.com/Satergo/Ergonnection))
 5. **ErgoNation**: A decentralised ID and governance project committed to Ergo ideals. ([Report](pdf/Ergo_Nation_final_report%20(1).pdf))
 6. **ErgoSphere**: An *Umbrel-like* easy node hosting solution for Ergo. ([ergosphere.cloud](https://ergosphere.cloud/), [Presentation](https://docs.google.com/document/d/1jdYS4Mt4Zkk3Hwl0CeA3ietaaIdAkETT/edit))
 7. **LETS**: Local Exchange Trading System implementation. ([Backend GitHub](https://github.com/arkan294/LETS-backend))
@@ -392,7 +392,7 @@ Several ErgoHack IX ideas remain useful prompts for future builders. Treat this 
 **Projects:**
 
 * **Tooling**
-  * **The Delphi Project**: Platform to explore, run, launch decentralized oracles. ([Report](https://hackmd.io/@abchris/S1dHZcwyc))
+  * **The Delphi Project**: Platform to explore, run, launch decentralized oracles. ([Oracle tools](https://github.com/thedelphiproject/ergo-oracle-tools-js))
   * **Ergo-Castanet**: Petri Nets for Smart Contract protocol specification/validation (EIP-0006) for headless dApps orchestration/testing. ([Report](https://github.com/iandebeer/ergo-castanet/blob/main/docs/Conclusion.md))
 * **Exchange (EX)**
   * **SkyHarbor**: Fast, efficient primary Ergo NFT marketplace using Smart Contracts. ([Video](https://www.youtube.com/watch?v=nnLmTG-43m8))

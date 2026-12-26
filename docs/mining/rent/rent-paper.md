@@ -21,7 +21,7 @@ To illustrate these concerns, consider the spam attack on Bitcoin in July 2015 t
 
 ### A Multi-Faceted Solution: Storage Rent
 
-The paper suggests the concept of "storage rent" as a remedy. This involves a recurring fee on each Unspent Transaction Output (UTXO) aimed at deterring indefinite data storage. By implementing this mechanism, blockchain systems could become more efficient, secure, and sustainable, aligning with earlier ideas such as the 2014 [Freicoin](http://freico.in) proposal for currency demurrage.
+The paper suggests the concept of "storage rent" as a remedy. This involves a recurring fee on each Unspent Transaction Output (UTXO) aimed at deterring indefinite data storage. By implementing this mechanism, blockchain systems could become more efficient, secure, and sustainable, aligning with earlier ideas such as the 2014 [Freicoin](https://freico.in/) proposal for currency demurrage.
 
 ## Highlights and Contributions of the Paper
 

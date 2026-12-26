@@ -1,6 +1,6 @@
 ---
 owner: docs
-last_reviewed: 2026-07-26
+last_reviewed: 2026-12-26
 source_repos:
   - repo: ergoplatform/ergo
     branch: master
@@ -14,38 +14,40 @@ source_of_truth:
 
 # Ergo Storage Rent Fees
 
-The [FeeSimulator.scala tool](https://github.com/ergoplatform/ergo/blob/master/src/test/scala/org/ergoplatform/tools/FeeSimulator.scala) offers a comprehensive means of simulating Ergo's storage rent fees. This tool aids in calculating the average byte size of a standard box based on the dimensions of two types of Pay-to-Public-Key (P2PK)-protected boxes: one containing only ergs and another containing an additional asset. Here's what the simulations reveal:
+An unspent box becomes eligible for storage rent when the current height minus its declared creation height reaches [1,051,200 blocks](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-core/src/main/scala/org/ergoplatform/settings/Constants.scala#L26-L37), about four years at two minutes per block. Rent is collected by spending an eligible box. No calendar event deducts a fee from a wallet.
 
 ## Key Metrics
 
-- **Average Size of a Standard Box**: 105 bytes
-- **Storage Rent Fee**: 0.13125 ergs for a standard box
-- **Projected Storage Rent**: Approximately 0.13 ergs every four years
+The [node's launch parameters](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-core/src/main/scala/org/ergoplatform/settings/Parameters.scala#L296-L304) set the storage fee factor to 1,250,000 nanoERG per serialized byte. Use the actual box size and the network parameter applicable at collection time.
+
+For example, at the launch value, a **105-byte** box incurs `105 × 1,250,000 = 131,250,000 nanoERG`, or **0.13125 ERG**. This is an illustrative size. Tokens, registers and scripts affect the size of each box.
 
 ## Connection to Transaction Fees
 
-While Ergo doesn't mandate a minimum transaction fee on the protocol level, a crucial detail is that each box must contain a minimum value per byte, which currently stands at **360 nanoErgs per byte**. Miners can collectively decide to alter this number within a `[0, 10,000]` nanoErgs per byte range. The adjustment parameters are as follows:
+The [minimum output value](min-fee.md#minimum-values) is a separate rule. The launch value of `minValuePerByte` is 360 nanoERG. For the same 105 bytes this gives a minimum of **37,800 nanoERG**. A box can pass that check at creation and still contain too little ERG to cover rent years later.
 
-- **Increment/Decrement Step**: 2 or -2
-- **Per-Epoch Adjustment Rate**: 10 nanoErgs per byte
+[Parameter votes](governance.md) can adjust the two values independently. For example, an increase of one step takes the minimum output rate from 360 to 370 nanoERG **per byte**. The storage fee factor has its own step of 25,000 nanoERG per byte.
 
-> **Example**: Should a majority of miners opt to increase the default value during an epoch consisting of 1,024 blocks, the value for the ensuing epoch would be modified to 370 nanoErgs per block.
+### Estimating rent per block
 
-For further details on how these fee adjustments are made, check out the [Governance section](governance.md).
+The node's [FeeSimulator](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/src/test/scala/org/ergoplatform/tools/FeeSimulator.scala#L33-L55) models an illustrative set of 60,000,000 boxes. Suppose each box is 105 bytes, can cover a full period of rent and is collected once, with collection evenly spread over 1,051,200 blocks. The average would be:
 
-This enables miners to consistently earn rewards from a fixed-size UTXO set over a four-year span. After that, the reward for each block becomes `perOutputFee * (numberOfBoxes / (4 * BlocksPerYear))`.
+```text
+0.13125 ERG × 60,000,000 / 1,051,200 ≈ 7.49 ERG per block
+```
 
-Given that Ergo's UTXO set size is in the same ballpark as Bitcoin's (~60 million), the potential block reward could look like this:
+Real boxes vary in size and age. Many are spent before they become eligible. Neither the number of boxes in this scenario nor the result is a measurement of network activity.
 
-- `perOutputFee * (numberOfBoxes / (4 * BlocksPerYear))`
-- 0.001 *(60,000,000 / (4* ))
-- **Estimated Block Reward** = 7.49 ERG plus transaction fees
-
-For an academic perspective on this topic, consult the research paper ["A Systematic Approach To Cryptocurrency Fees"](https://fc18.ifca.ai/bitcoin/papers/bitcoin18-final18.pdf).
+See also [A Systematic Approach to Cryptocurrency Fees](https://fc18.ifca.ai/bitcoin/papers/bitcoin18-final18.pdf).
 
 ## Storage Rent Fee Collection
 
-Every four years, miners can capitalize on the opportunity to collect a storage rent fee by respending and recreating a box. In doing so, all register states remain intact, barring R0 (which holds the monetary value) and R3 (containing the creation height, transaction ID, and output index where the box originated). Network voting determines the rent fee per byte, with the default set at **1,250,000 nanoErgs/byte**. The adjustable range for this parameter is `[0…2,500,000]`.
+The [v6.0.8 rent check](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-wallet/src/main/scala/org/ergoplatform/wallet/interpreter/ErgoInterpreter.scala#L42-L55) compares the box value with the calculated charge.
+
+- If the value **exceeds** the charge, the replacement must have the current height, preserve every register except R0 and R3, and retain at least the original value minus rent. A 1 ERG box in the example must retain at least 0.86875 ERG.
+- If the value is **equal to or below** the charge, rent collection can consume the whole box. [Tokens and NFTs](rent-tokens.md) in it are at risk.
+
+Other transaction rules still apply. See [rent collection and validation](rent-spending.md).
 
 /// admonition | Open storage-rent repair proposal
     type: warning

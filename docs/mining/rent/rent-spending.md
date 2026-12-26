@@ -1,6 +1,6 @@
 ---
 tags:
-  - Storage Rent 
+  - Storage Rent
   - Demurrage
 ---
 # How to Spend an Expired Ergo Box
@@ -9,9 +9,9 @@ Spending an expired Ergo box involves satisfying specific conditions that differ
 
 ## Conditions for Spending an Expired Box
 
-1. **Storage Fee Duration**: The box must have been retained for at least the designated storage fee period. This is validated by calculating the difference between the height of the upcoming block, as indicated in the preheader, and the creation height of the box. This difference should be greater than or equal to the storage fee period.
-2. **Spending Proof**: For an expired box, the spending proof must be left empty, eliminating the need for cryptographic authorization for the box's spending.
-3. **Storage Rent Awareness**: If the expired box is affected by storage rent, it must be processed through the appropriate storage rent mechanism. The node validates the rent conditions; an external storage-rent endpoint is not a consensus requirement.
+1. Check the age of the box using the spending block's height and the box's creation height.
+2. For the rent path, use an empty spending proof and identify an existing output in the input's context extension.
+3. Check the output against the [storage rent rules](rent-fees.md#storage-rent-fee-collection). All other transaction rules still apply.
 
 ### Code Snippet for Verifying Storage Fee Duration
 
@@ -25,11 +25,11 @@ context.preHeader.height - context.self.creationHeight >= Constants.StoragePerio
 
 ### Spending Proof for Expired Boxes
 
-The term "spending proof" typically refers to a cryptographic authorization required for spending a box. However, in the context of an expired box, this requirement is waived. The spending proof for the expired box must be empty, meaning that no cryptographic validation is needed to authorize its spending. This allows any participant to spend the expired box without needing to prove ownership, as long as the storage fee duration condition is fulfilled.
+An empty proof is one condition for the [rent-specific validation path](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-wallet/src/main/scala/org/ergoplatform/wallet/interpreter/ErgoInterpreter.scala#L72-L87). An owner can continue to spend an eligible unspent box normally under its guarding script.
 
 ### Additional Details for Spending an Expired Box
 
-If both the above conditions are met, the expired box can be spent by anyone. To do so, one needs to provide an index of a newly recreated box (or an index of any box, if the expired box lacks sufficient funds for the storage fee) in the context extension variable #127, which will be stored as part of the input.
+Context extension variable `127` contains a `Short` index into the spending transaction's outputs. If the input's value exceeds the charge, that index must identify a valid replacement with the original tokens, script and additional registers. When the charge equals or exceeds the box value, the index must still point to an existing output.
 
 ### Storage Rent-Specific Handling
 
@@ -50,7 +50,6 @@ If both the above conditions are met, the expired box can be spent by anyone. To
 4. **Spending an Expired Box Affected by Storage Rent**
    * If an expired box cannot cover its calculated rent, the native validation path can consume it fully while naming an existing output index.
    * Additional inputs may be needed for the rest of the transaction, but are not a blanket rent top-up requirement.
-   * This mechanism ensures that outdated UTXOs do not remain in the state indefinitely and that rent is either paid or reclaimed.
 
 ### Summary
 

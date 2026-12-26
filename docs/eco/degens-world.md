@@ -67,7 +67,7 @@ source_of_truth:
 
 ## Overview
 
-[Degens.World](http://degens.world) is an umbrella for community-built Ergo apps, wallet experiments, agent tooling, and AI/agentic economy work. Public repositories are collected under [Degens-World on GitHub](https://github.com/Degens-World).
+[Degens.World](https://degens.world/) is an umbrella for community-built Ergo apps, wallet experiments, agent tooling, and AI/agentic economy work. Public repositories are collected under [Degens-World on GitHub](https://github.com/Degens-World).
 
 ## Recent updates
 

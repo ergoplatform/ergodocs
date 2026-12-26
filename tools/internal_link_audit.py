@@ -10,7 +10,7 @@ from pathlib import Path
 import posixpath
 import re
 import sys
-from urllib.parse import unquote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 
 SITE_HOSTS = frozenset({"docs.ergoplatform.com", "docs.ergoplatform.org"})
 # Markdown inside an HTML block can survive the build as literal text. Also
@@ -33,6 +33,8 @@ class PageParser(HTMLParser):
         self.duplicate_ids: set[str] = set()
         self.named_anchors: set[str] = set()
         self.links: set[str] = set()
+        self.actions: list[str] = []
+        self.canonicals: list[str] = []
         self.raw_links: set[str] = set()
         self.article_depth = 0
         self.literal_depth = 0
@@ -59,6 +61,10 @@ class PageParser(HTMLParser):
             self.ids.add(element_id)
         if tag == "a" and attrs.get("name"):
             self.named_anchors.add(attrs["name"])
+        if tag == "a" and "md-content__button" in (attrs.get("class") or "").split():
+            self.actions.append(attrs.get("href") or "")
+        if tag == "link" and "canonical" in (attrs.get("rel") or "").split():
+            self.canonicals.append(attrs.get("href") or "")
         key = "href" if tag == "a" else "src" if tag == "img" else None
         if key and attrs.get(key):
             self.links.add(attrs[key])
@@ -87,11 +93,51 @@ class Issue:
     reason: str
 
 
+def markdown_sources(docs: Path) -> set[str]:
+    if not docs.is_dir():
+        raise ValueError(f"Markdown directory not found: {docs}")
+    return {p.relative_to(docs).as_posix() for p in docs.rglob("*.md") if p.is_file()}
+
+
+def source_buttons(page: str, sources: set[str]) -> list[str]:
+    """Match exactly one source file for this guide, including filename case."""
+    if posixpath.basename(page) != "index.html":
+        return []
+    directory = page.removesuffix("index.html")
+    # MkDocs prefers index.md when a directory also contains README.md.
+    index = directory + "index.md"
+    candidates = {index if index in sources else directory + "README.md"}
+    if directory:
+        candidates.add(directory.rstrip("/") + ".md")
+    matches = candidates & sources
+    if len(matches) != 1:
+        return []
+    source = quote(matches.pop())
+    return [
+        f"https://github.com/ergoplatform/ergodocs/{action}/main/docs/{source}"
+        for action in ("edit", "raw")
+    ]
+
+
+def page_links(page: str, parsed: PageParser, sources: set[str]) -> list[Issue]:
+    if posixpath.basename(page) != "index.html":
+        return []
+    issues = []
+    canonical = "https://docs.ergoplatform.com/" + quote(page.removesuffix("index.html"))
+    if parsed.canonicals != [canonical]:
+        issues.append(Issue(page, canonical, "missing or incorrect canonical URL"))
+    expected = source_buttons(page, sources)
+    if not expected or sorted(parsed.actions) != expected:
+        issues.append(Issue(page, str(parsed.actions), "edit and source buttons must match the Markdown file"))
+    return issues
+
+
 def audit(
-    site: Path, site_hosts: frozenset[str] = SITE_HOSTS
+    site: Path, site_hosts: frozenset[str] = SITE_HOSTS, *, docs: Path | None = None
 ) -> tuple[int, list[Issue]]:
     # Match exact filename casing even when running on a case-insensitive filesystem.
     files = {p.relative_to(site).as_posix(): p for p in site.rglob("*") if p.is_file()}
+    sources = markdown_sources(docs) if docs else None
     pages = {}
     for name, path in files.items():
         if path.suffix.lower() == ".html":
@@ -101,6 +147,8 @@ def audit(
             pages[name] = parser
     issues = []
     for page, parsed in sorted(pages.items()):
+        if sources is not None:
+            issues.extend(page_links(page, parsed, sources))
         for raw_link in parsed.raw_links:
             issues.append(Issue(page, raw_link, "unrendered Markdown link"))
         for element_id in parsed.duplicate_ids:
@@ -163,10 +211,16 @@ def main() -> int:
         default=[],
         help="Additional hostname whose absolute URLs should resolve against this build.",
     )
+    parser.add_argument(
+        "--docs-dir", type=Path,
+        help="Also verify ErgoDocs canonical URLs, edit buttons and raw links against the source tree.",
+    )
     args = parser.parse_args()
     if not args.site_dir.is_dir():
         parser.error("Build the site first; --site-dir must be an existing directory.")
-    count, issues = audit(args.site_dir, SITE_HOSTS | frozenset(args.site_host))
+    if args.docs_dir and not args.docs_dir.is_dir():
+        parser.error("--docs-dir must be an existing directory.")
+    count, issues = audit(args.site_dir, SITE_HOSTS | frozenset(args.site_host), docs=args.docs_dir)
     if not count:
         print("No HTML pages found; build the site first.", file=sys.stderr)
         return 2

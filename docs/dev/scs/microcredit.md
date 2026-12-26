@@ -28,7 +28,7 @@ While I am avoiding saying anything about "Satoshi's vision" (nothing but specul
 
 I hope Ergo **will** be useful here. Thousands of small cooperatives and individual entrepreneurs are more important **for** healthy and sustainable wealth growth around the globe than a couple of corporations hiding profits in offshore **havens**.
 
-As an example, let's consider a cooperative federation (such as [Radical Routes](http://www.radicalroutes.org.uk/)) willing to provide financial help to an entrepreneur thousands **of** kilometers away (say, in Rojava).
+As an example, let's consider a cooperative federation (such as [Radical Routes](https://www.radicalroutes.org.uk/)) willing to provide financial help to an entrepreneur thousands **of** kilometers away (say, in Rojava).
 
 We need to assume some details now. First, assume that there are four cooperatives in the network. They collectively lock _10,000_ Ergs (in equal parts, so _2,500_ Ergs each) in a contract with the following conditions:
 

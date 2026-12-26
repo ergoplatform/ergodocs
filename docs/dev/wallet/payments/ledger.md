@@ -39,4 +39,4 @@ For wallet developers
 - [ledger-ergo-js](https://github.com/arobsn/ledger-ergo-js) is the maintained JavaScript binding library for the Ergo Ledger app. The `v0.2.0` release added OS-level helpers such as `openApp()`, `closeApp()`, and `getCurrentAppInfo()`, and `v0.2.1` followed with error-code fixes for `openApp()`.
 - The current app implementation is [ergoplatform/ledger-app-ergo](https://github.com/ergoplatform/ledger-app-ergo).
 - [ledger4j - Ledger HID Communications Library](https://github.com/aionnetwork/ledger4j)
-- [lib-ledger-core](https://github.com/LedgerHQ/lib-ledger-core)
+- [lib-ledger-core](https://github.com/LedgerHQ/lib-ledger-core) (deprecated and archived)

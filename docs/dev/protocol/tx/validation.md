@@ -1,39 +1,38 @@
+---
+owner: docs
+last_reviewed: 2026-12-26
+source_of_truth:
+  - https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-core/src/main/scala/org/ergoplatform/modifiers/mempool/ErgoTransaction.scala
+  - https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-wallet/src/main/scala/org/ergoplatform/wallet/boxes/ErgoBoxAssetExtractor.scala
+  - https://github.com/ergoplatform/sigmastate-interpreter/blob/baa6103112a9d600d061497245fc04aeb2191aba/core/shared/src/main/scala/sigma/data/SigmaConstants.scala
+---
+
 # Transaction Validation Rules
 
-The validation of a single transaction is divided into two stages: stateless checks and stateful checks. Stateless checks are performed solely based on the transaction itself, while stateful checks require knowledge of the current state, including the UTXO set or a part of it, and the specific boxes a transaction is destroying, along with their proof of authenticity (against a root hash included in the last block header).
+The Ergo v6.0.8 reference node checks a transaction on its own, then checks it against the boxes and blockchain context. The figures below are validation limits. A transaction must also fit the block's size and cost budgets, and nodes can apply additional [mempool policies](min-fee.md).
 
-**Stateless Checks:**
+## Stateless checks
 
-- A transaction must spend at least one input and create at least one output. A transaction can spend up to $32767$ inputs and create up to $32767$ outputs.
-- All output amounts must be non-negative.
-- An output cannot contain more than four assets, and all the assets' amounts must be positive.
-- The transaction outputs collectively cannot contain more than 16 assets.
+The [stateless validator](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-core/src/main/scala/org/ergoplatform/modifiers/mempool/ErgoTransaction.scala#L91-L101) checks the structure of the transaction without looking up any boxes.
 
-> Notes
+- There must be at least one spending input and one output. Data inputs are optional.
+- Spending inputs, data inputs and outputs each have a separate maximum count of 32,767. Spending inputs must be distinct.
+- Output ERG values must be non-negative and their sum must fit in a signed 64-bit integer. The minimum value of each box is checked later.
 
-> - Consideration: Should we allow a 0-value?
-> - Check box and transaction sizes
-> - Precise description to be provided during <https://github.com/ergoplatform/ergo/issues/581>
+## Stateful checks
 
-**Stateful Checks:**
+The [stateful validator](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-core/src/main/scala/org/ergoplatform/modifiers/mempool/ErgoTransaction.scala#L360-L454) resolves the spending inputs and [data inputs](read-only-inputs.md) and checks them in context. Data inputs supply information without contributing ERG or tokens to the transaction.
 
-- All the input boxes must be members of the UTXO set or created by other transactions within the same block.
-- All the data input boxes must be members of the UTXO set or created by other transactions within the same block.
-- The total input and output ERG amounts must be the same, with overflow checks.
-- All the inputs must have valid spending proofs.
-- The total transaction cost, which includes the cost of all spending proofs verification and the cost of all tokens in transaction inputs and outputs validation, should not exceed a limit per block (adjustable via miners voting).
-- For each kind of asset in the outputs, the total output amount for the asset should not exceed the total input amount unless the asset identifier is the identifier of the first input; in this case, the total output amount must be positive. This rule ensures asset preservation and allows for new asset issuance.
+- **ERG balance.** The sum of the spending input values must equal the output sum, including fees and change. The sum must not overflow.
+- **Output boxes.** Each [serialized box](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-core/src/main/scala/org/ergoplatform/modifiers/mempool/ErgoTransaction.scala#L164-L177) must meet the current minimum value per byte and fit in 4,096 bytes. The script also has a 4,096-byte limit and shares the box's space with all other fields. Under the current creation-height rules, an output cannot predate the newest spending input or be dated after the spending block.
+- **Tokens.** Each token entry must have a positive amount. The [asset extractor](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-wallet/src/main/scala/org/ergoplatform/wallet/boxes/ErgoBoxAssetExtractor.scala#L11-L38) allows at most 255 entries per box and checks for overflow when summing amounts by ID. A full token ID takes 32 bytes, so the [box size limit](https://github.com/ergoplatform/sigmastate-interpreter/blob/baa6103112a9d600d061497245fc04aeb2191aba/core/shared/src/main/scala/sigma/data/SigmaConstants.scala#L24-L45) is tighter in practice. The transaction can distribute tokens across several outputs.
+- **Issuance and burning.** Under the [asset preservation rule](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-core/src/main/scala/org/ergoplatform/modifiers/mempool/ErgoTransaction.scala#L187-L226), outputs can contain fewer units of an asset than inputs. Only the ID of the first spending input can identify a newly issued token. Scripts and protocol-specific checks can impose further conditions.
+- **Spending and cost.** Each spending input must satisfy its spending conditions or an applicable [storage rent rule](rent-spending.md). The cost of processing inputs, data inputs, outputs, token entries and script execution counts towards the block's validation budget.
 
-> Note: For the total input amount of an asset, we do not require strict equality of the input and output amounts: the output amount could be less than the input amount (or zero).
+From height 1,885,000, the node permits at most [one repeated pair of data inputs](read-only-inputs.md). It also [checks for distinct values](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-core/src/main/scala/org/ergoplatform/modifiers/mempool/ErgoTransaction.scala#L462-L476) of context extension variable `127` across the spending inputs that supply it.
 
 ## Full-Block Validation Rules
 
-These checks cover transactions and state transitions in a full block when `ergo.node.verifyTransactions = true`. For the reward schedule, see [Emission](emission.md).
+A node verifying transactions checks the block header and processes transactions in block order. A transaction can spend an output of an earlier transaction in the same block. It cannot spend an output that has already been consumed or one created later in the block.
 
-- Every transaction in a block must reference inputs from the UTXO set or created by previous transactions in the block.
-- Note: An input cannot refer to an output of a subsequent block transaction.
-- Every transaction in a block must be valid (refer to the transaction validation rules above).
-- The total cost of validation of all the inputs of all the transactions in the block must not exceed the allowed limit.
-- The root hash of the authenticated UTXO set after applying the block transactions must match the one in the header.
-- For a node maintaining UTXO, the hash of the calculated state transformations proof must match the one announced in the block's header.
-- The header must be valid (refer to header validation rules).
+The resulting state must match the header's state root. A [UTXO node](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/src/main/scala/org/ergoplatform/nodeView/state/UtxoState.scala#L139-L202) applies the changes to its local state and checks the state and proof commitments. A [digest node](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/src/main/scala/org/ergoplatform/nodeView/state/DigestState.scala#L64-L89) uses the supplied proof to verify the transition. See [emission](emission.md) for the reward schedule.

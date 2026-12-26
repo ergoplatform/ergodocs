@@ -24,10 +24,10 @@ For change, select an address controlled by the wallet and verify the `changeAdd
 | Java / Kotlin  | **ergo‑appkit**           | [`AddressGenerationDemo.java`](https://gist.github.com/kushti/70dcfa841dfb504721f09c911b0fc53d)                                    |
 | Java utilities | **ergo‑simple‑addresses** | [https://github.com/kushti/ergo-simple-addresses](https://github.com/kushti/ergo-simple-addresses)                                 |
 | Java backend   | **ergo‑wallet**           | [Maven Central (Scala 2.12)](https://central.sonatype.com/artifact/org.ergoplatform/ergo-wallet_2.12) |
-| Rust / WASM    | **sigma‑rust**            | [`tx_builder.rs`](https://git.io/JkzEt)                                                                                            |
-| JS / TS        | **ergo‑lib‑wasm**         | [`test_transaction.js`](https://git.io/JkzEj)                                                                                      |
+| Rust / WASM    | **sigma‑rust**            | [Extended public keys](https://github.com/ergoplatform/sigma-rust/blob/e8689340518030c023ab8ba0bfd831ab6682512e/ergo-lib/src/wallet/ext_pub_key.rs) |
+| JS / TS        | **ergo‑lib‑wasm**         | [Address generation demo](https://github.com/ergoplatform/sigma-rust/blob/e8689340518030c023ab8ba0bfd831ab6682512e/bindings/ergo-lib-wasm/examples/address-generation-demo/index.ts) |
 | Go             | **ergo‑lib‑go**           | [https://github.com/sigmaspace-io/ergo-lib-go](https://github.com/sigmaspace-io/ergo-lib-go)                                       |
-| Go (early)     | **ergo‑golang**           | [https://github.com/azhiganov/ergo-golang](https://github.com/azhiganov/ergo-golang)                                               |
+| Go (archived) | **ergo‑golang** | [Historical source](https://github.com/pepenger/ergo-golang) |
 
 Validate the destination network and [address type](address.md). A service may restrict withdrawals to P2PK as a product policy. Ergo also supports script addresses.
 
@@ -83,7 +83,7 @@ One transaction may pay many users:
 
 ### 2.5 Fee rule
 
-A transaction pays a fee once, regardless of how many boxes it spends. The [v6.0.8 node configuration](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf) defaults to `ergo.wallet.defaultTransactionFee = 1000000` nanoERGs (0.001 ERG) and `ergo.node.minimalFeeAmount = 1000000` for local mempool admission. Check your node's settings and network conditions. A larger fee cannot make an oversized transaction valid.
+A node checks the [total fee](min-fee.md) for the transaction. It does not charge a separate minimum fee for each input. The [v6.0.8 node configuration](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf) defaults to `ergo.wallet.defaultTransactionFee = 1000000` nanoERGs (0.001 ERG) and `ergo.node.minimalFeeAmount = 1000000` for local mempool admission. Check your node's settings and network conditions. A larger fee cannot make an oversized transaction valid.
 
 ---
 
@@ -104,11 +104,11 @@ Review the inputs, recipient addresses, amounts, tokens, change and fee before a
 
 ### 3.2 Offline workflow
 
-1. Build the unsigned JSON with a library.
-2. Copy the file to an air‑gapped host.
-3. Sign with the master or account key.
-4. Bring the signed JSON back.
-5. Broadcast through any node or explorer.
+1. Build the transaction on the online machine and gather the boxes and chain context your signing tool requires. A list of box IDs alone cannot tell an offline signer what those boxes contain.
+2. Transfer the signing request in the format your wallet supports. For example, [AppKit](https://github.com/ergoplatform/ergo-appkit/blob/1163a97d21bf74bde5c341dc6382f7bc000d7368/lib-api/src/main/java/org/ergoplatform/appkit/ErgoProver.java#L79-L81) provides `reduce` and `signReduced`. The [node signing route](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala#L231-L254) accepts serialized spending and data boxes when supplied with the transaction. These formats are different.
+3. On the offline device, independently check the inputs, destinations, token IDs and quantities, change and total fee against the intended payment. Stop if the device cannot show the details needed to verify it.
+4. Sign with the wallet that satisfies the spending conditions. Keep recovery material and private keys on the offline side. Return only the signed transaction or the wallet's response.
+5. Complete the transaction in the online wallet if needed. Submit it once through a trusted node and monitor its ID. See [cold wallet workflows](cold-wallet.md).
 
 ---
 

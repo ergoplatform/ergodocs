@@ -35,7 +35,7 @@ This page contains links to documents with a general overview of Ergo platform, 
 
 ## Foundational papers
 
-- [On Contractual Money](https://pdfs.semanticscholar.org/d51b/51fd136b1b74ece7caa6a7cb9c8f74b1b829.pdf)
+- [On Contractual Money](https://easychair.org/publications/preprint/NZcf)
 - [Improving authenticated dynamic dictionaries, with applications to cryptocurrencies](https://eprint.iacr.org/2016/994)
 - [Self-reproducing Coins as Universal Turing Machine](https://arxiv.org/pdf/1806.10116)
 - [Multi-mode Cryptocurrency Systems](https://eprint.iacr.org/2018/129)

@@ -372,7 +372,7 @@ Before running the examples below (in JavaScript, Python and Ruby), please make 
 #### JavaScript
 
 GraalVM can [run JavaScript and Node.js](https://www.graalvm.org/latest/reference-manual/js/) applications out of the box. It is compatible with the [ECMAScript 2019
-specification](http://www.ecma-international.org/ecma-262/10.0/index.html).
+specification](https://262.ecma-international.org/10.0/index.html).
 
 Additionally, `js` and `node` launchers accept special `--jvm` and `--polyglot` command-line options which allow JS scripts to access Java objects and classes.
 

@@ -277,6 +277,6 @@ The diagram covers DLog/P2PK conversions. More complex Sigma propositions requir
 - [ErgoScript Sigma Propositions](sigma.md)
 - [Box Registers Specification](boxes-and-registers.md)
 - [ErgoTree Specification](ergotree.md)
-- [Fleet SDK GitHub Examples](https://github.com/fleet-sdk/fleet-by-example)
+- [Fleet SDK GitHub Examples](https://github.com/fleet-sdk/fleet-by-example) (archived)
 - [Fleet SDK Compiler](https://github.com/fleet-sdk/fleet/tree/master/packages/compiler)
 - [Fleet SDK Serializer](https://github.com/fleet-sdk/fleet/tree/master/packages/serializer)

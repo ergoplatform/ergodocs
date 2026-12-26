@@ -1,6 +1,6 @@
 ---
 owner: docs
-last_reviewed: 2026-09-22
+last_reviewed: 2026-12-26
 source_repos:
   - repo: arobsn/ergo-paper-wallet
     branch: master
@@ -8,20 +8,20 @@ source_repos:
       - README.md
 source_of_truth:
   - https://github.com/arobsn/ergo-paper-wallet
-  - https://ergopaperwallet.vercel.app/
+  - https://ergopaperwallet.org/
 ---
 
 # Ergo Paper Wallet
 
-The [Ergo Paper Wallet](https://ergopaperwallet.org/) offers a straightforward and lightweight solution for securely managing tokens within the Ergo ecosystem. As a self-custodial option, it empowers users with full control over their assets. To enhance security, the wallet generation process can be completed entirely offline. Simply download the standalone HTML file from GitHub, disconnect from the internet, and open the file in your web browser to create your wallet.
+The [Ergo Paper Wallet project](https://github.com/arobsn/ergo-paper-wallet) provides an offline generator. The [project site](https://ergopaperwallet.org/) links to a self-contained `standalone.html` file. The built file is in the [published branch](https://github.com/arobsn/ergo-paper-wallet/blob/gh-pages/standalone.html). The default branch contains [the build configuration](https://github.com/arobsn/ergo-paper-wallet/blob/master/vue.config.js).
 
-A February 2026 community fork added optional BIP39 passphrase support and was checked against Satergo for matching seed-plus-passphrase address derivation. Treat the passphrase as part of the wallet secret: the same mnemonic with a different passphrase restores a different wallet.
+1. Check the source of the downloaded file before transferring it to a trusted offline device. Disconnecting a device cannot make a modified generator trustworthy.
+2. Generate a new wallet offline. Keep the recovery material away from cameras, cloud storage, shared printers and print queues. Never type an existing seed into a hosted generator.
+3. Before funding the address, verify that you can restore the same address on a trusted offline device. If your chosen wallet supports a mnemonic passphrase, preserve the exact passphrase separately. A different passphrase derives a different wallet.
+
+See the [cold wallet guide](cold-wallet.md) for backup and spending considerations.
 
 /// details | Comprehensive Video Guide
     {type: info, open: true}
 Discover how to utilize the Ergo Paper Wallet effectively by viewing the detailed video tutorial available [here](https://www.youtube.com/watch?v=0qTasq-nSNw).
 ///
-
-- [Paper Wallet Generator](https://ergopaperwallet.org/)
-- [GitHub Repository](https://github.com/arobsn/ergo-paper-wallet)
-- BIP39 passphrase fork (no longer publicly available)

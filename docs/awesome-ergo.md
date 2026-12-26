@@ -176,7 +176,7 @@
   - [SigmaFi Plugin](https://github.com/pulsarz/FleetSharp.SigmaFi) | [Spectrum Plugin](https://github.com/pulsarz/FleetSharp.SpectrumFi) | [CoinGecko Plugin](https://github.com/pulsarz/FleetSharp.CoinGecko)
 - [RustKit](https://github.com/rust-ergo/rustkit) – Community Rust SDK built on `sigma-rust`. [`Rust`]
 - [Ergpy](https://github.com/mgpai22/ergpy) – Python wrapper using JPype (AppKit based, consider `ergo-lib-python`). [`Python`, `Java`]
-- [ergo-golang](https://github.com/azhiganov/ergo-golang) – early-stage Go library. [`Go`]
+- [ergo-golang](https://github.com/pepenger/ergo-golang) – archived Go library. [`Go`]
 - [sigma_rb](https://github.com/thedlop/sigma_rb) – Ruby bindings (via C). [`Ruby`, `C`, `Rust`]
 - [sigma-rust-mini](https://github.com/aslesarenko/sigma-rust-mini) – minified sigma-rust for constrained environments. [`Rust`]
   - [No-Std Fork](https://github.com/Alesfatalis/sigma-rust-mini/tree/no_std) – focus on `no_std` compatibility.
@@ -265,7 +265,7 @@
 - [Ergo Bootstrap](https://github.com/ergoplatform/ergo-bootstrap) – Nix-based cluster deployment tool. [`Nix`, `Shell`]
 - [Ergo RPI Scripts](https://github.com/Eeysirhc/ergo-rpi) – scripts/guide for RPi node setup. [`Shell`?]
 - [ErgoScripts (Misc)](https://github.com/glasgowm148/ergoscripts) – misc community scripts (e.g., nginx config). [`Shell`, `Other`]
-- [ErgoNodeAndroid (Termux)](https://github.com/rustinmyeye/ErgoNodeAndroid) – one-click Android node setup app. [`Shell`, `Android`]
+- [ErgoNodeAndroid (NeoTerm)](https://github.com/rustinmyeye/ErgoNodeAndroid) – archived one-click Android node setup app. [`Shell`, `Android`]
 - [ErgoTool](https://github.com/aslesarenko/ergo-tool) – CLI for blockchain interaction via AppKit. [`Scala`]
 - [ErgoSphere](https://github.com/jellymlg/ErgoSphere) – Collection of tools/utilities. [`Scala`?]
 - [Ergo Meta](https://github.com/nautls/ergo-meta) – Metadata service for Nautilus wallet. [`JS/TS`]
@@ -282,7 +282,7 @@
 - [Ergo Bootstrap](https://github.com/ergoplatform/ergo-bootstrap) – Nix-based cluster deployment tool. [`Nix`, `Shell`]
 - [Ergo RPI Scripts](https://github.com/Eeysirhc/ergo-rpi) – scripts/guide for RPi node setup. [`Shell`?]
 - [ErgoScripts (Misc)](https://github.com/glasgowm148/ergoscripts) – misc community scripts (e.g., nginx config). [`Shell`, `Other`]
-- [ErgoNodeAndroid (Termux)](https://github.com/rustinmyeye/ErgoNodeAndroid) – one-click Android node setup app. [`Shell`, `Android`]
+- [ErgoNodeAndroid (NeoTerm)](https://github.com/rustinmyeye/ErgoNodeAndroid) – archived one-click Android node setup app. [`Shell`, `Android`]
 
 ### 🔌 Node Interaction & APIs <a id="node-interaction--apis"></a>
 
@@ -319,7 +319,7 @@
 
 - **[ErgoScript by Example](https://github.com/ergoplatform/ergoscript-by-example)** – simple contracts demonstrating features. [`ErgoScript`]
 - **[AppKit Examples](https://github.com/aslesarenko/ergo-appkit-examples)** – multi-language AppKit usage examples. [`Java`, `Scala`, `JS`, `Python`, `Ruby`, `C`]
-- **[Fleet Examples](https://github.com/fleet-sdk/fleet-by-example)** – repository showcasing Fleet SDK usage. [`TS`]
+- **[Fleet Examples](https://github.com/fleet-sdk/fleet-by-example)** – archived Fleet SDK examples. [`TS`]
 - [Ergo Contracts](https://github.com/ergoplatform/ergo-contracts) – early contract examples with verification. [`Scala`]
 - [SigmaState Interpreter Examples](https://github.com/ergoplatform/sigmastate-interpreter/tree/develop/sc/shared/src/test/scala/sigmastate/utxo/examples) – examples within interpreter tests. [`Scala`]
 - [Kiosk Offchain Examples](https://github.com/scalahub/Kiosk/tree/master/src/test/scala/kiosk/offchain) – examples using Kiosk off-chain assembler. [`JSON`]
@@ -370,7 +370,7 @@
 
 - **[Spectrum Finance](https://spectrum.fi/)** – cross-chain DEX (AMM & Order Book) *(Live)*. [Contracts](https://github.com/spectrum-finance/ergo-dex/tree/master/contracts) | [Backend](https://github.com/spectrum-finance/spectrum-offchain-ergo) *(Active)*
 - [DexyGold](https://dexygold.com/) – decentralized exchange *(Live)*. [Telegram](https://t.me/dexygold) | [Contracts/Spec](https://github.com/ergoplatform/ergo-jde/tree/main/kiosk/src/test/scala/kiosk/dexy) *(Active)*
-- [GuapSwap](https://github.com/GuapSwap) – decentralized profit swapping for miners *(Live)*. [Contracts](https://github.com/GuapSwap/guapswap-ronin/tree/main/src/main/scala/contracts) *(Active)*
+- [GuapSwap](https://github.com/GuapSwap) – decentralized profit swapping for miners. [Ronin contracts](https://github.com/GuapSwap/guapswap-ronin/tree/main/src/main/scala/contracts) *(Archived)*
 - [Single Transaction Swap](https://github.com/danieloravec/ergo-token-swap) – source for a single-transaction atomic-swap UI; hosted app unavailable. *(Community)*
 - [Arbit](https://github.com/ConnecMent/arbit) – simple arbitrage platform. [`JS`] *(Active?)*
 - [Analog Ergo](https://github.com/dzyphr/ScalaSigmaParticle) – P2P atomic swap protocol. [Contract](https://github.com/dzyphr/ScalaSigmaParticle/blob/main/ScalarLock/src/main/scala/ScalarLock.scala) | [UI PoC](https://github.com/dzyphr/AtomicAnalogSwapWebsite)
@@ -419,7 +419,7 @@
 ### 🧩 Other dApps & Services <a id="other-dapps--services"></a>
 
 - [CruxFinance](https://github.com/cruxfinance) – cross-chain liquidity solutions *(Live)*. [`Scala`, `Rust`, `JS/TS`] *(Active)*
-- [Machina Finance](https://github.com/nautls/machina-finance) – grid/limit-order DEX contracts. [SDK](https://github.com/machinafi/sdk) [`JS/TS`] *(Active)*
+- [Machina Finance](https://github.com/nautls/machina-finance) – archived grid/limit-order DEX contracts. [SDK](https://github.com/machinafi/sdk) [`JS/TS`] *(Active)*
 - [Hodlbox](https://hodlbox.xyz/) – time-locked token boxes *(Live)*. [GitHub](https://github.com/SavonarolaLabs/hodlbox-xyz) | [Contracts](https://github.com/SavonarolaLabs/hodlbox-xyz/tree/main/src/lib/contract) *(Active)*
 - [SigmaO](https://sigmao.cc/) – options trading platform *(Beta)*. [GitHub](https://github.com/ThierryM1212/sigmao) | [Telegram](https://t.me/SigmaOpts) *(Active)*
 - [Netnotes](https://github.com/networkspore/Netnotes) – plugin-based application platform. [`Java`]
@@ -475,7 +475,7 @@
 ### 🏊 Pools <a id="pools"></a>
 
 - **[Sigmanauts Mining Pool](sigmanauts.md)** – community pool reference; website unavailable, so verify current operation through community channels.
-- [MiningCore](https://github.com/oliverw/miningcore) – open-source pool software. [Config Wiki](https://github.com/oliverw/miningcore/wiki/Configuration)
+- [MiningCore](https://github.com/oliverw/miningcore) – archived pool software. [Config Wiki](https://github.com/oliverw/miningcore/wiki/Configuration)
 - [NOMP (ergo-nomp)](https://github.com/btclinux/ergo-nomp) – Node Open Mining Portal adapted for Ergo.
 - [Node Stratum Pool](https://github.com/vorujack/node-stratum-pool) – Node.js stratum pool server. [`JS`]
 - [ergo-mining-pool (MGpai)](https://github.com/mgpai22/ergo-mining-pool) – open source mining pool. [`Go`?]
@@ -516,7 +516,7 @@
 - [Ledger App for Ergo (ergoplatform)](https://github.com/ergoplatform/ledger-app-ergo) – active Ergo-maintained app repository with Nano S+/X/Stax/Flex support and CI-backed tests. [`C`] *(Active)*
   - [LedgerJS Bindings](https://github.com/arobsn/ledger-ergo-js) [`JS`]
   - [Ledger4j Bindings](https://github.com/aionnetwork/ledger4j) [`Java`]
-  - [Ledger Core Lib](https://github.com/LedgerHQ/lib-ledger-core) [`C++`]
+  - [Ledger Core Lib](https://github.com/LedgerHQ/lib-ledger-core) (archived) [`C++`]
 
 ---
 
@@ -565,7 +565,7 @@
 - [SigmaExplorer](https://github.com/pulsarz/sigmaexplorer) – browser-based Ergo explorer using WebAssembly and GraphQL.
 - [ErgoScan](https://ergoscan.me/) – explorer for blocks, transactions, tokens, mempool, and DeFi activity. [Public API](https://api.ergoscan.me/docs) (Explorer API compatible) | [Public node](https://node.ergoscan.me/swagger)
 - [erg-explorer](https://github.com/AcoSmrkas/ErgExplorer) – community-built explorer. [`JS/TS`] [Telegram](https://t.me/ErgExplorer)
-- [uexplorer](https://github.com/pragmaxim/ergo-uexplorer) – minimalist UTXO set explorer. [`Scala`]
+- [uexplorer](https://github.com/pragmaxim-com/ergo-uexplorer) – archived UTXO set explorer. [`Scala`]
 - [Indexed Node Explorer](https://github.com/Luivatra/indexed-node-explorer) – simple UI for indexed node. [`JS/TS`]
 - [Testnet Explorer](https://testnet.ergoplatform.com/) – explorer for the test network.
   - [Using Ergo Testnet (Wiki)](https://github.com/ergoplatform/ergo/wiki/Ergo-Testnet)
@@ -574,7 +574,7 @@
 
 - [ErgoWatch](https://ergo.watch/) – network stats, tokenomics & analytics. [GitHub](https://github.com/abchrisxyz/ergowatch)
 - [eBiome](ebiome.md) – ecosystem analytics and forensics dashboard. Hosted service availability is unconfirmed.
-- [Ergo Nodes Dashboard](http://ergonodes.net/) – network map & node stats. [GitHub](https://github.com/Satergo/Ergonnection)
+- [Ergo Nodes Dashboard](https://ergonodes.net/) – network map & node stats. [GitHub](https://github.com/Satergo/Ergonnection)
 - [Paizo Mining Vote Simulator](https://deadit.github.io/paizo/) – EIP-27 miner voting simulator. [GitHub](https://github.com/deadit/paizo)
 - [Testnet Faucet](https://testnet.ergofaucet.org/) – faucet for testnet ERG.
 
@@ -688,7 +688,7 @@
 - [Test Vectors - Transaction Serialization](https://github.com/ergoplatform/ergo-test-vectors/blob/master/src/test/resources/vector/tx_ser.json) – TX serialization test examples.
 - [Test Vectors - Signature Scheme](https://github.com/ergoplatform/ergo-test-vectors/blob/master/src/test/resources/vector/sig.json) – signature scheme test examples.
 - [Difficulty Algorithms (Zawy)](https://github.com/zawy12/difficulty-algorithms) – research and analysis of difficulty adjustment algorithms.
-- **[Scorex](https://github.com/scorexfoundation/scorex)** – modular blockchain framework that *underpins* Ergo's core node implementation. [`Scala`]
+- **[Scorex](https://github.com/hyperledger-labs/Scorex)** – archived modular blockchain framework. [`Scala`]
 
 ### 🔩 Utilities <a id="utilities"></a>
 

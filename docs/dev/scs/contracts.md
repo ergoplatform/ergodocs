@@ -208,7 +208,7 @@ The [ergo-contracts](https://github.com/ergoplatform/ergo-contracts) repository 
 
 ### Deployed Contracts
 
-- [GuapSwap](https://github.com/GuapSwap/guapswap-ronin/tree/main/src/main/scala/contracts)
+- [GuapSwap Ronin (archived)](https://github.com/GuapSwap/guapswap-ronin/tree/main/src/main/scala/contracts)
 - [Lilium](https://github.com/LiliumErgo/scala-api/blob/main/app/contracts/LiliumContracts.scala)
 - [Paideia](https://github.com/paideiadao/paideia-contracts)
 - [ErgoMixer](https://github.com/ergoMixer/ergoMixBack/tree/master/mixer/app/mixer)

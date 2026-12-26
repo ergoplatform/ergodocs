@@ -211,7 +211,9 @@ The workflow requires the `DISCORD_TOKEN` repository secret. It downloads Discor
 
 The build job in `.github/workflows/ci.yml` checks out `main` on Linux and installs the pinned wheels into a fresh Python 3.12 environment. It checks dependencies, runs the tests, builds with `--strict` and audits rendered links. Include transitive dependencies in `requirements.txt` when updating pins. The deploy build installs only the listed packages.
 
-The publish job downloads the generated site and checks the homepage, search index and sitemap before loading the SSH key. It stages the files in `site_next` and uses rsync to update `site_live`. If public verification fails, compare `/.deployed-at` with the server timestamp and check the homepage response before retrying.
+The publish job checks the homepage, search index and sitemap before loading the SSH key. It compares HTML in `site_next` with `site_live` before syncing the files. The `publication-receipt` artifact records which pages changed and the verified publication timestamp.
+
+The final job runs `tools/verify_deployment.py` without deployment credentials. If it fails, check the reported route, the public `/.deployed-at` timestamp and the run's artifacts. To reproduce the check while the same deployment is live, extract `site` and `publication-receipt` into separate directories and run `.venv/bin/python -I tools/verify_deployment.py --site site --receipt publication-receipt`.
 
 ## AI Draft PR Workflow
 

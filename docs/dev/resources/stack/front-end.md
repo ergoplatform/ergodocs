@@ -17,7 +17,7 @@ The following examples can be seen on the [Ergo JS Template](https://github.com/
 ### References
 
 - [ergo-ts](https://github.com/coinbarn/ergo-ts) with support of tokens and complex transactions
-- [ergo-js](https://github.com/ergoplatform/ergo-js) with basic transaction operations
+- [ergo-js](https://github.com/ergoplatform/ergo-js) (archived) for historical examples of transaction operations
 
 ## Other Examples
 

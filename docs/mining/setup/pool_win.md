@@ -1,6 +1,6 @@
 # MiningCore Setup Tutorial on Windows 10
 
-This guide walks you through setting up MiningCore on a Windows 10 machine step-by-step.
+> The [original Miningcore repository](https://github.com/oliverw/miningcore) is archived. This guide documents that version for existing installations. Review the dependencies and configuration before using a maintained fork.
 
 ---
 

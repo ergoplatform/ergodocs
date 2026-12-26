@@ -35,6 +35,6 @@ Public explorers include the following services.
 
 ## uExplorer
 
-- [uExplorer](https://github.com/pragmaxim/ergo-uexplorer/) is a supplementary, lightweight Ergo explorer with CassandraDB backend :
+- [uExplorer](https://github.com/pragmaxim-com/ergo-uexplorer) is archived. The repository preserves an alternative Ergo explorer implementation.
 
 For production workloads, prefer the maintained [Explorer API](https://api.ergoplatform.com/api/v1/docs/) or run an [indexed node](indexed-node.md) instead of depending on an unmaintained public mirror.

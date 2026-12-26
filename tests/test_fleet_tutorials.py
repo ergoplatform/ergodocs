@@ -5,13 +5,16 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
 
 PAGES = Path(__file__).resolve().parents[1] / "docs/dev/tutorials"
+FIXTURE = Path(__file__).resolve().parent / "fixtures/fleet"
 FENCES = re.compile(r"^```(bash|json|ts|typescript)\n(.*?)^```$", re.M | re.S)
 
 # Each digest covers setup, configuration, sources and tests as run together.
@@ -55,6 +58,28 @@ def reviewed_files(page):
 
 
 class FleetTutorialsTest(unittest.TestCase):
+    def test_fixture_matches_reviewed_install_commands(self):
+        manifest = json.loads((FIXTURE / "package.json").read_text(encoding="utf-8"))
+        pins = set()
+        for page in PROJECTS:
+            text = (PAGES / f"{page}.md").read_text(encoding="utf-8")
+            installs = re.findall(r"^npm install (.+)$", text, re.M)
+            self.assertEqual(len(installs), 1, page)
+            args = shlex.split(installs[0])
+            self.assertIn("--ignore-scripts", args)
+            self.assertIn("--save-exact", args)
+            pins.update(arg for arg in args if not arg.startswith("-"))
+            for package, version in manifest["overrides"].items():
+                self.assertIn(f"overrides.{package}={version}", text, page)
+        self.assertEqual(pins, {f"{k}@{v}" for k, v in manifest["devDependencies"].items()})
+
+        lock = json.loads((FIXTURE / "package-lock.json").read_text(encoding="utf-8"))
+        self.assertEqual(lock["packages"][""]["devDependencies"], manifest["devDependencies"])
+        for path, entry in lock["packages"].items():
+            if path:
+                self.assertTrue(entry["resolved"].startswith("https://registry.npmjs.org/"), path)
+                self.assertRegex(entry["integrity"], r"^sha512-[A-Za-z0-9+/]{86}==$", path)
+
     def test_reviewed_examples_and_reported_counts(self):
         for page, (_, _, count) in PROJECTS.items():
             with self.subTest(page=page):
@@ -64,9 +89,30 @@ class FleetTutorialsTest(unittest.TestCase):
                 expected = [] if page == "mockchain-contract-testing" else [(str(count), str(count))]
                 self.assertEqual(summaries, expected)
 
+    def test_transaction_token_table_encoding(self):
+        text = (PAGES.parent / "protocol/tx/format.md").read_text(encoding="utf-8")
+        self.assertIn("count of 129 encodes as `81 01`", text)
+        self.assertIn("index 128, encoded as `80 01`", text)
+        modules = os.environ.get("FLEET_TUTORIAL_MODULES")
+        if not modules:  # test_typescript_examples requires the fixture on CI.
+            return
+        node = shutil.which("node")
+        self.assertIsNotNone(node)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "node_modules").symlink_to(Path(modules).resolve(strict=True), target_is_directory=True)
+            script = shutil.copy(FIXTURE / "transaction-format.mjs", root)
+            output = subprocess.check_output(
+                [node, script], cwd=root, text=True, timeout=30,
+                env={"HOME": temp, "TMPDIR": temp, "PATH": os.path.dirname(node)},
+            )
+            self.assertEqual(json.loads(output), {"count": "8101", "index": "8001"})
+
     def test_typescript_examples(self):
         node = shutil.which("node")
         modules = os.environ.get("FLEET_TUTORIAL_MODULES")
+        if os.environ.get("GITHUB_ACTIONS") == "true" and not modules:
+            self.fail("CI must install the locked tutorial fixture and set FLEET_TUTORIAL_MODULES")
         if not node or not self.supports_typescript(node):
             if modules or os.environ.get("GITHUB_ACTIONS") == "true":
                 self.fail("Expected Node.js 22.13 or newer")
@@ -94,6 +140,7 @@ class FleetTutorialsTest(unittest.TestCase):
                     self.check_price_rounding(files["src/sale.ts"], root, run)
                 if modules:
                     self.run_sdk(Path(modules).resolve(strict=True), root, names, count, run)
+                    print(f"{page}: type check and {count} MockChain cases passed", file=sys.stderr)
 
     def check_price_rounding(self, reviewed, root, run):
         # This pure helper also runs on the hosted runner without any npm packages.
@@ -117,12 +164,8 @@ class FleetTutorialsTest(unittest.TestCase):
 
     def run_sdk(self, modules, root, names, count, run):
         # Only use a caller-supplied, trusted installation. Never fetch packages here.
-        for name, version in {
-            "typescript": "5.9.3", "vitest": "5.1.2", "diff": "8.0.3",
-            "@fleet-sdk/core": "0.12.0", "@fleet-sdk/compiler": "0.12.0",
-            "@fleet-sdk/mock-chain": "0.12.0", "@fleet-sdk/crypto": "0.11.0",
-            "@fleet-sdk/serializer": "0.11.0",
-        }.items():
+        manifest = json.loads((FIXTURE / "package.json").read_text(encoding="utf-8"))
+        for name, version in (manifest["devDependencies"] | manifest["overrides"]).items():
             package = json.loads((modules / name / "package.json").read_text(encoding="utf-8"))
             self.assertEqual((package["name"], package["version"]), (name, version))
         (root / "node_modules").symlink_to(modules, target_is_directory=True)

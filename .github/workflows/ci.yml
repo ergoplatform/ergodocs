@@ -25,15 +25,21 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Build and validate the static site
+      - name: Install the documentation dependencies
         run: |
           python -m venv .venv
           .venv/bin/python -m pip install --only-binary=:all: pip==26.3.1
           .venv/bin/python -m pip install --only-binary=:all: --no-deps -r requirements.txt
           .venv/bin/python -m pip check
-          .venv/bin/python -m unittest discover -s tests
+
+      - uses: ./.github/actions/test-docs
+        with:
+          python: .venv/bin/python
+
+      - name: Build and validate the static site
+        run: |
           .venv/bin/mkdocs build --strict --site-dir site
-          .venv/bin/python tools/internal_link_audit.py --site-dir site --strict
+          .venv/bin/python tools/internal_link_audit.py --site-dir site --docs-dir docs --strict
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -74,15 +80,24 @@ jobs:
 
       - name: Stage and publish
         run: |
-          rsync -rtz --delete site/ "$SSH_USER@$SSH_HOST:$PROJECT_DIR/site_next/"
-          ssh "$SSH_USER@$SSH_HOST" "PROJECT_DIR='$PROJECT_DIR' bash -s" <<'EOSSH'
+          mkdir receipt
+          rsync -rtzc --delete site/ "$SSH_USER@$SSH_HOST:$PROJECT_DIR/site_next/"
+          ssh "$SSH_USER@$SSH_HOST" "PROJECT_DIR='$PROJECT_DIR' bash -s" > receipt/pages <<'EOSSH'
           set -euo pipefail
           next="$PROJECT_DIR/site_next"
           live="$PROJECT_DIR/site_live"
           test -s "$next/index.html"
           test -s "$next/search/search_index.json"
           test -s "$next/sitemap.xml"
-          rsync -rtp --chmod=D755,F644 --delay-updates --delete-delay --exclude=/.deployed-at "$next/" "$live/"
+          # Compare rendered files against the last publication, including changes
+          # caused by navigation, templates or multiple pushes between deploys.
+          cd "$next"
+          find . -type f -name '*.html' -print0 | while IFS= read -r -d '' page; do
+            if [[ "$page" == ./index.html ]] || ! cmp -s "$page" "$live/$page"; then
+              printf '%s\0' "${page#./}"
+            fi
+          done
+          rsync -rtpc --chmod=D755,F644 --delay-updates --delete-delay --exclude=/.deployed-at "$next/" "$live/" >&2
           date -u +"%Y-%m-%dT%H:%M:%SZ" > "$live/.deployed-at"
           EOSSH
 
@@ -95,6 +110,7 @@ jobs:
             if [[ "$published" == "$expected" ]]; then
               curl -fsS --max-time 30 "https://$DOMAIN/" -o homepage.html
               grep -Fq 'ErgoDocs' homepage.html
+              printf '%s\n' "$published" > receipt/marker
               echo "Verified $GITHUB_SHA at $published"
               exit 0
             fi
@@ -102,3 +118,40 @@ jobs:
           done
           echo "::error::The public deployment marker did not match the published site."
           exit 1
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: publication-receipt
+          path: receipt/
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+  verify:
+    needs: deploy
+    name: Check public pages against the build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # No SSH key or other production credentials in this job.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/verify_deployment.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: site
+          path: site
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: publication-receipt
+          path: receipt
+      - name: Verify changed pages, code examples, search and sitemap
+        run: |
+          # A previous attempt may have published the files before a check failed.
+          options=()
+          if [[ "$GITHUB_RUN_ATTEMPT" -gt 1 || "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            options+=(--all-pages)
+          fi
+          python3 -I tools/verify_deployment.py --site site --receipt receipt "${options[@]}"

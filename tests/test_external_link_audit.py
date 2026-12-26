@@ -14,6 +14,30 @@ import external_link_audit as audit  # noqa: E402
 
 
 class ExternalLinkCollectionTests(unittest.TestCase):
+    def test_only_locally_matched_source_buttons_skip_http(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            docs, site = Path(directory) / "docs", Path(directory) / "site"
+            docs.mkdir()
+            (docs / "mutual_credit.md").touch()
+            (site / "mutual_credit").mkdir(parents=True)
+            base = "https://github.com/ergoplatform/ergodocs"
+            edit = base + "/edit/main/docs/mutual_credit.md"
+            raw = base + "/raw/main/docs/mutual_credit.md"
+            wrong_case = raw.replace("mutual", "Mutual")
+            other_page = raw.replace("mutual_credit", "guide")
+            other_branch = edit.replace("/main/", "/dev/")
+            buttons = (edit, raw, wrong_case, other_page, other_branch)
+            (site / "mutual_credit/index.html").write_text(
+                "".join(f'<a class="md-content__button md-icon" href="{url}"></a>' for url in buttons)
+                + f'<a href="{raw}">Ordinary citation</a>'
+            )
+            self.assertEqual(set(audit.collect_urls(site)[0]), set(buttons))
+            found, excluded, _ = audit.collect_urls(site, docs=docs)
+            self.assertEqual(set(found), {raw, wrong_case, other_page, other_branch})
+            self.assertEqual({row["url"] for row in excluded}, {edit, raw})
+            (docs / "mutual_credit.md").unlink()
+            self.assertEqual(set(audit.collect_urls(site, docs=docs)[0]), set(buttons))
+
     def test_collects_sources_and_excludes_local_examples(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             site = Path(directory)

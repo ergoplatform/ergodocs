@@ -2,6 +2,15 @@
 owner: docs
 last_reviewed: 2026-10-21
 ia_status: directory
+source_repos:
+  - repo: kushti/rosen-intents
+    branch: master
+    paths:
+      - specs/monero-implementation.md
+      - contracts/src/main/ergoscript/rosen_pool.es
+source_of_truth:
+  - https://github.com/rosen-bridge/docs/pull/1
+  - https://github.com/kushti/rosen-intents/blob/master/specs/monero-implementation.md
 ---
 # Bringing Monero to RosenBridge
 

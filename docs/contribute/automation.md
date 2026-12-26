@@ -115,7 +115,9 @@ Use this workflow as a drafting assistant, not as an authority. Reviewers must v
 
 ## Deployment Checks
 
-The main-branch workflow builds the site in a fresh Python 3.12 environment on a Linux runner. Tests, the strict build and the rendered link audit must pass before a separate job publishes the static files. That job verifies the public deployment marker and homepage. Only committed files reach the runner, and paths are case-sensitive.
+The main-branch workflow uses Python 3.12 on Linux. The [regression tests](start_here.md#documentation-regression-tests), strict build and rendered link audit must pass before a separate job publishes the static files. Only committed files reach the runner, and paths are case-sensitive.
+
+Before publication, the server compares staged HTML files with the previous site. The publisher checks the deployment marker and homepage. A third job compares the title, description, canonical URL and main content of every changed page, including its code examples, with the build. Manual deployments and reruns check all HTML pages, even if a previous attempt already published the files. It also checks search and sitemap contents and confirms that each updated guide appears in both. A failure at this stage reports a problem with the published site and does not roll back the deployment.
 
 If a remote build warns about missing files that build locally:
 

@@ -82,7 +82,7 @@ During ErgoHack 10, the Game of Prompts project has developed and submitted its 
 
 ### 6. Links
 
-* **GitHub Repository:** [https://github.com/game-of-prompts/ergo-hack-x](https://github.com/game-of-prompts/ergo-hack-x)
+* [Application source](https://github.com/game-of-prompts/app) and [original hackathon project (archived)](https://github.com/game-of-prompts/ergo-hack-x)
 * [**Video Presentation**](https://drive.google.com/file/d/1eAXm4sHUI74EdZqUxhRGF3P4T-EMvQ3V/view?usp=drive_link)
 
 ### 7. Contribution

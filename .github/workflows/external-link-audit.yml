@@ -11,6 +11,7 @@ on:
       - "hooks.py"
       - "tools/hooks.py"
       - "tools/external_link_audit.py"
+      - "tools/internal_link_audit.py"
       - "tests/test_external_link_audit.py"
       - "requirements.txt"
       - ".github/workflows/external-link-audit.yml"
@@ -55,7 +56,7 @@ jobs:
         if: steps.build.outcome == 'success'
         continue-on-error: ${{ github.event_name == 'pull_request' }}
         run: |
-          python tools/external_link_audit.py scan site_external_links \
+          python tools/external_link_audit.py scan site_external_links --docs-dir docs \
             --json-report "$REPORT_DIR/report.json" \
             --markdown-report "$REPORT_DIR/report.md"
           cat "$REPORT_DIR/report.md" >> "$GITHUB_STEP_SUMMARY"

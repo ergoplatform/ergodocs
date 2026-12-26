@@ -17,36 +17,19 @@ The [Official Explorer REST API](https://api.ergoplatform.com/api/v1/docs/) is a
 
 ## Resources
 
-- [Ergo GraphQL Github](https://github.com/capt-nemo429/ergo-graphql)
+- [Ergo GraphQL source](https://github.com/nautls/ergo-graphql)
 
 ## Examples
 
-Play around with Apollo Studio on the GraphQL instance to explore the schema and make queries easily.
+Send a JSON `POST` request with `Content-Type: application/json` to a GraphQL endpoint. Opening the URL without a query may return an error. Start with a read-only check of the server's network and indexed height.
 
-Here are some query categories based on the schema:
+```bash
+curl --fail --show-error https://gql.ergoplatform.com \
+  -H 'Content-Type: application/json' \
+  --data '{"query":"{ state { height network } }"}'
+```
 
-- Fetching Box Details
-- Fetching Multiple Boxes with Specific Conditions
-- Fetching Specific Tokens
-- Fetching Tokens Associated with a Box
-- Fetching Inputs by Transaction or Box ID
-- Fetching Transactions with Specific Conditions
-- Fetching Data Inputs by Transaction or Box ID
-- Fetching Block Headers by Height or Header ID
-- Fetching Addresses with Balance and Transaction Count
-- Fetching the State of the Mempool
-- Fetching Blocks by Height or Header ID
-- Fetching the Current State of the Blockchain
-- Fetching Information about the Blockchain
-- Fetching the Balance for a List of Addresses
-- Fetching Transactions for Specific Addresses
-- Fetching Box Details with Assets
-- Fetching Unconfirmed Transactions from the Mempool
-- Fetching Unconfirmed Boxes from the Mempool
-- Fetching Unconfirmed Inputs from the Mempool
-- Fetching Unconfirmed Addresses from the Mempool
-
-Let's start with basic queries and gradually move to more complex ones.
+For the [query examples](https://github.com/nautls/ergo-graphql/blob/6961174f81a49f243e34010a483c2100dffe7615/src/graphql/schema.graphql#L224-L236) below, replace the quoted example addresses, box IDs and token IDs with public values from the same network. Token quantities and nanoERG values are returned as decimal strings. Preserve integer precision when parsing them.
 
 ### Fetching Box Details with Assets
 
@@ -132,28 +115,9 @@ query {
 }
 ```
 
-### Fetching Box Details with Assets
-
-Query to fetch details about a particular box including its associated assets:
-
-```graphql
-query {
-  boxes(boxId: "your_box_id") {
-    boxId
-    transactionId
-    value
-    address
-    assets {
-      tokenId
-      amount
-    }
-  }
-}
-```
-
 ### Transactions
 
-Query to fetch the first 10 transactions in the database:
+Request a page of up to ten transactions. Use `skip` and `take` to paginate.
 
 ```graphql
 query {
@@ -176,22 +140,30 @@ query {
 
 ### Advanced Query Example 1
 
-Query to fetch a list of boxes created between specific block heights:
+Filter on the creation height declared by a box. The [schema](https://github.com/nautls/ergo-graphql/blob/6961174f81a49f243e34010a483c2100dffe7615/src/graphql/schema.graphql#L224-L235) defaults to `settlement`, the inclusion height. Specify `heightType: creation` to use `creationHeight` instead.
 
 ```graphql
 query {
-  boxes(minHeight: 1000, maxHeight: 2000) {
+  boxes(
+    boxId: "a49076f75e8446fec018d5d32cddf6e05575ef1273232e680f4cd5d716f4e78b"
+    heightType: creation
+    minHeight: 453049
+    maxHeight: 453049
+  ) {
     boxId
     creationHeight
+    settlementHeight
     value
     address
   }
 }
 ```
 
+The [SigUSD issuance box](https://api.ergoplatform.com/api/v1/boxes/a49076f75e8446fec018d5d32cddf6e05575ef1273232e680f4cd5d716f4e78b) on mainnet declares creation height 453,049 and settled at 453,051. The same range with `heightType: settlement` therefore returns no match.
+
 ### Advanced Query Example 2
 
-Query to fetch the first 5 transactions and the boxes linked to them:
+Request up to five transactions with their output boxes and token amounts.
 
 ```graphql
 query {
@@ -210,48 +182,14 @@ query {
 }
 ```
 
-In this query, we're asking for the first 5 transactions (`take: 5`). For each transaction, we're requesting `transactionId`, `timestamp`, and the `outputs` (which are boxes). For each box in `outputs`, we also want to fetch the `assets` related to that box, including the `tokenId` and `amount`.
-
 ### Mutation Example
 
-Mutations are used to modify data. Let's submit a transaction using a mutation:
+The [mutation schema](https://github.com/nautls/ergo-graphql/blob/6961174f81a49f243e34010a483c2100dffe7615/src/graphql/schema.graphql#L219-L222) distinguishes checking a signed transaction from submitting it. To check a transaction without broadcasting, supply a complete [`SignedTransaction`](https://github.com/nautls/ergo-graphql/blob/6961174f81a49f243e34010a483c2100dffe7615/src/graphql/schema.graphql#L247-L259) as a GraphQL variable. Do this only on an endpoint you trust with the signed transaction. Anyone who receives a fully signed transaction may be able to broadcast it.
 
 ```graphql
-mutation {
-  submitTransaction(signedTransaction: {
-    id: "your_transaction_id",
-    inputs: [
-      {
-        boxId: "your_box_id",
-        spendingProof: {
-          proofBytes: "your_proof_bytes",
-          extension: {}
-        }
-      }
-    ],
-    dataInputs: [
-      {
-        boxId: "your_data_input_box_id"
-      }
-    ],
-    outputs: [
-      {
-        value: "1000",
-        ergoTree: "your_ergo_tree",
-        creationHeight: 1000,
-        assets: [
-          {
-            tokenId: "your_token_id",
-            amount: "100"
-          }
-        ],
-        additionalRegisters: {},
-        index: 0
-      }
-    ],
-    size: 100
-  }) 
+mutation CheckPayment($tx: SignedTransaction!) {
+  checkTransaction(signedTransaction: $tx)
 }
 ```
 
-In this mutation, we're submitting a transaction with a single input, data input, and output. For each of these, we fill in the necessary data according to the `SignedTransaction` input type in the schema.
+The [node service](https://github.com/nautls/ergo-graphql/blob/6961174f81a49f243e34010a483c2100dffe7615/src/services/node-service.ts#L22-L28) sends `checkTransaction` to `/transactions/check`. Its separate `submitTransaction(signedTransaction: $tx)` operation requests broadcast. A successful check cannot guarantee that the inputs will remain available until inclusion. Verify the network, recipients, change, tokens and fee in your wallet before signing, then [track the transaction](transaction-lifecycle.md#42-monitor).

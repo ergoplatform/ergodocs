@@ -1,46 +1,18 @@
 ## Overview
 
-To use the **[Nautilus](nautilus.md)** or **[Safew](safew.md)** Ergo wallet browser extensions on Android, you need a mobile browser that supports **Chrome extensions**. Most mobile browsers do not support this, but a few do.
+For a mobile wallet, start with the [Ergo wallet app](https://ergoplatform.org/en/ergo-wallet-app/). If a dApp requires a browser extension, you can test [Nautilus](nautilus.md) or [SAFEW](safew.md) in an extension-capable Android browser, or try desktop Firefox inside Termux.
 
-This guide will walk you through installing **Nautilus** or **Safew** wallets on mobile, to be used as a **supplement to the official [Ergo wallet app](https://ergoplatform.org/en/ergo-wallet-app/)**, rather than a full replacement.
-
-Alternatively, a full desktop browser can be installed natively within Termux, and run via a minimal desktop environment, such as XFCE. This method brings full Ergo browser wallet functionality to Android. A guide for this setup can be found below under **Advanced Setup**.
-
----
+**Use an empty test wallet for compatibility checks.** Keep the recovery phrase of your funded wallet out of experimental browsers and dApps. Verify the publisher and extension ID against the wallet project's links before installing anything.
 
 ## Expectations
 
-This method **does work** for installing and using Ergo wallet browser extensions on Android. 
-However, it is important to set realistic expectations:
+An extension can load and display addresses even when a dApp cannot connect. Check each step separately. Confirm the network and wallet address, connect to the intended site and make sure you can inspect and reject a request. Reject unexpected signing requests.
 
-- **Wallet functionality works** (view balances, manage addresses, sign transactions).
-- **dApp connectivity for external sites usually does *not* work reliably**.
-- Certain **built-in dApps inside the wallets do work**:
-  - **Nautilus:** wallet optimizations, SigmaUSD protocol
-  - **Safew:** token minter, mixer integration (requires local mixer running in termux)
-- The extension wallets on Android should be treated as:
-  - An **alternative wallet interface**, or
-  - A **supplement** to the official Ergo mobile wallet app
+[Nautilus v2.2.0](https://github.com/nautls/nautilus-wallet/blob/8740a53f92d6439af02f70b9d279f846afd64e78/src/common/uiHelpers.ts#L24-L40) opens requests in a tab on Android or when popup windows are unavailable. Check the browser's open tabs if a prompt seems to be missing. Features vary between builds and stores.
 
----
+## Android browser options { #supported-android-browsers }
 
-## Supported Android Browsers
-
-The following Android browsers support installing Chrome extensions and can run Ergo wallet extensions:
-
-- **Quetta Browser** 
-  Download: [quetta.net](https://www.quetta.net/)
-
-- **Mises Browser** 
-  Download: [mises.site](https://www.mises.site/)
-
-- **Lemur Browser** 
-  Download: [lemurbrowser.com](https://lemurbrowser.com/app/en.html)
-
-- **Kiwi Browser** *(discontinued — use with caution)* 
-  Source code and builds: [kiwibrowser/src.next](https://github.com/kiwibrowser/src.next)
-
----
+[Quetta](https://www.quetta.net/), [Mises](https://www.mises.site/) and [Lemur](https://lemurbrowser.com/app/en.html) are examples of browsers people have used to try extensions. Confirm that your installed version supports the required store and extension. These examples do not certify a browser's security or compatibility.
 
 ## Getting Started (Quetta Browser & Mises Browser)
 
@@ -52,7 +24,7 @@ The steps below describe how to install and use the **Nautilus** or **Safew** Er
 
 1. **Install Quetta Browser**
    - Download [Quetta Browser](https://www.quetta.net/).
-   - Install the APK and open the browser.
+   - Install from a verified distribution channel and open the browser.
 
 2. **Install the Wallet Extension**
    - After completing the initial setup tour, you will see a **Chrome Web Store shortcut** on the homepage.
@@ -70,8 +42,8 @@ The steps below describe how to install and use the **Nautilus** or **Safew** Er
 4. **Open Wallet Extension Full-Screen**
    - To view Nautilus wallet in full screen as a new tab, click the **icon in the top-right corner** of the extension popup (an arrow pointing up out of a square).
 
-5. **Set Up or Restore Wallet**
-   - Create a new wallet or restore an existing wallet using your seed phrase.
+5. **Test the Wallet**
+   - Create a separate test wallet inside the verified extension.
    - Set a strong password.
 
 ---
@@ -101,77 +73,42 @@ The steps below describe how to install and use the **Nautilus** or **Safew** Er
    - Click the **icon in the top-right corner** of the extension popup to open it as a full-screen tab.
 
 6. **Initialize the Wallet**
-   - Create a new wallet or restore an existing one using your seed phrase.
+   - Create a separate test wallet inside the verified extension.
    - Set a strong password.
 
 ---
 
 ## Notes & Limitations
 
-- Extension popups may not render correctly on mobile.
-- Most Ergo dApps **will not successfully connect** to extension wallets on Android browsers.
-- Built-in dApps inside Nautilus and Safew **do work** (Nautilus: wallet optimizations, SigmaUSD protocol; Safew: token minter, [mixer](mixer-android.md) integration).
-- Background execution and notifications are unreliable.
-- This setup is **not recommended** for high-frequency or critical dApp usage.
+Popup rendering, background execution and notifications vary by device. Built-in tools and connections to external sites use different code paths. Test the specific feature you need before relying on it.
 
----
+## Desktop Firefox with Termux and X11 { #advanced-setup-fully-functional-dapp-connector }
 
-## Advanced Setup, Fully Functional dApp Connector
+This option runs a desktop browser inside Android. It requires the Termux app, the Termux:X11 Android app and the X11 companion package. See the [Termux installation notes](https://github.com/termux/termux-app#installation) and [Termux:X11 instructions](https://github.com/termux/termux-x11#readme) for current requirements.
 
-This slightly more advanced method of using Nautilus or SAFEW wallets on Android requires two apps to function (Termux and Termux-X11). However, it will result in a desktop-like wallet experience, with all of the normal functionalities intact. This is a great option for users who want full access to Ergo dApps but only have an Android device (Android 8 or higher), without access to a desktop or laptop.
+1. Install [Termux from F-Droid](https://f-droid.org/packages/com.termux/). This example uses that distribution. Check the project's signing and compatibility notes before changing installation sources.
+2. Install `termux-x11-default-release.apk` from the [Termux:X11 nightly release](https://github.com/termux/termux-x11/releases/tag/nightly). The [sharedUid variant](https://github.com/termux/termux-x11#avoiding-slowdowns) requires the GitHub build of Termux. Open Termux and allow its initial setup to finish.
+3. Update the packages, enable the X11 repository and install the desktop packages. Review any package changes before accepting.
 
-1. **Download Termux**
-   - Termux must be downloaded from F-Droid. The play store version is incompatible.
-   - Download [Termux from F-Droid](https://f-droid.org/packages/com.termux/).
+    ```bash
+    pkg update && pkg upgrade
+    pkg install x11-repo
+    pkg install termux-x11-nightly xfce firefox
+    ```
 
-2. **Download Termux-X11**
-   - Termux-X11 is an X server app that will display the desktop environment.
-   - Download the [latest Termux-X11 nightly release](https://github.com/termux/termux-x11/releases/tag/nightly).
-   - Select the correct apk for your devices architecture, and when its finished downloading, install the apk.
-  
-3. **Open Termux and Update**
-   - Open the Termux app for the first time. It will install the bootstrap system, and configure itself.
-   - Optionally install other useful packages for the desktop environment, such as `termux-setup-storage` or `pulseaudio`.
-   - Update Termux:
-     ```bash
-     pkg update -y && pkg upgrade -y
-     ```
-   - During the update, you may be prompted to confirm some settings. It is ok to choose the default by pressing enter.
+4. Open the Termux:X11 app. In Termux, start the display server and Xfce together.
 
-4. **Install the Desktop Environment and Browser**
-   - This guide uses XFCE and Firefox.
-   - First, add the X11 repository and install the `termux-x11` package:
-     ```bash
-     pkg i x11-repo -y && pkg i termux-x11-nightly -y
-     ```
-   - Second, install the desktop environment (XFCE) and browser (Firefox) with this command:
-     ```bash
-     pkg i xfce firefox -y
-     ```
+    ```bash
+    termux-x11 :1 -xstartup "dbus-launch --exit-with-session xfce4-session"
+    ```
 
-5. **Start the Desktop Environment**
-   - On most devices the following command will start the desktop environment, and launch the Termux X-11 app. Start command:
-     ```bash
-     am start --user 0 -n com.termux.x11/com.termux.x11.MainActivity > /dev/null 2>&1 && sleep 1 && termux-x11 :1 -xstartup "dbus-launch --exit-with-session xfce4-session"
-     ```
-   - And for older android devices, if above command doesnt work:
-     ```bash
-     am start --user 0 -n com.termux.x11/com.termux.x11.MainActivity > /dev/null 2>&1 && sleep 1 && env DISPLAY=:0 dbus-launch --exit-with-session xfce4-session
-     ```
+    If the server is **already running on `:1`** and the desktop did not start, use a second Termux session to start Xfce on that same display.
 
-6. **Launch Desktop Browser, Install Nautilus or SAFEW**
-   - Familiarize yourself with the inputs of the Termux X-11 desktop environment. The screen acts as a trackpad, which controls the mouse pointer. A tap on the screen for left click, two finger tap for right click, selecting a text box and raising the onscreen keyboard and typing will enter text as expected.
-   - Navigate to the applications menu located at the top left of the screen on the panel.
-   - Launch Firefox by selecting it in the applications menu. It can be found under **Internet**
-   - Go though Firefox's initial setup, then install [Nautilus from Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/nautilus/).
+    ```bash
+    env DISPLAY=:1 dbus-launch --exit-with-session xfce4-session
+    ```
 
-7. **Initialize and Use the Wallet**
-   - The wallet extension can be found at the top right of Firefox, under the puzzle piece icon.
-   - Optionally pin the wallet to the toolbar for easy access.
-   - Open the wallet addon, and create or restore a wallet in the normal way.
-   - You are now able to visit any site with the Nautilus dApp connector, and authenticate using the addon like normal.
-
----
+5. In Xfce, open Firefox from the **Internet** menu. Check the [Nautilus](https://addons.mozilla.org/en-US/firefox/addon/nautilus/) or [SAFEW](https://addons.mozilla.org/en-US/firefox/addon/safew/) listing for compatibility with your Firefox build. Test the extension and connector with an empty wallet before considering this setup for regular use.
 
 ## Security Recommendations
 

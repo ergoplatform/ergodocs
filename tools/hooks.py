@@ -3,11 +3,14 @@ import re
 _FENCE = re.compile(r"^[ \t]*(```|~~~)")
 _LIST_ITEM = re.compile(r"^([ \t]*)([*+-]|\d+\.)[ \t]+")
 _CODE = re.compile(r"<code\b[^>]*>.*?</code>", re.DOTALL)
-_CODE_PART = re.compile(r"<[^>]+>|(?<![\w.-])(?P<ref>git@github\.com(?=:)|[\w.-]+@v?\d+(?:\.\d+)+\b)")
+_CODE_PART = re.compile(
+    r"<[^>]+>|(?<![\w.-])(?P<ref>git@github\.com(?=:)|[\w.-]+@v?\d+(?:\.\d+)+\b"
+    r"|[\w.-]+@example\.invalid(?![\w.-]))"
+)
 
 
 def preserve_code_references(html: str, **kwargs) -> str:
-    """Keep Cloudflare email obfuscation out of package versions and Git SSH URLs."""
+    """Protect package versions, Git SSH URLs and reserved example addresses in code."""
     def protect_code(code: re.Match) -> str:
         # Skip markup, including syntax highlighting and attributes.
         def protect_reference(part: re.Match) -> str:

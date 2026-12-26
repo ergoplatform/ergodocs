@@ -40,7 +40,7 @@ Do not create public project pages from chat claims alone. Use chat as a lead, t
 
 | # | Description |
 | --- | --- |
-| **2.2** | Use [Snyk](https://snyk.io/) or [DependencyCheck](https://github.com/jeremylong/DependencyCheck) |
+| **2.2** | Use [Snyk](https://snyk.io/) or [DependencyCheck](https://github.com/dependency-check/DependencyCheck) |
 | **2.3** | Use [Semgrep](https://github.com/marketplace/actions/semgrep-action) with [Secrets Policy](https://semgrep.dev/p/secrets) |
 | **2.4** | Ensure [analytics](analytics.md) are connected on sites like defillama |
 

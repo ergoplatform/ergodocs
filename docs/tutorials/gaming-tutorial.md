@@ -25,7 +25,7 @@ CyberVerse is a pixelated, open-world multiplayer game on the Ergo Blockchain. I
 - **Obtain a Playable Character**: Citizens are playable NFTs with multiple utilities such as upcoming staking inside the game.  Players have two options to get started with their character in Cyberia:
    1. **Minting**: Log into [playcyberverse.com](https://playcyberverse.com/) with your $CYPX, navigate to "In-game balance," and check the current minting quote before funding the in-game wallet to mint a Cybercitizen.
      - [GEN3 Minting Tutorial](https://www.youtube.com/watch?v=GkWRoBSjFt0)
-   2. **Secondary Market Purchase**: Alternatively, players can purchase a Cybercitizen NFT from secondary markets like [skyharbor.io](http://skyharbor.io) and use it to log into the game. (Given in the Resources section below)
+   2. **Secondary Market Purchase**: Alternatively, players can purchase a Cybercitizen NFT from secondary markets like [skyharbor.io](https://www.skyharbor.io/) and use it to log into the game. (Given in the Resources section below)
 
 Once you've secured your character, you're ready to explore Cyberia, participate in private sessions, and engage with the community.
 

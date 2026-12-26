@@ -25,15 +25,10 @@ Both examples use the standard JAR from the [v6.0.8 release](https://github.com/
 1. **[Direct Termux setup (Digest)](termux-digest.md)** keeps the state digest and verifies transitions with proofs. Try this first when storage is limited.
 2. **[Linux via proot (UTXO)](proot-rocksdb.md)** runs the node inside a Debian user space and keeps the UTXO set. This example prunes older blocks to reduce storage use.
 
-/// details | One-Click App Attempt
-    {type: tip, open: false}
-[ErgoNodeAndroid](https://github.com/rustinmyeye/ErgoNodeAndroid) is a community project attempting a one-click Ergo node app for Android, based on Termux scripts. It typically sets up a stateless/digest node. You may explore this as an alternative to manual setup.
-///
-
 ## Recent updates
 
-- [ErgoNodeAndroid](https://github.com/rustinmyeye/ErgoNodeAndroid) defaulted to a NiPoPoW node and could be used by pointing a mobile wallet at the local node.
-- Current Android compatibility and setup steps should be checked against the upstream README before relying on the app.
+[ErgoNodeAndroid](https://github.com/rustinmyeye/ErgoNodeAndroid) was a one-click setup project based on NeoTerm. The repository is archived, and its README warns that the app is broken. Use the manual setup guides above for current instructions.
+
 - An Android version of the Sigmanauts mining dashboard was shared at [sigmanauts-mining-dashboard-android](https://github.com/rustinmyeye/sigmanauts-mining-dashboard-android).
 
 ## Device Requirements

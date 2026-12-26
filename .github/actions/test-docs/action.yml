@@ -1,0 +1,26 @@
+name: Test ErgoDocs and Fleet tutorials
+description: Run the Python suite with the reviewed tutorial packages in a temporary directory
+inputs:
+  python:
+    description: Interpreter with the documentation dependencies installed
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: "24"
+        package-manager-cache: false
+
+    - name: Run tooling tests, TypeScript checks and MockChain cases
+      shell: bash
+      env:
+        DOCS_PYTHON: ${{ inputs.python }}
+      run: |
+        set -euo pipefail
+        work=$(mktemp -d "$RUNNER_TEMP/ergodocs-fleet.XXXXXXXX")
+        trap 'rm -rf -- "$work"' EXIT
+        cp tests/fixtures/fleet/{package.json,package-lock.json} "$work/"
+        (cd "$work" && npm ci --include=dev --ignore-scripts --no-audit --no-fund)
+        export FLEET_TUTORIAL_MODULES="$work/node_modules"
+        "$DOCS_PYTHON" -m unittest discover -s tests

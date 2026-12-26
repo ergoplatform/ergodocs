@@ -7,9 +7,9 @@ tags:
 
 *(Back to: [Protocol Overview](protocol-overview.md))*
 
-Ergo's design prioritizes long-term economic sustainability. One of the key strategies we've implemented to ensure this is the concept of **Storage Rent**. This can be likened to an *'on-chain garbage collection'* mechanism that not only mitigates the issue of blockchain bloat but also turns it into a profitable venture for [miners](mining-overview.md).
+[Unspent outputs](eutxo.md), also called [boxes](box.md), become eligible for storage rent after 1,051,200 blocks, about four years. The [reference node](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-wallet/src/main/scala/org/ergoplatform/wallet/interpreter/ErgoInterpreter.scala#L72-L87) compares the spending height with each box's declared creation height. An eligible box stays in the UTXO set until someone spends it.
 
-Storage rent is a minimal fee levied on [unspent output (UTXOs)](eutxo.md) or '[boxes](box.md)' after a period of four years of inactivity. The fee per byte is determined by the storage rent subprotocol. On average, this amounts to approximately 0.14 ERG every four years for a typical box.
+The [rent calculation](rent-fees.md) depends on the box's size and the storage fee factor. When the charge is at least the value of the box, a rent collection transaction can consume it entirely. This can put [tokens and NFTs](rent-tokens.md) at risk.
 
 For a more in-depth understanding of Ergo's storage rent system, please refer to this [detailed guide](rent.md).
 

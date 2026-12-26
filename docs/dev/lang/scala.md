@@ -47,7 +47,7 @@ Here are some tutorials, guides, and explanations to help you get started with S
 Here are some resources that can assist you in your Scala development journey with Ergo:
 
 - [sigmastate-interpreter](sigmastate-interpreter.md): This is an [ErgoScript compiler](compiler.md) and [ErgoTree Interpreter](ergotree.md) implementation for Ergo blockchain's [*Sigma Language*](sigma-lang.md). For the development of Ergo applications using [JVM](jvm.md) languages, consider using [Appkit](appkit.md).
-- [ScoreX](https://github.com/scorexfoundation/scorex): An open-source, modular blockchain & cryptocurrency framework.
+- [Scorex](https://github.com/hyperledger-labs/Scorex) (archived): An open-source, modular blockchain & cryptocurrency framework.
 - [Scrypto](scrypto.md): An open-source cryptographic toolkit designed to make it easier and safer for developers to use [cryptography](crypto.md) in their applications. It's based on Scorex and used internally in [Ergo Node](install.md) and [ergo-wallet](wallet.md).
 - [Ergo Scala Style Guide](https://github.com/ergoplatform/ergo-scala-style-guide): Follow this guide to maintain consistency and readability in your Scala code.
 

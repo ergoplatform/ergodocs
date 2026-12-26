@@ -9,17 +9,15 @@ last_reviewed: '2026-05-31'
 
 # SigmaUSD
 
-SigmaUSD groups related pages inside Use. AgeUSD-style stablecoin protocol and user/developer material.
-
-The table links to the next useful page or sub-hub, keeping the sidebar staged instead of fully expanded.
+Start with the [SigmaUSD bank rules](sigmausd.md), then explore how changes in the ERG price affect SigUSD and SigRSV.
 
 ## Map
 
 | Page | What you'll find |
 | --- | --- |
-| [Comparison](comparison.md) | Unlike Ethereum-based crypto-backed stablecoins, such as DAI, Emurgo introduces a Staticoin protocol-inspired design that does not rely on CDPs (Collateralized Debt Posit... |
-| [Examples](../../../../uses/sigmausd/examples.md) | It is important to understand three mechanisms that influence the outcome of each user of SigmaRSV |
-| [Mining Incentives](mining-incentives.md) | SigmaUSD offers a unique way for miners to create the base infrastructure for a robust DEFI system. |
-| [Developer Notes](sigusd-dev.md) | SigmaUSD is a decentralized stablecoin protocol on the Ergo blockchain. |
-| [Why SigmaUSD](why-sigusd.md) | It is a derivate product. This derivative intends to create a way to stabilise volatility. |
-| [Using Stablecoins](use_stablecoin.md) | Centralized USD-pegged stablecoins anchor most on-chain liquidity and activity. |
+| [Comparison](comparison.md) | How pooled reserves, collateral vaults and other stablecoin designs handle risk. |
+| [Examples](../../../../uses/sigmausd/examples.md) | Worked examples of reserve ratios, fees and redemption shortfalls. |
+| [Mining Incentives](mining-incentives.md) | Costs and risks when miners use SigUSD or SigRSV. |
+| [Developer Notes](sigusd-dev.md) | Mosaik and AppKit integration examples. |
+| [Why SigmaUSD](why-sigusd.md) | The target value of SigUSD and the cost of minting and redeeming it. |
+| [Using Stablecoins](use_stablecoin.md) | Other ways to use stablecoins in the Ergo ecosystem. |

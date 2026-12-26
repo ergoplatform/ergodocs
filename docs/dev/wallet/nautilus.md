@@ -58,8 +58,8 @@ The [v2.2.0 connector guide](https://github.com/nautls/nautilus-wallet/blob/v2.2
 
 Nautilus can be easily installed as a browser extension. Select the version compatible with your browser:
 
-- [Chrome Web Store](https://chrome.google.com/webstore/detail/nautilus-wallet/gjlmehlldlphhljhpnlddaodbjjcchai) - Install Nautilus for Google Chrome.
-- [Firefox Add-ons](https://addons.mozilla.org/bs/firefox/addon/nautilus/) - Get Nautilus for Mozilla Firefox.
+- [Chrome Web Store](https://chromewebstore.google.com/detail/nautilus-wallet/gjlmehlldlphhljhpnlddaodbjjcchai) - Install Nautilus for Google Chrome.
+- [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/nautilus/) - Get Nautilus for Mozilla Firefox.
 
 ## Getting Started
 
@@ -76,4 +76,4 @@ There is community interest in providing Nautilus Wallet translations for differ
 
 Connect with the Nautilus community for support, updates, and discussions:
 
-Join the Nautilus community on [Telegram](http://t.me/@NautilusWallet) or [Discord](https://discord.gg/ergo-platform-668903786361651200), where the chats are bridged between each other for a cohesive conversation experience.
+Join the Nautilus community on [Telegram](https://t.me/nautiluswallet) or [Discord](https://discord.gg/ergo-platform-668903786361651200), where the chats are bridged between each other for a cohesive conversation experience.

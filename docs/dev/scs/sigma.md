@@ -35,7 +35,7 @@ ErgoScript offers two elementary Σ-protocols over a group of prime order, such 
 
 These basic protocols can be composed to create more advanced proofs using logical connectives like **AND**, **OR**, and **THRESHOLD**. This **composability** is what enables the creation of sophisticated [smart contracts](ergoscript.md) and multi-signature schemes.
 
-For a detailed introduction to Σ-protocols, refer to the paper [On Σ-protocols](http://www.cs.au.dk/~ivan/Sigma.pdf).
+For a detailed introduction to Σ-protocols, refer to the paper [On Σ-protocols](https://www.cs.au.dk/~ivan/Sigma.pdf).
 
 ---
 

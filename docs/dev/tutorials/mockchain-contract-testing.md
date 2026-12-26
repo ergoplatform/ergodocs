@@ -553,4 +553,4 @@ The tests run in memory through the Sigma interpreter embedded in `@fleet-sdk/mo
 - [Fleet SDK Recipes](fleet-sdk-recipes.md)
 - [Chained Transactions](chained-tx.md)
 - [ErgoScript](ergoscript.md)
-- [fleet-by-example](https://github.com/fleet-sdk/fleet-by-example)
+- [fleet-by-example](https://github.com/fleet-sdk/fleet-by-example) (archived)

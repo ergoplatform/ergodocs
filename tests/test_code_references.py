@@ -27,3 +27,9 @@ class CodeReferenceTests(unittest.TestCase):
             '<code>plain</code><a href="https://example.org/lib@1.0.0">link</a>'
         )
         self.assertEqual(preserve_code_references(page), page)
+
+    def test_only_reserved_example_addresses_are_protected(self):
+        address = "sender@example.invalid"
+        page = f"<p>{address}</p><code>{address} admin@example.invalid.com</code>"
+        result = preserve_code_references(page)
+        self.assertEqual(result, f"<p>{address}</p><code><!--email_off-->{address}<!--/email_off--> admin@example.invalid.com</code>")

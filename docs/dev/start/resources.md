@@ -52,8 +52,8 @@ Browse the resources below or use the **Dev** category in [ErgoLand](https://erg
 ### API
 
 - [API Docs](https://api.ergoplatform.com/api/v1/docs/)
-  - [Node API](https://git.io/fjqwb)
-  - [Explorer API](https://git.io/fjqwN)
+  - [Node API](https://github.com/ergoplatform/ergo/blob/master/src/main/resources/api/openapi.yaml)
+  - [Explorer API](https://github.com/ergoplatform/explorer-back/blob/master/src/main/resources/api/openapi.yaml)
   - [Ergo.Watch API](https://api.ergo.watch/docs)
   - [ErgoScan API](https://api.ergoscan.me/docs) (Explorer API compatible)
 

@@ -19,6 +19,8 @@ source_of_truth:
 
 # MiningCore Setup Tutorial for Linux
 
+> The [original Miningcore repository](https://github.com/oliverw/miningcore) is archived. This guide documents that version for existing installations. Review the dependencies and configuration before using a maintained fork.
+
 > If you're using **Windows 10**, see the [Windows Tutorial](pool_win.md)
 
 ---
@@ -108,6 +110,7 @@ CREATE TABLE shares_mypool1 PARTITION OF shares FOR VALUES IN ('mypool1');
 - Replace placeholders:
   - `YOURPOSTGRESQL_PASSWORD_GOES_HERE`
   - `YOUR_REWARD_ADDR_GOES_HERE`
+  - If you enable email notifications, supply your SMTP settings and replace both `@example.invalid` addresses.
 - Adjust:
   - `rewardRecipients` percentage to fit your payout model
   - Enable `paymentProcessing` if you will use automatic share payouts
@@ -135,18 +138,18 @@ CREATE TABLE shares_mypool1 PARTITION OF shares FOR VALUES IN ('mypool1');
         "banOnInvalidShares": false
     },
     "notifications": {
-        "enabled": true,
+        "enabled": false,
         "email": {
             "host": "smtp.example.com",
             "port": 587,
             "user": "user",
             "password": "password",
-            "fromAddress": "info@yourpool.org",
+            "fromAddress": "sender@example.invalid",
             "fromName": "pool support"
         },
         "admin": {
             "enabled": false,
-            "emailAddress": "user@example.com",
+            "emailAddress": "admin@example.invalid",
             "notifyBlockFound": true
         }
     },
@@ -404,6 +407,6 @@ Once all components connect, traffic becomes **bi-directional**.
 
 ## You're Good to Go
 
-You now have a fully operational MiningCore pool on Linux.
+Check the startup logs for node connectivity, pool registration and payment configuration before connecting miners.
 
 > Make sure everything is synced, ports are configured, and logs show green — then start mining!

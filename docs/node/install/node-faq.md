@@ -25,7 +25,7 @@ There is no direct financial incentive to run a node. However, doing so contribu
 
 ### Can nodes be viewed anywhere?
 
-Yes, public nodes can be viewed at [ergonodes](http://ergonodes.net/). However, unless your node is hosted on a publicly accessible web-server, your node should be protected by your router.
+Yes, public nodes can be viewed at [ergonodes](https://ergonodes.net/). However, unless your node is hosted on a publicly accessible web-server, your node should be protected by your router.
 
 - To run a public node, refer to this [nginx.conf](https://github.com/glasgowm148/ergoscripts/blob/main/misc/nginx.config) example.
 - Be cautious when using a [remote node](https://github.com/ergoplatform/ergo/blob/master/src/main/resources/mainnet.conf) as it can be insecure.

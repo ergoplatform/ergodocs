@@ -51,7 +51,7 @@ The integration of data inputs into ErgoScript offers several notable benefits:
 
 ## Working with Data Inputs
 
-Ergo's data inputs are a distinctive feature not found in other eUTXO-based systems. When employing data inputs in ErgoScript, it's crucial to grasp their operation and how to leverage them effectively in smart contracts.
+Every transaction that uses a data input carries its own [reference](format.md#transaction-serialization) to that box. The node includes each reference in its [validation cost calculation](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-core/src/main/scala/org/ergoplatform/modifiers/mempool/ErgoTransaction.scala#L372-L381).
 
 ### Usage in Transactions
 
@@ -78,7 +78,7 @@ Data inputs in ErgoScript provide a significant advancement over traditional UTX
 
 ## Best Practices and Considerations
 
-- **Selective Use:** Only include data inputs that are necessary for your contract logic to minimize transaction size and fees.
+- **Selective Use:** Only include data inputs that are necessary for your contract logic to limit transaction size and validation cost.
 - **Reliable Sources:** Ensure that the data accessed through data inputs is reliable and comes from trusted sources, especially when using oracles or external data providers.
 - **Validation Checks:** Always validate the data within data inputs to ensure it is in the expected format and state, reducing the risk of transaction failures.
 

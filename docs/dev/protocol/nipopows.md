@@ -6,6 +6,12 @@ tags:
 owner: docs
 last_reviewed: 2026-09-07
 source_repos:
+  - repo: a-shannon/ergo-nipopow-v2
+    branch: main
+    paths:
+      - packages/light-wasm/README.md
+      - packages/light-wasm/index.d.ts
+      - packages/light-wasm/package.json
   - repo: ergoplatform/ergo
     branch: master
     paths:
@@ -16,6 +22,7 @@ source_repos:
     paths:
       - README.md
 source_of_truth:
+  - https://github.com/a-shannon/ergo-nipopow-v2/blob/main/packages/light-wasm/README.md
   - https://github.com/ergoplatform/ergo/pull/2379
   - https://github.com/ergoplatform/ergo/pull/2396
   - https://github.com/ergoplatform/ergo/pull/2417

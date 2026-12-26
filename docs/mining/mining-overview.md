@@ -102,7 +102,7 @@ Use this section for miner onboarding, mining setup, pool operations, miner gove
   {
     "title": "Difficulty and epoch monitor",
     "content": "",
-    "url": "http://cds.oette.info/ergo_diff.htm"
+    "url": "https://cds.oette.info/ergo_diff.htm"
   },
   {
     "title": "Ergo Explorer",

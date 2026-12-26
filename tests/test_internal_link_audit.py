@@ -1,10 +1,47 @@
 import tempfile
 import unittest
 from pathlib import Path
-from tools.internal_link_audit import audit
+from tools.internal_link_audit import audit, source_buttons
 
 
 class InternalLinkAuditTest(unittest.TestCase):
+    def test_homepage_prefers_index_and_falls_back_to_readme(self):
+        for sources, expected in (
+            ({"README.md", "index.md"}, "index.md"),
+            ({"README.md"}, "README.md"),
+        ):
+            with self.subTest(sources=sources):
+                self.assertEqual(source_buttons("index.html", sources), [
+                    f"https://github.com/ergoplatform/ergodocs/{action}/main/docs/{expected}"
+                    for action in ("edit", "raw")
+                ])
+
+    def test_checks_canonical_and_both_page_actions_against_exact_source(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site, docs = Path(directory) / "site", Path(directory) / "docs"
+            (site / "Guide").mkdir(parents=True)
+            (docs / "Guide").mkdir(parents=True)
+            (docs / "Guide/index.md").touch()
+            (docs / "other.md").touch()
+            file = site / "Guide/index.html"
+            base = "https://github.com/ergoplatform/ergodocs"
+            html = (
+                '<link rel="canonical" href="https://docs.ergoplatform.com/Guide/">'
+                f'<a class="md-content__button md-icon" href="{base}/edit/main/docs/Guide/index.md"></a>'
+                f'<a class="md-content__button" href="{base}/raw/main/docs/Guide/index.md"></a>'
+            )
+            file.write_text(html)
+            self.assertEqual(audit(site, docs=docs), (1, []))
+            for previous, changed in (
+                ("/Guide/", "/other/"), ("Guide/index.md", "guide/index.md"),
+                ("Guide/index.md", "other.md"), ("/raw/", "/edit/"),
+                ("/main/", "/old/"), ("md-content__button", "different"),
+                ("https://docs.", "https://old."),
+            ):
+                with self.subTest(change=changed):
+                    file.write_text(html.replace(previous, changed))
+                    self.assertTrue(audit(site, docs=docs)[1])
+
     def run_audit(self, files):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

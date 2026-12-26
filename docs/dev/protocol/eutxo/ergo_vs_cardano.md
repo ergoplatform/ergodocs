@@ -73,9 +73,9 @@ Ergo's token issuance is standardized through [EIP4](eip4.md). In Ergo, tokens a
 | R3       | Creation details                   |
 | R4-R9    | Available for custom use           |
 
-Each box can hold multiple tokens, represented as pairs of `tokenId` and `amount`. A single box can hold up to 255 secondary tokens. However, there are some constraints to consider:
+Each box can hold multiple tokens, represented as pairs of `tokenId` and `amount`. The one-byte token count can represent up to 255 entries. The [box size limit](validation.md) constrains the actual number.
 
-- The size of a box cannot exceed 4 kilobytes to ensure efficient storage and processing of token-related data.
+- The serialized box must fit in 4,096 bytes, including 32 bytes for each token ID.
 - The presence of tokens increases the computational cost of a transaction due to additional calculations required for token-related operations.
 
 Ergo's NFT minting policy is defined by the [Ergo Improvement Proposal (EIP) 0024](eip24.md), which offers two design versions for artwork issuance: V1 and V2.
@@ -168,12 +168,12 @@ While Ergo and Cardano share similarities due to their use of the eUTXO model, t
 
 ### Does Ergo have a feature similar to Cardano's CIP25?
 
-Ergo has a robust set of features and improvements, but as of now, there is no direct equivalent to Cardano's CIP25 in the Ergo ecosystem.
+[Cardano CIP-25](https://cips.cardano.org/cip/CIP-0025) defines media token metadata in a minting transaction. [Ergo EIP-4](eip4.md) describes metadata in registers of the issuance box, including name, description and decimals. Applications must interpret each chain's format separately.
 
 ### Does Ergo offer a feature like Cardano's dbsync?
 
-Yes, Ergo provides a similar feature through its [Explorer](explorer.md) tool, which allows users to synchronize and interact with the Ergo blockchain.
+[Cardano DB Sync](https://github.com/IntersectMBO/cardano-db-sync) indexes chain data in PostgreSQL. On Ergo, applications can use an [indexed node](indexed-node.md) or query the [explorer backend](https://github.com/ergoplatform/explorer-back). The APIs and schemas differ.
 
 ### How do Mithril and NiPoPoWs compare in the context of Ergo?
 
-Both Mithril and NiPoPoWs are important concepts in the blockchain space. For a detailed comparison and understanding, you can refer to this [video](https://youtube.com/watch?v=tXHids3WAb4) from *PG: Blockchain & Deep Learning* on YouTube.
+[Mithril](https://mithril.network/doc/) lets Cardano clients verify certified data such as snapshots using stake-based certificates. Ergo's [NiPoPoWs](nipopows.md) let clients check claims about a proof-of-work chain using a compact proof. The two approaches rely on different consensus systems.

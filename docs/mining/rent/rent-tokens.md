@@ -1,9 +1,12 @@
 # What about tokens, NFTs, etc?
 
-Ergo's storage rent mechanism also allows miners to take over valuable assets inside a UTXO if there are insufficient ERGs to pay rent
+A token's market value does not contribute to the ERG used to cover storage rent. Check **the box containing the token**, even if the wallet holds plenty of ERG in other boxes.
 
-On the positive side, this mechanism incentivizes miners by offering them additional rewards, making the Ergo blockchain more attractive and encouraging participation. This increased participation can enhance the network's security and overall health.
+The [v6.0.8 interpreter](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-wallet/src/main/scala/org/ergoplatform/wallet/interpreter/ErgoInterpreter.scala#L42-L54) distinguishes two cases.
 
-However, there are drawbacks to this mechanism. Users who are not aware of the storage rent system or fail to maintain enough ERG in their UTXO may lose valuable assets unintentionally.
+- **More ERG than the calculated rent.** The replacement must preserve the tokens, guarding script and additional registers. Only the value and the creation information can change.
+- **ERG equal to or below the rent.** The whole box can be consumed. The original owner can lose the tokens. The reference node's [mining settings](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/src/main/resources/application.conf#L99-L115) let miners retain specified tokens in their proceeds. Other tokens may be burned. A miner's selection policy gives the original owner no guarantee of recovery.
 
-[EIP-33: Token burning during rent collection #68](https://github.com/ergoplatform/eips/pull/68) is under discussion, which could potentially address some of these concerns in the future. However, it appears there is currently no consensus.
+Check the [age of the box](rent.md#how-to-check-the-age-of-your-boxes) and [rent calculation](rent-fees.md). Spending the box into a fresh output you control before it becomes eligible lets you preserve the tokens. Check every token ID and amount in the new outputs before signing.
+
+The [EIP-33 discussion](https://github.com/ergoplatform/eips/pull/68) concerns a proposal for token burning during collection.

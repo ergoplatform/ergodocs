@@ -65,7 +65,7 @@ Use `tools/nav_audit.py --strict` after nav edits. It fails on missing nav targe
 
 Use `tools/structure_audit.py --strict` after large section moves. It reports active docs, nav coverage, duplicate targets, source-watched page counts, area counts, and orphan pages.
 
-Use `tools/external_link_audit.py scan` against a rendered site when checking outbound links. It retries failures and keeps access blocks and timeouts as report-only warnings.
+Use `tools/external_link_audit.py scan` against a rendered site when checking outbound links. It retries failures and keeps access blocks and timeouts as report-only warnings. The workflow passes `--docs-dir docs` to check generated GitHub edit and source buttons against the local Markdown paths. Ordinary links and mismatched buttons still receive HTTP checks.
 
 Use `tools/source_watch.py scan --strict` after adding or changing `source_repos`. It validates required metadata without calling GitHub.
 
@@ -146,12 +146,12 @@ Run the tests and audits from the repository root.
 .venv/bin/python tools/structure_audit.py --strict
 git diff --check
 .venv/bin/python -m mkdocs build --site-dir /tmp/ergodocs-site-check
-.venv/bin/python tools/internal_link_audit.py --site-dir /tmp/ergodocs-site-check --strict
+.venv/bin/python tools/internal_link_audit.py --site-dir /tmp/ergodocs-site-check --docs-dir docs --strict
 ```
 
 ## Rendered Link Checks
 
-`tools/internal_link_audit.py --site-dir <build-directory> --strict` checks rendered local links, images and heading anchors with exact filename casing. It also flags duplicate HTML IDs on the same page. Run it after MkDocs so basename links and card URLs are resolved as readers see them. This check runs in Docs quality CI.
+`tools/internal_link_audit.py --site-dir <build-directory> --docs-dir docs --strict` checks rendered local links, images and heading anchors with exact filename casing. It also flags duplicate HTML IDs and checks that each guide's canonical URL, GitHub edit button and source button match the guide and its Markdown file. Run it after MkDocs so basename links and card URLs are resolved as readers see them. This check runs in Docs quality and before publication on main.
 
 ## Documentation regression tests
 
@@ -159,10 +159,19 @@ Pull requests and the main branch build run the same unit tests. The tests compa
 
 The Rosen backup drill uses a temporary PostgreSQL cluster on a private Unix socket. It tests the reviewed scripts in `tests/fixtures/` against synthetic data and compares those scripts with the documentation. It checks a real restore and verifies that failed and truncated exports preserve earlier backups. It never contacts Docker. Run it as a non-root user with PostgreSQL server tools available through `pg_config`.
 
-The Fleet tests check four tutorials against reviewed code, parse the TypeScript with Node.js and run the oracle price calculation. For a full type check and all 39 MockChain tests, point `FLEET_TUTORIAL_MODULES` at a trusted installation of the [hash-locked payment tutorial](hash-locked-payment.md) packages, including `@fleet-sdk/serializer@0.11.0`. From the docs repository, run the following with the path to that project's `node_modules` directory.
+The suite recalculates the SigmaUSD, fee and storage rent examples. GitHub Actions uses Node.js 24 to type-check four Fleet tutorials, run all 39 MockChain cases and check the transaction token table encoding. The job installs the locked packages in `tests/fixtures/fleet` in a temporary directory with install scripts disabled. To reproduce this locally from the repository root, use the same lockfile.
 
 ```bash
-FLEET_TUTORIAL_MODULES=/path/to/hashlock/node_modules .venv/bin/python -m unittest tests.test_fleet_tutorials
+(
+  set -eu
+  work=$(mktemp -d)
+  trap 'rm -rf -- "$work"' EXIT
+  cp tests/fixtures/fleet/package.json tests/fixtures/fleet/package-lock.json "$work/"
+  (cd "$work" && npm ci --include=dev --ignore-scripts --no-audit --no-fund)
+  FLEET_TUTORIAL_MODULES="$work/node_modules" .venv/bin/python -m unittest tests.test_fleet_tutorials
+)
 ```
 
-The runner never installs packages or runs shell commands from the tutorials. When a code block changes, review the diff before updating its project digest in `tests/test_fleet_tutorials.py`. Rerun the full suite with the pinned tools before committing the new digest. Local runs without PostgreSQL or a compatible Node.js skip the corresponding checks. GitHub Actions requires both tools.
+Without `FLEET_TUTORIAL_MODULES`, local runs check the reviewed code, parse TypeScript and test the oracle price calculation. Local runs without PostgreSQL or a compatible Node.js skip the corresponding checks. GitHub Actions requires both tools and the full Fleet installation.
+
+The test runner never runs installation commands from the pages. When a code block changes, review the diff before updating its project digest in `tests/test_fleet_tutorials.py`. Rerun the full suite with the pinned tools before committing the new digest.

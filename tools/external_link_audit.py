@@ -23,6 +23,11 @@ from urllib.request import Request, urlopen
 import requests
 from bs4 import BeautifulSoup
 
+if __package__:
+    from .internal_link_audit import markdown_sources, source_buttons
+else:
+    from internal_link_audit import markdown_sources, source_buttons
+
 ISSUE_TITLE = "External link audit: actionable failures"
 ISSUE_LABELS = {
     "docs": ("0e8a16", "Documentation work"),
@@ -105,13 +110,14 @@ def exclusion_reason(url: str, *, preconnect: bool = False) -> str | None:
     return None
 
 
-def collect_urls(site: Path) -> tuple[dict[str, list[str]], list[dict[str, Any]], int]:
+def collect_urls(site: Path, *, docs: Path | None = None) -> tuple[dict[str, list[str]], list[dict[str, Any]], int]:
     if not site.is_dir():
         raise ValueError(f"Site directory not found: {site}")
 
     found: dict[str, set[str]] = defaultdict(set)
     excluded: dict[tuple[str, str], set[str]] = defaultdict(set)
     pages = sorted(site.rglob("*.html"))
+    sources = markdown_sources(docs) if docs else set()
     if not pages:
         raise ValueError(f"No HTML files found under: {site}")
 
@@ -127,6 +133,7 @@ def collect_urls(site: Path) -> tuple[dict[str, list[str]], list[dict[str, Any]]
             page.read_text(encoding="utf-8", errors="ignore"), "html.parser"
         )
         source = page.relative_to(site).as_posix()
+        buttons = source_buttons(source, sources)
         for tag_name, attr in attrs:
             for tag in soup.find_all(tag_name):
                 raw = tag.get(attr)
@@ -152,6 +159,8 @@ def collect_urls(site: Path) -> tuple[dict[str, list[str]], list[dict[str, Any]]
                     preconnect=tag_name == "link"
                     and "preconnect" in {str(value).lower() for value in rel},
                 )
+                if tag_name == "a" and url in buttons and "md-content__button" in (tag.get("class") or []):
+                    reason = "source button checked against local Markdown"
                 if reason:
                     excluded[(url, reason)].add(source)
                 else:
@@ -296,6 +305,7 @@ def run_check_batch(
 def audit_site(
     site: Path,
     *,
+    docs: Path | None = None,
     workers: int = 16,
     retry_workers: int = 6,
     connect_timeout: float = 8,
@@ -307,7 +317,7 @@ def audit_site(
     progress_every: int = 100,
     check_fn: CheckFunction = check_url,
 ) -> dict[str, Any]:
-    sources, excluded, html_pages = collect_urls(site)
+    sources, excluded, html_pages = collect_urls(site, docs=docs)
     urls = sorted(sources)
     attempts: dict[str, list[dict[str, Any]]] = {url: [] for url in urls}
     pending = urls
@@ -405,7 +415,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"- Rendered HTML pages: {report['html_pages']}",
         f"- Unique external URLs: {report['unique_external_urls']}",
         f"- Checked: {report['checked_urls']}",
-        f"- Excluded local/example URLs: {report['excluded_urls']}",
+        f"- Excluded examples, local links and verified source buttons: {report['excluded_urls']}",
         f"- Passed: {summary['ok']}",
         f"- Warnings: {summary['warning']}",
         f"- Actionable: {summary['actionable']}",
@@ -589,6 +599,7 @@ def build_parser() -> argparse.ArgumentParser:
         "scan", help="Check external URLs found in rendered HTML."
     )
     scan.add_argument("site", type=Path, help="Rendered MkDocs site directory.")
+    scan.add_argument("--docs-dir", type=Path, help="Match generated source buttons locally before HTTP checks.")
     scan.add_argument("--json-report", required=True, type=Path)
     scan.add_argument("--markdown-report", required=True, type=Path)
     scan.add_argument("--workers", type=positive_int, default=16)
@@ -618,6 +629,7 @@ def main() -> int:
         try:
             report = audit_site(
                 args.site,
+                docs=args.docs_dir,
                 workers=args.workers,
                 retry_workers=args.retry_workers,
                 connect_timeout=args.connect_timeout,

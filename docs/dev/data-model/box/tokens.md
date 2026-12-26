@@ -33,7 +33,7 @@ There is no central database where tokens are registered currently, your best be
 ## Token Storage
 
 - Tokens are stored in a special [register](registers.md) `R2` of a [box](box.md) in the form of (tokenId -> amount) pairs.
-- A single box can hold **up to 255 secondary tokens**.
+- The one-byte token count can encode up to 255 entries. The [standalone box size limit](validation.md) further restricts how many fit in a box.
 
 ## Register Usage
 
@@ -48,7 +48,7 @@ The Ergo reference implementation wallet uses specific [registers](registers.md)
 
 There are certain indirect limitations to consider:
 
-- The size of a box should not exceed 4 kilobytes.
+- A serialized box must fit in 4,096 bytes. Each token ID alone takes 32 bytes, before the amount, script and other fields.
 - The presence of tokens increases the computational cost of the transaction.
 
 ## Asset Creation

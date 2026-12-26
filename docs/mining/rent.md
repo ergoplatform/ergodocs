@@ -5,7 +5,7 @@ tags:
   - Mining
   - Economics
 owner: docs
-last_reviewed: 2026-05-26
+last_reviewed: 2026-12-26
 source_repos:
   - repo: ergoplatform/eips
     branch: master
@@ -17,28 +17,27 @@ source_of_truth:
 
 # Ergo's Demurrage (aka Storage Rent)
 
-Ergo's design emphasizes long-term economic sustainability. One of the key strategies to ensure this is the implementation of *'demurrage'* or storage rent. This mechanism, akin to 'on-chain garbage collection', not only mitigates the issue of blockchain bloat but also turns it into a profitable venture.
+Storage rent, also called demurrage, allows an eligible [box](box.md) to be spent under the network's rent rules. Eligibility depends on the age of each box. A recent payment from a wallet leaves any unspent boxes in that wallet at their original age.
 
 ## Key Features
 
-- Starting from block **1,051,200** (July 20th, 2023), miners can charge storage rent or fully spend the box if its value doesn't cover the rent.
-- Storage fees serve as an additional source of rewards for miners, supplementing block and transaction rewards.
-- By reducing the storage load, storage fees eliminate potential extra costs that could arise from excessive state growth.
-- Storage fees stimulate coin circulation and deter deflation, thereby preventing illiquidity and congestion in the currency system.
+- The [rent rule](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-wallet/src/main/scala/org/ergoplatform/wallet/interpreter/ErgoInterpreter.scala#L72-L87) applies when the difference between the current block height and the box's declared creation height reaches **1,051,200 blocks**.
+- Reaching that age makes the box eligible for collection. It does not make the balance disappear automatically.
+- A miner can include a rent collection transaction in a block. The owner can still spend the box normally as long as it remains unspent and the original spending conditions are met.
 
 ## Understanding *'Demurrage'*
 
-Demurrage is a nominal fee levied on unspent output after four years. The fee per byte is determined by the *storage rent* subprotocol. For a box without tokens and complex scripts, this amounts to approximately 0.14 ERG every four years.
-
-For a comprehensive understanding of the storage rent fees within the Ergo blockchain, including how these fees are calculated, applied, and adjusted over time, visit [this page](rent-fees.md).
+The rent charge depends on the serialized size of the box and the storage fee factor. Different boxes in one wallet can have different charges. See [storage rent fees](rent-fees.md) for the calculation and an example.
 
 ## What About Tokens, NFTs, etc?
 
-Ergo's demurrage mechanism rewards miners uniquely by allowing them to claim valuable assets within a UTXO if the ERGs available are insufficient to cover the rent. This principle applies to various assets, including NFTs and stablecoins like SigUSD, and promotes increased participation and active asset management. While it enhances network security and reduces blockchain bloat, it could lead to uninformed users inadvertently losing valuable assets if they fail to maintain enough ERGs. **Users are strongly advised to thoroughly understand Ergo's demurrage mechanism and ensure they possess enough ERGs to protect their valuable assets.** For more information, [click here](rent-tokens.md).
+If a box holds more ERG than the calculated rent, a rent collection must preserve its tokens in a replacement box. If the value is equal to or below the charge, collection can consume the whole box, including [tokens and NFTs](rent-tokens.md). ERG held in other boxes does not count towards this comparison.
 
 ## How to Check the Age of Your Boxes?
 
-[TokenJay](token-jay.md) offers a convenient [Box consolidation tool](https://tokenjay.app/app/#boxconsolidation) that checks the number and age of boxes in your wallet and consolidates them when necessary. [Nautilus](nautilus.md) also features a built-in box consolidation tool that alerts you if your UTxO set requires consolidation. Alternatively, you can message [@ergoportbot](https://t.me/ergoportbot) on Telegram and use the command `/ep boxage ADDRESS` to check.
+Look up each unspent box's `creationHeight` in your wallet, node or explorer. Add 1,051,200 to get its first rent-eligible height. Compare that with the current chain height. For example, a box created at height 900,000 becomes eligible at height **1,951,200**.
+
+[TokenJay](token-jay.md) also provides a [box consolidation tool](https://tokenjay.app/app/#boxconsolidation). Check the selected inputs and change outputs before signing.
 
 ## How to consolidate a wallet
 

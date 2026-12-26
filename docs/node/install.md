@@ -108,7 +108,7 @@ For more convenience, Docker provides a streamlined way to install and run the E
 ///
 /// details | Resources
     {type: notes, open: false}
-- To get an overview of live nodes on the Ergo network, you can visit [ergonodes.net](http://ergonodes.net).
+- To get an overview of live nodes on the Ergo network, you can visit [ergonodes.net](https://ergonodes.net/).
 - [Node Frequently Asked Questions](node-faq.md): Find answers to common questions about the Ergo Node.
 - [Modes of Operation](modes.md): Learn about the different modes of operation available for the Ergo Node.
 - [Node APIs](swagger.md): Explore the APIs provided by the Ergo Node for interacting with the blockchain.

@@ -10,6 +10,14 @@ tags:
 owner: docs
 last_reviewed: 2026-11-26
 source_repos:
+  - repo: Lithos-Protocol/Sigma-Finance-V2
+    branch: master
+    paths:
+      - README.MD
+      - SigmaBonds.MD
+      - docs/FI_STANDARD.md
+      - contracts/bonds/core
+      - contracts/bonds/fi/core
   - repo: capt-nemo429/sigmafi-ui
     branch: main
     paths:

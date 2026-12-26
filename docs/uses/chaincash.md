@@ -451,5 +451,5 @@ This process is automated and managed by the smart contracts detailed in the [Ch
 - [ChainCash Contracts Repository](https://github.com/BetterMoneyLabs/chaincash/tree/master/contracts)
 - [Ergo Blockchain Platform](https://ergoplatform.org/en/)
 - [Decentralized Finance (DeFi) Overview](https://www.investopedia.com/decentralized-finance-defi-5113835)
-- [Blockchain and Trust in Digital Transactions](https://hbr.org/2017/01/the-truth-about-blockchain)
+- [The Truth About Blockchain](https://hbr.org/2017/01/the-truth-about-blockchain)
 - [Financial Inclusion and Digital Currencies](https://www.worldbank.org/en/topic/financialinclusion/brief/digital-financial-inclusion)

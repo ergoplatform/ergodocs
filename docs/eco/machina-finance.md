@@ -48,7 +48,7 @@ The primary objective of Machina Finance is to promote decentralization and faci
 
 ## Developer Surface
 
-- [Contracts](https://github.com/nautls/machina-finance) are public in the original Machina Finance repository.
+- [Contracts](https://github.com/nautls/machina-finance) are preserved in the archived original Machina Finance repository.
 - [Orders SDK](https://github.com/machinafi/sdk) provides `GridOrder` and `LimitOrder` helpers for Fleet SDK transaction builders.
 - SDK actions cover order creation, fills, and closing order boxes.
 
@@ -85,5 +85,5 @@ The current contract specification defines:
 ## Resources
 
 - [Twitter](https://twitter.com/MachinaFinance)
-- [GitHub](https://github.com/nautls/machina-finance)
+- [Original contracts (archived)](https://github.com/nautls/machina-finance)
 - [Orders SDK](https://github.com/machinafi/sdk)

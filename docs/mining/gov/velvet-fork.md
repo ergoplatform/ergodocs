@@ -6,7 +6,7 @@ tags:
 
 # Velvet Forks
 
-Velvet forking is a novel approach introduced in the paper ["A Wild Velvet Fork Appears! Inclusive Blockchain Protocol Changes in Practice"](http://diyhpl.us/~bryan/papers2/bitcoin/A%20wild%20velvet%20fork%20appears:%20Inclusive%20blockchain%20protocol%20changes%20in%20practice%20-%202018.pdf) by Zamyatin et al. It allows for introducing protocol changes in a backward-compatible and inclusive manner. The key idea is to render modifications to the protocol backward-compatible, enabling a gradual deployment without harming miners who have not upgraded to the new rules.
+Velvet forking is a novel approach introduced in the paper ["A Wild Velvet Fork Appears! Inclusive Blockchain Protocol Changes in Practice"](https://fc18.ifca.ai/bitcoin/papers/bitcoin18-full25.pdf) by Zamyatin et al. It allows for introducing protocol changes in a backward-compatible and inclusive manner. The key idea is to render modifications to the protocol backward-compatible, enabling a gradual deployment without harming miners who have not upgraded to the new rules.
 
 Velvet forks are a special form of protocol update where the new set of reducing protocol rules P' is conditionally applied only when the considered elements, such as blocks or transactions, are valid under the new rules. If not, the new rules are ignored, and the previous protocol rules P are relied upon to determine validity. Since the new rules in P' are reducing, velvet protocol changes never incur a permanent protocol fork, as any element considered valid under P' is also considered valid under P.
 
