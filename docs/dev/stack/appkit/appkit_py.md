@@ -4,33 +4,22 @@ To use Appkit from Python, you need to bridge to a JVM instance running the Appk
 
 ### General setup
 
-Install jpype in your Python environment by typing
+The examples use Python 3.12, JPype1 1.8.1 and the [AppKit 6.0.0 release JAR](https://github.com/ergoplatform/ergo-appkit/releases/tag/v6.0.0) with bundled dependencies. Install a compatible JDK for your Python architecture and put `ergo-appkit-6.0.0.jar` in the working directory.
 
-    pip install JPype1
+    python -m pip install JPype1==1.8.1
 
-(or pip3 when using Python3).
-
-For Appkit to work on your system, you'll need a JDK8 or JDK11 installed and you need the appkit "fat jar", that means a jar containing all dependencies to add to your project. You can find this jar on the releases page or build it yourself. ([How to build the fat jar](https://github.com/ergoplatform/ergo-appkit#building-the-appkit-jar-file))
-
-The general wrapper for your Python code is then something like this:
+Start the JVM once per process. Run this setup check as a separate script. JPype [cannot restart the JVM](https://jpype.readthedocs.io/en/latest/userguide.html) in the same process after shutdown.
 
 ```python
-# Enable Java imports
+import jpype
 import jpype.imports
 
-# Pull in types
-from jpype.types import *
-
-# Launch the JVM
-jpype.startJVM()
-# Add Appkit fat jar to JVM classpath
-jpype.addClassPath("ergo-appkit-fat-jar.jar")
-
-import java.lang
-
-# ----> add your ergo related code here
-
-jpype.shutdownJVM()
+jpype.startJVM(classpath=["ergo-appkit-6.0.0.jar"])
+try:
+    from org.ergoplatform.appkit import NetworkType
+    print(NetworkType.TESTNET)
+finally:
+    jpype.shutdownJVM()
 ```
 
 You have two options to implement your ergo related code: You can do everything in your Python code
@@ -47,26 +36,30 @@ not a must have.
 
 ### Construct an Ergo transaction
 
+The examples use a synced testnet node on the same machine (`http://127.0.0.1:9052/`). Set `ERGO_TESTNET_ADDRESS` to a testnet address you control with enough unspent ERG for the output and fee. Use an indexed node or a reachable testnet Explorer for box selection. The code reduces an unsigned transaction for a wallet to review and sign.
+
 Let's take a look on how to construct an ergo transaction in Appkit. In Java this is done the following way:
 
         // file header
         import org.ergoplatform.appkit.Address;
+        import org.ergoplatform.appkit.ErgoContract;
+        import org.ergoplatform.appkit.UnsignedTransaction;
         import org.ergoplatform.appkit.BoxOperations;
         import org.ergoplatform.appkit.NetworkType;
         import org.ergoplatform.appkit.RestApiErgoClient;
 
-        // within a method
+        // within a method taking Address sender, Address recipient and long amountToSend
         NetworkType networkType = NetworkType.TESTNET;
         RestApiErgoClient.create(
-                "http://213.239.193.208:9052/", // use your node or a public node here
+                "http://127.0.0.1:9052/",
                 networkType,
                 "",
                 RestApiErgoClient.getDefaultExplorerUrl(networkType)
         ).execute(ctx -> {
-            ErgoTreeContract contract = recipient.toErgoContract();
-            UnsignedTransaction unsignedTransaction = BoxOperations.createForSender(sender)
+            ErgoContract contract = recipient.toErgoContract();
+            UnsignedTransaction unsignedTransaction = BoxOperations.createForSender(sender, ctx)
                     .withAmountToSpend(amountToSend)
-                    .putToContractTxUnsigned(ctx, contract);
+                    .putToContractTxUnsigned(contract);
 
             // reduce the transaction for use with ErgoPay
             return ctx.newProverBuilder().build().reduce(unsignedTransaction, 0);
@@ -81,7 +74,7 @@ At first we need to declare all used imports. These can be done straightforward 
 Constructing the `ErgoClient` is also a straightforward copy from the Java code:
 
     network_type = NetworkType.TESTNET
-    node_client = RestApiErgoClient.create("http://213.239.193.208:9052/", network_type, "",
+    node_client = RestApiErgoClient.create("http://127.0.0.1:9052/", network_type, "",
                                            RestApiErgoClient.getDefaultExplorerUrl(network_type))
 
 To execute code within a `BlockchainContext`, a lambda function is used within Java:
@@ -108,24 +101,21 @@ ErgoPay Request in Python.
 
 ```python
 import base64
+import os
 from jpype import JImplements, JOverride
 
 # Enable Java imports
 import jpype.imports
 
-# Pull in types
-from jpype.types import *
-
 # Launch the JVM
-jpype.startJVM()
-jpype.addClassPath("ergo-appkit-fat-jar.jar")
+jpype.startJVM(classpath=["ergo-appkit-6.0.0.jar"])
 
 import java.lang
 
 from org.ergoplatform.appkit import RestApiErgoClient, NetworkType, BoxOperations, Address
 
 
-# this executor sends a 1 ERG roundtrip
+# Prepare a 1 ERG round trip without signing or broadcasting
 @JImplements(java.util.function.Function)
 class ReducedRoundTripExecutor(object):
     def __init__(self, address):
@@ -142,66 +132,61 @@ class ReducedRoundTripExecutor(object):
 
 def get_base64_reduced_tx(executor):
     network_type = NetworkType.TESTNET
-    node_client = RestApiErgoClient.create("http://213.239.193.208:9052/", network_type, "",
+    node_client = RestApiErgoClient.create("http://127.0.0.1:9052/", network_type, "",
                                            RestApiErgoClient.getDefaultExplorerUrl(network_type))
     reduced_tx = node_client.execute(executor)
-    return base64.urlsafe_b64encode(reduced_tx.toBytes()).decode('utf-8')
+    return base64.urlsafe_b64encode(bytes(reduced_tx.toBytes())).decode('utf-8')
 
 
-# print base64 url encoded reduced transaction - this is the most interesting part of an ErgoPay request
-print(get_base64_reduced_tx(ReducedRoundTripExecutor("3Wwxnaem5ojTfp91qfLw3Y4Sr7ZWVcLPvYSzTsZ4LKGcoxujbxd3")))
-
-
-jpype.shutdownJVM()
+testnet_address = os.environ["ERGO_TESTNET_ADDRESS"]
+print(get_base64_reduced_tx(ReducedRoundTripExecutor(testnet_address)))
 ```
 
 ### Minting a token
 
-For minting a token, you can make use of your knowledge gained above and by using `Boxoperations.mintTokenToContractTxUnsigned()`.
-This method takes another lambda for building the actual token, so this time we need two helper classes.
-
-Building the token itself is easy: Eip4TokenBuilder provides all necessary methods to hide away complexity.
+Append this example to the preceding Python script while the JVM is running. Put an image named `picture.png` in the working directory. [EIP-4](https://github.com/ergoplatform/eips/blob/master/eip-0004.md) puts the SHA-256 hash of the picture in R8. The content link in R9 is optional. The example omits it.
 
 ```python
-# Import the Eip4TokenBuilder class from the ergoplatform library 
+import hashlib
+from pathlib import Path
 from org.ergoplatform.appkit.impl import Eip4TokenBuilder
 
-# Define a helper class for the executor
+
 @JImplements(java.util.function.Function)
-class TokenBuilder(object):
+class TokenBuilder:
+    def __init__(self, picture):
+        self.digest = hashlib.sha256(picture.read_bytes()).digest()
+
     @JOverride
-    # Define the apply function for the TokenBuilder class
     def apply(self, token_id):
-        # Build a non-fungible picture token with Eip4TokenBuilder
-        return Eip4TokenBuilder.buildNftPictureToken(token_id, 1, "Picture token", "Description", 0, bytearray(), "ipfs://...")
+        return Eip4TokenBuilder.buildNftPictureToken(
+            token_id, 1, "Picture token", "Description", 0,
+            bytearray(self.digest), None
+        )
 
-# Define the MintTokenExecutor class
+
 @JImplements(java.util.function.Function)
-class MintTokenExecutor(object):
-    # Initialize the class with a provided address
-    def __init__(self, address):
+class MintTokenExecutor:
+    def __init__(self, address, picture):
         self.address = address
+        self.builder = TokenBuilder(picture)
 
     @JOverride
-    # Define the apply function for the MintTokenExecutor class
     def apply(self, blockchain_context):
-        # Set the round_trip_address to the class address
-        round_trip_address = self.address
-        # Create a BoxOperations object with the sender's address
-        unsigned_tx = BoxOperations.createForSender(Address.create(round_trip_address), blockchain_context).withAmountToSpend(1000 * 1000).mintTokenToContractTxUnsigned(Address.create(round_trip_address).toErgoContract(), TokenBuilder())
-        # Return the reduced unsigned transaction from the newProverBuilder
+        sender = Address.create(self.address)
+        unsigned_tx = (
+            BoxOperations.createForSender(sender, blockchain_context)
+            .withAmountToSpend(1_000_000)
+            .mintTokenToContractTxUnsigned(sender.toErgoContract(), self.builder)
+        )
         return blockchain_context.newProverBuilder().build().reduce(unsigned_tx, 0)
 
-# Print the reduced transaction from the MintTokenExecutor class
-print(get_base64_reduced_tx(MintTokenExecutor("3Wwxnaem5ojTfp91qfLw3Y4Sr7ZWVcLPvYSzTsZ4LKGcoxujbxd3")))
 
+picture = Path("picture.png")
+print(get_base64_reduced_tx(MintTokenExecutor(testnet_address, picture)))
 ```
 
-This code defines two classes, `TokenBuilder` and `MintTokenExecutor`. The `TokenBuilder` class has a single apply function that creates a non-fungible picture token with `Eip4TokenBuilder.buildNftPictureToken`.
-
-The `MintTokenExecutor` class has an `__init__` function to set the provided address and an apply function that creates a BoxOperations object with the provided address and calls `withAmountToSpend` to spend a specific amount of Ergo to mint the non-fungible picture token to the address. This transaction is unsigned, and the reduce function is used to reduce it to a format suitable for transmission.
-
-The reduced unsigned transaction is then printed using `get_base64_reduced_tx`.
+`BoxOperations` supplies the new token ID to `TokenBuilder.apply` after choosing inputs. The mint and round-trip examples build separate unsigned transactions that may select the same inputs. Review the selected boxes before signing. When embedding this code in a larger script, call `jpype.shutdownJVM()` in a `finally` block after the last JVM operation.
 
 ### Please note
 

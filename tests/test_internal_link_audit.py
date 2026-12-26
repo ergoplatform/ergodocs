@@ -90,6 +90,28 @@ class InternalLinkAuditTest(unittest.TestCase):
         })
         self.assertEqual(issues, [])
 
+    def test_detects_links_split_by_inline_formatting(self):
+        _, issues = self.run_audit({
+            "index.html": (
+                '<article>[<em>Guide</em>](guide.md) '
+                '[A <span><strong>label</strong></span>]<i>(other.md#start)</i></article>'
+            ),
+        })
+        self.assertEqual(
+            {issue.link for issue in issues},
+            {"[Guide](guide.md)", "[A label](other.md#start)"},
+        )
+
+    def test_does_not_join_across_prose_boundaries(self):
+        _, issues = self.run_audit({
+            "index.html": (
+                '<article><p>[First</p><p>second](page.md)</p>'
+                '[Text<code>code</code>](file.md) [Next<br>line](more.md) '
+                '[See <a href="./">this</a>](example.md)</article>'
+            ),
+        })
+        self.assertEqual(issues, [])
+
     def test_empty_directory_has_no_pages(self):
         self.assertEqual(self.run_audit({}), (0, []))
 

@@ -4,7 +4,8 @@
 
 1. Install [Eclipse Temurin 11](https://adoptium.net/temurin/releases/?version=11) for Windows and confirm the runtime with `java -version`.
 2. Download the JAR and checksum from [Ergo releases](https://github.com/ergoplatform/ergo/releases/). [Verify the JAR](manual.md#preparing-your-environment) before launching it.
-3. Create `ergo.conf` in the folder with the JAR. The example uses `C:/ergo` as the data directory.
+3. Create the data directory, such as `C:/ergo`, and make sure the account running the node can write to it. The [node checks an explicit directory at startup](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/src/main/scala/org/ergoplatform/settings/ErgoSettingsReader.scala#L73-L77).
+4. Create `ergo.conf` in the folder with the JAR. Use your data directory in the example below.
 
 ```
 ergo {

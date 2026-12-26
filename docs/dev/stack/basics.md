@@ -60,7 +60,7 @@ Choose one installation method. The JVM examples use [Appkit 6.0.0](https://gith
 
 A mnemonic and its optional passphrase let the wallet derive a family of key pairs. Share the receiving address. Keep the mnemonic, passphrase and private keys secret.
 
-The [Appkit examples](https://github.com/ergoplatform/ergo-appkit/blob/v6.0.0/common/src/main/java/org/ergoplatform/appkit/Address.java) use `org.ergoplatform.appkit` classes and `org.ergoplatform.sdk.SecretString`. They assume a securely supplied `mnemonic` string, an empty mnemonic passphrase and current derivation rules. Index `0` selects the first [EIP-3](eip3.md) address. A different passphrase or derivation mode produces a different wallet.
+The [Appkit examples](https://github.com/ergoplatform/ergo-appkit/blob/v6.0.0/common/src/main/java/org/ergoplatform/appkit/Address.java) use `org.ergoplatform.appkit` classes and `org.ergoplatform.sdk.SecretString`. They assume a securely supplied `mnemonic` string, an empty mnemonic passphrase and current derivation rules. Index `0` selects the first [EIP-3](eip3.md) address. For recovery, use the original passphrase and derivation mode. [Legacy derivation](https://github.com/ergoplatform/ergo/issues/1627) can produce different addresses for some mnemonics. Check the receiving address against your records before using it.
 
 === "Java"
 

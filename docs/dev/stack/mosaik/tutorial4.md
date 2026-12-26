@@ -133,9 +133,9 @@ private fun getReducedSendTx(
    }
 }
 
-// this class processes all requests from the an ErgoPay wallet application
-val nodeMainnet = "http://213.239.193.208:9053/"
-val nodeTestnet = "http://213.239.193.208:9052/"
+// Use the REST endpoint of the local node for the selected network.
+val nodeMainnet = "http://127.0.0.1:9053/"
+val nodeTestnet = "http://127.0.0.1:9052/"
 
 private fun getDefaultNodeUrl(networkType: NetworkType): String =
    if (networkType == NetworkType.MAINNET) nodeMainnet else nodeTestnet

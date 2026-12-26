@@ -328,7 +328,7 @@ class AEIAgent:
 agent = AEIAgent(
     public_key="agent_pub_key_hex",
     private_key="agent_priv_key_hex",
-    ergo_node_url="[http://213.239.193.208:9053](http://213.239.193.208:9053)" # Example public node
+    ergo_node_url="http://127.0.0.1:9053"  # Local mainnet node
 )
 
 # 1. Produce content that adds value (e.g., market analysis report)

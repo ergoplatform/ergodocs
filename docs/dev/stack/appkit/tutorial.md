@@ -41,7 +41,7 @@ source_of_truth:
 We will create a simple console application (called [FreezeCoin](https://github.com/aslesarenko/ergo-appkit-examples/blob/master/java-examples/src/main/java/org/ergoplatform/appkit/examples/FreezeCoin.java)) in Java which uses the Appkit library. By using Appkit, we will be able to easily send a new transaction to an Ergo node programmatically. The
 transaction will transfer a given amount of Erg into a new box protected by the following Ergo contract written in ErgoScript (see this [introduction](https://old.ergoplatform.com/docs/ErgoScript.pdf) and more [advanced examples](https://old.ergoplatform.com/docs/AdvancedErgoScriptTutorial.pdf) to learn more about ErgoScript).
 
-```java
+```scala
 // Freezer Contract
 {
   // Parameters
@@ -77,69 +77,51 @@ To use Appkit in our Java implementation of FreezeCoin, we must add the followin
 
 ```kotlin
 dependencies {
-    implementation("org.ergoplatform", "ergo-appkit_2.12", "6.0.0", "compile")
-    ...
+    implementation("org.ergoplatform:ergo-appkit_2.12:6.0.0")
 }
 ```
 
 [AppKit `v6.0.0`](https://github.com/ergoplatform/ergo-appkit/releases/tag/v6.0.0) and its Scala 2.12 artifact are published for Sigma SDK 6.0.x. Keep the artifact suffix aligned with your project's Scala binary version and check [Maven Central](https://central.sonatype.com/artifact/org.ergoplatform/ergo-appkit_2.12) before changing a production dependency.
 
-Furthermore, at runtime, Appkit/our application needs to connect with an Ergo Node via REST API. Often,
-the node will be running locally and made available at `http://localhost:9052/`. This is the standard scenario for anyone who has set up a full-node by following [these
-instructions](https://github.com/ergoplatform/ergo/wiki/Set-up-a-full-node) and is using the default configuration.
-
-Henceforth we will assume that you have set up and started your Ergo Node so that it is available for testing of the application.
-
-Next, our application will need to know how to be able to connect to our local running node, in addition to other various settings, in order to function properly. We will use a JSON file with the following
-configuration parameters which our FreezeCoin app will load at startup.
-
-[freeze_coin_config.json:](https://github.com/aslesarenko/ergo-appkit-examples/blob/master/freeze_coin_config.json)
+Run a fully synced [indexed node](indexed-node.md) on testnet. AppKit can then look up boxes through the local node without a separate Explorer service. Save this configuration as `freeze_coin_config.json`. Replace `ownerAddress` with **your own testnet P2PK address**. The holder of that address's private key will be able to spend the new box after the deadline.
 
 ```JSON
 {
   "node": {
     "nodeApi": {
-      "apiUrl": "http://localhost:9052/",
-      "apiKey": "put your secret apiKey generated during node setup here"
-    },
-    "wallet": {
-      "mnemonic": "the mnemonic key used to initialize or restore the wallet of the node",
-      "password": "the password you chose to protect the wallet",
-      "mnemonicPassword": "the password you chose to protect the mnemonic"
+      "apiUrl": "http://127.0.0.1:9052/",
+      "apiKey": ""
     },
     "networkType": "TESTNET"
   },
   "parameters": {
     "newBoxSpendingDelay": "30",
-    "ownerAddress": "3WzR39tWQ5cxxWWX6ys7wNdJKLijPeyaKgx72uqg9FJRBCdZPovL"
+    "ownerAddress": "<your testnet P2PK address>"
   }
 }
 ```
 
-Here `apiKey` is the secret key required for API authentication, which can be
-acquired as described
-[here](https://github.com/ergoplatform/ergo/wiki/Ergo-REST-API#setting-an-api-key).
-Your mnemonic is the secret phrase obtained during [setup of a new
-wallet](https://github.com/ergoplatform/ergo/wiki/Wallet-documentation).
+The example uses public node endpoints and signs locally. Leave `apiKey` empty. Use a disposable testnet wallet created with standard derivation and no mnemonic passphrase. Its first EIP-3 address must have enough test ERG to cover the amount and fee. Never use a mainnet recovery phrase here.
 
-How our app will work is that the user will launch it from the command line and provide one argument. This argument is the amount of value (in nanoErgs) which they wish to freeze/lock under the Freezer contract which we wrote above.
-
-Our first step for our FreezeCoin app will be to read the configuration JSON file we just created and to accept the command line argument from the user:
+The Java fragments below use `org.ergoplatform.appkit.*`, `org.ergoplatform.appkit.config.*`, `org.ergoplatform.sdk.SecretString` and `java.util.List`. Pass a positive amount in nanoERG as the first argument. Insert the remaining fragments in `main` and the `execute` callback as indicated.
 
 ```java
-public static void main(String[] args) {
-    long amountToSend = Long.parseLong(args[0]);  // positive value in nanoErgs
+public static void main(String[] args) throws java.io.FileNotFoundException {
+    long amountToSend = Long.parseLong(args[0]);
+    if (amountToSend <= 0) throw new IllegalArgumentException("Expected positive nanoERG");
     ErgoToolConfig conf = ErgoToolConfig.load("freeze_coin_config.json");
-    // the rest of the code discussed below
-    ...
+    // Insert the client setup and execute call here.
 }
 ```
 
 With these acquired, we can now obtain the spending delay and the owner address, which were defined in the JSON config file.
 
 ```java
-  int newBoxSpendingDelay = Integer.parseInt(conf.getParameters().get("newBoxSpendingDelay"));
-  Address ownerAddress = Address.create(conf.getParameters().get("ownerAddress"));
+int newBoxSpendingDelay = Integer.parseInt(conf.getParameters().get("newBoxSpendingDelay"));
+Address ownerAddress = Address.create(conf.getParameters().get("ownerAddress"));
+if (!ownerAddress.isP2PK() || ownerAddress.getNetworkType() != NetworkType.TESTNET) {
+    throw new IllegalArgumentException("Expected a testnet P2PK address");
+}
 ```
 
 Next, we need to connect to the running Ergo node from our Java application so that we can use the data we just parsed and post something on-chain. This is done by creating
@@ -147,7 +129,10 @@ an `ErgoClient` instance that uses our pre-defined values for our node from the 
 
 ```java
 ErgoNodeConfig nodeConf = conf.getNode();
-ErgoClient ergoClient = RestApiErgoClient.create(nodeConf);
+if (nodeConf.getNetworkType() != NetworkType.TESTNET || newBoxSpendingDelay <= 0) {
+    throw new IllegalArgumentException("Expected testnet and a positive delay");
+}
+ErgoClient ergoClient = RestApiErgoClient.create(nodeConf, null);
 ```
 
 Now that we have an instance of [ErgoClient](https://github.com/aslesarenko/ergo-appkit/blob/master/lib-api/src/main/java/org/ergoplatform/appkit/ErgoClient.java),
@@ -155,39 +140,30 @@ we can execute any block of code and have access to the current blockchain conte
 
 ```java
 String txJson = ergoClient.execute((BlockchainContext ctx) -> {
-    // use ctx here to create and sign a new transaction
-    // then send it to the node
+    // Insert the following steps here, ending with the return statement.
 });
 ```
 
-The lambda passed to `execute` is called when the current blockchain context
-is loaded from the Ergo node. In this lambda, we
-shall put our application logic.
-
-First, we start with some auxiliary steps.
+Inside the callback, prompt for the test wallet phrase in a terminal. `false` selects standard derivation. `withEip3Secret(0)` adds the first EIP-3 key. Use its address for both box selection and change.
 
 ```java
-// access the wallet embedded in the Ergo node
-// (using the wallet specified via mnemonic we put in freeze_coin_config.json)
-ErgoWallet wallet = ctx.getWallet();
+if (System.console() == null) throw new IllegalStateException("Run in a terminal");
+SecretString phrase = SecretString.create(System.console().readPassword("Testnet phrase: "));
+ErgoProver prover;
+try {
+    prover = ctx.newProverBuilder()
+        .withMnemonic(phrase, SecretString.empty(), false)
+        .withEip3Secret(0)
+        .build();
+} finally {
+    phrase.erase();
+}
 
-// calculate total amount of nanoErgs we need to send to the new box
-// including paying for transaction fees
-long totalToSpend = amountToSend + Parameters.MinFee;
-
-// request for unspent boxes that cover the required amount of nanoErgs from the wallet
-Optional<List<InputBox>> boxes = wallet.getUnspentBoxes(totalToSpend);
-if (!boxes.isPresent())
-    throw new ErgoClientException(
-        "Not enough coins in your specified wallet to pay " + totalToSpend, null);
-
-// create a "prover", which is a special object that will be used for signing the transaction
-// the prover should be configured with your wallet's secrets, which are necessary to generate signatures (aka proofs)
-ErgoProver prover = ctx.newProverBuilder()
-    .withMnemonic(
-            nodeConf.getWallet().getMnemonic(),
-            nodeConf.getWallet().getPassword())
-    .build();
+Address sender = prover.getEip3Addresses().get(0);
+List<InputBox> boxes = BoxOperations.createForSender(sender, ctx)
+    .withAmountToSpend(amountToSend)
+    .withFeeAmount(Parameters.MinFee)
+    .loadTop();
 ```
 
 At this point, we have the input boxes chosen for our spending transaction, but we now need to create an output box with the specified `amountToSend` and locked under the Freezer contract.
@@ -200,10 +176,10 @@ UnsignedTransactionBuilder txB = ctx.newTxBuilder();
 // create new box using new builder obtained from the transaction builder
 // in this case we compile a new ErgoContract from the Freezer ErgoScript code
 OutBox newBox = txB.outBoxBuilder()
-        .value(amountToPay)
+        .value(amountToSend)
         .contract(ctx.compileContract(
                 ConstantsBuilder.create()
-                        .item("freezeDeadline", ctx.getHeight() + newBoxSpendingDelay)
+                        .item("freezeDeadline", Math.addExact(ctx.getHeight(), newBoxSpendingDelay))
                         .item("ownerPk", ownerAddress.getPublicKey())
                         .build(),
                 "{ sigmaProp(HEIGHT > freezeDeadline) && ownerPk }"))
@@ -223,10 +199,10 @@ Next, we create an unsigned transaction using all the data we've put together th
 ```java
 // provide the transaction builder with which boxes we are going to spend, which outputs
 // should be created, the total transaction fees, and the address for change to be sent to
-UnsignedTransaction tx = txB.boxesToSpend(boxes.get())
-        .outputs(newBox)
+UnsignedTransaction tx = txB.addInputs(boxes.toArray(new InputBox[0]))
+        .addOutputs(newBox)
         .fee(Parameters.MinFee)
-        .sendChangeTo(prover.getP2PKAddress())
+        .sendChangeTo(sender)
         .build();
 ```
 
@@ -237,26 +213,24 @@ And finally we:
 3. Use the blockchain context to send the signed transaction to
 the Ergo node.
 
-The resulting `txId` can be used to refer to this transaction
-later however we do not use it here.
+**The next step broadcasts a testnet transaction.** Verify the amount, address, fee and deadline before sending. Save the returned `txId` to track it.
 
 ```java
 SignedTransaction signed = prover.sign(tx);
 String txId = ctx.sendTransaction(signed);
+System.out.println(txId);
 return signed.toJson(true);
 ```
 
-As you may have noticed, for our final step, we show off that it is possible to serialize the signed
-transaction into a JSON string with pretty-printing turned on. Look at the [full
-source code](https://github.com/aslesarenko/ergo-appkit-examples/blob/master/java-examples/src/main/java/org/ergoplatform/appkit/examples/FreezeCoin.java)
-of the example for more details and for using it as a template in your own
-application.
+The callback returns the signed transaction as formatted JSON. Node acceptance does not guarantee confirmation. Check the transaction ID on your testnet node to see whether a block includes it.
 
----
+/// admonition | Original sample project
+    type: note
 
-Now with all of the code set in stone, we can run our FreezeCoin application using the following steps.
-(assuming you are in the directory where you cloned
-[ergo-appkit-examples](https://github.com/aslesarenko/ergo-appkit-examples)).
+The [original FreezeCoin source](https://github.com/aslesarenko/ergo-appkit-examples/blob/master/java-examples/src/main/java/org/ergoplatform/appkit/examples/FreezeCoin.java) and the build commands, timings and language bindings below refer to an earlier AppKit example. Its configuration and wallet code differ from the AppKit 6 walkthrough above. Do not copy a real wallet phrase into its configuration or run the broadcast steps with real funds.
+///
+
+These commands assume the [original example checkout](https://github.com/aslesarenko/ergo-appkit-examples) and its build layout.
 
 ```shell
 $ pwd
@@ -276,13 +250,6 @@ $ java -cp build/libs/appkit-examples-3.1.0-all.jar \
 ```
 
 You will get something along the lines of this [output in the console](https://gist.github.com/aslesarenko/cacee372350458ac31bd5c73e957e322).
-
-And with that, your transaction was accepted by the Ergo node and broadcast into the network where it shall lay await in the transaction pool to be added to a block. Once a miner selects and adds it to a block, your coins will be officially "frozen" within the newly created box based on the values you provided to the FreezeCoin application.
-
-The example assumes the Ergo node (and the embedded wallet) is owned by the
-FreezeCoin user. However, this is not strictly required, and the Appkit interfaces
-can be used to create and send new transactions using arbitrary public Ergo
-nodes.
 
 ### Low-footprint, Fast-startup Ergo Applications
 
@@ -508,7 +475,7 @@ which uses the library.
 The interface to our native library does have a bit of  boilerplate (because the VM needs to manage a heap, threads, a garbage collector
 and more), and thus we need to create an instance and provide it with our main thread.
 
-```java
+```c
 #include <stdlib.h>
 #include <stdio.h>
 

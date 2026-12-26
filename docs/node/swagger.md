@@ -81,7 +81,7 @@ Current OpenAPI groups are useful for different operator jobs:
 | External scans | `/scan/register`, `/scan/listAll`, `/scan/unspentBoxes/{scanId}`, `/scan/spentBoxes/{scanId}` |
 | Indexed history | `/blockchain/transaction/...`, `/blockchain/box/...`, `/blockchain/token/...`, `/blockchain/balance` |
 
-Indexed history routes require `ergo.node.extraIndex = true`. Wallet and node-control routes require the plain API key in the `api_key` header; the config stores only the Blake2b hash.
+Indexed history routes require an [unpruned node with `ergo.node.extraIndex = true`](indexed-node.md#enable-the-index). Wallet and node-control routes require the plain API key in the `api_key` header; the config stores only the Blake2b hash.
 
 Node v6.0.4 rejects invalid API inputs earlier: out-of-range `/blocks/chainSlice` requests, invalid scan IDs, wrong-length modifier, box, or token IDs, and malformed secret-proof-hint hex return errors instead of reaching deeper node logic. Public mining and script routes remain public even if older generated OpenAPI material showed incorrect security annotations. The release also fixes the `CommitmentWithSecret` schema indentation in `openapi.yaml`.
 

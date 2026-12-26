@@ -23,29 +23,27 @@ source_of_truth:
 
 # Fixed-Difficulty Devnet (devnet60)
 
-A private network for multi-node tests: 6.0 launch parameters from the genesis block (the first mined header
-is version 1, as the candidate generator makes it with no parent; 6.0 headers from block 2), difficulty pinned
-at 1 so that every node (and a trivial external solver) produces blocks at once, and one chain identity that the Scala
-node and the arkadianet Rust node share. Use it when you need several nodes on one machine to agree, disagree or resync
-under conditions you control. For a single node with a wallet, [Fork Your Own Chain](mine-your-own-chain.md)
-is simpler; for public compatibility testing, use [testnet](testnet.md).
+Run a private network with the Scala node and the arkadianet Rust node on one machine. This configuration
+uses 6.0 launch parameters and keeps the difficulty at 1 for short test runs. The first mined header has
+version 1 because the candidate generator has no parent. Version 4 headers start at block 2.
+For a single node with a wallet, see [Fork Your Own Chain](mine-your-own-chain.md).
+For public compatibility testing, use [testnet](testnet.md).
 
 ## What devnet60 Is
 
 `ergo.networkType = "devnet60"` selects a network type the node defines but ships no config file or CLI flag
-for (`NetworkType.scala`: "used in tests only currently, devnet which is starting from 6.0 activated since
-genesis block"; the node's tests reference it). It differs from [`devnet.conf`](devnetconf.md) (`networkType = "devnet"`, 5.0 rules from
-genesis, difficulty adjusting every 16 blocks, 100 ms blocks) in three ways that matter for multi-node work:
+for. The [node settings](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/settings/ErgoSettings.scala#L35-L43)
+select different launch parameters for `devnet60` and the supplied [`devnet.conf`](devnetconf.md).
 
 | | `devnet` (`devnet.conf`) | `devnet60` (this page) |
 |---|---|---|
-| Launch parameters | block version 3 (5.0 rules) | block version 4 (6.0 rules); the sub-blocks parameter is added only at a voting-epoch start, which never comes on this devnet |
-| Difficulty | starts at 1, adjusts every 16 blocks | pinned at 1: the epoch is 2^25 blocks, longer than any test chain |
+| Launch parameters | block version 3 (5.0 rules) | block version 4 (6.0 rules) |
+| Difficulty | starts at 1, adjusts every 16 blocks | starts at 1, with a 33,554,432-block adjustment epoch |
 | Block interval | 100 ms | 20 s (block production is set by the miner's polling interval, below) |
-| Shared with | Scala node only | Scala node and `arkadianet/ergo` (`network = "devnet"`) |
+| Rust interoperability | different launch parameters | matches the `arkadianet/ergo` mixed-node fixture (`network = "devnet"`) |
 
-Because the difficulty never moves, a block is valid with any nonce, which is what lets a Rust node without an
-internal miner mine through its `/mining` endpoints with a fixed solution, and what makes runs repeatable.
+The test chain normally ends well before the first difficulty adjustment or voting epoch boundary.
+The miner still needs a valid candidate and the node checks the resulting block.
 
 ## Configuration
 
@@ -55,13 +53,14 @@ local settings.
 
 ```conf
 ergo {
+  directory = "./devnet60-A"
   networkType = "devnet60"
 
   chain {
     protocolVersion = 4
     addressPrefix = 16
     initialDifficultyHex = "01"
-    epochLength = 33554432          # 2^25: difficulty is never recalculated
+    epochLength = 33554432          # 2^25 blocks between difficulty adjustments
     blockInterval = 20s
     # Root hash of the genesis UTXO state. It depends on the genesis boxes (the emission box script
     # embeds monetary.minerRewardDelay): change the monetary settings, and derive it again (see below).
@@ -101,7 +100,7 @@ ergo {
 scorex {
   network {
     magicBytes = [7, 7, 7, 7]           # the magic arkadianet's devnet uses; a second network on the same host takes another value on all its nodes
-    bindAddress = "0.0.0.0:9030"
+    bindAddress = "127.0.0.1:9030"
     # no declaredAddress on a loopback setup (see "A Second Node")
     nodeName = "devnet60-A"
     knownPeers = []                     # followers: ["127.0.0.1:9030"]
@@ -116,11 +115,12 @@ scorex {
 
 Replace `REPLACE_WITH_YOUR_API_KEY_HASH` with a [locally generated API key hash](conf.md#rest-api-settings) before starting the node.
 
-Create the data directory first (`mkdir -p` the `ergo.directory` you set; the node refuses one that does not
-exist), then run it with the config path and **no network flag**: `--devnet` pulls `devnet.conf` in as a
-fallback and then aborts, because the flag's network type must equal the file's, and there is no `--devnet60`.
+Run these commands from the directory containing the config and JAR. Create a separate data directory for
+this node. Both listeners bind to loopback for the single-machine setup. Start with **no network flag**.
+The `--devnet` flag selects a different network and conflicts with the file. There is no `--devnet60` flag.
 
 ```bash
+mkdir -p ./devnet60-A
 java -Xmx1g -jar ergo-6.0.6.jar -c devnet60.conf
 ```
 
@@ -129,19 +129,32 @@ appear at the polling interval: `curl -s 127.0.0.1:9052/info | jq .fullHeight`.
 
 ## A Second Node
 
-Copy the file, change the `bindAddress` and `restApi.bindAddress` ports and `nodeName`, set `mining = false`,
-`offlineGeneration = false`, `knownPeers = ["127.0.0.1:9030"]`, keep `allowLocal = true` (this node is the one
-dialling a loopback address), and give it its own `ergo.directory` (created first). Leave `declaredAddress`
-unset on every node: a node whose declared IP equals a peer's declared IP assumes a shared NAT, asks a UPnP
-gateway for the peer's LAN address, and without a gateway never dials that peer, with nothing in the log. It connects, downloads headers and blocks, and reports the same `stateRoot` as the first node
-at the same `fullHeight` once the first node stops mining (set `mining = false` and restart it; the nodes reconnect
-within a few seconds, the restarted miner dialling the follower from its peer database). Each node lists the other in `/peers/connected` by name; the `address` field is
-empty for a peer that declares no address.
+Copy the file to `devnet60-B.conf`. Give the follower its own data directory, node name and ports.
+Keep the same chain settings and magic bytes. Remove the miner's `wallet` section from the copy.
 
-A node with another `magicBytes` completes the handshake, is dropped at once (the handshake's session feature
-carries the magic) and is removed from the peer database on both sides; nothing is blacklisted and other peers
-are unaffected. A node whose only known peer had the wrong magic therefore stops dialling until it is restarted
-with a corrected `knownPeers` or `magicBytes`. Two magics can share one host.
+| Setting | Follower value |
+| --- | --- |
+| `ergo.directory` | `"./devnet60-B"` |
+| `ergo.node.mining` and `ergo.node.offlineGeneration` | `false` |
+| `scorex.network.nodeName` | `"devnet60-B"` |
+| `scorex.network.bindAddress` | `"127.0.0.1:9031"` |
+| `scorex.restApi.bindAddress` | `"127.0.0.1:9054"` |
+| `scorex.network.knownPeers` | `["127.0.0.1:9030"]` |
+| `scorex.network.allowLocal` | `true` |
+
+```bash
+mkdir -p ./devnet60-B
+java -Xmx1g -jar ergo-6.0.6.jar -c devnet60-B.conf
+```
+
+Leave `declaredAddress` unset for this loopback setup. The [network controller](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/scorex/core/network/NetworkController.scala#L521-L532)
+prefers a peer's local address when available. With only a declared address matching the node's external IP,
+it tries a UPnP lookup, which can leave it without a destination. Check `/peers/connected` on both nodes for
+the other node's name. After sync, compare `stateRoot` in `/info` at the same `fullHeight`.
+
+If the nodes do not stay connected, check `magicBytes` on both sides. When the handshake includes a
+session ID with a different network magic, the [Scala node closes the connection and removes that peer](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/scorex/core/network/NetworkController.scala#L447-L459).
+Correct the settings and restart the affected nodes.
 
 ## The Genesis Digest
 
@@ -156,11 +169,12 @@ file and start again. The value above is the one for `minerRewardDelay = 720` (i
 
 ## The arkadianet Rust Node on the Same Chain
 
-[arkadianet/ergo](rust-node.md) v0.8.0 and later: `network = "devnet"` selects the same parameters (its
-`scripts/devnet-mixed/genesis.conf` is the Scala side of this page, and its `rust-node.toml` the Rust side);
-`[peers] known = ["127.0.0.1:9030"]`, `allow_local = true`. It has no internal miner: it follows, or, with
-`[mining] enabled = true` (otherwise the routes are not mounted), mines through `GET /mining/candidate` and
-`POST /mining/solution` with any nonce.
+The [arkadianet/ergo](rust-node.md) v0.8.0 mixed-node example pairs a [Scala configuration](https://github.com/arkadianet/ergo/blob/v0.8.0/scripts/devnet-mixed/genesis.conf)
+with a [Rust configuration](https://github.com/arkadianet/ergo/blob/v0.8.0/scripts/devnet-mixed/rust-node.toml).
+Its Rust node expects the Scala peer on port `19530`. To follow node A on this page, keep
+`network = "devnet"` and set `known = ["127.0.0.1:9030"]` and `allow_local = true` in the existing
+`[peers]` section. The Rust node can follow without mining. The example also enables the mining API
+under `[mining]` for an external miner using `GET /mining/candidate` and `POST /mining/solution`.
 
 ## Operator Notes
 
@@ -169,4 +183,4 @@ file and start again. The value above is the one for `minerRewardDelay = 720` (i
   the interval, not `blockInterval`, sets how fast the chain grows. 500 ms is fine for one miner; with several
   miners on one machine, 1 s or more avoids constant sibling forks.
 - The wallet section above is for the miner only. Followers need no wallet.
-- `ergo.directory` defaults to `.ergo` under the working directory (or `$DATADIR`); give each node its own, and create it before the first start.
+- The explicit data directories above keep both nodes separate from the default `.ergo` directory and from any existing `DATADIR`.

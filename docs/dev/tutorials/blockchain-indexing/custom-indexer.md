@@ -90,7 +90,7 @@ Building an indexer from scratch involves solving several complex problems (like
 
 ### Explorer Chain-Grabber Configuration Shape
 
-The Explorer backend chain-grabber config shows the operational pieces a production indexer needs:
+This example adapts the Explorer backend chain-grabber configuration for a mainnet node on the same host. If the indexer runs in a separate container, set `master-nodes` to the node's reachable REST URL.
 
 ```conf
 chain-poll-interval = 15s
@@ -98,7 +98,7 @@ epoch-poll-interval = 60s
 write-orphans = true
 
 network {
-  master-nodes = ["http://213.239.193.208:9053"]
+  master-nodes = ["http://127.0.0.1:9053"]
 }
 
 indexes {
@@ -258,10 +258,10 @@ Token metadata marked `pending: true` can change if the mint is replaced. Fetch 
 
 ## Alternative: Node API Scanning
 
-For simpler, non-historical use cases, the Ergo Node API offers `/scan` endpoints. These allow you to register criteria (e.g., script templates) and have the node notify you or track boxes matching those criteria *going forward*.
+For simpler queries, the node's `/scan` endpoints let you register a rule and query matching boxes as the wallet processes blocks.
 
 * **Pros:** Much simpler than building a full indexer; less infrastructure needed.
-* **Cons:** **Not historical.** Scans only find boxes created *after* the scan is registered. Cannot be used to find past transactions or boxes. Limited query flexibility compared to a custom database.
+* **Cons:** Registering a scan does not replay earlier blocks. A [wallet rescan](scanner-ops.md#operator-notes) can apply the rule to retained blocks, but rebuilds the entire wallet registry. Queries are less flexible than in a custom database.
 * **When to Use:** Monitoring for specific *new* boxes or events in real-time, simple notification systems.
 
 ## Conclusion

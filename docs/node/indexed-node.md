@@ -24,7 +24,11 @@ An indexed Ergo node serves historical blocks, transactions, boxes, tokens and b
 
 ## Enable the Index
 
-Set the following option in your local `ergo.conf` and restart the [node](install.md).
+Use an unpruned node for the extra index. The [v6.0.8 settings reader](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/src/main/scala/org/ergoplatform/settings/ErgoSettingsReader.scala#L189-L190) rejects `extraIndex = true` if [`ergo.node.blocksToKeep` is nonnegative or `ergo.node.utxo.utxoBootstrap` is enabled](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/src/main/scala/org/ergoplatform/settings/NodeConfigurationSettings.scala#L61). The defaults `blocksToKeep = -1` and `utxo.utxoBootstrap = false` are compatible.
+
+If the node has already discarded blocks, changing those settings cannot restore its history. Use a separate node with full history for indexed queries.
+
+On an unpruned node, set the following option in `ergo.conf` and restart the [node](install.md).
 
 ```conf
 ergo {
@@ -210,7 +214,9 @@ curl -fsS "$api/balance" \
   --data "$(jq -Rn --arg address "$address" '$address')"
 ```
 
-Each of the two balance objects has a `nanoErgs` value and a `tokens` array. An address without any funds or pending activity returns the following.
+Each balance object has a `nanoErgs` value and a `tokens` array. In v6.0.8, [the node sums mempool outputs](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/BlockchainApiRoute.scala#L475-L494) to the address for `unconfirmed`. It does not deduct pending spends. Adding `confirmed` and `unconfirmed` can therefore double-count funds, for example when change returns to the same address. To check individual boxes, use the unspent query above with `excludeMempoolSpent=true`.
+
+An address without any funds or pending activity returns the following.
 
 ```json
 {

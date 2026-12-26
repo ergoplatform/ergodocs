@@ -4,18 +4,28 @@
 API docs for Ergo Node. Scroll down for code samples, example requests and responses
 ///
 
-The generated code samples are templates. For a path such as `/blocks`, supply your node's base URL (for example, `curl http://127.0.0.1:9053/blocks`). Replace path parameters, supply the required request body and add the `api_key` header for protected routes.
+This reference covers the checked-in v5.0.15 snapshot. Use [your own node](swagger.md#accessing-the-api) and its `/swagger` page to check the API for your version.
 
-Use your own node for requests. A local mainnet node normally serves the API at `http://127.0.0.1:9053`. See [API access and authentication](swagger.md#accessing-the-api).
+/// admonition | Before sending requests
+    type: warning
+
+The samples target local mainnet (`http://127.0.0.1:9053`). Replace the URL, `{parameters}` and illustrative JSON with your own values. For tests, use an isolated testnet node (`http://127.0.0.1:9052` by default) and matching testnet data. Some requests change wallet state, send transactions or stop the node. Never send keys or wallet data to a public service, paste secrets into code or log sensitive responses.
+///
+
+* For **curl**, put the JSON body in `request.json`. Protected samples read a single `api_key: …` header from `node.headers` and write the response to `response.json`. Use a private directory with owner-only permissions. Keep the files out of version control and remove them after use.
+* The **HTTP** examples count bytes in the one-line JSON body without a trailing newline. Recalculate `Content-Length` after editing. For **JavaScript**, replace `inputBody` before calling `requestNode` with Fetch in a trusted local environment.
+* Pass the API key and the serialized JSON body to the other functions where shown. Use UTF-8 bytes for Python, Java and Go, or a JSON string for Ruby and PHP. The Python example uses Requests, Ruby uses RestClient and PHP uses Guzzle. Put the Java 11 methods in a class with imports for `java.io.IOException`, `java.net.URI`, `java.net.http.*` and `java.time.Duration`. Close the Go response body after use.
+* Check the HTTP status and content before decoding a response. The full box examples use synthetic data and testnet addresses. Transaction IDs, proofs and scripts illustrate the format. The examples do not form valid transactions for submission.
 
 For [unspent boxes](#getboxbyid), use `GET /utxo/byId/{boxId}`. For [indexed boxes](#getindexedboxbyid), use `GET /blockchain/box/byId/{boxId}`. The two routes shared an operation name in v5.0.15. This reference and the [downloadable schema](swagger_api.md) use the [v6.0.8 operation name](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/api/openapi.yaml) `getIndexedBoxById` for the second route.
 
 The snapshot response and commitment fields follow the [v5.0.15 JSON codecs](https://github.com/ergoplatform/ergo/blob/v5.0.15/src/main/scala/org/ergoplatform/http/api/ApiCodecs.scala). The [snapshot route](https://github.com/ergoplatform/ergo/blob/v5.0.15/src/main/scala/org/ergoplatform/http/api/UtxoApiRoute.scala) uses `GET`.
 
+Both `POST /wallet/updateChangeAddress` and `POST /wallet/getPrivateKey` take a JSON object with an `address` field, as shown by the [wallet route](https://github.com/ergoplatform/ergo/blob/v5.0.15/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala#L128-L137). The [scan decoder](https://github.com/ergoplatform/ergo/blob/v5.0.15/src/main/scala/org/ergoplatform/nodeView/wallet/scanning/ScanningPredicateJsonCodecs.scala) reads `value` for register tests. The fee estimates follow the [node’s query defaults](https://github.com/ergoplatform/ergo/blob/v5.0.15/src/main/scala/org/ergoplatform/http/api/TransactionsApiRoute.scala#L141-L150).
+
 ## Authentication
 
-* API Key (ApiKeyAuth)
-  * Parameter Name: **api_key**, in: header.
+For `ApiKeyAuth`, send the original node API key in the `api_key` header. In the [v5.0.15 routes](https://github.com/ergoplatform/ergo/tree/v5.0.15/src/main/scala/org/ergoplatform/http/api), `withAuth` covers the wallet, scan and node routes, `POST /peers/connect` and [`POST /mining/candidateWithTxs`](https://github.com/ergoplatform/ergo/blob/v5.0.15/src/main/scala/org/ergoplatform/http/api/MiningApiRoute.scala#L49-L50). Other versions and proxies can require additional authentication. Keep the REST interface private even when an operation accepts requests without a key.
 
 ## blocks
 
@@ -28,143 +38,122 @@ The snapshot response and commitment fields follow the [v5.0.15 JSON codecs](htt
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /blocks \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/blocks' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /blocks HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/blocks',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/blocks', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/blocks',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/blocks',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/blocks', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/blocks",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/blocks', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/blocks', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/blocks");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/blocks"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/blocks", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/blocks", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -176,8 +165,8 @@ The snapshot response and commitment fields follow the [v5.0.15 JSON codecs](htt
 
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
-|limit|query|integer(int32)|false|The number of items in list to return|
-|offset|query|integer(int32)|false|The first block height to include in the list|
+|limit|query|integer(int32)|false|Maximum number of header IDs to return (0 to 16384, default 50)|
+|offset|query|integer(int32)|false|First height to look up (default 1)|
 
 > Example responses
 
@@ -220,19 +209,23 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /blocks \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/blocks' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --data-binary @request.json
     ```
 
 === "http"
 
     ```http
     POST /blocks HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    Content-Length: 2895
+
+    {"header":{"id":"3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","timestamp":1524143059077,"version":2,"adProofsRoot":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","stateRoot":"333ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","transactionsRoot":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","nBits":19857408,"extensionHash":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","powSolutions":{"pk":"0350e25cee8562697d55275c96bb01b34228f9bd68fd9933f2a25ff195526864f5","w":"0366ea253123dfdb8d6d9ca2cb9ea98629e8f34015b1e4ba942b1d88badfcc6a12","n":"0000000000000000","d":987654321},"height":667,"difficulty":"9575989248","parentId":"3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","votes":"000000","size":0,"extensionId":"3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","transactionsId":"3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","adProofsId":"3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"},"blockTransactions":{"headerId":"3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","transactions":[{"id":"2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","inputs":[{"boxId":"1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","spendingProof":{"proofBytes":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd1173ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd1173ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","extension":{"1":"a2aed72ff1b139f35d1ad2938cb44c9848a34d4dcfd6d8ab717ebde40a7304f2541cf628ffc8b5c496e6161eba3f169c6dd440704b1719e0"}}}],"dataInputs":[{"boxId":"1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"}],"outputs":[{"boxId":"a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6","value":2000000,"ergoTree":"0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041","creationHeight":9149,"assets":[{"tokenId":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","amount":1000}],"additionalRegisters":{"R4":"0402"},"transactionId":"2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","index":0}],"size":0}],"size":0},"adProofs":{"headerId":"3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","proofBytes":"3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd1173ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd1173ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","digest":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","size":0},"extension":{"headerId":"3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","digest":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","fields":[["4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"]]},"size":0}
     ```
 
 === "javascript"
@@ -286,8 +279,8 @@ This operation does not require authentication
             ],
             "outputs": [
               {
-                "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-                "value": 147,
+                "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+                "value": 2000000,
                 "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
                 "creationHeight": 9149,
                 "assets": [
@@ -297,7 +290,7 @@ This operation does not require authentication
                   }
                 ],
                 "additionalRegisters": {
-                  "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+                  "R4": "0402"
                 },
                 "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
                 "index": 0
@@ -325,131 +318,118 @@ This operation does not require authentication
       },
       "size": 0
     }`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json'
-    };
-    
-    fetch('/blocks',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/blocks', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.post '/blocks',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/blocks',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    }
-    
-    r = requests.post('/blocks', headers = headers)
-    
-    print(r.json())
+
+    def request_node(request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/blocks",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/blocks', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/blocks', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/blocks");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/blocks"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
+
+    func RequestNode(requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/blocks", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/blocks", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -510,8 +490,8 @@ This operation does not require authentication
             ],
             "outputs": [
               {
-                "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-                "value": 147,
+                "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+                "value": 2000000,
                 "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
                 "creationHeight": 9149,
                 "assets": [
@@ -521,7 +501,7 @@ This operation does not require authentication
                   }
                 ],
                 "additionalRegisters": {
-                  "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+                  "R4": "0402"
                 },
                 "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
                 "index": 0
@@ -591,143 +571,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /blocks/at/{blockHeight} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/blocks/at/{blockHeight}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /blocks/at/{blockHeight} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/blocks/at/{blockHeight}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/blocks/at/{blockHeight}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/blocks/at/{blockHeight}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/blocks/at/{blockHeight}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/blocks/at/{blockHeight}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/blocks/at/{blockHeight}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/blocks/at/{blockHeight}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/blocks/at/{blockHeight}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/blocks/at/{blockHeight}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/blocks/at/{blockHeight}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/blocks/at/{blockHeight}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/blocks/at/{blockHeight}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -783,143 +742,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /blocks/chainSlice \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/blocks/chainSlice' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /blocks/chainSlice HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/blocks/chainSlice',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/blocks/chainSlice', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/blocks/chainSlice',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/blocks/chainSlice',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/blocks/chainSlice', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/blocks/chainSlice",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/blocks/chainSlice', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/blocks/chainSlice', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/blocks/chainSlice");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/blocks/chainSlice"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/blocks/chainSlice", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/blocks/chainSlice", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -927,12 +865,14 @@ This operation does not require authentication
 
 *Get headers in a specified range of heights*
 
+The node walks back from the selected header and returns the headers in ascending order. In v5.0.15 a response contains at most twice the configured epoch length. Equal bounds select one header when that height is available.
+
 <h3 id="getchainslice-parameters">Parameters</h3>
 
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
-|fromHeight|query|integer(int32)|false|Min header height (start of the range)|
-|toHeight|query|integer(int32)|false|Max header height of the range (last header height then omitted)|
+|fromHeight|query|integer(int32)|false|Lower bound (default 1). For an ascending range, the first requested height is fromHeight + 1.|
+|toHeight|query|integer(int32)|false|Last height to include (default 16384). Must be at least fromHeight. If this header is unavailable, the node starts from its best header.|
 
 > Example responses
 
@@ -1020,143 +960,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /blocks/{headerId} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/blocks/{headerId}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /blocks/{headerId} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/blocks/{headerId}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/blocks/{headerId}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/blocks/{headerId}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/blocks/{headerId}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/blocks/{headerId}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/blocks/{headerId}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/blocks/{headerId}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/blocks/{headerId}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/blocks/{headerId}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/blocks/{headerId}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/blocks/{headerId}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/blocks/{headerId}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -1225,8 +1144,8 @@ This operation does not require authentication
             ],
             "outputs": [
               {
-                "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-                "value": 147,
+                "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+                "value": 2000000,
                 "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
                 "creationHeight": 9149,
                 "assets": [
@@ -1236,7 +1155,7 @@ This operation does not require authentication
                   }
                 ],
                 "additionalRegisters": {
-                  "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+                  "R4": "0402"
                 },
                 "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
                 "index": 0
@@ -1287,19 +1206,23 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /blocks/headerIds \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/blocks/headerIds' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --data-binary @request.json
     ```
 
 === "http"
 
     ```http
     POST /blocks/headerIds HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    Content-Length: 10
+
+    ["string"]
     ```
 
 === "javascript"
@@ -1308,131 +1231,118 @@ This operation does not require authentication
     const inputBody = `[
       "string"
     ]`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json'
-    };
-    
-    fetch('/blocks/headerIds',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/blocks/headerIds', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.post '/blocks/headerIds',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/blocks/headerIds',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    }
-    
-    r = requests.post('/blocks/headerIds', headers = headers)
-    
-    print(r.json())
+
+    def request_node(request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/blocks/headerIds",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/blocks/headerIds', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/blocks/headerIds', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/blocks/headerIds");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/blocks/headerIds"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
+
+    func RequestNode(requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/blocks/headerIds", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/blocks/headerIds", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -1512,8 +1422,8 @@ This operation does not require authentication
               ],
               "outputs": [
                 {
-                  "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-                  "value": 147,
+                  "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+                  "value": 2000000,
                   "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
                   "creationHeight": 9149,
                   "assets": [
@@ -1523,7 +1433,7 @@ This operation does not require authentication
                     }
                   ],
                   "additionalRegisters": {
-                    "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+                    "R4": "0402"
                   },
                   "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
                   "index": 0
@@ -1641,143 +1551,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /blocks/{headerId}/header \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/blocks/{headerId}/header' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /blocks/{headerId}/header HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/blocks/{headerId}/header',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/blocks/{headerId}/header', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/blocks/{headerId}/header',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/blocks/{headerId}/header',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/blocks/{headerId}/header', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/blocks/{headerId}/header",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/blocks/{headerId}/header', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/blocks/{headerId}/header', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/blocks/{headerId}/header");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/blocks/{headerId}/header"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/blocks/{headerId}/header", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/blocks/{headerId}/header", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -1845,143 +1734,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /blocks/{headerId}/transactions \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/blocks/{headerId}/transactions' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /blocks/{headerId}/transactions HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/blocks/{headerId}/transactions',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/blocks/{headerId}/transactions', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/blocks/{headerId}/transactions',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/blocks/{headerId}/transactions',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/blocks/{headerId}/transactions', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/blocks/{headerId}/transactions",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/blocks/{headerId}/transactions', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/blocks/{headerId}/transactions', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/blocks/{headerId}/transactions");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/blocks/{headerId}/transactions"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/blocks/{headerId}/transactions", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/blocks/{headerId}/transactions", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -2025,8 +1893,8 @@ This operation does not require authentication
           ],
           "outputs": [
             {
-              "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-              "value": 147,
+              "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+              "value": 2000000,
               "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
               "creationHeight": 9149,
               "assets": [
@@ -2036,7 +1904,7 @@ This operation does not require authentication
                 }
               ],
               "additionalRegisters": {
-                "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+                "R4": "0402"
               },
               "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
               "index": 0
@@ -2070,143 +1938,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /blocks/{headerId}/proofFor/{txId} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/blocks/{headerId}/proofFor/{txId}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /blocks/{headerId}/proofFor/{txId} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/blocks/{headerId}/proofFor/{txId}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/blocks/{headerId}/proofFor/{txId}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/blocks/{headerId}/proofFor/{txId}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/blocks/{headerId}/proofFor/{txId}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/blocks/{headerId}/proofFor/{txId}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/blocks/{headerId}/proofFor/{txId}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/blocks/{headerId}/proofFor/{txId}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/blocks/{headerId}/proofFor/{txId}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/blocks/{headerId}/proofFor/{txId}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/blocks/{headerId}/proofFor/{txId}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/blocks/{headerId}/proofFor/{txId}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/blocks/{headerId}/proofFor/{txId}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -2259,143 +2106,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /blocks/lastHeaders/{count} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/blocks/lastHeaders/{count}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /blocks/lastHeaders/{count} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/blocks/lastHeaders/{count}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/blocks/lastHeaders/{count}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/blocks/lastHeaders/{count}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/blocks/lastHeaders/{count}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/blocks/lastHeaders/{count}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/blocks/lastHeaders/{count}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/blocks/lastHeaders/{count}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/blocks/lastHeaders/{count}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/blocks/lastHeaders/{count}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/blocks/lastHeaders/{count}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/blocks/lastHeaders/{count}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/blocks/lastHeaders/{count}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -2407,7 +2233,7 @@ This operation does not require authentication
 
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
-|count|path|number|true|a number of block headers to return|
+|count|path|integer(int32)|true|Number of recent headers to return (at most 16384)|
 
 > Example responses
 
@@ -2493,143 +2319,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /blocks/modifier/{modifierId} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/blocks/modifier/{modifierId}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /blocks/modifier/{modifierId} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/blocks/modifier/{modifierId}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/blocks/modifier/{modifierId}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/blocks/modifier/{modifierId}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/blocks/modifier/{modifierId}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/blocks/modifier/{modifierId}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/blocks/modifier/{modifierId}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/blocks/modifier/{modifierId}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/blocks/modifier/{modifierId}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/blocks/modifier/{modifierId}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/blocks/modifier/{modifierId}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/blocks/modifier/{modifierId}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/blocks/modifier/{modifierId}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -2680,143 +2485,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /nipopow/popowHeaderById/{headerId} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/nipopow/popowHeaderById/{headerId}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /nipopow/popowHeaderById/{headerId} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/nipopow/popowHeaderById/{headerId}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/nipopow/popowHeaderById/{headerId}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/nipopow/popowHeaderById/{headerId}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/nipopow/popowHeaderById/{headerId}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/nipopow/popowHeaderById/{headerId}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/nipopow/popowHeaderById/{headerId}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/nipopow/popowHeaderById/{headerId}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/nipopow/popowHeaderById/{headerId}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/nipopow/popowHeaderById/{headerId}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/nipopow/popowHeaderById/{headerId}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/nipopow/popowHeaderById/{headerId}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/nipopow/popowHeaderById/{headerId}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -2889,143 +2673,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /nipopow/popowHeaderByHeight/{height} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/nipopow/popowHeaderByHeight/{height}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /nipopow/popowHeaderByHeight/{height} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/nipopow/popowHeaderByHeight/{height}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/nipopow/popowHeaderByHeight/{height}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/nipopow/popowHeaderByHeight/{height}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/nipopow/popowHeaderByHeight/{height}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/nipopow/popowHeaderByHeight/{height}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/nipopow/popowHeaderByHeight/{height}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/nipopow/popowHeaderByHeight/{height}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/nipopow/popowHeaderByHeight/{height}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/nipopow/popowHeaderByHeight/{height}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/nipopow/popowHeaderByHeight/{height}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/nipopow/popowHeaderByHeight/{height}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/nipopow/popowHeaderByHeight/{height}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -3098,143 +2861,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /nipopow/proof/{minChainLength}/{suffixLength} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/nipopow/proof/{minChainLength}/{suffixLength}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /nipopow/proof/{minChainLength}/{suffixLength} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/nipopow/proof/{minChainLength}/{suffixLength}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/nipopow/proof/{minChainLength}/{suffixLength}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/nipopow/proof/{minChainLength}/{suffixLength}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/nipopow/proof/{minChainLength}/{suffixLength}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/nipopow/proof/{minChainLength}/{suffixLength}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/nipopow/proof/{minChainLength}/{suffixLength}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/nipopow/proof/{minChainLength}/{suffixLength}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/nipopow/proof/{minChainLength}/{suffixLength}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/nipopow/proof/{minChainLength}/{suffixLength}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/nipopow/proof/{minChainLength}/{suffixLength}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/nipopow/proof/{minChainLength}/{suffixLength}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/nipopow/proof/{minChainLength}/{suffixLength}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -3246,8 +2988,8 @@ This operation does not require authentication
 
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
-|minChainLength|path|number|true|Minimal superchain length|
-|suffixLength|path|number|true|Suffix length|
+|minChainLength|path|integer(int32)|true|Minimal superchain length|
+|suffixLength|path|integer(int32)|true|Suffix length|
 
 > Example responses
 
@@ -3368,143 +3110,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /nipopow/proof/{minChainLength}/{suffixLength}/{headerId} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/nipopow/proof/{minChainLength}/{suffixLength}/{headerId}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /nipopow/proof/{minChainLength}/{suffixLength}/{headerId} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/nipopow/proof/{minChainLength}/{suffixLength}/{headerId}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/nipopow/proof/{minChainLength}/{suffixLength}/{headerId}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/nipopow/proof/{minChainLength}/{suffixLength}/{headerId}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/nipopow/proof/{minChainLength}/{suffixLength}/{headerId}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/nipopow/proof/{minChainLength}/{suffixLength}/{headerId}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/nipopow/proof/{minChainLength}/{suffixLength}/{headerId}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/nipopow/proof/{minChainLength}/{suffixLength}/{headerId}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/nipopow/proof/{minChainLength}/{suffixLength}/{headerId}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/nipopow/proof/{minChainLength}/{suffixLength}/{headerId}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/nipopow/proof/{minChainLength}/{suffixLength}/{headerId}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/nipopow/proof/{minChainLength}/{suffixLength}/{headerId}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/nipopow/proof/{minChainLength}/{suffixLength}/{headerId}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -3516,8 +3237,8 @@ This operation does not require authentication
 
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
-|minChainLength|path|number|true|Minimal superchain length|
-|suffixLength|path|number|true|Suffix length|
+|minChainLength|path|integer(int32)|true|Minimal superchain length|
+|suffixLength|path|integer(int32)|true|Suffix length|
 |headerId|path|string|true|ID of wanted header|
 
 > Example responses
@@ -3641,149 +3362,130 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /info \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/info' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /info HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/info',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/info', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/info',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/info',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/info', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/info",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/info', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/info', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/info");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/info"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/info", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/info", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
 `GET /info`
 
 *Get the information about the Node*
+
+The [initial node status](https://github.com/ergoplatform/ergo/blob/v5.0.15/src/main/scala/org/ergoplatform/local/ErgoStatsCollector.scala#L47-L68) can contain null heights and IDs before synchronization. The example uses [launch parameters](https://github.com/ergoplatform/ergo/blob/v5.0.15/src/main/scala/org/ergoplatform/settings/Parameters.scala#L267-L301). Read the connected node’s current parameters after it syncs.
 
 > Example responses
 
@@ -3794,39 +3496,42 @@ This operation does not require authentication
     ```json
     {
       "name": "my-node-1",
-      "appVersion": "0.0.1",
-      "fullHeight": 667,
-      "headersHeight": 667,
-      "maxPeerHeight": 706162,
-      "bestFullHeaderId": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-      "previousFullHeaderId": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-      "bestHeaderId": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-      "stateRoot": "dab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-      "stateType": "digest",
-      "stateVersion": "fab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-      "isMining": true,
-      "peersCount": 327,
-      "unconfirmedCount": 327,
-      "difficulty": 667,
-      "currentTime": 1524143059077,
-      "launchTime": 1524143059077,
-      "headersScore": 0,
-      "fullBlocksScore": 0,
-      "genesisBlockId": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
+      "appVersion": "5.0.15",
+      "network": "mainnet",
+      "fullHeight": null,
+      "headersHeight": null,
+      "maxPeerHeight": null,
+      "bestFullHeaderId": null,
+      "previousFullHeaderId": null,
+      "bestHeaderId": null,
+      "stateRoot": null,
+      "stateType": "utxo",
+      "stateVersion": null,
+      "isMining": false,
+      "isExplorer": false,
+      "peersCount": 0,
+      "unconfirmedCount": 0,
+      "difficulty": null,
+      "currentTime": 1735689602000,
+      "launchTime": 1735689600000,
+      "lastSeenMessageTime": 1735689600000,
+      "headersScore": null,
+      "fullBlocksScore": null,
+      "genesisBlockId": null,
       "parameters": {
-        "height": 667,
-        "storageFeeFactor": 100000,
+        "height": 0,
+        "storageFeeFactor": 1250000,
         "minValuePerByte": 360,
-        "maxBlockSize": 1048576,
-        "maxBlockCost": 104876,
-        "blockVersion": 2,
+        "maxBlockSize": 524288,
+        "maxBlockCost": 1000000,
+        "blockVersion": 1,
         "tokenAccessCost": 100,
-        "inputCost": 100,
+        "inputCost": 2000,
         "dataInputCost": 100,
         "outputCost": 100
       },
       "eip27Supported": true,
-      "restApiUrl": "https://example.com"
+      "eip37Supported": true
     }
     ```
 
@@ -3852,19 +3557,23 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /transactions \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/transactions' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --data-binary @request.json
     ```
 
 === "http"
 
     ```http
     POST /transactions HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    Content-Length: 1067
+
+    {"id":"2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","inputs":[{"boxId":"1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","spendingProof":{"proofBytes":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd1173ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd1173ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","extension":{"1":"a2aed72ff1b139f35d1ad2938cb44c9848a34d4dcfd6d8ab717ebde40a7304f2541cf628ffc8b5c496e6161eba3f169c6dd440704b1719e0"}}}],"dataInputs":[{"boxId":"1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"}],"outputs":[{"boxId":"a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6","value":2000000,"ergoTree":"0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041","creationHeight":9149,"assets":[{"tokenId":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","amount":1000}],"additionalRegisters":{"R4":"0402"},"transactionId":"2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","index":0}],"size":0}
     ```
 
 === "javascript"
@@ -3890,8 +3599,8 @@ This operation does not require authentication
       ],
       "outputs": [
         {
-          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "value": 147,
+          "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+          "value": 2000000,
           "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
           "creationHeight": 9149,
           "assets": [
@@ -3901,7 +3610,7 @@ This operation does not require authentication
             }
           ],
           "additionalRegisters": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           },
           "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
           "index": 0
@@ -3909,131 +3618,118 @@ This operation does not require authentication
       ],
       "size": 0
     }`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json'
-    };
-    
-    fetch('/transactions',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/transactions', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.post '/transactions',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/transactions',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    }
-    
-    r = requests.post('/transactions', headers = headers)
-    
-    print(r.json())
+
+    def request_node(request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/transactions",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/transactions', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/transactions', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/transactions");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/transactions"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
+
+    func RequestNode(requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/transactions", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/transactions", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -4066,8 +3762,8 @@ This operation does not require authentication
       ],
       "outputs": [
         {
-          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "value": 147,
+          "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+          "value": 2000000,
           "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
           "creationHeight": 9149,
           "assets": [
@@ -4077,7 +3773,7 @@ This operation does not require authentication
             }
           ],
           "additionalRegisters": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           },
           "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
           "index": 0
@@ -4123,150 +3819,141 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /transactions/bytes \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/transactions/bytes' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --data-binary @request.json
     ```
 
 === "http"
 
     ```http
     POST /transactions/bytes HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    Content-Length: 1378
+
+    "02c9e71790399816b3e40b2207e9ade19a9b7fe0600186cfb8e2b115bfdb34b57f38cd3c9f2890d11720eb3bb993993f00ededf812a590d2993df094a7ca4f0213e4820e1ab831eed5dc5c72665396d3a01d2a12900f1c3ab77700b284ae24fa8e8f7754f86f2282c795db6b0b17df1c29cc0552e59d01f7d777c638a813333277271c2f8b4d99d01ff0e6ee8695697bdd5b568089395620d7198c6093ce8bc59b928611b1b12452c05addaa42f4beff6a0a6fe90000000380d0dbc3f40210090402040005c801040205c8010500040004000e2003faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04d807d601e4c6a70408d602b2a5730000d603e4c6a70601d604e4c6a7080ed605e4c6a70505d606e4c6a70705d60795720399c1a7c1720299c17202c1a7eb027201d1ededededededededed93c27202c2a793e4c672020408720193e4c6720205059572039d9c72057eb272047301000573029d9c72057eb2720473030005730494e4c672020601720393e4c672020705720693e4c67202080e720493e4c67202090ec5a79572039072079c720672059272079c72067205917207730595ef720393b1db630872027306d801d608b2db63087202730700ed938c7208017308938c7208027206c8df35000508cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba0405c8a8c105010105dc8b020e0266608cdea8baf0380008cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba04c8df350000c0843d1005040004000e36100204a00b08cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ea02d192a39a8cc7a701730073011001020402d19683030193a38cc7b2a57300000193c2b2a57301007473027303830108cdeeac93b1a57304c8df350000"
     ```
 
 === "javascript"
 
     ```javascript
-    const inputBody = '"02c9e71790399816b3e40b2207e9ade19a9b7fe0600186cfb8e2b115bfdb34b57f38cd3c9f2890d11720eb3bb993993f00ededf812a590d2993df094a7ca4f0213e4820e1ab831eed5dc5c72665396d3a01d2a12900f1c3ab77700b284ae24fa8e8f7754f86f2282c795db6b0b17df1c29cc0552e59d01f7d777c638a813333277271c2f8b4d99d01ff0e6ee8695697bdd5b568089395620d7198c6093ce8bc59b928611b1b12452c05addaa42f4beff6a0a6fe90000000380d0dbc3f40210090402040005c801040205c8010500040004000e2003faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04d807d601e4c6a70408d602b2a5730000d603e4c6a70601d604e4c6a7080ed605e4c6a70505d606e4c6a70705d60795720399c1a7c1720299c17202c1a7eb027201d1ededededededededed93c27202c2a793e4c672020408720193e4c6720205059572039d9c72057eb272047301000573029d9c72057eb2720473030005730494e4c672020601720393e4c672020705720693e4c67202080e720493e4c67202090ec5a79572039072079c720672059272079c72067205917207730595ef720393b1db630872027306d801d608b2db63087202730700ed938c7208017308938c7208027206c8df35000508cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba0405c8a8c105010105dc8b020e0266608cdea8baf0380008cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba04c8df350000c0843d1005040004000e36100204a00b08cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ea02d192a39a8cc7a701730073011001020402d19683030193a38cc7b2a57300000193c2b2a57301007473027303830108cdeeac93b1a57304c8df350000"';
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json'
-    };
-    
-    fetch('/transactions/bytes',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    const inputBody = `"02c9e71790399816b3e40b2207e9ade19a9b7fe0600186cfb8e2b115bfdb34b57f38cd3c9f2890d11720eb3bb993993f00ededf812a590d2993df094a7ca4f0213e4820e1ab831eed5dc5c72665396d3a01d2a12900f1c3ab77700b284ae24fa8e8f7754f86f2282c795db6b0b17df1c29cc0552e59d01f7d777c638a813333277271c2f8b4d99d01ff0e6ee8695697bdd5b568089395620d7198c6093ce8bc59b928611b1b12452c05addaa42f4beff6a0a6fe90000000380d0dbc3f40210090402040005c801040205c8010500040004000e2003faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04d807d601e4c6a70408d602b2a5730000d603e4c6a70601d604e4c6a7080ed605e4c6a70505d606e4c6a70705d60795720399c1a7c1720299c17202c1a7eb027201d1ededededededededed93c27202c2a793e4c672020408720193e4c6720205059572039d9c72057eb272047301000573029d9c72057eb2720473030005730494e4c672020601720393e4c672020705720693e4c67202080e720493e4c67202090ec5a79572039072079c720672059272079c72067205917207730595ef720393b1db630872027306d801d608b2db63087202730700ed938c7208017308938c7208027206c8df35000508cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba0405c8a8c105010105dc8b020e0266608cdea8baf0380008cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba04c8df350000c0843d1005040004000e36100204a00b08cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ea02d192a39a8cc7a701730073011001020402d19683030193a38cc7b2a57300000193c2b2a57301007473027303830108cdeeac93b1a57304c8df350000"`;
+
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/transactions/bytes', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.post '/transactions/bytes',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/transactions/bytes',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    }
-    
-    r = requests.post('/transactions/bytes', headers = headers)
-    
-    print(r.json())
+
+    def request_node(request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/transactions/bytes",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/transactions/bytes', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/transactions/bytes', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/transactions/bytes");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/transactions/bytes"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
+
+    func RequestNode(requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/transactions/bytes", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/transactions/bytes", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -4279,7 +3966,7 @@ This operation does not require authentication
 === "json"
 
     ```json
-    "\"02c9e71790399816b3e40b2207e9ade19a9b7fe0600186cfb8e2b115bfdb34b57f38cd3c9f2890d11720eb3bb993993f00ededf812a590d2993df094a7ca4f0213e4820e1ab831eed5dc5c72665396d3a01d2a12900f1c3ab77700b284ae24fa8e8f7754f86f2282c795db6b0b17df1c29cc0552e59d01f7d777c638a813333277271c2f8b4d99d01ff0e6ee8695697bdd5b568089395620d7198c6093ce8bc59b928611b1b12452c05addaa42f4beff6a0a6fe90000000380d0dbc3f40210090402040005c801040205c8010500040004000e2003faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04d807d601e4c6a70408d602b2a5730000d603e4c6a70601d604e4c6a7080ed605e4c6a70505d606e4c6a70705d60795720399c1a7c1720299c17202c1a7eb027201d1ededededededededed93c27202c2a793e4c672020408720193e4c6720205059572039d9c72057eb272047301000573029d9c72057eb2720473030005730494e4c672020601720393e4c672020705720693e4c67202080e720493e4c67202090ec5a79572039072079c720672059272079c72067205917207730595ef720393b1db630872027306d801d608b2db63087202730700ed938c7208017308938c7208027206c8df35000508cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba0405c8a8c105010105dc8b020e0266608cdea8baf0380008cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba04c8df350000c0843d1005040004000e36100204a00b08cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ea02d192a39a8cc7a701730073011001020402d19683030193a38cc7b2a57300000193c2b2a57301007473027303830108cdeeac93b1a57304c8df350000\""
+    "02c9e71790399816b3e40b2207e9ade19a9b7fe0600186cfb8e2b115bfdb34b57f38cd3c9f2890d11720eb3bb993993f00ededf812a590d2993df094a7ca4f0213e4820e1ab831eed5dc5c72665396d3a01d2a12900f1c3ab77700b284ae24fa8e8f7754f86f2282c795db6b0b17df1c29cc0552e59d01f7d777c638a813333277271c2f8b4d99d01ff0e6ee8695697bdd5b568089395620d7198c6093ce8bc59b928611b1b12452c05addaa42f4beff6a0a6fe90000000380d0dbc3f40210090402040005c801040205c8010500040004000e2003faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04d807d601e4c6a70408d602b2a5730000d603e4c6a70601d604e4c6a7080ed605e4c6a70505d606e4c6a70705d60795720399c1a7c1720299c17202c1a7eb027201d1ededededededededed93c27202c2a793e4c672020408720193e4c6720205059572039d9c72057eb272047301000573029d9c72057eb2720473030005730494e4c672020601720393e4c672020705720693e4c67202080e720493e4c67202090ec5a79572039072079c720672059272079c72067205917207730595ef720393b1db630872027306d801d608b2db63087202730700ed938c7208017308938c7208027206c8df35000508cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba0405c8a8c105010105dc8b020e0266608cdea8baf0380008cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba04c8df350000c0843d1005040004000e36100204a00b08cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ea02d192a39a8cc7a701730073011001020402d19683030193a38cc7b2a57300000193c2b2a57301007473027303830108cdeeac93b1a57304c8df350000"
     ```
 
 <h3 id="sendtransactionasbytes-parameters">Parameters</h3>
@@ -4318,19 +4005,23 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /transactions/check \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/transactions/check' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --data-binary @request.json
     ```
 
 === "http"
 
     ```http
     POST /transactions/check HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    Content-Length: 1067
+
+    {"id":"2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","inputs":[{"boxId":"1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","spendingProof":{"proofBytes":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd1173ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd1173ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","extension":{"1":"a2aed72ff1b139f35d1ad2938cb44c9848a34d4dcfd6d8ab717ebde40a7304f2541cf628ffc8b5c496e6161eba3f169c6dd440704b1719e0"}}}],"dataInputs":[{"boxId":"1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"}],"outputs":[{"boxId":"a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6","value":2000000,"ergoTree":"0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041","creationHeight":9149,"assets":[{"tokenId":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","amount":1000}],"additionalRegisters":{"R4":"0402"},"transactionId":"2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","index":0}],"size":0}
     ```
 
 === "javascript"
@@ -4356,8 +4047,8 @@ This operation does not require authentication
       ],
       "outputs": [
         {
-          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "value": 147,
+          "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+          "value": 2000000,
           "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
           "creationHeight": 9149,
           "assets": [
@@ -4367,7 +4058,7 @@ This operation does not require authentication
             }
           ],
           "additionalRegisters": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           },
           "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
           "index": 0
@@ -4375,131 +4066,118 @@ This operation does not require authentication
       ],
       "size": 0
     }`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json'
-    };
-    
-    fetch('/transactions/check',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/transactions/check', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.post '/transactions/check',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/transactions/check',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    }
-    
-    r = requests.post('/transactions/check', headers = headers)
-    
-    print(r.json())
+
+    def request_node(request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/transactions/check",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/transactions/check', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/transactions/check', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/transactions/check");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/transactions/check"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
+
+    func RequestNode(requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/transactions/check", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/transactions/check", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -4532,8 +4210,8 @@ This operation does not require authentication
       ],
       "outputs": [
         {
-          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "value": 147,
+          "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+          "value": 2000000,
           "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
           "creationHeight": 9149,
           "assets": [
@@ -4543,7 +4221,7 @@ This operation does not require authentication
             }
           ],
           "additionalRegisters": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           },
           "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
           "index": 0
@@ -4589,150 +4267,141 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /transactions/checkBytes \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/transactions/checkBytes' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --data-binary @request.json
     ```
 
 === "http"
 
     ```http
     POST /transactions/checkBytes HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    Content-Length: 1378
+
+    "02c9e71790399816b3e40b2207e9ade19a9b7fe0600186cfb8e2b115bfdb34b57f38cd3c9f2890d11720eb3bb993993f00ededf812a590d2993df094a7ca4f0213e4820e1ab831eed5dc5c72665396d3a01d2a12900f1c3ab77700b284ae24fa8e8f7754f86f2282c795db6b0b17df1c29cc0552e59d01f7d777c638a813333277271c2f8b4d99d01ff0e6ee8695697bdd5b568089395620d7198c6093ce8bc59b928611b1b12452c05addaa42f4beff6a0a6fe90000000380d0dbc3f40210090402040005c801040205c8010500040004000e2003faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04d807d601e4c6a70408d602b2a5730000d603e4c6a70601d604e4c6a7080ed605e4c6a70505d606e4c6a70705d60795720399c1a7c1720299c17202c1a7eb027201d1ededededededededed93c27202c2a793e4c672020408720193e4c6720205059572039d9c72057eb272047301000573029d9c72057eb2720473030005730494e4c672020601720393e4c672020705720693e4c67202080e720493e4c67202090ec5a79572039072079c720672059272079c72067205917207730595ef720393b1db630872027306d801d608b2db63087202730700ed938c7208017308938c7208027206c8df35000508cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba0405c8a8c105010105dc8b020e0266608cdea8baf0380008cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba04c8df350000c0843d1005040004000e36100204a00b08cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ea02d192a39a8cc7a701730073011001020402d19683030193a38cc7b2a57300000193c2b2a57301007473027303830108cdeeac93b1a57304c8df350000"
     ```
 
 === "javascript"
 
     ```javascript
-    const inputBody = '"02c9e71790399816b3e40b2207e9ade19a9b7fe0600186cfb8e2b115bfdb34b57f38cd3c9f2890d11720eb3bb993993f00ededf812a590d2993df094a7ca4f0213e4820e1ab831eed5dc5c72665396d3a01d2a12900f1c3ab77700b284ae24fa8e8f7754f86f2282c795db6b0b17df1c29cc0552e59d01f7d777c638a813333277271c2f8b4d99d01ff0e6ee8695697bdd5b568089395620d7198c6093ce8bc59b928611b1b12452c05addaa42f4beff6a0a6fe90000000380d0dbc3f40210090402040005c801040205c8010500040004000e2003faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04d807d601e4c6a70408d602b2a5730000d603e4c6a70601d604e4c6a7080ed605e4c6a70505d606e4c6a70705d60795720399c1a7c1720299c17202c1a7eb027201d1ededededededededed93c27202c2a793e4c672020408720193e4c6720205059572039d9c72057eb272047301000573029d9c72057eb2720473030005730494e4c672020601720393e4c672020705720693e4c67202080e720493e4c67202090ec5a79572039072079c720672059272079c72067205917207730595ef720393b1db630872027306d801d608b2db63087202730700ed938c7208017308938c7208027206c8df35000508cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba0405c8a8c105010105dc8b020e0266608cdea8baf0380008cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba04c8df350000c0843d1005040004000e36100204a00b08cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ea02d192a39a8cc7a701730073011001020402d19683030193a38cc7b2a57300000193c2b2a57301007473027303830108cdeeac93b1a57304c8df350000"';
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json'
-    };
-    
-    fetch('/transactions/checkBytes',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    const inputBody = `"02c9e71790399816b3e40b2207e9ade19a9b7fe0600186cfb8e2b115bfdb34b57f38cd3c9f2890d11720eb3bb993993f00ededf812a590d2993df094a7ca4f0213e4820e1ab831eed5dc5c72665396d3a01d2a12900f1c3ab77700b284ae24fa8e8f7754f86f2282c795db6b0b17df1c29cc0552e59d01f7d777c638a813333277271c2f8b4d99d01ff0e6ee8695697bdd5b568089395620d7198c6093ce8bc59b928611b1b12452c05addaa42f4beff6a0a6fe90000000380d0dbc3f40210090402040005c801040205c8010500040004000e2003faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04d807d601e4c6a70408d602b2a5730000d603e4c6a70601d604e4c6a7080ed605e4c6a70505d606e4c6a70705d60795720399c1a7c1720299c17202c1a7eb027201d1ededededededededed93c27202c2a793e4c672020408720193e4c6720205059572039d9c72057eb272047301000573029d9c72057eb2720473030005730494e4c672020601720393e4c672020705720693e4c67202080e720493e4c67202090ec5a79572039072079c720672059272079c72067205917207730595ef720393b1db630872027306d801d608b2db63087202730700ed938c7208017308938c7208027206c8df35000508cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba0405c8a8c105010105dc8b020e0266608cdea8baf0380008cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba04c8df350000c0843d1005040004000e36100204a00b08cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ea02d192a39a8cc7a701730073011001020402d19683030193a38cc7b2a57300000193c2b2a57301007473027303830108cdeeac93b1a57304c8df350000"`;
+
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/transactions/checkBytes', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.post '/transactions/checkBytes',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/transactions/checkBytes',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    }
-    
-    r = requests.post('/transactions/checkBytes', headers = headers)
-    
-    print(r.json())
+
+    def request_node(request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/transactions/checkBytes",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/transactions/checkBytes', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/transactions/checkBytes', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/transactions/checkBytes");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/transactions/checkBytes"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
+
+    func RequestNode(requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/transactions/checkBytes", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/transactions/checkBytes", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -4745,7 +4414,7 @@ This operation does not require authentication
 === "json"
 
     ```json
-    "\"02c9e71790399816b3e40b2207e9ade19a9b7fe0600186cfb8e2b115bfdb34b57f38cd3c9f2890d11720eb3bb993993f00ededf812a590d2993df094a7ca4f0213e4820e1ab831eed5dc5c72665396d3a01d2a12900f1c3ab77700b284ae24fa8e8f7754f86f2282c795db6b0b17df1c29cc0552e59d01f7d777c638a813333277271c2f8b4d99d01ff0e6ee8695697bdd5b568089395620d7198c6093ce8bc59b928611b1b12452c05addaa42f4beff6a0a6fe90000000380d0dbc3f40210090402040005c801040205c8010500040004000e2003faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04d807d601e4c6a70408d602b2a5730000d603e4c6a70601d604e4c6a7080ed605e4c6a70505d606e4c6a70705d60795720399c1a7c1720299c17202c1a7eb027201d1ededededededededed93c27202c2a793e4c672020408720193e4c6720205059572039d9c72057eb272047301000573029d9c72057eb2720473030005730494e4c672020601720393e4c672020705720693e4c67202080e720493e4c67202090ec5a79572039072079c720672059272079c72067205917207730595ef720393b1db630872027306d801d608b2db63087202730700ed938c7208017308938c7208027206c8df35000508cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba0405c8a8c105010105dc8b020e0266608cdea8baf0380008cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba04c8df350000c0843d1005040004000e36100204a00b08cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ea02d192a39a8cc7a701730073011001020402d19683030193a38cc7b2a57300000193c2b2a57301007473027303830108cdeeac93b1a57304c8df350000\""
+    "02c9e71790399816b3e40b2207e9ade19a9b7fe0600186cfb8e2b115bfdb34b57f38cd3c9f2890d11720eb3bb993993f00ededf812a590d2993df094a7ca4f0213e4820e1ab831eed5dc5c72665396d3a01d2a12900f1c3ab77700b284ae24fa8e8f7754f86f2282c795db6b0b17df1c29cc0552e59d01f7d777c638a813333277271c2f8b4d99d01ff0e6ee8695697bdd5b568089395620d7198c6093ce8bc59b928611b1b12452c05addaa42f4beff6a0a6fe90000000380d0dbc3f40210090402040005c801040205c8010500040004000e2003faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04d807d601e4c6a70408d602b2a5730000d603e4c6a70601d604e4c6a7080ed605e4c6a70505d606e4c6a70705d60795720399c1a7c1720299c17202c1a7eb027201d1ededededededededed93c27202c2a793e4c672020408720193e4c6720205059572039d9c72057eb272047301000573029d9c72057eb2720473030005730494e4c672020601720393e4c672020705720693e4c67202080e720493e4c67202090ec5a79572039072079c720672059272079c72067205917207730595ef720393b1db630872027306d801d608b2db63087202730700ed938c7208017308938c7208027206c8df35000508cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba0405c8a8c105010105dc8b020e0266608cdea8baf0380008cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba04c8df350000c0843d1005040004000e36100204a00b08cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ea02d192a39a8cc7a701730073011001020402d19683030193a38cc7b2a57300000193c2b2a57301007473027303830108cdeeac93b1a57304c8df350000"
     ```
 
 <h3 id="checktransactionasbytes-parameters">Parameters</h3>
@@ -4784,143 +4453,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /transactions/unconfirmed \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/transactions/unconfirmed' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /transactions/unconfirmed HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/transactions/unconfirmed',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/transactions/unconfirmed', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/transactions/unconfirmed',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/transactions/unconfirmed',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/transactions/unconfirmed', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/transactions/unconfirmed",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/transactions/unconfirmed', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/transactions/unconfirmed', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/transactions/unconfirmed");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/transactions/unconfirmed"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/transactions/unconfirmed", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/transactions/unconfirmed", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -4932,7 +4580,7 @@ This operation does not require authentication
 
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
-|limit|query|integer(int32)|false|The number of items in list to return|
+|limit|query|integer(int32)|false|Maximum number of matching items to return (default 50)|
 |offset|query|integer(int32)|false|The number of items in list to skip|
 
 > Example responses
@@ -4963,8 +4611,8 @@ This operation does not require authentication
         ],
         "outputs": [
           {
-            "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-            "value": 147,
+            "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+            "value": 2000000,
             "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
             "creationHeight": 9149,
             "assets": [
@@ -4974,7 +4622,7 @@ This operation does not require authentication
               }
             ],
             "additionalRegisters": {
-              "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+              "R4": "0402"
             },
             "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
             "index": 0
@@ -5005,120 +4653,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X HEAD /transactions/unconfirmed/{txId}
+    curl --fail --silent --show-error --head \
+      'http://127.0.0.1:9053/transactions/unconfirmed/{txId}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     HEAD /transactions/unconfirmed/{txId} HTTP/1.1
+    Host: 127.0.0.1:9053
+    Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    fetch('/transactions/unconfirmed/{txId}',
-    {
-      method: 'HEAD'
-    
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/transactions/unconfirmed/{txId}', {
+        method: 'HEAD',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    result = RestClient.head '/transactions/unconfirmed/{txId}',
-      params: {
-      }
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :head,
+        url: 'http://127.0.0.1:9053/transactions/unconfirmed/{txId}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    
-    r = requests.head('/transactions/unconfirmed/{txId}')
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.head(
+            "http://127.0.0.1:9053/transactions/unconfirmed/{txId}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('HEAD','/transactions/unconfirmed/{txId}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('HEAD', 'http://127.0.0.1:9053/transactions/unconfirmed/{txId}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/transactions/unconfirmed/{txId}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("HEAD");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/transactions/unconfirmed/{txId}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .method("HEAD", HttpRequest.BodyPublishers.noBody())
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("HEAD", "/transactions/unconfirmed/{txId}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("HEAD", "http://127.0.0.1:9053/transactions/unconfirmed/{txId}", nil)
+        if err != nil {
+            return nil, err
+        }
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -5152,143 +4802,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /transactions/unconfirmed/byTransactionId/{txId} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/transactions/unconfirmed/byTransactionId/{txId}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /transactions/unconfirmed/byTransactionId/{txId} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/transactions/unconfirmed/byTransactionId/{txId}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/transactions/unconfirmed/byTransactionId/{txId}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/transactions/unconfirmed/byTransactionId/{txId}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/transactions/unconfirmed/byTransactionId/{txId}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/transactions/unconfirmed/byTransactionId/{txId}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/transactions/unconfirmed/byTransactionId/{txId}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/transactions/unconfirmed/byTransactionId/{txId}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/transactions/unconfirmed/byTransactionId/{txId}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/transactions/unconfirmed/byTransactionId/{txId}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/transactions/unconfirmed/byTransactionId/{txId}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/transactions/unconfirmed/byTransactionId/{txId}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/transactions/unconfirmed/byTransactionId/{txId}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -5329,8 +4958,8 @@ This operation does not require authentication
       ],
       "outputs": [
         {
-          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "value": 147,
+          "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+          "value": 2000000,
           "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
           "creationHeight": 9149,
           "assets": [
@@ -5340,7 +4969,7 @@ This operation does not require authentication
             }
           ],
           "additionalRegisters": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           },
           "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
           "index": 0
@@ -5370,150 +4999,141 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /transactions/unconfirmed/byErgoTree \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/transactions/unconfirmed/byErgoTree' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --data-binary @request.json
     ```
 
 === "http"
 
     ```http
     POST /transactions/unconfirmed/byErgoTree HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    Content-Length: 74
+
+    "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041"
     ```
 
 === "javascript"
 
     ```javascript
-    const inputBody = '"100204a00b08cd021cf943317b0fdb50f60892a46b9132b9ced337c7de79248b104b293d9f1f078eea02d192a39a8cc7a70173007301"';
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json'
-    };
-    
-    fetch('/transactions/unconfirmed/byErgoTree',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    const inputBody = `"0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041"`;
+
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/transactions/unconfirmed/byErgoTree', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.post '/transactions/unconfirmed/byErgoTree',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/transactions/unconfirmed/byErgoTree',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    }
-    
-    r = requests.post('/transactions/unconfirmed/byErgoTree', headers = headers)
-    
-    print(r.json())
+
+    def request_node(request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/transactions/unconfirmed/byErgoTree",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/transactions/unconfirmed/byErgoTree', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/transactions/unconfirmed/byErgoTree', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/transactions/unconfirmed/byErgoTree");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/transactions/unconfirmed/byErgoTree"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
+
+    func RequestNode(requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/transactions/unconfirmed/byErgoTree", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/transactions/unconfirmed/byErgoTree", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -5526,7 +5146,7 @@ This operation does not require authentication
 === "json"
 
     ```json
-    "\"100204a00b08cd021cf943317b0fdb50f60892a46b9132b9ced337c7de79248b104b293d9f1f078eea02d192a39a8cc7a70173007301\""
+    "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041"
     ```
 
 <h3 id="getunconfirmedtransactionsbyergotree-parameters">Parameters</h3>
@@ -5534,7 +5154,7 @@ This operation does not require authentication
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
 |body|body|string|true|none|
-|limit|query|integer(int32)|false|The number of items in list to return|
+|limit|query|integer(int32)|false|Maximum number of matching items to return (default 50)|
 |offset|query|integer(int32)|false|The number of items in list to skip|
 
 > Example responses
@@ -5565,8 +5185,8 @@ This operation does not require authentication
         ],
         "outputs": [
           {
-            "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-            "value": 147,
+            "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+            "value": 2000000,
             "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
             "creationHeight": 9149,
             "assets": [
@@ -5576,7 +5196,7 @@ This operation does not require authentication
               }
             ],
             "additionalRegisters": {
-              "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+              "R4": "0402"
             },
             "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
             "index": 0
@@ -5607,143 +5227,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /transactions/poolHistogram \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/transactions/poolHistogram' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /transactions/poolHistogram HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/transactions/poolHistogram',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/transactions/poolHistogram', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/transactions/poolHistogram',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/transactions/poolHistogram',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/transactions/poolHistogram', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/transactions/poolHistogram",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/transactions/poolHistogram', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/transactions/poolHistogram', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/transactions/poolHistogram");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/transactions/poolHistogram"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/transactions/poolHistogram", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/transactions/poolHistogram", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -5793,147 +5392,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /transactions/getFee?waitTime=1&txSize=100 \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/transactions/getFee?waitTime=1&txSize=100' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /transactions/getFee?waitTime=1&txSize=100 HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/transactions/getFee?waitTime=1&txSize=100',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/transactions/getFee?waitTime=1&txSize=100', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/transactions/getFee',
-      params: {
-      'waitTime' => 'integer(int32)',
-    'txSize' => 'integer(int32)'
-    }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/transactions/getFee?waitTime=1&txSize=100',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/transactions/getFee', params={
-      'waitTime': '1',  'txSize': '100'
-    }, headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/transactions/getFee?waitTime=1&txSize=100",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/transactions/getFee', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/transactions/getFee?waitTime=1&txSize=100', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/transactions/getFee?waitTime=1&txSize=100");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/transactions/getFee?waitTime=1&txSize=100"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/transactions/getFee?waitTime=1&txSize=100", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/transactions/getFee", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -5945,8 +5519,8 @@ This operation does not require authentication
 
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
-|waitTime|query|integer(int32)|true|Maximum transaction wait time in minutes|
-|txSize|query|integer(int32)|true|Transaction size|
+|waitTime|query|integer(int32)|false|Maximum transaction wait time in minutes. Default 1|
+|txSize|query|integer(int32)|false|Transaction size. Default 100|
 
 > Example responses
 
@@ -5962,7 +5536,7 @@ This operation does not require authentication
 
 |Status|Meaning|Description|Schema|
 |---|---|---|---|
-|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Recommended fee for the transaction (in nanoErgs)|integer|
+|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Recommended fee for the transaction (in nanoErgs)|integer(int64)|
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="success">
@@ -5978,147 +5552,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /transactions/waitTime?fee=1&txSize=100 \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/transactions/waitTime?fee=1000&txSize=100' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
-    GET /transactions/waitTime?fee=1&txSize=100 HTTP/1.1
-    
+    GET /transactions/waitTime?fee=1000&txSize=100 HTTP/1.1
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/transactions/waitTime?fee=1&txSize=100',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/transactions/waitTime?fee=1000&txSize=100', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/transactions/waitTime',
-      params: {
-      'fee' => 'integer(int32)',
-    'txSize' => 'integer(int32)'
-    }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/transactions/waitTime?fee=1000&txSize=100',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/transactions/waitTime', params={
-      'fee': '1',  'txSize': '100'
-    }, headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/transactions/waitTime?fee=1000&txSize=100",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/transactions/waitTime', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/transactions/waitTime?fee=1000&txSize=100', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/transactions/waitTime?fee=1&txSize=100");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/transactions/waitTime?fee=1000&txSize=100"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/transactions/waitTime?fee=1000&txSize=100", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/transactions/waitTime", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -6130,8 +5679,8 @@ This operation does not require authentication
 
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
-|fee|query|integer(int32)|true|Transaction fee (in nanoErgs)|
-|txSize|query|integer(int32)|true|Transaction size|
+|fee|query|integer(int64)|false|Transaction fee (in nanoErgs). Default 1000|
+|txSize|query|integer(int32)|false|Transaction size. Default 100|
 
 > Example responses
 
@@ -6147,7 +5696,7 @@ This operation does not require authentication
 
 |Status|Meaning|Description|Schema|
 |---|---|---|---|
-|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Expected wait time in milliseconds|integer|
+|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Expected wait time in milliseconds|integer(int64)|
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="success">
@@ -6165,143 +5714,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /transactions/unconfirmed/inputs/byBoxId/{boxId} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/transactions/unconfirmed/inputs/byBoxId/{boxId}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /transactions/unconfirmed/inputs/byBoxId/{boxId} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/transactions/unconfirmed/inputs/byBoxId/{boxId}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/transactions/unconfirmed/inputs/byBoxId/{boxId}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/transactions/unconfirmed/inputs/byBoxId/{boxId}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/transactions/unconfirmed/inputs/byBoxId/{boxId}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/transactions/unconfirmed/inputs/byBoxId/{boxId}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/transactions/unconfirmed/inputs/byBoxId/{boxId}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/transactions/unconfirmed/inputs/byBoxId/{boxId}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/transactions/unconfirmed/inputs/byBoxId/{boxId}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/transactions/unconfirmed/inputs/byBoxId/{boxId}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/transactions/unconfirmed/inputs/byBoxId/{boxId}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/transactions/unconfirmed/inputs/byBoxId/{boxId}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/transactions/unconfirmed/inputs/byBoxId/{boxId}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -6323,8 +5851,8 @@ This operation does not require authentication
 
     ```json
     {
-      "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-      "value": 147,
+      "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+      "value": 2000000,
       "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
       "creationHeight": 9149,
       "assets": [
@@ -6334,7 +5862,7 @@ This operation does not require authentication
         }
       ],
       "additionalRegisters": {
-        "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+        "R4": "0402"
       },
       "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
       "index": 0
@@ -6363,143 +5891,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /transactions/unconfirmed/outputs/byBoxId/{boxId} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/transactions/unconfirmed/outputs/byBoxId/{boxId}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /transactions/unconfirmed/outputs/byBoxId/{boxId} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/transactions/unconfirmed/outputs/byBoxId/{boxId}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/transactions/unconfirmed/outputs/byBoxId/{boxId}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/transactions/unconfirmed/outputs/byBoxId/{boxId}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/transactions/unconfirmed/outputs/byBoxId/{boxId}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/transactions/unconfirmed/outputs/byBoxId/{boxId}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/transactions/unconfirmed/outputs/byBoxId/{boxId}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/transactions/unconfirmed/outputs/byBoxId/{boxId}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/transactions/unconfirmed/outputs/byBoxId/{boxId}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/transactions/unconfirmed/outputs/byBoxId/{boxId}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/transactions/unconfirmed/outputs/byBoxId/{boxId}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/transactions/unconfirmed/outputs/byBoxId/{boxId}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/transactions/unconfirmed/outputs/byBoxId/{boxId}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -6521,8 +6028,8 @@ This operation does not require authentication
 
     ```json
     {
-      "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-      "value": 147,
+      "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+      "value": 2000000,
       "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
       "creationHeight": 9149,
       "assets": [
@@ -6532,7 +6039,7 @@ This operation does not require authentication
         }
       ],
       "additionalRegisters": {
-        "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+        "R4": "0402"
       },
       "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
       "index": 0
@@ -6559,150 +6066,141 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /transactions/unconfirmed/outputs/byErgoTree \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/transactions/unconfirmed/outputs/byErgoTree' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --data-binary @request.json
     ```
 
 === "http"
 
     ```http
     POST /transactions/unconfirmed/outputs/byErgoTree HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    Content-Length: 74
+
+    "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041"
     ```
 
 === "javascript"
 
     ```javascript
-    const inputBody = '"100204a00b08cd021cf943317b0fdb50f60892a46b9132b9ced337c7de79248b104b293d9f1f078eea02d192a39a8cc7a70173007301"';
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json'
-    };
-    
-    fetch('/transactions/unconfirmed/outputs/byErgoTree',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    const inputBody = `"0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041"`;
+
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/transactions/unconfirmed/outputs/byErgoTree', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.post '/transactions/unconfirmed/outputs/byErgoTree',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/transactions/unconfirmed/outputs/byErgoTree',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    }
-    
-    r = requests.post('/transactions/unconfirmed/outputs/byErgoTree', headers = headers)
-    
-    print(r.json())
+
+    def request_node(request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/transactions/unconfirmed/outputs/byErgoTree",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/transactions/unconfirmed/outputs/byErgoTree', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/transactions/unconfirmed/outputs/byErgoTree', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/transactions/unconfirmed/outputs/byErgoTree");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/transactions/unconfirmed/outputs/byErgoTree"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
+
+    func RequestNode(requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/transactions/unconfirmed/outputs/byErgoTree", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/transactions/unconfirmed/outputs/byErgoTree", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -6715,7 +6213,7 @@ This operation does not require authentication
 === "json"
 
     ```json
-    "\"100204a00b08cd021cf943317b0fdb50f60892a46b9132b9ced337c7de79248b104b293d9f1f078eea02d192a39a8cc7a70173007301\""
+    "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041"
     ```
 
 <h3 id="getunconfirmedtransactionoutputboxesbyergotree-parameters">Parameters</h3>
@@ -6723,7 +6221,7 @@ This operation does not require authentication
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
 |body|body|string|true|none|
-|limit|query|integer(int32)|false|The number of items in list to return|
+|limit|query|integer(int32)|false|Maximum number of matching items to return (default 50)|
 |offset|query|integer(int32)|false|The number of items in list to skip|
 
 > Example responses
@@ -6735,8 +6233,8 @@ This operation does not require authentication
     ```json
     [
       {
-        "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "value": 147,
+        "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+        "value": 2000000,
         "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
         "creationHeight": 9149,
         "assets": [
@@ -6746,7 +6244,7 @@ This operation does not require authentication
           }
         ],
         "additionalRegisters": {
-          "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+          "R4": "0402"
         },
         "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
         "index": 0
@@ -6793,143 +6291,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /transactions/unconfirmed/outputs/byTokenId/{tokenId} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/transactions/unconfirmed/outputs/byTokenId/{tokenId}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /transactions/unconfirmed/outputs/byTokenId/{tokenId} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/transactions/unconfirmed/outputs/byTokenId/{tokenId}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/transactions/unconfirmed/outputs/byTokenId/{tokenId}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/transactions/unconfirmed/outputs/byTokenId/{tokenId}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/transactions/unconfirmed/outputs/byTokenId/{tokenId}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/transactions/unconfirmed/outputs/byTokenId/{tokenId}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/transactions/unconfirmed/outputs/byTokenId/{tokenId}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/transactions/unconfirmed/outputs/byTokenId/{tokenId}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/transactions/unconfirmed/outputs/byTokenId/{tokenId}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/transactions/unconfirmed/outputs/byTokenId/{tokenId}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/transactions/unconfirmed/outputs/byTokenId/{tokenId}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/transactions/unconfirmed/outputs/byTokenId/{tokenId}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/transactions/unconfirmed/outputs/byTokenId/{tokenId}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -6952,8 +6429,8 @@ This operation does not require authentication
     ```json
     [
       {
-        "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "value": 147,
+        "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+        "value": 2000000,
         "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
         "creationHeight": 9149,
         "assets": [
@@ -6963,7 +6440,7 @@ This operation does not require authentication
           }
         ],
         "additionalRegisters": {
-          "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+          "R4": "0402"
         },
         "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
         "index": 0
@@ -7010,152 +6487,143 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /transactions/unconfirmed/outputs/byRegisters \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/transactions/unconfirmed/outputs/byRegisters' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --data-binary @request.json
     ```
 
 === "http"
 
     ```http
     POST /transactions/unconfirmed/outputs/byRegisters HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    Content-Length: 13
+
+    {"R4":"0402"}
     ```
 
 === "javascript"
 
     ```javascript
     const inputBody = `{
-      "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+      "R4": "0402"
     }`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json'
-    };
-    
-    fetch('/transactions/unconfirmed/outputs/byRegisters',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/transactions/unconfirmed/outputs/byRegisters', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.post '/transactions/unconfirmed/outputs/byRegisters',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/transactions/unconfirmed/outputs/byRegisters',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    }
-    
-    r = requests.post('/transactions/unconfirmed/outputs/byRegisters', headers = headers)
-    
-    print(r.json())
+
+    def request_node(request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/transactions/unconfirmed/outputs/byRegisters",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/transactions/unconfirmed/outputs/byRegisters', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/transactions/unconfirmed/outputs/byRegisters', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/transactions/unconfirmed/outputs/byRegisters");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/transactions/unconfirmed/outputs/byRegisters"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
+
+    func RequestNode(requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/transactions/unconfirmed/outputs/byRegisters", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/transactions/unconfirmed/outputs/byRegisters", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -7169,7 +6637,7 @@ This operation does not require authentication
 
     ```json
     {
-      "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+      "R4": "0402"
     }
     ```
 
@@ -7178,7 +6646,7 @@ This operation does not require authentication
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
 |body|body|[Registers](#schemaregisters)|true|none|
-|limit|query|integer(int32)|false|The number of items in list to return|
+|limit|query|integer(int32)|false|Maximum number of matching items to return (default 50)|
 |offset|query|integer(int32)|false|The number of items in list to skip|
 
 > Example responses
@@ -7190,8 +6658,8 @@ This operation does not require authentication
     ```json
     [
       {
-        "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "value": 147,
+        "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+        "value": 2000000,
         "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
         "creationHeight": 9149,
         "assets": [
@@ -7201,7 +6669,7 @@ This operation does not require authentication
           }
         ],
         "additionalRegisters": {
-          "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+          "R4": "0402"
         },
         "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
         "index": 0
@@ -7250,149 +6718,130 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /peers/all \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/peers/all' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /peers/all HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/peers/all',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/peers/all', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/peers/all',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/peers/all',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/peers/all', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/peers/all",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/peers/all', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/peers/all', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/peers/all");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/peers/all"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/peers/all", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/peers/all", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
 `GET /peers/all`
 
 *Get all known peers*
+
+For [peer records](https://github.com/ergoplatform/ergo/blob/v5.0.15/src/main/scala/org/ergoplatform/http/api/ErgoPeersApiRoute.scala#L116-L139), an unknown `connectionType` or `restApiUrl` is omitted. `GET /peers/all` sets `lastMessage` to zero. Use [connected peers](#getconnectedpeers) for the stored activity time.
 
 > Example responses
 
@@ -7406,7 +6855,8 @@ This operation does not require authentication
         "address": "127.0.0.1:5673",
         "restApiUrl": "https://example.com",
         "name": "mynode",
-        "lastSeen": 1524143059077,
+        "lastMessage": 0,
+        "lastHandshake": 1524143059077,
         "connectionType": "Incoming"
       }
     ]
@@ -7427,10 +6877,11 @@ Status Code **200**
 |---|---|---|---|---|
 |*anonymous*|[[Peer](#schemapeer)]|false|none|none|
 |» address|string|true|none|none|
-|» restApiUrl|string¦null|false|none|none|
-|» name|string¦null|false|none|none|
-|» lastSeen|[Timestamp](#schematimestamp)(int64)|false|none|Basic timestamp definition|
-|» connectionType|string¦null|false|none|none|
+|» restApiUrl|string|false|none|Omitted when unknown|
+|» name|string|true|none|none|
+|» lastMessage|[Timestamp](#schematimestamp)(int64)|true|none|Always 0 on this route in v5.0.15|
+|» lastHandshake|[Timestamp](#schematimestamp)(int64)|true|none|Basic timestamp definition|
+|» connectionType|string|false|none|Omitted when unknown|
 
 ##### Enumerated Values
 
@@ -7452,143 +6903,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /peers/connected \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/peers/connected' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /peers/connected HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/peers/connected',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/peers/connected', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/peers/connected',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/peers/connected',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/peers/connected', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/peers/connected",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/peers/connected', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/peers/connected', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/peers/connected");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/peers/connected"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/peers/connected", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/peers/connected", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -7608,7 +7038,8 @@ This operation does not require authentication
         "address": "127.0.0.1:5673",
         "restApiUrl": "https://example.com",
         "name": "mynode",
-        "lastSeen": 1524143059077,
+        "lastMessage": 1524143059077,
+        "lastHandshake": 1524143059077,
         "connectionType": "Incoming"
       }
     ]
@@ -7629,10 +7060,11 @@ Status Code **200**
 |---|---|---|---|---|
 |*anonymous*|[[Peer](#schemapeer)]|false|none|none|
 |» address|string|true|none|none|
-|» restApiUrl|string¦null|false|none|none|
-|» name|string¦null|false|none|none|
-|» lastSeen|[Timestamp](#schematimestamp)(int64)|false|none|Basic timestamp definition|
-|» connectionType|string¦null|false|none|none|
+|» restApiUrl|string|false|none|Omitted when unknown|
+|» name|string|true|none|none|
+|» lastMessage|[Timestamp](#schematimestamp)(int64)|true|none|Basic timestamp definition|
+|» lastHandshake|[Timestamp](#schematimestamp)(int64)|true|none|Basic timestamp definition|
+|» connectionType|string|false|none|Omitted when unknown|
 
 ##### Enumerated Values
 
@@ -7654,156 +7086,151 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /peers/connect \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/peers/connect' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --header @node.headers \
+      --data-binary @request.json \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     POST /peers/connect HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    api_key: <your key>
+    Content-Length: 16
+
+    "127.0.0.1:5673"
     ```
 
 === "javascript"
 
     ```javascript
-    const inputBody = '"127.0.0.1:5673"';
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/peers/connect',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    const inputBody = `"127.0.0.1:5673"`;
+
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/peers/connect', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'api_key': apiKey,
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/peers/connect',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key, request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/peers/connect',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+          'api_key' => api_key,
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/peers/connect', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key, request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/peers/connect",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/peers/connect', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key, string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/peers/connect', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/peers/connect");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey, byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/peers/connect"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .header("api_key", apiKey)
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string, requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/peers/connect", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/peers/connect", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -7816,7 +7243,7 @@ This operation does not require authentication
 === "json"
 
     ```json
-    "\"127.0.0.1:5673\""
+    "127.0.0.1:5673"
     ```
 
 <h3 id="connecttopeer-parameters">Parameters</h3>
@@ -7847,8 +7274,7 @@ This operation does not require authentication
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### getBlacklistedPeers
@@ -7860,143 +7286,122 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /peers/blacklisted \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/peers/blacklisted' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /peers/blacklisted HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/peers/blacklisted',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/peers/blacklisted', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/peers/blacklisted',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/peers/blacklisted',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/peers/blacklisted', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/peers/blacklisted",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/peers/blacklisted', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/peers/blacklisted', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/peers/blacklisted");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/peers/blacklisted"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/peers/blacklisted", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/peers/blacklisted", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -8038,143 +7443,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /peers/status \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/peers/status' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /peers/status HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/peers/status',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/peers/status', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/peers/status',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/peers/status',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/peers/status', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/peers/status",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/peers/status', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/peers/status', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/peers/status");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/peers/status"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/peers/status", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/peers/status", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -8189,19 +7573,17 @@ This operation does not require authentication
 === "json"
 
     ```json
-    [
-      {
-        "lastIncomingMessage": 1524143059077,
-        "currentNetworkTime": 1524143059077
-      }
-    ]
+    {
+      "lastIncomingMessage": 1524143059077,
+      "currentSystemTime": 1524143059077
+    }
     ```
 
 <h3 id="getpeersstatus-responses">Responses</h3>
 
 |Status|Meaning|Description|Schema|
 |---|---|---|---|
-|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Network status|Inline|
+|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Network status|[PeersStatus](#schemapeersstatus)|
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <h3 id="getpeersstatus-responseschema">Response Schema</h3>
@@ -8210,9 +7592,8 @@ Status Code **200**
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|*anonymous*|[[PeersStatus](#schemapeersstatus)]|false|none|none|
-|» lastIncomingMessage|[Timestamp](#schematimestamp)(int64)|true|none|Basic timestamp definition|
-|» currentNetworkTime|[Timestamp](#schematimestamp)(int64)|true|none|Basic timestamp definition|
+|lastIncomingMessage|[Timestamp](#schematimestamp)(int64)|true|none|Basic timestamp definition|
+|currentSystemTime|[Timestamp](#schematimestamp)(int64)|true|none|Basic timestamp definition|
 
 <aside class="success">
 This operation does not require authentication
@@ -8227,143 +7608,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /peers/syncInfo \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/peers/syncInfo' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /peers/syncInfo HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/peers/syncInfo',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/peers/syncInfo', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/peers/syncInfo',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/peers/syncInfo',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/peers/syncInfo', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/peers/syncInfo",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/peers/syncInfo', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/peers/syncInfo', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/peers/syncInfo");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/peers/syncInfo"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/peers/syncInfo", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/peers/syncInfo", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -8408,7 +7768,7 @@ Status Code **200**
 |---|---|---|---|---|
 |*anonymous*|[[SyncInfo](#schemasyncinfo)]|false|none|none|
 |» address|string|true|none|none|
-|» mode|[PeerMode](#schemapeermode)|true|none|none|
+|» mode|[PeerMode](#schemapeermode)¦null|true|none|none|
 |»» state|string|true|none|none|
 |»» verifyingTransactions|boolean|true|none|none|
 |»» fullBlocksSuffix|integer|true|none|none|
@@ -8429,143 +7789,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /peers/trackInfo \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/peers/trackInfo' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /peers/trackInfo HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/peers/trackInfo',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/peers/trackInfo', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/peers/trackInfo',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/peers/trackInfo',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/peers/trackInfo', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/peers/trackInfo",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/peers/trackInfo', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/peers/trackInfo', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/peers/trackInfo");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/peers/trackInfo"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/peers/trackInfo", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/peers/trackInfo", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -8580,70 +7919,68 @@ This operation does not require authentication
 === "json"
 
     ```json
-    [
-      {
-        "invalidModifierApproxSize": 65780,
-        "requested": {
+    {
+      "invalidModifierApproxSize": 65780,
+      "requested": {
+        "property1": {
           "property1": {
-            "property1": {
-              "address": "127.0.0.1:5673",
-              "version": "4.0.26",
-              "checks": 4
-            },
-            "property2": {
-              "address": "127.0.0.1:5673",
-              "version": "4.0.26",
-              "checks": 4
-            }
+            "address": "127.0.0.1:5673",
+            "version": "4.0.26",
+            "checks": 4
           },
           "property2": {
-            "property1": {
-              "address": "127.0.0.1:5673",
-              "version": "4.0.26",
-              "checks": 4
-            },
-            "property2": {
-              "address": "127.0.0.1:5673",
-              "version": "4.0.26",
-              "checks": 4
-            }
+            "address": "127.0.0.1:5673",
+            "version": "4.0.26",
+            "checks": 4
           }
         },
-        "received": {
+        "property2": {
           "property1": {
-            "property1": {
-              "address": "127.0.0.1:5673",
-              "version": "4.0.26",
-              "lastMessage": 1524143059077
-            },
-            "property2": {
-              "address": "127.0.0.1:5673",
-              "version": "4.0.26",
-              "lastMessage": 1524143059077
-            }
+            "address": "127.0.0.1:5673",
+            "version": "4.0.26",
+            "checks": 4
           },
           "property2": {
-            "property1": {
-              "address": "127.0.0.1:5673",
-              "version": "4.0.26",
-              "lastMessage": 1524143059077
-            },
-            "property2": {
-              "address": "127.0.0.1:5673",
-              "version": "4.0.26",
-              "lastMessage": 1524143059077
-            }
+            "address": "127.0.0.1:5673",
+            "version": "4.0.26",
+            "checks": 4
+          }
+        }
+      },
+      "received": {
+        "property1": {
+          "property1": {
+            "address": "127.0.0.1:5673",
+            "version": "4.0.26",
+            "lastMessage": 1524143059077
+          },
+          "property2": {
+            "address": "127.0.0.1:5673",
+            "version": "4.0.26",
+            "lastMessage": 1524143059077
+          }
+        },
+        "property2": {
+          "property1": {
+            "address": "127.0.0.1:5673",
+            "version": "4.0.26",
+            "lastMessage": 1524143059077
+          },
+          "property2": {
+            "address": "127.0.0.1:5673",
+            "version": "4.0.26",
+            "lastMessage": 1524143059077
           }
         }
       }
-    ]
+    }
     ```
 
 <h3 id="getpeerstrackinfo-responses">Responses</h3>
 
 |Status|Meaning|Description|Schema|
 |---|---|---|---|
-|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Network status|Inline|
+|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Network status|[TrackInfo](#schematrackinfo)|
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <h3 id="getpeerstrackinfo-responseschema">Response Schema</h3>
@@ -8652,20 +7989,19 @@ Status Code **200**
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|*anonymous*|[[TrackInfo](#schematrackinfo)]|false|none|none|
-|» invalidModifierApproxSize|integer|true|none|none|
-|» requested|object|true|none|Currently requested modifiers|
-|»» **additionalProperties**|[RequestedInfoByModifierId](#schemarequestedinfobymodifierid)|false|none|none|
-|»»» **additionalProperties**|[RequestedInfo](#schemarequestedinfo)|false|none|none|
-|»»»» address|string|false|none|none|
-|»»»» version|string|false|none|none|
-|»»»» checks|integer|true|none|How many times we checked for modifier delivery status|
-|» received|object|true|none|Received modifiers|
-|»» **additionalProperties**|[ConnectedPeerByModifierId](#schemaconnectedpeerbymodifierid)|false|none|none|
-|»»» **additionalProperties**|[ConnectedPeer](#schemaconnectedpeer)|false|none|none|
-|»»»» address|string|true|none|none|
-|»»»» version|string|false|none|none|
-|»»»» lastMessage|[Timestamp](#schematimestamp)(int64)|false|none|Basic timestamp definition|
+|invalidModifierApproxSize|integer|true|none|none|
+|requested|object|true|none|Currently requested modifiers|
+|» **additionalProperties**|[RequestedInfoByModifierId](#schemarequestedinfobymodifierid)|false|none|none|
+|»» **additionalProperties**|[RequestedInfo](#schemarequestedinfo)|false|none|none|
+|»»» address|string|false|none|none|
+|»»» version|string|false|none|none|
+|»»» checks|integer|true|none|How many times we checked for modifier delivery status|
+|received|object|true|none|Received modifiers|
+|» **additionalProperties**|[ConnectedPeerByModifierId](#schemaconnectedpeerbymodifierid)|false|none|none|
+|»» **additionalProperties**|[ConnectedPeer](#schemaconnectedpeer)|false|none|none|
+|»»» address|string|true|none|none|
+|»»» version|string|false|none|none|
+|»»» lastMessage|[Timestamp](#schematimestamp)(int64)|false|none|Basic timestamp definition|
 
 <aside class="success">
 This operation does not require authentication
@@ -8682,143 +8018,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /utils/seed \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/utils/seed' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /utils/seed HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/utils/seed',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/utils/seed', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/utils/seed',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/utils/seed',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/utils/seed', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/utils/seed",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/utils/seed', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/utils/seed', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/utils/seed");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/utils/seed"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/utils/seed", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/utils/seed", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -8833,7 +8148,7 @@ This operation does not require authentication
 === "json"
 
     ```json
-    "\"7e1e79dd4936bdc7d09f4ba9212849136b589fba4bcf4263a0961a95b65d08cb16\""
+    "7e1e79dd4936bdc7d09f4ba9212849136b589fba4bcf4263a0961a95b65d08cb16"
     ```
 
 <h3 id="getrandomseed-responses">Responses</h3>
@@ -8856,143 +8171,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /utils/address/{address} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/utils/address/{address}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /utils/address/{address} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/utils/address/{address}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/utils/address/{address}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/utils/address/{address}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/utils/address/{address}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/utils/address/{address}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/utils/address/{address}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/utils/address/{address}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/utils/address/{address}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/utils/address/{address}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/utils/address/{address}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/utils/address/{address}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/utils/address/{address}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -9014,9 +8308,8 @@ This operation does not require authentication
 
     ```json
     {
-      "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
-      "isValid": true,
-      "error": "string"
+      "address": "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc",
+      "isValid": true
     }
     ```
 
@@ -9040,150 +8333,141 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /utils/address \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/utils/address' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --data-binary @request.json
     ```
 
 === "http"
 
     ```http
     POST /utils/address HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    Content-Length: 54
+
+    "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc"
     ```
 
 === "javascript"
 
     ```javascript
-    const inputBody = '"3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt"';
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json'
-    };
-    
-    fetch('/utils/address',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    const inputBody = `"3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc"`;
+
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/utils/address', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.post '/utils/address',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/utils/address',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    }
-    
-    r = requests.post('/utils/address', headers = headers)
-    
-    print(r.json())
+
+    def request_node(request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/utils/address",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/utils/address', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/utils/address', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/utils/address");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/utils/address"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
+
+    func RequestNode(requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/utils/address", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/utils/address", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -9196,7 +8480,7 @@ This operation does not require authentication
 === "json"
 
     ```json
-    "\"3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt\""
+    "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc"
     ```
 
 <h3 id="checkaddressvalidity-parameters">Parameters</h3>
@@ -9213,9 +8497,8 @@ This operation does not require authentication
 
     ```json
     {
-      "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
-      "isValid": true,
-      "error": "string"
+      "address": "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc",
+      "isValid": true
     }
     ```
 
@@ -9239,143 +8522,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /utils/addressToRaw/{address} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/utils/addressToRaw/{address}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /utils/addressToRaw/{address} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/utils/addressToRaw/{address}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/utils/addressToRaw/{address}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/utils/addressToRaw/{address}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/utils/addressToRaw/{address}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/utils/addressToRaw/{address}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/utils/addressToRaw/{address}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/utils/addressToRaw/{address}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/utils/addressToRaw/{address}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/utils/addressToRaw/{address}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/utils/addressToRaw/{address}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/utils/addressToRaw/{address}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/utils/addressToRaw/{address}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -9389,6 +8651,8 @@ This operation does not require authentication
 |---|---|---|---|---|
 |address|path|[ErgoAddress](#schemaergoaddress)|true|address to extract public key from|
 
+The [conversion routes](https://github.com/ergoplatform/ergo/blob/v5.0.15/src/main/scala/org/ergoplatform/http/api/ErgoUtilsApiRoute.scala#L69-L105) wrap their results in JSON objects. In the P2PK examples, `raw` contains the public key, `tree` contains the serialized script and `bytes` contains the [serialized byte collection](https://github.com/ergoplatform/ergo/blob/v5.0.15/src/main/scala/org/ergoplatform/http/api/ScriptApiRoute.scala#L113-L132) holding that script.
+
 > Example responses
 
 > 200 Response
@@ -9396,15 +8660,25 @@ This operation does not require authentication
 === "json"
 
     ```json
-    "02a7955281885bf0f0ca4a48678848cad8dc5b328ce8bc1d4481d041c98e891ff3"
+    {
+      "raw": "0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041"
+    }
     ```
 
 <h3 id="addresstoraw-responses">Responses</h3>
 
 |Status|Meaning|Description|Schema|
 |---|---|---|---|
-|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|hex-encoded public key (serialized secp256k1 element)|string|
+|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Address content bytes in hex|Inline|
 |default|Default|Error|[ApiError](#schemaapierror)|
+
+<h3 id="addresstoraw-responseschema">Response Schema</h3>
+
+Status Code **200**
+
+|Name|Type|Required|Restrictions|Description|
+|---|---|---|---|---|
+|» raw|string(base16)|true|none|For a P2PK address, this is the serialized public key.|
 
 <aside class="success">
 This operation does not require authentication
@@ -9419,143 +8693,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /utils/rawToAddress/{pubkeyHex} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/utils/rawToAddress/{pubkeyHex}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /utils/rawToAddress/{pubkeyHex} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/utils/rawToAddress/{pubkeyHex}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/utils/rawToAddress/{pubkeyHex}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/utils/rawToAddress/{pubkeyHex}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/utils/rawToAddress/{pubkeyHex}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/utils/rawToAddress/{pubkeyHex}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/utils/rawToAddress/{pubkeyHex}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/utils/rawToAddress/{pubkeyHex}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/utils/rawToAddress/{pubkeyHex}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/utils/rawToAddress/{pubkeyHex}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/utils/rawToAddress/{pubkeyHex}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/utils/rawToAddress/{pubkeyHex}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/utils/rawToAddress/{pubkeyHex}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -9576,14 +8829,16 @@ This operation does not require authentication
 === "json"
 
     ```json
-    "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt"
+    {
+      "address": "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc"
+    }
     ```
 
 <h3 id="rawtoaddress-responses">Responses</h3>
 
 |Status|Meaning|Description|Schema|
 |---|---|---|---|
-|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Pay-to-public-key (P2PK) address|[ErgoAddress](#schemaergoaddress)|
+|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Pay-to-public-key (P2PK) address|[AddressHolder](#schemaaddressholder)|
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="success">
@@ -9599,143 +8854,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /utils/ergoTreeToAddress/{ergoTreeHex} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/utils/ergoTreeToAddress/{ergoTreeHex}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /utils/ergoTreeToAddress/{ergoTreeHex} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/utils/ergoTreeToAddress/{ergoTreeHex}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/utils/ergoTreeToAddress/{ergoTreeHex}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/utils/ergoTreeToAddress/{ergoTreeHex}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/utils/ergoTreeToAddress/{ergoTreeHex}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/utils/ergoTreeToAddress/{ergoTreeHex}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/utils/ergoTreeToAddress/{ergoTreeHex}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/utils/ergoTreeToAddress/{ergoTreeHex}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/utils/ergoTreeToAddress/{ergoTreeHex}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/utils/ergoTreeToAddress/{ergoTreeHex}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/utils/ergoTreeToAddress/{ergoTreeHex}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/utils/ergoTreeToAddress/{ergoTreeHex}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/utils/ergoTreeToAddress/{ergoTreeHex}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -9756,14 +8990,16 @@ This operation does not require authentication
 === "json"
 
     ```json
-    "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt"
+    {
+      "address": "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc"
+    }
     ```
 
 <h3 id="ergotreetoaddresswithget-responses">Responses</h3>
 
 |Status|Meaning|Description|Schema|
 |---|---|---|---|
-|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Ergo address|[ErgoAddress](#schemaergoaddress)|
+|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Ergo address|[AddressHolder](#schemaaddressholder)|
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="success">
@@ -9779,150 +9015,141 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /utils/ergoTreeToAddress \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/utils/ergoTreeToAddress' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --data-binary @request.json
     ```
 
 === "http"
 
     ```http
     POST /utils/ergoTreeToAddress HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    Content-Length: 74
+
+    "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041"
     ```
 
 === "javascript"
 
     ```javascript
-    const inputBody = '"100204a00b08cd021cf943317b0fdb50f60892a46b9132b9ced337c7de79248b104b293d9f1f078eea02d192a39a8cc7a70173007301"';
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json'
-    };
-    
-    fetch('/utils/ergoTreeToAddress',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    const inputBody = `"0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041"`;
+
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/utils/ergoTreeToAddress', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.post '/utils/ergoTreeToAddress',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/utils/ergoTreeToAddress',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    }
-    
-    r = requests.post('/utils/ergoTreeToAddress', headers = headers)
-    
-    print(r.json())
+
+    def request_node(request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/utils/ergoTreeToAddress",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/utils/ergoTreeToAddress', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/utils/ergoTreeToAddress', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/utils/ergoTreeToAddress");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/utils/ergoTreeToAddress"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
+
+    func RequestNode(requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/utils/ergoTreeToAddress", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/utils/ergoTreeToAddress", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -9935,7 +9162,7 @@ This operation does not require authentication
 === "json"
 
     ```json
-    "\"100204a00b08cd021cf943317b0fdb50f60892a46b9132b9ced337c7de79248b104b293d9f1f078eea02d192a39a8cc7a70173007301\""
+    "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041"
     ```
 
 <h3 id="ergotreetoaddress-parameters">Parameters</h3>
@@ -9951,14 +9178,16 @@ This operation does not require authentication
 === "json"
 
     ```json
-    "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt"
+    {
+      "address": "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc"
+    }
     ```
 
 <h3 id="ergotreetoaddress-responses">Responses</h3>
 
 |Status|Meaning|Description|Schema|
 |---|---|---|---|
-|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Ergo address|[ErgoAddress](#schemaergoaddress)|
+|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Ergo address|[AddressHolder](#schemaaddressholder)|
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="success">
@@ -9974,143 +9203,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /utils/seed/{length} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/utils/seed/{length}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /utils/seed/{length} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/utils/seed/{length}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/utils/seed/{length}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/utils/seed/{length}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/utils/seed/{length}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/utils/seed/{length}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/utils/seed/{length}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/utils/seed/{length}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/utils/seed/{length}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/utils/seed/{length}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/utils/seed/{length}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/utils/seed/{length}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/utils/seed/{length}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -10131,7 +9339,7 @@ This operation does not require authentication
 === "json"
 
     ```json
-    "\"83375fd213cfd7dfd984ce1901d62c302a1db53160b416674c8da1a393a6bbc316\""
+    "83375fd213cfd7dfd984ce1901d62c302a1db53160b416674c8da1a393a6bbc316"
     ```
 
 <h3 id="getrandomseedwithlength-responses">Responses</h3>
@@ -10154,150 +9362,141 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /utils/hash/blake2b \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/utils/hash/blake2b' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --data-binary @request.json
     ```
 
 === "http"
 
     ```http
     POST /utils/hash/blake2b HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    Content-Length: 46
+
+    "7yaASMijGEGTbttYHg1MrXnWB8EbzjJnFLSWvmNoHrXV"
     ```
 
 === "javascript"
 
     ```javascript
-    const inputBody = '"7yaASMijGEGTbttYHg1MrXnWB8EbzjJnFLSWvmNoHrXV"';
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json'
-    };
-    
-    fetch('/utils/hash/blake2b',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    const inputBody = `"7yaASMijGEGTbttYHg1MrXnWB8EbzjJnFLSWvmNoHrXV"`;
+
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/utils/hash/blake2b', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.post '/utils/hash/blake2b',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/utils/hash/blake2b',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    }
-    
-    r = requests.post('/utils/hash/blake2b', headers = headers)
-    
-    print(r.json())
+
+    def request_node(request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/utils/hash/blake2b",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/utils/hash/blake2b', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/utils/hash/blake2b', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/utils/hash/blake2b");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/utils/hash/blake2b"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
+
+    func RequestNode(requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/utils/hash/blake2b", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/utils/hash/blake2b", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -10310,7 +9509,7 @@ This operation does not require authentication
 === "json"
 
     ```json
-    "\"7yaASMijGEGTbttYHg1MrXnWB8EbzjJnFLSWvmNoHrXV\""
+    "7yaASMijGEGTbttYHg1MrXnWB8EbzjJnFLSWvmNoHrXV"
     ```
 
 <h3 id="hashblake2b-parameters">Parameters</h3>
@@ -10326,7 +9525,7 @@ This operation does not require authentication
 === "json"
 
     ```json
-    "\"6ed54addddaf10fe8fcda330bd443a57914fbce38a9fa27248b07e361cc76a41\""
+    "6ed54addddaf10fe8fcda330bd443a57914fbce38a9fa27248b07e361cc76a41"
     ```
 
 <h3 id="hashblake2b-responses">Responses</h3>
@@ -10351,20 +9550,27 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /wallet/init \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/wallet/init' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --header @node.headers \
+      --data-binary @request.json \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     POST /wallet/init HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    api_key: <your key>
+    Content-Length: 41
+
+    {"pass":"string","mnemonicPass":"string"}
     ```
 
 === "javascript"
@@ -10374,136 +9580,124 @@ This operation does not require authentication
       "pass": "string",
       "mnemonicPass": "string"
     }`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/wallet/init',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/wallet/init', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'api_key': apiKey,
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/wallet/init',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key, request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/wallet/init',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+          'api_key' => api_key,
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/wallet/init', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key, request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/wallet/init",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/wallet/init', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key, string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/wallet/init', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/wallet/init");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey, byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/wallet/init"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .header("api_key", apiKey)
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string, requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/wallet/init", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/wallet/init", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -10548,8 +9742,7 @@ This operation does not require authentication
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### walletRestore
@@ -10561,20 +9754,27 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /wallet/restore \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/wallet/restore' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --header @node.headers \
+      --data-binary @request.json \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     POST /wallet/restore HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    api_key: <your key>
+    Content-Length: 92
+
+    {"pass":"string","mnemonic":"string","mnemonicPass":"string","usePre1627KeyDerivation":true}
     ```
 
 === "javascript"
@@ -10586,136 +9786,124 @@ ApiKeyAuth ( Scopes: api_key )
       "mnemonicPass": "string",
       "usePre1627KeyDerivation": true
     }`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/wallet/restore',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/wallet/restore', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'api_key': apiKey,
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/wallet/restore',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key, request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/wallet/restore',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+          'api_key' => api_key,
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/wallet/restore', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key, request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/wallet/restore",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/wallet/restore', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key, string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/wallet/restore', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/wallet/restore");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey, byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/wallet/restore"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .header("api_key", apiKey)
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string, requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/wallet/restore", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/wallet/restore", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -10764,8 +9952,7 @@ ApiKeyAuth ( Scopes: api_key )
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### checkSeed
@@ -10777,20 +9964,27 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /wallet/check \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/wallet/check' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --header @node.headers \
+      --data-binary @request.json \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     POST /wallet/check HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    api_key: <your key>
+    Content-Length: 45
+
+    {"mnemonic":"string","mnemonicPass":"string"}
     ```
 
 === "javascript"
@@ -10800,136 +9994,124 @@ ApiKeyAuth ( Scopes: api_key )
       "mnemonic": "string",
       "mnemonicPass": "string"
     }`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/wallet/check',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/wallet/check', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'api_key': apiKey,
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/wallet/check',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key, request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/wallet/check',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+          'api_key' => api_key,
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/wallet/check', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key, request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/wallet/check",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/wallet/check', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key, string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/wallet/check', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/wallet/check");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey, byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/wallet/check"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .header("api_key", apiKey)
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string, requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/wallet/check", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/wallet/check", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -10974,8 +10156,7 @@ ApiKeyAuth ( Scopes: api_key )
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### walletUnlock
@@ -10987,20 +10168,27 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /wallet/unlock \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/wallet/unlock' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --header @node.headers \
+      --data-binary @request.json \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     POST /wallet/unlock HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    api_key: <your key>
+    Content-Length: 17
+
+    {"pass":"string"}
     ```
 
 === "javascript"
@@ -11009,136 +10197,124 @@ ApiKeyAuth ( Scopes: api_key )
     const inputBody = `{
       "pass": "string"
     }`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/wallet/unlock',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/wallet/unlock', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'api_key': apiKey,
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/wallet/unlock',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key, request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/wallet/unlock',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+          'api_key' => api_key,
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/wallet/unlock', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key, request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/wallet/unlock",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/wallet/unlock', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key, string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/wallet/unlock', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/wallet/unlock");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey, byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/wallet/unlock"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .header("api_key", apiKey)
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string, requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/wallet/unlock", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/wallet/unlock", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -11184,8 +10360,7 @@ ApiKeyAuth ( Scopes: api_key )
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### walletLock
@@ -11197,149 +10372,132 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /wallet/lock \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/wallet/lock' \
+      --header 'Accept: application/json' \
+      --header @node.headers \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     GET /wallet/lock HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
+    api_key: <your key>
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/wallet/lock',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/wallet/lock', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'api_key': apiKey,
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.get '/wallet/lock',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key)
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/wallet/lock',
+        headers: {
+          'Accept' => 'application/json',
+          'api_key' => api_key,
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.get('/wallet/lock', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key):
+        headers = {
+            "Accept": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/wallet/lock",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/wallet/lock', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/wallet/lock', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/wallet/lock");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/wallet/lock"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("api_key", apiKey)
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string) (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/wallet/lock", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/wallet/lock", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -11369,8 +10527,7 @@ ApiKeyAuth ( Scopes: api_key )
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### walletRescan
@@ -11382,20 +10539,27 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /wallet/rescan \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/wallet/rescan' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --header @node.headers \
+      --data-binary @request.json \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     POST /wallet/rescan HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    api_key: <your key>
+    Content-Length: 16
+
+    {"fromHeight":0}
     ```
 
 === "javascript"
@@ -11404,136 +10568,124 @@ ApiKeyAuth ( Scopes: api_key )
     const inputBody = `{
       "fromHeight": 0
     }`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/wallet/rescan',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/wallet/rescan', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'api_key': apiKey,
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/wallet/rescan',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key, request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/wallet/rescan',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+          'api_key' => api_key,
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/wallet/rescan', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key, request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/wallet/rescan",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/wallet/rescan', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key, string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/wallet/rescan', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/wallet/rescan");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey, byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/wallet/rescan"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .header("api_key", apiKey)
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string, requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/wallet/rescan", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/wallet/rescan", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -11580,8 +10732,7 @@ ApiKeyAuth ( Scopes: api_key )
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### getWalletStatus
@@ -11593,155 +10744,140 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /wallet/status \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/wallet/status' \
+      --header 'Accept: application/json' \
+      --header @node.headers \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     GET /wallet/status HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
+    api_key: <your key>
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/wallet/status',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/wallet/status', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'api_key': apiKey,
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.get '/wallet/status',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key)
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/wallet/status',
+        headers: {
+          'Accept' => 'application/json',
+          'api_key' => api_key,
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.get('/wallet/status', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key):
+        headers = {
+            "Accept": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/wallet/status",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/wallet/status', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/wallet/status', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/wallet/status");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/wallet/status"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("api_key", apiKey)
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string) (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/wallet/status", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/wallet/status", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
 `GET /wallet/status`
 
 *Get wallet status*
+
+On a new v5.0.15 wallet using EIP-3, the node [stores the first derived address for change](https://github.com/ergoplatform/ergo/blob/v5.0.15/src/main/scala/org/ergoplatform/nodeView/wallet/ErgoWalletSupport.scala#L133-L168). It [uses a fallback](https://github.com/ergoplatform/ergo/blob/v5.0.15/src/main/scala/org/ergoplatform/nodeView/wallet/ErgoWalletState.scala#L84-L91) if no change address is stored. Check `changeAddress` on the unlocked wallet.
 
 > Example responses
 
@@ -11755,7 +10891,7 @@ ApiKeyAuth ( Scopes: api_key )
       "isUnlocked": true,
       "changeAddress": "3WzCFq7mkykKqi4Ykdk8BK814tkh6EsPmA42pQZxU2NRwSDgd6yB",
       "walletHeight": 0,
-      "error": "string"
+      "error": ""
     }
     ```
 
@@ -11767,169 +10903,167 @@ ApiKeyAuth ( Scopes: api_key )
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### walletUpdateChangeAddress
 
 <a id="opIdwalletUpdateChangeAddress"></a>
 
+**Check ownership before changing this setting.** A [v5.0.15 node stores the supplied P2PK address](https://github.com/ergoplatform/ergo/blob/v5.0.15/src/main/scala/org/ergoplatform/nodeView/wallet/ErgoWalletActor.scala#L420-L427). Replace `YOUR_WALLET_P2PK_ADDRESS` with an address you control on the correct network. An incorrect address can redirect future change. [v6.0.8 checks wallet ownership](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/nodeView/wallet/ErgoWalletService.scala#L402-L414) and requires an unlocked wallet.
+
 > Code samples
 
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /wallet/updateChangeAddress \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/wallet/updateChangeAddress' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --header @node.headers \
+      --data-binary @request.json \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     POST /wallet/updateChangeAddress HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    api_key: <your key>
+    Content-Length: 38
+
+    {"address":"YOUR_WALLET_P2PK_ADDRESS"}
     ```
 
 === "javascript"
 
     ```javascript
-    const inputBody = '3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt';
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/wallet/updateChangeAddress',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    const inputBody = `{
+      "address": "YOUR_WALLET_P2PK_ADDRESS"
+    }`;
+
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/wallet/updateChangeAddress', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'api_key': apiKey,
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/wallet/updateChangeAddress',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key, request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/wallet/updateChangeAddress',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+          'api_key' => api_key,
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/wallet/updateChangeAddress', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key, request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/wallet/updateChangeAddress",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/wallet/updateChangeAddress', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key, string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/wallet/updateChangeAddress', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/wallet/updateChangeAddress");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey, byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/wallet/updateChangeAddress"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .header("api_key", apiKey)
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string, requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/wallet/updateChangeAddress", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/wallet/updateChangeAddress", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -11942,14 +11076,16 @@ ApiKeyAuth ( Scopes: api_key )
 === "json"
 
     ```json
-    "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt"
+    {
+      "address": "YOUR_WALLET_P2PK_ADDRESS"
+    }
     ```
 
 <h3 id="walletupdatechangeaddress-parameters">Parameters</h3>
 
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
-|body|body|[ErgoAddress](#schemaergoaddress)|true|none|
+|body|body|[AddressHolder](#schemaaddressholder)|true|Object containing a P2PK `address` for this network|
 
 > Example responses
 
@@ -11973,8 +11109,7 @@ ApiKeyAuth ( Scopes: api_key )
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### walletDeriveKey
@@ -11986,20 +11121,27 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /wallet/deriveKey \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/wallet/deriveKey' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --header @node.headers \
+      --data-binary @request.json \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     POST /wallet/deriveKey HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    api_key: <your key>
+    Content-Length: 26
+
+    {"derivationPath":"m/1/2"}
     ```
 
 === "javascript"
@@ -12008,136 +11150,124 @@ ApiKeyAuth ( Scopes: api_key )
     const inputBody = `{
       "derivationPath": "m/1/2"
     }`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/wallet/deriveKey',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/wallet/deriveKey', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'api_key': apiKey,
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/wallet/deriveKey',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key, request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/wallet/deriveKey',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+          'api_key' => api_key,
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/wallet/deriveKey', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key, request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/wallet/deriveKey",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/wallet/deriveKey', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key, string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/wallet/deriveKey', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/wallet/deriveKey");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey, byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/wallet/deriveKey"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .header("api_key", apiKey)
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string, requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/wallet/deriveKey", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/wallet/deriveKey", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -12181,8 +11311,7 @@ ApiKeyAuth ( Scopes: api_key )
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### walletDeriveNextKey
@@ -12194,149 +11323,132 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /wallet/deriveNextKey \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/wallet/deriveNextKey' \
+      --header 'Accept: application/json' \
+      --header @node.headers \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     GET /wallet/deriveNextKey HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
+    api_key: <your key>
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/wallet/deriveNextKey',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/wallet/deriveNextKey', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'api_key': apiKey,
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.get '/wallet/deriveNextKey',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key)
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/wallet/deriveNextKey',
+        headers: {
+          'Accept' => 'application/json',
+          'api_key' => api_key,
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.get('/wallet/deriveNextKey', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key):
+        headers = {
+            "Accept": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/wallet/deriveNextKey",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/wallet/deriveNextKey', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/wallet/deriveNextKey', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/wallet/deriveNextKey");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/wallet/deriveNextKey"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("api_key", apiKey)
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string) (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/wallet/deriveNextKey", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/wallet/deriveNextKey", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -12365,8 +11477,7 @@ ApiKeyAuth ( Scopes: api_key )
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### walletBalances
@@ -12378,155 +11489,140 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /wallet/balances \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/wallet/balances' \
+      --header 'Accept: application/json' \
+      --header @node.headers \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     GET /wallet/balances HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
+    api_key: <your key>
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/wallet/balances',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/wallet/balances', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'api_key': apiKey,
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.get '/wallet/balances',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key)
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/wallet/balances',
+        headers: {
+          'Accept' => 'application/json',
+          'api_key' => api_key,
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.get('/wallet/balances', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key):
+        headers = {
+            "Accept": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/wallet/balances",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/wallet/balances', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/wallet/balances', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/wallet/balances");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/wallet/balances"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("api_key", apiKey)
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string) (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/wallet/balances", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/wallet/balances", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
 `GET /wallet/balances`
 
 *Get total amount of confirmed Ergo tokens and assets*
+
+The [wallet balance encoder](https://github.com/ergoplatform/ergo/blob/v5.0.15/src/main/scala/org/ergoplatform/http/api/ApiCodecs.scala#L91-L98) uses a map for `assets`. An individual box uses a list of token objects.
 
 > Example responses
 
@@ -12536,14 +11632,11 @@ ApiKeyAuth ( Scopes: api_key )
 
     ```json
     {
-      "height": 0,
-      "balance": 0,
-      "assets": [
-        {
-          "tokenId": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "amount": 1000
-        }
-      ]
+      "height": 9295,
+      "balance": 2000000,
+      "assets": {
+        "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117": 1000
+      }
     }
     ```
 
@@ -12555,8 +11648,7 @@ ApiKeyAuth ( Scopes: api_key )
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### walletTransactions
@@ -12568,155 +11660,140 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /wallet/transactions \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/wallet/transactions' \
+      --header 'Accept: application/json' \
+      --header @node.headers \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     GET /wallet/transactions HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
+    api_key: <your key>
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/wallet/transactions',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/wallet/transactions', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'api_key': apiKey,
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.get '/wallet/transactions',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key)
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/wallet/transactions',
+        headers: {
+          'Accept' => 'application/json',
+          'api_key' => api_key,
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.get('/wallet/transactions', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key):
+        headers = {
+            "Accept": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/wallet/transactions",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/wallet/transactions', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/wallet/transactions', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/wallet/transactions");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/wallet/transactions"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("api_key", apiKey)
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string) (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/wallet/transactions", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/wallet/transactions", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
 `GET /wallet/transactions`
 
 *Get a list of all wallet-related transactions*
+
+Filter by inclusion height or confirmation count. The node rejects a request that restricts both. Each range defaults to 0 through 2147483647.
 
 <h3 id="wallettransactions-parameters">Parameters</h3>
 
@@ -12755,8 +11832,8 @@ ApiKeyAuth ( Scopes: api_key )
         ],
         "outputs": [
           {
-            "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-            "value": 147,
+            "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+            "value": 2000000,
             "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
             "creationHeight": 9149,
             "assets": [
@@ -12766,7 +11843,7 @@ ApiKeyAuth ( Scopes: api_key )
               }
             ],
             "additionalRegisters": {
-              "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+              "R4": "0402"
             },
             "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
             "index": 0
@@ -12775,7 +11852,7 @@ ApiKeyAuth ( Scopes: api_key )
         "inclusionHeight": 20998,
         "numConfirmations": 20998,
         "scans": [
-          1
+          11
         ],
         "size": 0
       }
@@ -12823,8 +11900,7 @@ Status Code **200**
 |» size|integer(int32)|false|none|Size in bytes|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### walletGetTransaction
@@ -12836,152 +11912,132 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /wallet/transactionById?id=string \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/wallet/transactionById?id={id}' \
+      --header 'Accept: application/json' \
+      --header @node.headers \
+      --output response.json
     ```
 
 === "http"
 
     ```http
-    GET /wallet/transactionById?id=string HTTP/1.1
-    
+    GET /wallet/transactionById?id={id} HTTP/1.1
+    Host: 127.0.0.1:9053
     Accept: application/json
+    api_key: <your key>
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/wallet/transactionById?id=string',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/wallet/transactionById?id={id}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'api_key': apiKey,
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.get '/wallet/transactionById',
-      params: {
-      'id' => 'string'
-    }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key)
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/wallet/transactionById?id={id}',
+        headers: {
+          'Accept' => 'application/json',
+          'api_key' => api_key,
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.get('/wallet/transactionById', params={
-      'id': 'string'
-    }, headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key):
+        headers = {
+            "Accept": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/wallet/transactionById?id={id}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/wallet/transactionById', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/wallet/transactionById?id={id}', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/wallet/transactionById?id=string");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/wallet/transactionById?id={id}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("api_key", apiKey)
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string) (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/wallet/transactionById?id={id}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/wallet/transactionById", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -13002,59 +12058,57 @@ ApiKeyAuth ( Scopes: api_key )
 === "json"
 
     ```json
-    [
-      {
-        "id": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "inputs": [
-          {
-            "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-            "spendingProof": {
-              "proofBytes": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd1173ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd1173ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-              "extension": {
-                "1": "a2aed72ff1b139f35d1ad2938cb44c9848a34d4dcfd6d8ab717ebde40a7304f2541cf628ffc8b5c496e6161eba3f169c6dd440704b1719e0"
-              }
+    {
+      "id": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
+      "inputs": [
+        {
+          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
+          "spendingProof": {
+            "proofBytes": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd1173ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd1173ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
+            "extension": {
+              "1": "a2aed72ff1b139f35d1ad2938cb44c9848a34d4dcfd6d8ab717ebde40a7304f2541cf628ffc8b5c496e6161eba3f169c6dd440704b1719e0"
             }
           }
-        ],
-        "dataInputs": [
-          {
-            "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"
-          }
-        ],
-        "outputs": [
-          {
-            "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-            "value": 147,
-            "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
-            "creationHeight": 9149,
-            "assets": [
-              {
-                "tokenId": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-                "amount": 1000
-              }
-            ],
-            "additionalRegisters": {
-              "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
-            },
-            "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-            "index": 0
-          }
-        ],
-        "inclusionHeight": 20998,
-        "numConfirmations": 20998,
-        "scans": [
-          1
-        ],
-        "size": 0
-      }
-    ]
+        }
+      ],
+      "dataInputs": [
+        {
+          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"
+        }
+      ],
+      "outputs": [
+        {
+          "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+          "value": 2000000,
+          "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
+          "creationHeight": 9149,
+          "assets": [
+            {
+              "tokenId": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
+              "amount": 1000
+            }
+          ],
+          "additionalRegisters": {
+            "R4": "0402"
+          },
+          "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
+          "index": 0
+        }
+      ],
+      "inclusionHeight": 20998,
+      "numConfirmations": 20998,
+      "scans": [
+        11
+      ],
+      "size": 0
+    }
     ```
 
 <h3 id="walletgettransaction-responses">Responses</h3>
 
 |Status|Meaning|Description|Schema|
 |---|---|---|---|
-|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Wallet-related transaction|Inline|
+|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Wallet-related transaction|[WalletTransaction](#schemawallettransaction)|
 |404|[Not Found](https://tools.ietf.org/html/rfc7231#section-6.5.4)|Transaction with specified id not found in wallet|[ApiError](#schemaapierror)|
 |default|Default|Error|[ApiError](#schemaapierror)|
 
@@ -13064,36 +12118,34 @@ Status Code **200**
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|*anonymous*|[[WalletTransaction](#schemawallettransaction)]|false|none|[Transaction augmented with some useful information]|
-|» id|[TransactionId](#schematransactionid)(base16)|false|none|Base16-encoded transaction id bytes|
-|» inputs|[[ErgoTransactionInput](#schemaergotransactioninput)]|true|none|Transaction inputs|
-|»» boxId|[TransactionBoxId](#schematransactionboxid)(base16)|true|none|Base16-encoded transaction box id bytes. Should be 32 bytes long|
-|»» spendingProof|[SpendingProof](#schemaspendingproof)|true|none|Spending proof for transaction input|
-|»»» proofBytes|[SpendingProofBytes](#schemaspendingproofbytes)(base16)|true|none|Base16-encoded spending proofs|
-|»»» extension|object|true|none|Variables to be put into context|
-|»»»» **additionalProperties**|[SValue](#schemasvalue)(base16)|false|none|Base-16 encoded serialized Sigma-state value|
-|» dataInputs|[[ErgoTransactionDataInput](#schemaergotransactiondatainput)]|true|none|Transaction data inputs|
-|»» boxId|[TransactionBoxId](#schematransactionboxid)(base16)|true|none|Base16-encoded transaction box id bytes. Should be 32 bytes long|
-|» outputs|[[ErgoTransactionOutput](#schemaergotransactionoutput)]|true|none|Transaction outputs|
-|»» boxId|[TransactionBoxId](#schematransactionboxid)(base16)|false|none|Base16-encoded transaction box id bytes. Should be 32 bytes long|
-|»» value|integer(int64)|true|none|Amount of Ergo token|
-|»» ergoTree|[ErgoTree](#schemaergotree)(base16)|true|none|Base16-encoded ergo tree bytes|
-|»» creationHeight|integer(int32)|true|none|Height the output was created at|
-|»» assets|[[Asset](#schemaasset)]|false|none|Assets list in the transaction|
-|»»» tokenId|[Digest32](#schemadigest32)(base16)|true|none|Base16-encoded 32 byte digest|
-|»»» amount|integer(int64)|true|none|Amount of the token|
-|»» additionalRegisters|[Registers](#schemaregisters)|true|none|Ergo box registers|
+|id|[TransactionId](#schematransactionid)(base16)|false|none|Base16-encoded transaction id bytes|
+|inputs|[[ErgoTransactionInput](#schemaergotransactioninput)]|true|none|Transaction inputs|
+|» boxId|[TransactionBoxId](#schematransactionboxid)(base16)|true|none|Base16-encoded transaction box id bytes. Should be 32 bytes long|
+|» spendingProof|[SpendingProof](#schemaspendingproof)|true|none|Spending proof for transaction input|
+|»» proofBytes|[SpendingProofBytes](#schemaspendingproofbytes)(base16)|true|none|Base16-encoded spending proofs|
+|»» extension|object|true|none|Variables to be put into context|
 |»»» **additionalProperties**|[SValue](#schemasvalue)(base16)|false|none|Base-16 encoded serialized Sigma-state value|
-|»» transactionId|[TransactionId](#schematransactionid)(base16)|false|none|Base16-encoded transaction id bytes|
-|»» index|integer(int32)|false|none|Index in the transaction outputs|
-|» inclusionHeight|integer(int32)|true|none|Height of a block the transaction was included in|
-|» numConfirmations|integer(int32)|true|none|Number of transaction confirmations|
-|» scans|[integer]|true|none|Scan identifiers the transaction relates to|
-|» size|integer(int32)|false|none|Size in bytes|
+|dataInputs|[[ErgoTransactionDataInput](#schemaergotransactiondatainput)]|true|none|Transaction data inputs|
+|» boxId|[TransactionBoxId](#schematransactionboxid)(base16)|true|none|Base16-encoded transaction box id bytes. Should be 32 bytes long|
+|outputs|[[ErgoTransactionOutput](#schemaergotransactionoutput)]|true|none|Transaction outputs|
+|» boxId|[TransactionBoxId](#schematransactionboxid)(base16)|false|none|Base16-encoded transaction box id bytes. Should be 32 bytes long|
+|» value|integer(int64)|true|none|Amount of Ergo token|
+|» ergoTree|[ErgoTree](#schemaergotree)(base16)|true|none|Base16-encoded ergo tree bytes|
+|» creationHeight|integer(int32)|true|none|Height the output was created at|
+|» assets|[[Asset](#schemaasset)]|false|none|Assets list in the transaction|
+|»» tokenId|[Digest32](#schemadigest32)(base16)|true|none|Base16-encoded 32 byte digest|
+|»» amount|integer(int64)|true|none|Amount of the token|
+|» additionalRegisters|[Registers](#schemaregisters)|true|none|Ergo box registers|
+|»» **additionalProperties**|[SValue](#schemasvalue)(base16)|false|none|Base-16 encoded serialized Sigma-state value|
+|» transactionId|[TransactionId](#schematransactionid)(base16)|false|none|Base16-encoded transaction id bytes|
+|» index|integer(int32)|false|none|Index in the transaction outputs|
+|inclusionHeight|integer(int32)|true|none|Height of a block the transaction was included in|
+|numConfirmations|integer(int32)|true|none|Number of transaction confirmations|
+|scans|[integer]|true|none|Scan identifiers the transaction relates to|
+|size|integer(int32)|false|none|Size in bytes|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### walletTransactionsByScanId
@@ -13105,155 +12157,140 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /wallet/transactionsByScanId/{scanId} \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/wallet/transactionsByScanId/{scanId}' \
+      --header 'Accept: application/json' \
+      --header @node.headers \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     GET /wallet/transactionsByScanId/{scanId} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
+    api_key: <your key>
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/wallet/transactionsByScanId/{scanId}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/wallet/transactionsByScanId/{scanId}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'api_key': apiKey,
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.get '/wallet/transactionsByScanId/{scanId}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key)
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/wallet/transactionsByScanId/{scanId}',
+        headers: {
+          'Accept' => 'application/json',
+          'api_key' => api_key,
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.get('/wallet/transactionsByScanId/{scanId}', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key):
+        headers = {
+            "Accept": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/wallet/transactionsByScanId/{scanId}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/wallet/transactionsByScanId/{scanId}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/wallet/transactionsByScanId/{scanId}', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/wallet/transactionsByScanId/{scanId}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/wallet/transactionsByScanId/{scanId}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("api_key", apiKey)
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string) (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/wallet/transactionsByScanId/{scanId}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/wallet/transactionsByScanId/{scanId}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
 `GET /wallet/transactionsByScanId/{scanId}`
 
 *Get scan-related transactions by scan id*
+
+Filter by inclusion height or confirmation count. The node rejects a request that restricts both. Each range defaults to 0 through 2147483647.
 
 <h3 id="wallettransactionsbyscanid-parameters">Parameters</h3>
 
@@ -13294,8 +12331,8 @@ ApiKeyAuth ( Scopes: api_key )
         ],
         "outputs": [
           {
-            "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-            "value": 147,
+            "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+            "value": 2000000,
             "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
             "creationHeight": 9149,
             "assets": [
@@ -13305,7 +12342,7 @@ ApiKeyAuth ( Scopes: api_key )
               }
             ],
             "additionalRegisters": {
-              "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+              "R4": "0402"
             },
             "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
             "index": 0
@@ -13314,7 +12351,7 @@ ApiKeyAuth ( Scopes: api_key )
         "inclusionHeight": 20998,
         "numConfirmations": 20998,
         "scans": [
-          1
+          11
         ],
         "size": 0
       }
@@ -13363,8 +12400,7 @@ Status Code **200**
 |» size|integer(int32)|false|none|Size in bytes|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### walletBoxes
@@ -13376,149 +12412,132 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /wallet/boxes \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/wallet/boxes' \
+      --header 'Accept: application/json' \
+      --header @node.headers \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     GET /wallet/boxes HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
+    api_key: <your key>
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/wallet/boxes',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/wallet/boxes', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'api_key': apiKey,
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.get '/wallet/boxes',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key)
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/wallet/boxes',
+        headers: {
+          'Accept' => 'application/json',
+          'api_key' => api_key,
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.get('/wallet/boxes', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key):
+        headers = {
+            "Accept": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/wallet/boxes",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/wallet/boxes', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/wallet/boxes', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/wallet/boxes");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/wallet/boxes"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("api_key", apiKey)
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string) (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/wallet/boxes", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/wallet/boxes", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -13533,7 +12552,7 @@ ApiKeyAuth ( Scopes: api_key )
 |minConfirmations|query|integer(int32)|false|Minimal number of confirmations, -1 means we consider unconfirmed|
 |maxConfirmations|query|integer(int32)|false|Maximum number of confirmations, -1 means unlimited|
 |minInclusionHeight|query|integer(int32)|false|Minimal box inclusion height|
-|maxInclusionHeight|query|integer(int32)|false|Maximum box inclusion height, -1 means unlimited|
+|maxInclusionHeight|query|integer(int32)|false|Maximum inclusion height. Use the default of -1 (unlimited) when minConfirmations is -1.|
 
 > Example responses
 
@@ -13545,8 +12564,8 @@ ApiKeyAuth ( Scopes: api_key )
     [
       {
         "box": {
-          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "value": 147,
+          "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+          "value": 2000000,
           "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
           "creationHeight": 9149,
           "assets": [
@@ -13556,22 +12575,22 @@ ApiKeyAuth ( Scopes: api_key )
             }
           ],
           "additionalRegisters": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           },
           "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
           "index": 0
         },
         "confirmationsNum": 147,
-        "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
-        "creationTransaction": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "spendingTransaction": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "spendingHeight": 147,
-        "inclusionHeight": 147,
+        "address": "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc",
+        "creationTransaction": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
+        "spendingTransaction": null,
+        "spendingHeight": null,
+        "inclusionHeight": 9149,
         "onchain": true,
         "spent": false,
-        "creationOutIndex": 2,
+        "creationOutIndex": 0,
         "scans": [
-          1
+          11
         ]
       }
     ]
@@ -13604,19 +12623,18 @@ Status Code **200**
 |»» transactionId|[TransactionId](#schematransactionid)(base16)|false|none|Base16-encoded transaction id bytes|
 |»» index|integer(int32)|false|none|Index in the transaction outputs|
 |» confirmationsNum|integer(int32)¦null|true|none|Number of confirmations, if the box is included into the blockchain|
-|» address|[ErgoAddress](#schemaergoaddress)|true|none|Encoded Ergo Address|
+|» address|string¦null|true|none|Encoded address when available|
 |» creationTransaction|[ModifierId](#schemamodifierid)(base16)|true|none|Base16-encoded 32 byte modifier id|
-|» spendingTransaction|[ModifierId](#schemamodifierid)(base16)|true|none|Base16-encoded 32 byte modifier id|
+|» spendingTransaction|string(base16)¦null|true|none|ID of the spending transaction, or null if unspent|
 |» spendingHeight|integer(int32)¦null|true|none|The height the box was spent at|
-|» inclusionHeight|integer(int32)|true|none|The height the transaction containing the box was included in a block at|
+|» inclusionHeight|integer(int32)¦null|true|none|Block height if confirmed|
 |» onchain|boolean|true|none|A flag signalling whether the box is created on main chain|
 |» spent|boolean|true|none|A flag signalling whether the box was spent|
 |» creationOutIndex|integer(int32)|true|none|An index of a box in the creating transaction|
 |» scans|[integer]|true|none|Scan identifiers the box relates to|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### walletBoxesCollect
@@ -13628,164 +12646,154 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /wallet/boxes/collect \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/wallet/boxes/collect' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --header @node.headers \
+      --data-binary @request.json \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     POST /wallet/boxes/collect HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    api_key: <your key>
+    Content-Length: 43
+
+    {"targetAssets":{},"targetBalance":1000000}
     ```
 
 === "javascript"
 
     ```javascript
     const inputBody = `{
-      "targetAssets": [
-        [
-          "string",
-          "string"
-        ]
-      ],
-      "targetBalance": 0
+      "targetAssets": {},
+      "targetBalance": 1000000
     }`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/wallet/boxes/collect',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/wallet/boxes/collect', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'api_key': apiKey,
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/wallet/boxes/collect',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key, request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/wallet/boxes/collect',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+          'api_key' => api_key,
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/wallet/boxes/collect', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key, request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/wallet/boxes/collect",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/wallet/boxes/collect', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key, string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/wallet/boxes/collect', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/wallet/boxes/collect");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey, byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/wallet/boxes/collect"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .header("api_key", apiKey)
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string, requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/wallet/boxes/collect", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/wallet/boxes/collect", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -13799,13 +12807,8 @@ ApiKeyAuth ( Scopes: api_key )
 
     ```json
     {
-      "targetAssets": [
-        [
-          "string",
-          "string"
-        ]
-      ],
-      "targetBalance": 0
+      "targetAssets": {},
+      "targetBalance": 1000000
     }
     ```
 
@@ -13813,7 +12816,7 @@ ApiKeyAuth ( Scopes: api_key )
 
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
-|body|body|[BoxesRequestHolder](#schemaboxesrequestholder)|true|This API method receives balance and assets, according to which, it's collecting result|
+|body|body|[BoxesRequestHolder](#schemaboxesrequestholder)|true|Target balance in nanoERG and token amounts keyed by token ID|
 
 > Example responses
 
@@ -13822,46 +12825,34 @@ ApiKeyAuth ( Scopes: api_key )
 === "json"
 
     ```json
-    [
-      {
-        "box": {
-          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "value": 147,
+    {
+      "boxes": [
+        {
+          "boxId": "fe7833261b76ad330beaf2b0a9f7b461be920b96914bf729639cd499e2b56912",
+          "value": 3000000,
           "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
           "creationHeight": 9149,
-          "assets": [
-            {
-              "tokenId": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-              "amount": 1000
-            }
-          ],
-          "additionalRegisters": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
-          },
-          "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
+          "assets": [],
+          "additionalRegisters": {},
+          "transactionId": "5ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
           "index": 0
-        },
-        "confirmationsNum": 147,
-        "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
-        "creationTransaction": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "spendingTransaction": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "spendingHeight": 147,
-        "inclusionHeight": 147,
-        "onchain": true,
-        "spent": false,
-        "creationOutIndex": 2,
-        "scans": [
-          1
-        ]
-      }
-    ]
+        }
+      ],
+      "changeBoxes": [
+        {
+          "value": 2000000,
+          "tokens": {}
+        }
+      ]
+    }
     ```
 
 <h3 id="walletboxescollect-responses">Responses</h3>
 
 |Status|Meaning|Description|Schema|
 |---|---|---|---|
-|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|A list of all collected boxes|Inline|
+|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Selected inputs and proposed change|Inline|
+|404|[Not Found](https://tools.ietf.org/html/rfc7231#section-6.5.4)|The wallet could not collect boxes for this request|[ApiError](#schemaapierror)|
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <h3 id="walletboxescollect-responseschema">Response Schema</h3>
@@ -13870,33 +12861,13 @@ Status Code **200**
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|*anonymous*|[[WalletBox](#schemawalletbox)]|false|none|none|
-|» box|[ErgoTransactionOutput](#schemaergotransactionoutput)|true|none|none|
-|»» boxId|[TransactionBoxId](#schematransactionboxid)(base16)|false|none|Base16-encoded transaction box id bytes. Should be 32 bytes long|
-|»» value|integer(int64)|true|none|Amount of Ergo token|
-|»» ergoTree|[ErgoTree](#schemaergotree)(base16)|true|none|Base16-encoded ergo tree bytes|
-|»» creationHeight|integer(int32)|true|none|Height the output was created at|
-|»» assets|[[Asset](#schemaasset)]|false|none|Assets list in the transaction|
-|»»» tokenId|[Digest32](#schemadigest32)(base16)|true|none|Base16-encoded 32 byte digest|
-|»»» amount|integer(int64)|true|none|Amount of the token|
-|»» additionalRegisters|[Registers](#schemaregisters)|true|none|Ergo box registers|
-|»»» **additionalProperties**|[SValue](#schemasvalue)(base16)|false|none|Base-16 encoded serialized Sigma-state value|
-|»» transactionId|[TransactionId](#schematransactionid)(base16)|false|none|Base16-encoded transaction id bytes|
-|»» index|integer(int32)|false|none|Index in the transaction outputs|
-|» confirmationsNum|integer(int32)¦null|true|none|Number of confirmations, if the box is included into the blockchain|
-|» address|[ErgoAddress](#schemaergoaddress)|true|none|Encoded Ergo Address|
-|» creationTransaction|[ModifierId](#schemamodifierid)(base16)|true|none|Base16-encoded 32 byte modifier id|
-|» spendingTransaction|[ModifierId](#schemamodifierid)(base16)|true|none|Base16-encoded 32 byte modifier id|
-|» spendingHeight|integer(int32)¦null|true|none|The height the box was spent at|
-|» inclusionHeight|integer(int32)|true|none|The height the transaction containing the box was included in a block at|
-|» onchain|boolean|true|none|A flag signalling whether the box is created on main chain|
-|» spent|boolean|true|none|A flag signalling whether the box was spent|
-|» creationOutIndex|integer(int32)|true|none|An index of a box in the creating transaction|
-|» scans|[integer]|true|none|Scan identifiers the box relates to|
+|boxes|[[ErgoTransactionOutput](#schemaergotransactionoutput)]|true|none|Selected inputs|
+|changeBoxes|array|true|none|Proposed change|
+|» value|integer(int64)|true|none|Change in nanoERG|
+|» tokens|object|true|none|Token IDs mapped to change amounts in base units|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### walletUnspentBoxes
@@ -13908,149 +12879,132 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /wallet/boxes/unspent \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/wallet/boxes/unspent' \
+      --header 'Accept: application/json' \
+      --header @node.headers \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     GET /wallet/boxes/unspent HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
+    api_key: <your key>
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/wallet/boxes/unspent',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/wallet/boxes/unspent', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'api_key': apiKey,
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.get '/wallet/boxes/unspent',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key)
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/wallet/boxes/unspent',
+        headers: {
+          'Accept' => 'application/json',
+          'api_key' => api_key,
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.get('/wallet/boxes/unspent', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key):
+        headers = {
+            "Accept": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/wallet/boxes/unspent",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/wallet/boxes/unspent', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/wallet/boxes/unspent', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/wallet/boxes/unspent");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/wallet/boxes/unspent"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("api_key", apiKey)
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string) (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/wallet/boxes/unspent", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/wallet/boxes/unspent", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -14065,7 +13019,7 @@ ApiKeyAuth ( Scopes: api_key )
 |minConfirmations|query|integer(int32)|false|Minimal number of confirmations, -1 means we consider unconfirmed|
 |maxConfirmations|query|integer(int32)|false|Maximum number of confirmations, -1 means unlimited|
 |minInclusionHeight|query|integer(int32)|false|Minimal box inclusion height|
-|maxInclusionHeight|query|integer(int32)|false|Maximum box inclusion height, -1 means unlimited|
+|maxInclusionHeight|query|integer(int32)|false|Maximum inclusion height. Use the default of -1 (unlimited) when minConfirmations is -1.|
 
 > Example responses
 
@@ -14077,8 +13031,8 @@ ApiKeyAuth ( Scopes: api_key )
     [
       {
         "box": {
-          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "value": 147,
+          "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+          "value": 2000000,
           "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
           "creationHeight": 9149,
           "assets": [
@@ -14088,22 +13042,22 @@ ApiKeyAuth ( Scopes: api_key )
             }
           ],
           "additionalRegisters": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           },
           "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
           "index": 0
         },
         "confirmationsNum": 147,
-        "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
-        "creationTransaction": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "spendingTransaction": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "spendingHeight": 147,
-        "inclusionHeight": 147,
+        "address": "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc",
+        "creationTransaction": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
+        "spendingTransaction": null,
+        "spendingHeight": null,
+        "inclusionHeight": 9149,
         "onchain": true,
         "spent": false,
-        "creationOutIndex": 2,
+        "creationOutIndex": 0,
         "scans": [
-          1
+          11
         ]
       }
     ]
@@ -14136,19 +13090,18 @@ Status Code **200**
 |»» transactionId|[TransactionId](#schematransactionid)(base16)|false|none|Base16-encoded transaction id bytes|
 |»» index|integer(int32)|false|none|Index in the transaction outputs|
 |» confirmationsNum|integer(int32)¦null|true|none|Number of confirmations, if the box is included into the blockchain|
-|» address|[ErgoAddress](#schemaergoaddress)|true|none|Encoded Ergo Address|
+|» address|string¦null|true|none|Encoded address when available|
 |» creationTransaction|[ModifierId](#schemamodifierid)(base16)|true|none|Base16-encoded 32 byte modifier id|
-|» spendingTransaction|[ModifierId](#schemamodifierid)(base16)|true|none|Base16-encoded 32 byte modifier id|
+|» spendingTransaction|string(base16)¦null|true|none|ID of the spending transaction, or null if unspent|
 |» spendingHeight|integer(int32)¦null|true|none|The height the box was spent at|
-|» inclusionHeight|integer(int32)|true|none|The height the transaction containing the box was included in a block at|
+|» inclusionHeight|integer(int32)¦null|true|none|Block height if confirmed|
 |» onchain|boolean|true|none|A flag signalling whether the box is created on main chain|
 |» spent|boolean|true|none|A flag signalling whether the box was spent|
 |» creationOutIndex|integer(int32)|true|none|An index of a box in the creating transaction|
 |» scans|[integer]|true|none|Scan identifiers the box relates to|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### walletBalancesUnconfirmed
@@ -14160,149 +13113,132 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /wallet/balances/withUnconfirmed \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/wallet/balances/withUnconfirmed' \
+      --header 'Accept: application/json' \
+      --header @node.headers \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     GET /wallet/balances/withUnconfirmed HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
+    api_key: <your key>
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/wallet/balances/withUnconfirmed',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/wallet/balances/withUnconfirmed', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'api_key': apiKey,
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.get '/wallet/balances/withUnconfirmed',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key)
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/wallet/balances/withUnconfirmed',
+        headers: {
+          'Accept' => 'application/json',
+          'api_key' => api_key,
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.get('/wallet/balances/withUnconfirmed', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key):
+        headers = {
+            "Accept": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/wallet/balances/withUnconfirmed",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/wallet/balances/withUnconfirmed', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/wallet/balances/withUnconfirmed', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/wallet/balances/withUnconfirmed");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/wallet/balances/withUnconfirmed"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("api_key", apiKey)
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string) (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/wallet/balances/withUnconfirmed", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/wallet/balances/withUnconfirmed", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -14318,14 +13254,11 @@ ApiKeyAuth ( Scopes: api_key )
 
     ```json
     {
-      "height": 0,
-      "balance": 0,
-      "assets": [
-        {
-          "tokenId": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "amount": 1000
-        }
-      ]
+      "height": 9295,
+      "balance": 2000000,
+      "assets": {
+        "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117": 1000
+      }
     }
     ```
 
@@ -14337,8 +13270,7 @@ ApiKeyAuth ( Scopes: api_key )
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### walletAddresses
@@ -14350,149 +13282,132 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /wallet/addresses \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/wallet/addresses' \
+      --header 'Accept: application/json' \
+      --header @node.headers \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     GET /wallet/addresses HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
+    api_key: <your key>
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/wallet/addresses',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/wallet/addresses', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'api_key': apiKey,
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.get '/wallet/addresses',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key)
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/wallet/addresses',
+        headers: {
+          'Accept' => 'application/json',
+          'api_key' => api_key,
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.get('/wallet/addresses', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key):
+        headers = {
+            "Accept": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/wallet/addresses",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/wallet/addresses', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/wallet/addresses', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/wallet/addresses");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/wallet/addresses"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("api_key", apiKey)
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string) (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/wallet/addresses", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/wallet/addresses", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -14528,8 +13443,7 @@ Status Code **200**
 |*anonymous*|[[ErgoAddress](#schemaergoaddress)]|false|none|[Encoded Ergo Address]|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### walletTransactionGenerate
@@ -14541,20 +13455,27 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /wallet/transaction/generate \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/wallet/transaction/generate' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --header @node.headers \
+      --data-binary @request.json \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     POST /wallet/transaction/generate HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    api_key: <your key>
+    Content-Length: 249
+
+    {"requests":[{"address":"VERIFIED_RECIPIENT_ADDRESS","value":2000000,"assets":[{"tokenId":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","amount":1000}],"registers":{"R4":"0402"}}],"fee":1000000,"inputsRaw":[],"dataInputsRaw":[]}
     ```
 
 === "javascript"
@@ -14563,8 +13484,8 @@ ApiKeyAuth ( Scopes: api_key )
     const inputBody = `{
       "requests": [
         {
-          "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
-          "value": 1,
+          "address": "VERIFIED_RECIPIENT_ADDRESS",
+          "value": 2000000,
           "assets": [
             {
               "tokenId": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
@@ -14572,148 +13493,132 @@ ApiKeyAuth ( Scopes: api_key )
             }
           ],
           "registers": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           }
         }
       ],
       "fee": 1000000,
-      "inputsRaw": [
-        "string"
-      ],
-      "dataInputsRaw": [
-        "string"
-      ]
+      "inputsRaw": [],
+      "dataInputsRaw": []
     }`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/wallet/transaction/generate',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/wallet/transaction/generate', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'api_key': apiKey,
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/wallet/transaction/generate',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key, request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/wallet/transaction/generate',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+          'api_key' => api_key,
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/wallet/transaction/generate', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key, request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/wallet/transaction/generate",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/wallet/transaction/generate', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key, string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/wallet/transaction/generate', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/wallet/transaction/generate");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey, byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/wallet/transaction/generate"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .header("api_key", apiKey)
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string, requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/wallet/transaction/generate", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/wallet/transaction/generate", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -14729,8 +13634,8 @@ ApiKeyAuth ( Scopes: api_key )
     {
       "requests": [
         {
-          "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
-          "value": 1,
+          "address": "VERIFIED_RECIPIENT_ADDRESS",
+          "value": 2000000,
           "assets": [
             {
               "tokenId": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
@@ -14738,17 +13643,13 @@ ApiKeyAuth ( Scopes: api_key )
             }
           ],
           "registers": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           }
         }
       ],
       "fee": 1000000,
-      "inputsRaw": [
-        "string"
-      ],
-      "dataInputsRaw": [
-        "string"
-      ]
+      "inputsRaw": [],
+      "dataInputsRaw": []
     }
     ```
 
@@ -14790,8 +13691,8 @@ You may specify boxes to spend by providing them in "inputsRaw". Please note you
       ],
       "outputs": [
         {
-          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "value": 147,
+          "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+          "value": 2000000,
           "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
           "creationHeight": 9149,
           "assets": [
@@ -14801,7 +13702,7 @@ You may specify boxes to spend by providing them in "inputsRaw". Please note you
             }
           ],
           "additionalRegisters": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           },
           "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
           "index": 0
@@ -14820,8 +13721,7 @@ You may specify boxes to spend by providing them in "inputsRaw". Please note you
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### walletUnsignedTransactionGenerate
@@ -14833,20 +13733,27 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /wallet/transaction/generateUnsigned \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/wallet/transaction/generateUnsigned' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --header @node.headers \
+      --data-binary @request.json \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     POST /wallet/transaction/generateUnsigned HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    api_key: <your key>
+    Content-Length: 249
+
+    {"requests":[{"address":"VERIFIED_RECIPIENT_ADDRESS","value":2000000,"assets":[{"tokenId":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","amount":1000}],"registers":{"R4":"0402"}}],"fee":1000000,"inputsRaw":[],"dataInputsRaw":[]}
     ```
 
 === "javascript"
@@ -14855,8 +13762,8 @@ ApiKeyAuth ( Scopes: api_key )
     const inputBody = `{
       "requests": [
         {
-          "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
-          "value": 1,
+          "address": "VERIFIED_RECIPIENT_ADDRESS",
+          "value": 2000000,
           "assets": [
             {
               "tokenId": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
@@ -14864,148 +13771,132 @@ ApiKeyAuth ( Scopes: api_key )
             }
           ],
           "registers": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           }
         }
       ],
       "fee": 1000000,
-      "inputsRaw": [
-        "string"
-      ],
-      "dataInputsRaw": [
-        "string"
-      ]
+      "inputsRaw": [],
+      "dataInputsRaw": []
     }`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/wallet/transaction/generateUnsigned',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/wallet/transaction/generateUnsigned', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'api_key': apiKey,
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/wallet/transaction/generateUnsigned',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key, request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/wallet/transaction/generateUnsigned',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+          'api_key' => api_key,
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/wallet/transaction/generateUnsigned', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key, request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/wallet/transaction/generateUnsigned",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/wallet/transaction/generateUnsigned', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key, string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/wallet/transaction/generateUnsigned', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/wallet/transaction/generateUnsigned");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey, byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/wallet/transaction/generateUnsigned"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .header("api_key", apiKey)
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string, requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/wallet/transaction/generateUnsigned", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/wallet/transaction/generateUnsigned", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -15021,8 +13912,8 @@ ApiKeyAuth ( Scopes: api_key )
     {
       "requests": [
         {
-          "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
-          "value": 1,
+          "address": "VERIFIED_RECIPIENT_ADDRESS",
+          "value": 2000000,
           "assets": [
             {
               "tokenId": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
@@ -15030,17 +13921,13 @@ ApiKeyAuth ( Scopes: api_key )
             }
           ],
           "registers": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           }
         }
       ],
       "fee": 1000000,
-      "inputsRaw": [
-        "string"
-      ],
-      "dataInputsRaw": [
-        "string"
-      ]
+      "inputsRaw": [],
+      "dataInputsRaw": []
     }
     ```
 
@@ -15074,8 +13961,8 @@ ApiKeyAuth ( Scopes: api_key )
       ],
       "outputs": [
         {
-          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "value": 147,
+          "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+          "value": 2000000,
           "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
           "creationHeight": 9149,
           "assets": [
@@ -15085,7 +13972,7 @@ ApiKeyAuth ( Scopes: api_key )
             }
           ],
           "additionalRegisters": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           },
           "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
           "index": 0
@@ -15103,8 +13990,7 @@ ApiKeyAuth ( Scopes: api_key )
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### walletTransactionSign
@@ -15116,20 +14002,27 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /wallet/transaction/sign \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/wallet/transaction/sign' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --header @node.headers \
+      --data-binary @request.json \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     POST /wallet/transaction/sign HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    api_key: <your key>
+    Content-Length: 2011
+
+    {"tx":{"id":"2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","inputs":[{"boxId":"1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","extension":{"1":"a2aed72ff1b139f35d1ad2938cb44c9848a34d4dcfd6d8ab717ebde40a7304f2541cf628ffc8b5c496e6161eba3f169c6dd440704b1719e0"}}],"dataInputs":[{"boxId":"1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"}],"outputs":[{"boxId":"a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6","value":2000000,"ergoTree":"0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041","creationHeight":9149,"assets":[{"tokenId":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","amount":1000}],"additionalRegisters":{"R4":"0402"},"transactionId":"2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","index":0}]},"inputsRaw":["string"],"dataInputsRaw":["string"],"hints":{"secretHints":[{"01":[{"hint":"cmtWithSecret","pubkey":{"op":-51,"h":"0327e65711a59378c59359c3e1d0f7abe906479eccb76094e50fe79d743ccc15e6"},"position":"0-1","type":"dlog","a":"02924d6274d1b9132fe028a0e3ac2fdbc503a1e52d1398932fa5f1bcf71909eb4b","secret":"42a2a0ae6b98ee791ac9734252e8a7a08e691b92de085138e302f64a722a4300"}]}],"publicHints":[{"01":[{"hint":"cmtWithSecret","pubkey":{"op":-51,"h":"0327e65711a59378c59359c3e1d0f7abe906479eccb76094e50fe79d743ccc15e6"},"position":"0-1","type":"dlog","a":"02924d6274d1b9132fe028a0e3ac2fdbc503a1e52d1398932fa5f1bcf71909eb4b","secret":"42a2a0ae6b98ee791ac9734252e8a7a08e691b92de085138e302f64a722a4300"}]}]},"secrets":{"dlog":["433080ff80d0d52d7f8bfffff47f00807f44f680000949b800007f7f7ff1017f"],"dht":[{"secret":"433080ff80d0d52d7f8bfffff47f00807f44f680000949b800007f7f7ff1017f","g":"02a7955281885bf0f0ca4a48678848cad8dc5b328ce8bc1d4481d041c98e891ff3","h":"02a7955281885bf0f0ca4a48678848cad8dc5b328ce8bc1d4481d041c98e891ff3","u":"02a7955281885bf0f0ca4a48678848cad8dc5b328ce8bc1d4481d041c98e891ff3","v":"02a7955281885bf0f0ca4a48678848cad8dc5b328ce8bc1d4481d041c98e891ff3"}]}}
     ```
 
 === "javascript"
@@ -15153,8 +14046,8 @@ ApiKeyAuth ( Scopes: api_key )
         ],
         "outputs": [
           {
-            "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-            "value": 147,
+            "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+            "value": 2000000,
             "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
             "creationHeight": 9149,
             "assets": [
@@ -15164,7 +14057,7 @@ ApiKeyAuth ( Scopes: api_key )
               }
             ],
             "additionalRegisters": {
-              "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+              "R4": "0402"
             },
             "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
             "index": 0
@@ -15228,136 +14121,124 @@ ApiKeyAuth ( Scopes: api_key )
         ]
       }
     }`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/wallet/transaction/sign',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/wallet/transaction/sign', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'api_key': apiKey,
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/wallet/transaction/sign',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key, request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/wallet/transaction/sign',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+          'api_key' => api_key,
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/wallet/transaction/sign', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key, request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/wallet/transaction/sign",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/wallet/transaction/sign', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key, string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/wallet/transaction/sign', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/wallet/transaction/sign");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey, byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/wallet/transaction/sign"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .header("api_key", apiKey)
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string, requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/wallet/transaction/sign", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/wallet/transaction/sign", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -15388,8 +14269,8 @@ ApiKeyAuth ( Scopes: api_key )
         ],
         "outputs": [
           {
-            "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-            "value": 147,
+            "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+            "value": 2000000,
             "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
             "creationHeight": 9149,
             "assets": [
@@ -15399,7 +14280,7 @@ ApiKeyAuth ( Scopes: api_key )
               }
             ],
             "additionalRegisters": {
-              "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+              "R4": "0402"
             },
             "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
             "index": 0
@@ -15503,8 +14384,8 @@ Please note that the unsigned transaction contains only identifiers of inputs an
       ],
       "outputs": [
         {
-          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "value": 147,
+          "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+          "value": 2000000,
           "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
           "creationHeight": 9149,
           "assets": [
@@ -15514,7 +14395,7 @@ Please note that the unsigned transaction contains only identifiers of inputs an
             }
           ],
           "additionalRegisters": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           },
           "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
           "index": 0
@@ -15533,33 +14414,41 @@ Please note that the unsigned transaction contains only identifiers of inputs an
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### walletTransactionGenerateAndSend
 
 <a id="opIdwalletTransactionGenerateAndSend"></a>
 
+**This call signs and broadcasts a payment.** Verify the recipient, amounts and fee. To inspect an unsigned draft, use [`/wallet/transaction/generateUnsigned`](#walletunsignedtransactiongenerate) with its own request format.
+
 > Code samples
 
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /wallet/transaction/send \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/wallet/transaction/send' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --header @node.headers \
+      --data-binary @request.json \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     POST /wallet/transaction/send HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    api_key: <your key>
+    Content-Length: 249
+
+    {"requests":[{"address":"VERIFIED_RECIPIENT_ADDRESS","value":2000000,"assets":[{"tokenId":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","amount":1000}],"registers":{"R4":"0402"}}],"fee":1000000,"inputsRaw":[],"dataInputsRaw":[]}
     ```
 
 === "javascript"
@@ -15568,8 +14457,8 @@ ApiKeyAuth ( Scopes: api_key )
     const inputBody = `{
       "requests": [
         {
-          "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
-          "value": 1,
+          "address": "VERIFIED_RECIPIENT_ADDRESS",
+          "value": 2000000,
           "assets": [
             {
               "tokenId": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
@@ -15577,148 +14466,132 @@ ApiKeyAuth ( Scopes: api_key )
             }
           ],
           "registers": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           }
         }
       ],
       "fee": 1000000,
-      "inputsRaw": [
-        "string"
-      ],
-      "dataInputsRaw": [
-        "string"
-      ]
+      "inputsRaw": [],
+      "dataInputsRaw": []
     }`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/wallet/transaction/send',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/wallet/transaction/send', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'api_key': apiKey,
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/wallet/transaction/send',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key, request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/wallet/transaction/send',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+          'api_key' => api_key,
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/wallet/transaction/send', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key, request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/wallet/transaction/send",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/wallet/transaction/send', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key, string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/wallet/transaction/send', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/wallet/transaction/send");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey, byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/wallet/transaction/send"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .header("api_key", apiKey)
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string, requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/wallet/transaction/send", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/wallet/transaction/send", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -15734,8 +14607,8 @@ ApiKeyAuth ( Scopes: api_key )
     {
       "requests": [
         {
-          "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
-          "value": 1,
+          "address": "VERIFIED_RECIPIENT_ADDRESS",
+          "value": 2000000,
           "assets": [
             {
               "tokenId": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
@@ -15743,17 +14616,13 @@ ApiKeyAuth ( Scopes: api_key )
             }
           ],
           "registers": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           }
         }
       ],
       "fee": 1000000,
-      "inputsRaw": [
-        "string"
-      ],
-      "dataInputsRaw": [
-        "string"
-      ]
+      "inputsRaw": [],
+      "dataInputsRaw": []
     }
     ```
 
@@ -15782,33 +14651,41 @@ ApiKeyAuth ( Scopes: api_key )
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### walletPaymentTransactionGenerateAndSend
 
 <a id="opIdwalletPaymentTransactionGenerateAndSend"></a>
 
+**This call signs and broadcasts a payment.** Verify the recipient, amounts and fee. To inspect an unsigned draft, use [`/wallet/transaction/generateUnsigned`](#walletunsignedtransactiongenerate) with its own request format.
+
 > Code samples
 
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /wallet/payment/send \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/wallet/payment/send' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --header @node.headers \
+      --data-binary @request.json \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     POST /wallet/payment/send HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    api_key: <your key>
+    Content-Length: 188
+
+    [{"address":"VERIFIED_RECIPIENT_ADDRESS","value":2000000,"assets":[{"tokenId":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","amount":1000}],"registers":{"R4":"0402"}}]
     ```
 
 === "javascript"
@@ -15816,8 +14693,8 @@ ApiKeyAuth ( Scopes: api_key )
     ```javascript
     const inputBody = `[
       {
-        "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
-        "value": 1,
+        "address": "VERIFIED_RECIPIENT_ADDRESS",
+        "value": 2000000,
         "assets": [
           {
             "tokenId": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
@@ -15825,146 +14702,136 @@ ApiKeyAuth ( Scopes: api_key )
           }
         ],
         "registers": {
-          "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+          "R4": "0402"
         }
       }
     ]`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/wallet/payment/send',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/wallet/payment/send', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'api_key': apiKey,
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/wallet/payment/send',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key, request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/wallet/payment/send',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+          'api_key' => api_key,
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/wallet/payment/send', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key, request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/wallet/payment/send",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/wallet/payment/send', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key, string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/wallet/payment/send', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/wallet/payment/send");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey, byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/wallet/payment/send"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .header("api_key", apiKey)
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string, requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/wallet/payment/send", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/wallet/payment/send", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
 `POST /wallet/payment/send`
 
-*Generate and send payment transaction (default fee of 0.001 Erg is used)*
+*Generate and send payments using the configured wallet fee*
+
+[This route adds the fee](https://github.com/ergoplatform/ergo/blob/v5.0.15/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala#L154-L158) from `ergo.wallet.defaultTransactionFee`. The [v5.0.15 default](https://github.com/ergoplatform/ergo/blob/v5.0.15/src/main/resources/application.conf#L299-L300) is 1,000,000 nanoERG (0.001 ERG).
 
 > Body parameter
 
@@ -15973,8 +14840,8 @@ ApiKeyAuth ( Scopes: api_key )
     ```json
     [
       {
-        "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
-        "value": 1,
+        "address": "VERIFIED_RECIPIENT_ADDRESS",
+        "value": 2000000,
         "assets": [
           {
             "tokenId": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
@@ -15982,7 +14849,7 @@ ApiKeyAuth ( Scopes: api_key )
           }
         ],
         "registers": {
-          "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+          "R4": "0402"
         }
       }
     ]
@@ -16013,169 +14880,167 @@ ApiKeyAuth ( Scopes: api_key )
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### walletGetPrivateKey
 
 <a id="opIdwalletGetPrivateKey"></a>
 
+This response contains a private key. Use a trusted local node and protect the output. The curl example saves the response to disk.
+
 > Code samples
 
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /wallet/getPrivateKey \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/wallet/getPrivateKey' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --header @node.headers \
+      --data-binary @request.json \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     POST /wallet/getPrivateKey HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    api_key: <your key>
+    Content-Length: 38
+
+    {"address":"YOUR_WALLET_P2PK_ADDRESS"}
     ```
 
 === "javascript"
 
     ```javascript
-    const inputBody = '3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt';
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/wallet/getPrivateKey',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    const inputBody = `{
+      "address": "YOUR_WALLET_P2PK_ADDRESS"
+    }`;
+
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/wallet/getPrivateKey', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'api_key': apiKey,
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/wallet/getPrivateKey',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key, request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/wallet/getPrivateKey',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+          'api_key' => api_key,
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/wallet/getPrivateKey', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key, request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/wallet/getPrivateKey",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/wallet/getPrivateKey', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key, string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/wallet/getPrivateKey', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/wallet/getPrivateKey");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey, byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/wallet/getPrivateKey"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .header("api_key", apiKey)
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string, requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/wallet/getPrivateKey", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/wallet/getPrivateKey", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -16188,14 +15053,16 @@ ApiKeyAuth ( Scopes: api_key )
 === "json"
 
     ```json
-    "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt"
+    {
+      "address": "YOUR_WALLET_P2PK_ADDRESS"
+    }
     ```
 
 <h3 id="walletgetprivatekey-parameters">Parameters</h3>
 
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
-|body|body|[ErgoAddress](#schemaergoaddress)|true|none|
+|body|body|[AddressHolder](#schemaaddressholder)|true|Object containing a P2PK `address` for this network|
 
 > Example responses
 
@@ -16216,8 +15083,7 @@ ApiKeyAuth ( Scopes: api_key )
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### generateCommitments
@@ -16229,20 +15095,27 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /wallet/generateCommitments \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/wallet/generateCommitments' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --header @node.headers \
+      --data-binary @request.json \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     POST /wallet/generateCommitments HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    api_key: <your key>
+    Content-Length: 1355
+
+    {"tx":{"id":"2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","inputs":[{"boxId":"1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","extension":{"1":"a2aed72ff1b139f35d1ad2938cb44c9848a34d4dcfd6d8ab717ebde40a7304f2541cf628ffc8b5c496e6161eba3f169c6dd440704b1719e0"}}],"dataInputs":[{"boxId":"1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"}],"outputs":[{"boxId":"a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6","value":2000000,"ergoTree":"0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041","creationHeight":9149,"assets":[{"tokenId":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","amount":1000}],"additionalRegisters":{"R4":"0402"},"transactionId":"2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","index":0}]},"secrets":{"dlog":["433080ff80d0d52d7f8bfffff47f00807f44f680000949b800007f7f7ff1017f"],"dht":[{"secret":"433080ff80d0d52d7f8bfffff47f00807f44f680000949b800007f7f7ff1017f","g":"02a7955281885bf0f0ca4a48678848cad8dc5b328ce8bc1d4481d041c98e891ff3","h":"02a7955281885bf0f0ca4a48678848cad8dc5b328ce8bc1d4481d041c98e891ff3","u":"02a7955281885bf0f0ca4a48678848cad8dc5b328ce8bc1d4481d041c98e891ff3","v":"02a7955281885bf0f0ca4a48678848cad8dc5b328ce8bc1d4481d041c98e891ff3"}]},"inputsRaw":["string"],"dataInputsRaw":["string"]}
     ```
 
 === "javascript"
@@ -16266,8 +15139,8 @@ ApiKeyAuth ( Scopes: api_key )
         ],
         "outputs": [
           {
-            "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-            "value": 147,
+            "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+            "value": 2000000,
             "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
             "creationHeight": 9149,
             "assets": [
@@ -16277,7 +15150,7 @@ ApiKeyAuth ( Scopes: api_key )
               }
             ],
             "additionalRegisters": {
-              "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+              "R4": "0402"
             },
             "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
             "index": 0
@@ -16305,136 +15178,124 @@ ApiKeyAuth ( Scopes: api_key )
         "string"
       ]
     }`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/wallet/generateCommitments',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/wallet/generateCommitments', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'api_key': apiKey,
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/wallet/generateCommitments',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key, request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/wallet/generateCommitments',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+          'api_key' => api_key,
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/wallet/generateCommitments', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key, request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/wallet/generateCommitments",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/wallet/generateCommitments', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key, string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/wallet/generateCommitments', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/wallet/generateCommitments");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey, byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/wallet/generateCommitments"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .header("api_key", apiKey)
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string, requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/wallet/generateCommitments", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/wallet/generateCommitments", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -16465,8 +15326,8 @@ ApiKeyAuth ( Scopes: api_key )
         ],
         "outputs": [
           {
-            "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-            "value": 147,
+            "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+            "value": 2000000,
             "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
             "creationHeight": 9149,
             "assets": [
@@ -16476,7 +15337,7 @@ ApiKeyAuth ( Scopes: api_key )
               }
             ],
             "additionalRegisters": {
-              "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+              "R4": "0402"
             },
             "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
             "index": 0
@@ -16566,8 +15427,7 @@ ApiKeyAuth ( Scopes: api_key )
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### extractHints
@@ -16579,20 +15439,27 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /wallet/extractHints \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/wallet/extractHints' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --header @node.headers \
+      --data-binary @request.json \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     POST /wallet/extractHints HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    api_key: <your key>
+    Content-Length: 1315
+
+    {"tx":{"id":"2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","inputs":[{"boxId":"1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","spendingProof":{"proofBytes":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd1173ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd1173ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","extension":{"1":"a2aed72ff1b139f35d1ad2938cb44c9848a34d4dcfd6d8ab717ebde40a7304f2541cf628ffc8b5c496e6161eba3f169c6dd440704b1719e0"}}}],"dataInputs":[{"boxId":"1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"}],"outputs":[{"boxId":"a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6","value":2000000,"ergoTree":"0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041","creationHeight":9149,"assets":[{"tokenId":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","amount":1000}],"additionalRegisters":{"R4":"0402"},"transactionId":"2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","index":0}],"size":0},"real":[{"op":-51,"h":"0327e65711a59378c59359c3e1d0f7abe906479eccb76094e50fe79d743ccc15e6"}],"simulated":[{"op":-51,"h":"0327e65711a59378c59359c3e1d0f7abe906479eccb76094e50fe79d743ccc15e6"}],"inputsRaw":["string"],"dataInputsRaw":["string"]}
     ```
 
 === "javascript"
@@ -16619,8 +15486,8 @@ ApiKeyAuth ( Scopes: api_key )
         ],
         "outputs": [
           {
-            "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-            "value": 147,
+            "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+            "value": 2000000,
             "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
             "creationHeight": 9149,
             "assets": [
@@ -16630,7 +15497,7 @@ ApiKeyAuth ( Scopes: api_key )
               }
             ],
             "additionalRegisters": {
-              "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+              "R4": "0402"
             },
             "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
             "index": 0
@@ -16640,22 +15507,14 @@ ApiKeyAuth ( Scopes: api_key )
       },
       "real": [
         {
-          "op": 0,
-          "h": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "g": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "u": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "v": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "condition": true
+          "op": -51,
+          "h": "0327e65711a59378c59359c3e1d0f7abe906479eccb76094e50fe79d743ccc15e6"
         }
       ],
       "simulated": [
         {
-          "op": 0,
-          "h": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "g": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "u": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "v": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "condition": true
+          "op": -51,
+          "h": "0327e65711a59378c59359c3e1d0f7abe906479eccb76094e50fe79d743ccc15e6"
         }
       ],
       "inputsRaw": [
@@ -16665,136 +15524,124 @@ ApiKeyAuth ( Scopes: api_key )
         "string"
       ]
     }`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/wallet/extractHints',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/wallet/extractHints', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'api_key': apiKey,
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/wallet/extractHints',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key, request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/wallet/extractHints',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+          'api_key' => api_key,
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/wallet/extractHints', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key, request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/wallet/extractHints",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/wallet/extractHints', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key, string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/wallet/extractHints', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/wallet/extractHints");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey, byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/wallet/extractHints"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .header("api_key", apiKey)
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string, requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/wallet/extractHints", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/wallet/extractHints", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -16828,8 +15675,8 @@ ApiKeyAuth ( Scopes: api_key )
         ],
         "outputs": [
           {
-            "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-            "value": 147,
+            "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+            "value": 2000000,
             "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
             "creationHeight": 9149,
             "assets": [
@@ -16839,7 +15686,7 @@ ApiKeyAuth ( Scopes: api_key )
               }
             ],
             "additionalRegisters": {
-              "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+              "R4": "0402"
             },
             "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
             "index": 0
@@ -16849,22 +15696,14 @@ ApiKeyAuth ( Scopes: api_key )
       },
       "real": [
         {
-          "op": 0,
-          "h": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "g": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "u": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "v": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "condition": true
+          "op": -51,
+          "h": "0327e65711a59378c59359c3e1d0f7abe906479eccb76094e50fe79d743ccc15e6"
         }
       ],
       "simulated": [
         {
-          "op": 0,
-          "h": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "g": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "u": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "v": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "condition": true
+          "op": -51,
+          "h": "0327e65711a59378c59359c3e1d0f7abe906479eccb76094e50fe79d743ccc15e6"
         }
       ],
       "inputsRaw": [
@@ -16936,8 +15775,7 @@ ApiKeyAuth ( Scopes: api_key )
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ## mining
@@ -16951,149 +15789,122 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /mining/candidate \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/mining/candidate' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /mining/candidate HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/mining/candidate',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/mining/candidate', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.get '/mining/candidate',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/mining/candidate',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.get('/mining/candidate', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/mining/candidate",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/mining/candidate', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/mining/candidate', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/mining/candidate");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/mining/candidate"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/mining/candidate", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/mining/candidate", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -17136,9 +15947,8 @@ ApiKeyAuth ( Scopes: api_key )
 |200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|External candidate|[WorkMessage](#schemaworkmessage)|
 |default|Default|Error|[ApiError](#schemaapierror)|
 
-<aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+<aside class="success">
+This operation does not require authentication
 </aside>
 
 ### miningRequestBlockCandidateWithMandatoryTransactions
@@ -17150,20 +15960,27 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /mining/candidateWithTxs \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/mining/candidateWithTxs' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --header @node.headers \
+      --data-binary @request.json \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     POST /mining/candidateWithTxs HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    api_key: <your key>
+    Content-Length: 1069
+
+    [{"id":"2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","inputs":[{"boxId":"1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","spendingProof":{"proofBytes":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd1173ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd1173ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","extension":{"1":"a2aed72ff1b139f35d1ad2938cb44c9848a34d4dcfd6d8ab717ebde40a7304f2541cf628ffc8b5c496e6161eba3f169c6dd440704b1719e0"}}}],"dataInputs":[{"boxId":"1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"}],"outputs":[{"boxId":"a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6","value":2000000,"ergoTree":"0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041","creationHeight":9149,"assets":[{"tokenId":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","amount":1000}],"additionalRegisters":{"R4":"0402"},"transactionId":"2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","index":0}],"size":0}]
     ```
 
 === "javascript"
@@ -17190,8 +16007,8 @@ ApiKeyAuth ( Scopes: api_key )
         ],
         "outputs": [
           {
-            "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-            "value": 147,
+            "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+            "value": 2000000,
             "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
             "creationHeight": 9149,
             "assets": [
@@ -17201,7 +16018,7 @@ ApiKeyAuth ( Scopes: api_key )
               }
             ],
             "additionalRegisters": {
-              "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+              "R4": "0402"
             },
             "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
             "index": 0
@@ -17210,136 +16027,124 @@ ApiKeyAuth ( Scopes: api_key )
         "size": 0
       }
     ]`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/mining/candidateWithTxs',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/mining/candidateWithTxs', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'api_key': apiKey,
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/mining/candidateWithTxs',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key, request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/mining/candidateWithTxs',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+          'api_key' => api_key,
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/mining/candidateWithTxs', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key, request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/mining/candidateWithTxs",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/mining/candidateWithTxs', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key, string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/mining/candidateWithTxs', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/mining/candidateWithTxs");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey, byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/mining/candidateWithTxs"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .header("api_key", apiKey)
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string, requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/mining/candidateWithTxs", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/mining/candidateWithTxs", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -17373,8 +16178,8 @@ ApiKeyAuth ( Scopes: api_key )
         ],
         "outputs": [
           {
-            "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-            "value": 147,
+            "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+            "value": 2000000,
             "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
             "creationHeight": 9149,
             "assets": [
@@ -17384,7 +16189,7 @@ ApiKeyAuth ( Scopes: api_key )
               }
             ],
             "additionalRegisters": {
-              "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+              "R4": "0402"
             },
             "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
             "index": 0
@@ -17437,8 +16242,7 @@ ApiKeyAuth ( Scopes: api_key )
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### miningReadMinerRewardAddress
@@ -17450,149 +16254,122 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /mining/rewardAddress \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/mining/rewardAddress' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /mining/rewardAddress HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/mining/rewardAddress',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/mining/rewardAddress', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.get '/mining/rewardAddress',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/mining/rewardAddress',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.get('/mining/rewardAddress', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/mining/rewardAddress",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/mining/rewardAddress', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/mining/rewardAddress', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/mining/rewardAddress");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/mining/rewardAddress"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/mining/rewardAddress", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/mining/rewardAddress", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -17619,9 +16396,8 @@ ApiKeyAuth ( Scopes: api_key )
 |200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Miner Reward Script (in P2S format)|[RewardAddress](#schemarewardaddress)|
 |default|Default|Error|[ApiError](#schemaapierror)|
 
-<aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+<aside class="success">
+This operation does not require authentication
 </aside>
 
 ### miningReadMinerRewardPubkey
@@ -17633,149 +16409,122 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /mining/rewardPublicKey \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/mining/rewardPublicKey' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /mining/rewardPublicKey HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/mining/rewardPublicKey',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/mining/rewardPublicKey', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.get '/mining/rewardPublicKey',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/mining/rewardPublicKey',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.get('/mining/rewardPublicKey', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/mining/rewardPublicKey",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/mining/rewardPublicKey', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/mining/rewardPublicKey', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/mining/rewardPublicKey");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/mining/rewardPublicKey"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/mining/rewardPublicKey", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/mining/rewardPublicKey", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -17802,9 +16551,8 @@ ApiKeyAuth ( Scopes: api_key )
 |200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Public key for miner rewards (as hex-encoded secp256k1 point)|[RewardPubKey](#schemarewardpubkey)|
 |default|Default|Error|[ApiError](#schemaapierror)|
 
-<aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+<aside class="success">
+This operation does not require authentication
 </aside>
 
 ### miningSubmitSolution
@@ -17816,20 +16564,23 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /mining/solution \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/mining/solution' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --data-binary @request.json
     ```
 
 === "http"
 
     ```http
     POST /mining/solution HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    Content-Length: 185
+
+    {"pk":"0350e25cee8562697d55275c96bb01b34228f9bd68fd9933f2a25ff195526864f5","w":"0366ea253123dfdb8d6d9ca2cb9ea98629e8f34015b1e4ba942b1d88badfcc6a12","n":"0000000000000000","d":987654321}
     ```
 
 === "javascript"
@@ -17841,136 +16592,118 @@ ApiKeyAuth ( Scopes: api_key )
       "n": "0000000000000000",
       "d": 987654321
     }`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/mining/solution',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/mining/solution', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/mining/solution',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/mining/solution',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/mining/solution', headers = headers)
-    
-    print(r.json())
+
+    def request_node(request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/mining/solution",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/mining/solution', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/mining/solution', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/mining/solution");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/mining/solution"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/mining/solution", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/mining/solution", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -18019,9 +16752,8 @@ ApiKeyAuth ( Scopes: api_key )
 |400|[Bad Request](https://tools.ietf.org/html/rfc7231#section-6.5.1)|Solution is invalid|[ApiError](#schemaapierror)|
 |default|Default|Error|[ApiError](#schemaapierror)|
 
-<aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+<aside class="success">
+This operation does not require authentication
 </aside>
 
 ## UTXO
@@ -18037,20 +16769,23 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /utxo/getBoxesBinaryProof \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/utxo/getBoxesBinaryProof' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --data-binary @request.json
     ```
 
 === "http"
 
     ```http
     POST /utxo/getBoxesBinaryProof HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    Content-Length: 68
+
+    ["1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"]
     ```
 
 === "javascript"
@@ -18059,136 +16794,118 @@ ApiKeyAuth ( Scopes: api_key )
     const inputBody = `[
       "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"
     ]`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/utxo/getBoxesBinaryProof',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/utxo/getBoxesBinaryProof', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/utxo/getBoxesBinaryProof',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/utxo/getBoxesBinaryProof',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/utxo/getBoxesBinaryProof', headers = headers)
-    
-    print(r.json())
+
+    def request_node(request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/utxo/getBoxesBinaryProof",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/utxo/getBoxesBinaryProof', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/utxo/getBoxesBinaryProof', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/utxo/getBoxesBinaryProof");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/utxo/getBoxesBinaryProof"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/utxo/getBoxesBinaryProof", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/utxo/getBoxesBinaryProof", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -18230,9 +16947,8 @@ ApiKeyAuth ( Scopes: api_key )
 |400|[Bad Request](https://tools.ietf.org/html/rfc7231#section-6.5.1)|Prove error|[ApiError](#schemaapierror)|
 |default|Default|Error|[ApiError](#schemaapierror)|
 
-<aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+<aside class="success">
+This operation does not require authentication
 </aside>
 
 ### getBoxById
@@ -18244,143 +16960,122 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /utxo/byId/{boxId} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/utxo/byId/{boxId}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /utxo/byId/{boxId} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/utxo/byId/{boxId}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/utxo/byId/{boxId}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/utxo/byId/{boxId}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/utxo/byId/{boxId}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/utxo/byId/{boxId}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/utxo/byId/{boxId}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/utxo/byId/{boxId}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/utxo/byId/{boxId}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/utxo/byId/{boxId}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/utxo/byId/{boxId}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/utxo/byId/{boxId}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/utxo/byId/{boxId}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -18402,8 +17097,8 @@ ApiKeyAuth ( Scopes: api_key )
 
     ```json
     {
-      "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-      "value": 147,
+      "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+      "value": 2000000,
       "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
       "creationHeight": 9149,
       "assets": [
@@ -18413,7 +17108,7 @@ ApiKeyAuth ( Scopes: api_key )
         }
       ],
       "additionalRegisters": {
-        "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+        "R4": "0402"
       },
       "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
       "index": 0
@@ -18441,143 +17136,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /utxo/byIdBinary/{boxId} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/utxo/byIdBinary/{boxId}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /utxo/byIdBinary/{boxId} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/utxo/byIdBinary/{boxId}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/utxo/byIdBinary/{boxId}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/utxo/byIdBinary/{boxId}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/utxo/byIdBinary/{boxId}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/utxo/byIdBinary/{boxId}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/utxo/byIdBinary/{boxId}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/utxo/byIdBinary/{boxId}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/utxo/byIdBinary/{boxId}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/utxo/byIdBinary/{boxId}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/utxo/byIdBinary/{boxId}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/utxo/byIdBinary/{boxId}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/utxo/byIdBinary/{boxId}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -18625,143 +17299,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /utxo/withPool/byId/{boxId} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/utxo/withPool/byId/{boxId}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /utxo/withPool/byId/{boxId} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/utxo/withPool/byId/{boxId}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/utxo/withPool/byId/{boxId}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/utxo/withPool/byId/{boxId}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/utxo/withPool/byId/{boxId}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/utxo/withPool/byId/{boxId}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/utxo/withPool/byId/{boxId}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/utxo/withPool/byId/{boxId}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/utxo/withPool/byId/{boxId}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/utxo/withPool/byId/{boxId}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/utxo/withPool/byId/{boxId}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/utxo/withPool/byId/{boxId}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/utxo/withPool/byId/{boxId}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -18783,8 +17436,8 @@ This operation does not require authentication
 
     ```json
     {
-      "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-      "value": 147,
+      "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+      "value": 2000000,
       "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
       "creationHeight": 9149,
       "assets": [
@@ -18794,7 +17447,7 @@ This operation does not require authentication
         }
       ],
       "additionalRegisters": {
-        "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+        "R4": "0402"
       },
       "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
       "index": 0
@@ -18822,19 +17475,23 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /utxo/withPool/byIds \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/utxo/withPool/byIds' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --data-binary @request.json
     ```
 
 === "http"
 
     ```http
     POST /utxo/withPool/byIds HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    Content-Length: 10
+
+    ["string"]
     ```
 
 === "javascript"
@@ -18843,131 +17500,118 @@ This operation does not require authentication
     const inputBody = `[
       "string"
     ]`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json'
-    };
-    
-    fetch('/utxo/withPool/byIds',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/utxo/withPool/byIds', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.post '/utxo/withPool/byIds',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/utxo/withPool/byIds',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    }
-    
-    r = requests.post('/utxo/withPool/byIds', headers = headers)
-    
-    print(r.json())
+
+    def request_node(request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/utxo/withPool/byIds",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/utxo/withPool/byIds', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/utxo/withPool/byIds', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/utxo/withPool/byIds");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/utxo/withPool/byIds"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
+
+    func RequestNode(requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/utxo/withPool/byIds", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/utxo/withPool/byIds", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -19000,8 +17644,8 @@ This operation does not require authentication
     ```json
     [
       {
-        "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "value": 147,
+        "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+        "value": 2000000,
         "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
         "creationHeight": 9149,
         "assets": [
@@ -19011,7 +17655,7 @@ This operation does not require authentication
           }
         ],
         "additionalRegisters": {
-          "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+          "R4": "0402"
         },
         "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
         "index": 0
@@ -19059,143 +17703,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /utxo/withPool/byIdBinary/{boxId} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/utxo/withPool/byIdBinary/{boxId}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /utxo/withPool/byIdBinary/{boxId} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/utxo/withPool/byIdBinary/{boxId}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/utxo/withPool/byIdBinary/{boxId}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/utxo/withPool/byIdBinary/{boxId}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/utxo/withPool/byIdBinary/{boxId}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/utxo/withPool/byIdBinary/{boxId}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/utxo/withPool/byIdBinary/{boxId}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/utxo/withPool/byIdBinary/{boxId}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/utxo/withPool/byIdBinary/{boxId}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/utxo/withPool/byIdBinary/{boxId}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/utxo/withPool/byIdBinary/{boxId}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/utxo/withPool/byIdBinary/{boxId}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/utxo/withPool/byIdBinary/{boxId}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -19244,120 +17867,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl http://127.0.0.1:9053/utxo/getSnapshotsInfo
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/utxo/getSnapshotsInfo' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /utxo/getSnapshotsInfo HTTP/1.1
+    Host: 127.0.0.1:9053
+    Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    fetch('/utxo/getSnapshotsInfo',
-    {
-      method: 'GET'
-    
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/utxo/getSnapshotsInfo', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    result = RestClient.get '/utxo/getSnapshotsInfo',
-      params: {
-      }
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/utxo/getSnapshotsInfo',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    
-    r = requests.get('/utxo/getSnapshotsInfo')
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/utxo/getSnapshotsInfo",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/utxo/getSnapshotsInfo', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/utxo/getSnapshotsInfo', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/utxo/getSnapshotsInfo");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/utxo/getSnapshotsInfo"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/utxo/getSnapshotsInfo", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/utxo/getSnapshotsInfo", nil)
+        if err != nil {
+            return nil, err
+        }
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -19386,143 +18011,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /utxo/genesis \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/utxo/genesis' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /utxo/genesis HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/utxo/genesis',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/utxo/genesis', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/utxo/genesis',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/utxo/genesis',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/utxo/genesis', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/utxo/genesis",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/utxo/genesis', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/utxo/genesis', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/utxo/genesis");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/utxo/genesis"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/utxo/genesis", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/utxo/genesis", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -19539,8 +18143,8 @@ This operation does not require authentication
     ```json
     [
       {
-        "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "value": 147,
+        "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+        "value": 2000000,
         "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
         "creationHeight": 9149,
         "assets": [
@@ -19550,7 +18154,7 @@ This operation does not require authentication
           }
         ],
         "additionalRegisters": {
-          "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+          "R4": "0402"
         },
         "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
         "index": 0
@@ -19600,20 +18204,23 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /script/p2sAddress \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/script/p2sAddress' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --data-binary @request.json
     ```
 
 === "http"
 
     ```http
     POST /script/p2sAddress HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    Content-Length: 19
+
+    {"source":"string"}
     ```
 
 === "javascript"
@@ -19622,136 +18229,118 @@ This operation does not require authentication
     const inputBody = `{
       "source": "string"
     }`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/script/p2sAddress',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/script/p2sAddress', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/script/p2sAddress',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/script/p2sAddress',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/script/p2sAddress', headers = headers)
-    
-    print(r.json())
+
+    def request_node(request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/script/p2sAddress",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/script/p2sAddress', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/script/p2sAddress', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/script/p2sAddress");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/script/p2sAddress"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/script/p2sAddress", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/script/p2sAddress", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -19795,9 +18384,8 @@ This operation does not require authentication
 |400|[Bad Request](https://tools.ietf.org/html/rfc7231#section-6.5.1)|Bad source|[ApiError](#schemaapierror)|
 |default|Default|Error|[ApiError](#schemaapierror)|
 
-<aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+<aside class="success">
+This operation does not require authentication
 </aside>
 
 ### scriptP2SHAddress
@@ -19809,20 +18397,23 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /script/p2shAddress \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/script/p2shAddress' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --data-binary @request.json
     ```
 
 === "http"
 
     ```http
     POST /script/p2shAddress HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    Content-Length: 19
+
+    {"source":"string"}
     ```
 
 === "javascript"
@@ -19831,136 +18422,118 @@ ApiKeyAuth ( Scopes: api_key )
     const inputBody = `{
       "source": "string"
     }`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/script/p2shAddress',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/script/p2shAddress', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/script/p2shAddress',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/script/p2shAddress',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/script/p2shAddress', headers = headers)
-    
-    print(r.json())
+
+    def request_node(request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/script/p2shAddress",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/script/p2shAddress', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/script/p2shAddress', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/script/p2shAddress");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/script/p2shAddress"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/script/p2shAddress", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/script/p2shAddress", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -20004,9 +18577,8 @@ ApiKeyAuth ( Scopes: api_key )
 |400|[Bad Request](https://tools.ietf.org/html/rfc7231#section-6.5.1)|Bad source|[ApiError](#schemaapierror)|
 |default|Default|Error|[ApiError](#schemaapierror)|
 
-<aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+<aside class="success">
+This operation does not require authentication
 </aside>
 
 ### addressToTree
@@ -20018,143 +18590,122 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /script/addressToTree/{address} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/script/addressToTree/{address}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /script/addressToTree/{address} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/script/addressToTree/{address}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/script/addressToTree/{address}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/script/addressToTree/{address}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/script/addressToTree/{address}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/script/addressToTree/{address}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/script/addressToTree/{address}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/script/addressToTree/{address}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/script/addressToTree/{address}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/script/addressToTree/{address}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/script/addressToTree/{address}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/script/addressToTree/{address}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/script/addressToTree/{address}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -20176,7 +18727,7 @@ ApiKeyAuth ( Scopes: api_key )
 
     ```json
     {
-      "tree": "02a7955281885bf0f0ca4a48678848cad8dc5b328ce8bc1d4481d041c98e891ff3"
+      "tree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041"
     }
     ```
 
@@ -20200,143 +18751,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /script/addressToBytes/{address} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/script/addressToBytes/{address}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /script/addressToBytes/{address} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/script/addressToBytes/{address}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/script/addressToBytes/{address}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/script/addressToBytes/{address}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/script/addressToBytes/{address}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/script/addressToBytes/{address}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/script/addressToBytes/{address}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/script/addressToBytes/{address}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/script/addressToBytes/{address}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/script/addressToBytes/{address}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/script/addressToBytes/{address}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/script/addressToBytes/{address}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/script/addressToBytes/{address}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -20358,7 +18888,7 @@ This operation does not require authentication
 
     ```json
     {
-      "bytes": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"
+      "bytes": "0e240008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041"
     }
     ```
 
@@ -20382,20 +18912,23 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /script/executeWithContext \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/script/executeWithContext' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --data-binary @request.json
     ```
 
 === "http"
 
     ```http
     POST /script/executeWithContext HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    Content-Length: 4078
+
+    {"script":"string","namedConstants":{},"context":{"lastBlockUtxoRoot":{"digest":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","treeFlags":0,"keyLength":0,"valueLength":0},"headers":[{"id":"3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","timestamp":1524143059077,"version":2,"adProofsRoot":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","adProofsId":"3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","stateRoot":{"digest":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","treeFlags":0,"keyLength":0,"valueLength":0},"transactionsRoot":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","transactionsId":"3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","nBits":19857408,"extensionHash":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","extensionRoot":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","extensionId":"3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","height":667,"size":667,"parentId":"3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","powSolutions":{"pk":"0350e25cee8562697d55275c96bb01b34228f9bd68fd9933f2a25ff195526864f5","w":"0366ea253123dfdb8d6d9ca2cb9ea98629e8f34015b1e4ba942b1d88badfcc6a12","n":"0000000000000000","d":987654321},"votes":"000000","minerPk":"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798","powOnetimePk":"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798","powNonce":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","powDistance":123456789}],"preHeader":{"timestamp":1524143059077,"version":2,"nBits":19857408,"height":667,"parentId":"3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","votes":"000000","minerPk":"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798"},"dataBoxes":[{"boxId":"a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6","value":2000000,"ergoTree":"0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041","creationHeight":9149,"assets":[{"tokenId":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","amount":1000}],"additionalRegisters":{"R4":"0402"},"transactionId":"2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","index":0}],"boxesToSpend":[{"boxId":"a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6","value":2000000,"ergoTree":"0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041","creationHeight":9149,"assets":[{"tokenId":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","amount":1000}],"additionalRegisters":{"R4":"0402"},"transactionId":"2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","index":0}],"spendingTransaction":{"id":"3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","inputs":[{"boxId":"1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","spendingProof":{"proofBytes":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd1173ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd1173ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","extension":{"1":"a2aed72ff1b139f35d1ad2938cb44c9848a34d4dcfd6d8ab717ebde40a7304f2541cf628ffc8b5c496e6161eba3f169c6dd440704b1719e0"}}}],"dataInputs":[{"boxId":"1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"}],"outputs":[{"boxId":"a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6","value":2000000,"ergoTree":"0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041","creationHeight":9149,"assets":[{"tokenId":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","amount":1000}],"additionalRegisters":{"R4":"0402"},"transactionId":"2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","index":0}]},"selfIndex":0,"extension":{},"validationSettings":"10e8070001e9070001ea070001eb070001ec070001ed070001ee070001ef070001f0070001f1070001f2070001f3070001f4070001f5070001f6070001f7070001","costLimit":0,"initCost":0}}
     ```
 
 === "javascript"
@@ -20457,8 +18990,8 @@ This operation does not require authentication
         },
         "dataBoxes": [
           {
-            "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-            "value": 147,
+            "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+            "value": 2000000,
             "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
             "creationHeight": 9149,
             "assets": [
@@ -20468,7 +19001,7 @@ This operation does not require authentication
               }
             ],
             "additionalRegisters": {
-              "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+              "R4": "0402"
             },
             "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
             "index": 0
@@ -20476,8 +19009,8 @@ This operation does not require authentication
         ],
         "boxesToSpend": [
           {
-            "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-            "value": 147,
+            "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+            "value": 2000000,
             "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
             "creationHeight": 9149,
             "assets": [
@@ -20487,7 +19020,7 @@ This operation does not require authentication
               }
             ],
             "additionalRegisters": {
-              "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+              "R4": "0402"
             },
             "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
             "index": 0
@@ -20513,8 +19046,8 @@ This operation does not require authentication
           ],
           "outputs": [
             {
-              "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-              "value": 147,
+              "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+              "value": 2000000,
               "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
               "creationHeight": 9149,
               "assets": [
@@ -20524,7 +19057,7 @@ This operation does not require authentication
                 }
               ],
               "additionalRegisters": {
-                "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+                "R4": "0402"
               },
               "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
               "index": 0
@@ -20538,136 +19071,118 @@ This operation does not require authentication
         "initCost": 0
       }
     }`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/script/executeWithContext',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/script/executeWithContext', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/script/executeWithContext',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/script/executeWithContext',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/script/executeWithContext', headers = headers)
-    
-    print(r.json())
+
+    def request_node(request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/script/executeWithContext",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/script/executeWithContext', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/script/executeWithContext', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/script/executeWithContext");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/script/executeWithContext"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/script/executeWithContext", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/script/executeWithContext", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -20736,8 +19251,8 @@ This operation does not require authentication
         },
         "dataBoxes": [
           {
-            "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-            "value": 147,
+            "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+            "value": 2000000,
             "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
             "creationHeight": 9149,
             "assets": [
@@ -20747,7 +19262,7 @@ This operation does not require authentication
               }
             ],
             "additionalRegisters": {
-              "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+              "R4": "0402"
             },
             "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
             "index": 0
@@ -20755,8 +19270,8 @@ This operation does not require authentication
         ],
         "boxesToSpend": [
           {
-            "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-            "value": 147,
+            "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+            "value": 2000000,
             "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
             "creationHeight": 9149,
             "assets": [
@@ -20766,7 +19281,7 @@ This operation does not require authentication
               }
             ],
             "additionalRegisters": {
-              "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+              "R4": "0402"
             },
             "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
             "index": 0
@@ -20792,8 +19307,8 @@ This operation does not require authentication
           ],
           "outputs": [
             {
-              "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-              "value": 147,
+              "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+              "value": 2000000,
               "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
               "creationHeight": 9149,
               "assets": [
@@ -20803,7 +19318,7 @@ This operation does not require authentication
                 }
               ],
               "additionalRegisters": {
-                "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+                "R4": "0402"
               },
               "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
               "index": 0
@@ -20849,9 +19364,8 @@ This operation does not require authentication
 |400|[Bad Request](https://tools.ietf.org/html/rfc7231#section-6.5.1)|Compiler error|[ApiError](#schemaapierror)|
 |default|Default|Error|[ApiError](#schemaapierror)|
 
-<aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+<aside class="success">
+This operation does not require authentication
 </aside>
 
 ## scan
@@ -20860,25 +19374,34 @@ ApiKeyAuth ( Scopes: api_key )
 
 <a id="opIdregisterScan"></a>
 
+The scan examples use `11` as an illustrative user scan. The node [allocates user IDs from 11](https://github.com/ergoplatform/ergo/blob/v5.0.15/ergo-wallet/src/main/scala/org/ergoplatform/wallet/Constants.scala#L6-L16). Check `GET /scan/listAll` before removing a scan or stopping box tracking. New registrations [default to shared wallet interaction](https://github.com/ergoplatform/ergo/blob/v5.0.15/src/main/scala/org/ergoplatform/nodeView/wallet/scanning/Scan.scala#L89-L101).
+
 > Code samples
 
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /scan/register \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/scan/register' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --header @node.headers \
+      --data-binary @request.json \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     POST /scan/register HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    api_key: <your key>
+    Content-Length: 199
+
+    {"scanName":"Assets Tracker","walletInteraction":"off","removeOffchain":true,"trackingRule":{"predicate":"containsAsset","assetId":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"}}
     ```
 
 === "javascript"
@@ -20890,139 +19413,127 @@ ApiKeyAuth ( Scopes: api_key )
       "removeOffchain": true,
       "trackingRule": {
         "predicate": "containsAsset",
-        "assetId": "02dada811a888cd0dc7a0a41739a3ad9b0f427741fe6ca19700cf1a51200c96bf7"
+        "assetId": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"
       }
     }`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/scan/register',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/scan/register', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'api_key': apiKey,
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/scan/register',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key, request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/scan/register',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+          'api_key' => api_key,
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/scan/register', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key, request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/scan/register",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/scan/register', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key, string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/scan/register', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/scan/register");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey, byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/scan/register"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .header("api_key", apiKey)
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string, requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/scan/register", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/scan/register", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -21041,7 +19552,7 @@ ApiKeyAuth ( Scopes: api_key )
       "removeOffchain": true,
       "trackingRule": {
         "predicate": "containsAsset",
-        "assetId": "02dada811a888cd0dc7a0a41739a3ad9b0f427741fe6ca19700cf1a51200c96bf7"
+        "assetId": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"
       }
     }
     ```
@@ -21060,7 +19571,7 @@ ApiKeyAuth ( Scopes: api_key )
 
     ```json
     {
-      "scanId": 0
+      "scanId": 11
     }
     ```
 
@@ -21073,8 +19584,7 @@ ApiKeyAuth ( Scopes: api_key )
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### deregisterScan
@@ -21086,158 +19596,153 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /scan/deregister \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/scan/deregister' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --header @node.headers \
+      --data-binary @request.json \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     POST /scan/deregister HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    api_key: <your key>
+    Content-Length: 13
+
+    {"scanId":11}
     ```
 
 === "javascript"
 
     ```javascript
     const inputBody = `{
-      "scanId": 0
+      "scanId": 11
     }`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/scan/deregister',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/scan/deregister', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'api_key': apiKey,
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/scan/deregister',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key, request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/scan/deregister',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+          'api_key' => api_key,
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/scan/deregister', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key, request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/scan/deregister",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/scan/deregister', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key, string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/scan/deregister', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/scan/deregister");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey, byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/scan/deregister"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .header("api_key", apiKey)
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string, requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/scan/deregister", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/scan/deregister", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -21251,7 +19756,7 @@ ApiKeyAuth ( Scopes: api_key )
 
     ```json
     {
-      "scanId": 0
+      "scanId": 11
     }
     ```
 
@@ -21269,7 +19774,7 @@ ApiKeyAuth ( Scopes: api_key )
 
     ```json
     {
-      "scanId": 0
+      "scanId": 11
     }
     ```
 
@@ -21282,8 +19787,7 @@ ApiKeyAuth ( Scopes: api_key )
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### listAllScans
@@ -21295,149 +19799,132 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /scan/listAll \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/scan/listAll' \
+      --header 'Accept: application/json' \
+      --header @node.headers \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     GET /scan/listAll HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
+    api_key: <your key>
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/scan/listAll',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/scan/listAll', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'api_key': apiKey,
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.get '/scan/listAll',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key)
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/scan/listAll',
+        headers: {
+          'Accept' => 'application/json',
+          'api_key' => api_key,
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.get('/scan/listAll', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key):
+        headers = {
+            "Accept": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/scan/listAll",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/scan/listAll', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/scan/listAll', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/scan/listAll");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/scan/listAll"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("api_key", apiKey)
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string) (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/scan/listAll", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/scan/listAll", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -21454,13 +19941,13 @@ ApiKeyAuth ( Scopes: api_key )
     ```json
     [
       {
-        "scanId": 2,
+        "scanId": 11,
         "scanName": "Assets Tracker",
         "walletInteraction": "off",
         "removeOffchain": true,
         "trackingRule": {
           "predicate": "containsAsset",
-          "assetId": "02dada811a888cd0dc7a0a41739a3ad9b0f427741fe6ca19700cf1a51200c96bf7"
+          "assetId": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"
         }
       }
     ]
@@ -21480,12 +19967,16 @@ Status Code **200**
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
 |*anonymous*|[[Scan](#schemascan)]|false|none|none|
-|» scanName|string|false|none|none|
-|» scanId|integer|false|none|none|
-|» walletInteraction|string|false|none|none|
-|» removeOffchain|boolean|false|none|none|
-|» trackingRule|[ScanningPredicate](#schemascanningpredicate)|false|none|none|
-|»» predicate|string|true|none|none|
+|» scanName|string|true|none|Up to 255 UTF-8 bytes|
+|» scanId|integer|true|none|none|
+|» walletInteraction|string|true|none|none|
+|» removeOffchain|boolean|true|none|none|
+|» trackingRule|[ScanningPredicate](#schemascanningpredicate)|true|none|none|
+|»» predicate|string|true|none|`contains`, `equals`, `containsAsset`, `and` or `or`|
+|»» register|string|false|none|Register for `contains` or `equals`. Defaults to R1.|
+|»» value|string(base16)|false|none|Serialized register value for `contains` or `equals`|
+|»» args|array|false|none|Child predicates for `and` or `or`|
+|»» assetId|string(base16)|false|none|Token ID for `containsAsset`|
 
 ##### Enumerated Values
 
@@ -21496,8 +19987,7 @@ Status Code **200**
 |walletInteraction|forced|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### listUnspentScans
@@ -21509,149 +19999,132 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /scan/unspentBoxes/{scanId} \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/scan/unspentBoxes/{scanId}' \
+      --header 'Accept: application/json' \
+      --header @node.headers \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     GET /scan/unspentBoxes/{scanId} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
+    api_key: <your key>
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/scan/unspentBoxes/{scanId}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/scan/unspentBoxes/{scanId}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'api_key': apiKey,
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.get '/scan/unspentBoxes/{scanId}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key)
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/scan/unspentBoxes/{scanId}',
+        headers: {
+          'Accept' => 'application/json',
+          'api_key' => api_key,
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.get('/scan/unspentBoxes/{scanId}', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key):
+        headers = {
+            "Accept": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/scan/unspentBoxes/{scanId}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/scan/unspentBoxes/{scanId}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/scan/unspentBoxes/{scanId}', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/scan/unspentBoxes/{scanId}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/scan/unspentBoxes/{scanId}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("api_key", apiKey)
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string) (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/scan/unspentBoxes/{scanId}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/scan/unspentBoxes/{scanId}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -21667,7 +20140,7 @@ ApiKeyAuth ( Scopes: api_key )
 |minConfirmations|query|integer(int32)|false|Minimal number of confirmations, -1 means we consider unconfirmed|
 |maxConfirmations|query|integer(int32)|false|Maximum number of confirmations, -1 means unlimited|
 |minInclusionHeight|query|integer(int32)|false|Minimal box inclusion height|
-|maxInclusionHeight|query|integer(int32)|false|Maximum box inclusion height, -1 means unlimited|
+|maxInclusionHeight|query|integer(int32)|false|Maximum inclusion height. Use the default of -1 (unlimited) when minConfirmations is -1.|
 
 > Example responses
 
@@ -21679,8 +20152,8 @@ ApiKeyAuth ( Scopes: api_key )
     [
       {
         "box": {
-          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "value": 147,
+          "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+          "value": 2000000,
           "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
           "creationHeight": 9149,
           "assets": [
@@ -21690,22 +20163,22 @@ ApiKeyAuth ( Scopes: api_key )
             }
           ],
           "additionalRegisters": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           },
           "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
           "index": 0
         },
         "confirmationsNum": 147,
-        "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
-        "creationTransaction": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "spendingTransaction": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "spendingHeight": 147,
-        "inclusionHeight": 147,
+        "address": "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc",
+        "creationTransaction": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
+        "spendingTransaction": null,
+        "spendingHeight": null,
+        "inclusionHeight": 9149,
         "onchain": true,
         "spent": false,
-        "creationOutIndex": 2,
+        "creationOutIndex": 0,
         "scans": [
-          1
+          11
         ]
       }
     ]
@@ -21738,19 +20211,18 @@ Status Code **200**
 |»» transactionId|[TransactionId](#schematransactionid)(base16)|false|none|Base16-encoded transaction id bytes|
 |»» index|integer(int32)|false|none|Index in the transaction outputs|
 |» confirmationsNum|integer(int32)¦null|true|none|Number of confirmations, if the box is included into the blockchain|
-|» address|[ErgoAddress](#schemaergoaddress)|true|none|Encoded Ergo Address|
+|» address|string¦null|true|none|Encoded address when available|
 |» creationTransaction|[ModifierId](#schemamodifierid)(base16)|true|none|Base16-encoded 32 byte modifier id|
-|» spendingTransaction|[ModifierId](#schemamodifierid)(base16)|true|none|Base16-encoded 32 byte modifier id|
+|» spendingTransaction|string(base16)¦null|true|none|ID of the spending transaction, or null if unspent|
 |» spendingHeight|integer(int32)¦null|true|none|The height the box was spent at|
-|» inclusionHeight|integer(int32)|true|none|The height the transaction containing the box was included in a block at|
+|» inclusionHeight|integer(int32)¦null|true|none|Block height if confirmed|
 |» onchain|boolean|true|none|A flag signalling whether the box is created on main chain|
 |» spent|boolean|true|none|A flag signalling whether the box was spent|
 |» creationOutIndex|integer(int32)|true|none|An index of a box in the creating transaction|
 |» scans|[integer]|true|none|Scan identifiers the box relates to|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### listSpentScans
@@ -21762,149 +20234,132 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /scan/spentBoxes/{scanId} \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/scan/spentBoxes/{scanId}' \
+      --header 'Accept: application/json' \
+      --header @node.headers \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     GET /scan/spentBoxes/{scanId} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
+    api_key: <your key>
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/scan/spentBoxes/{scanId}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/scan/spentBoxes/{scanId}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'api_key': apiKey,
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.get '/scan/spentBoxes/{scanId}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key)
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/scan/spentBoxes/{scanId}',
+        headers: {
+          'Accept' => 'application/json',
+          'api_key' => api_key,
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.get('/scan/spentBoxes/{scanId}', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key):
+        headers = {
+            "Accept": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/scan/spentBoxes/{scanId}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/scan/spentBoxes/{scanId}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/scan/spentBoxes/{scanId}', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/scan/spentBoxes/{scanId}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/scan/spentBoxes/{scanId}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("api_key", apiKey)
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string) (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/scan/spentBoxes/{scanId}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/scan/spentBoxes/{scanId}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -21920,7 +20375,7 @@ ApiKeyAuth ( Scopes: api_key )
 |minConfirmations|query|integer(int32)|false|Minimal number of confirmations, -1 means we consider unconfirmed|
 |maxConfirmations|query|integer(int32)|false|Maximum number of confirmations, -1 means unlimited|
 |minInclusionHeight|query|integer(int32)|false|Minimal box inclusion height|
-|maxInclusionHeight|query|integer(int32)|false|Maximum box inclusion height, -1 means unlimited|
+|maxInclusionHeight|query|integer(int32)|false|Maximum inclusion height. Use the default of -1 (unlimited) when minConfirmations is -1.|
 
 > Example responses
 
@@ -21932,8 +20387,8 @@ ApiKeyAuth ( Scopes: api_key )
     [
       {
         "box": {
-          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "value": 147,
+          "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+          "value": 2000000,
           "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
           "creationHeight": 9149,
           "assets": [
@@ -21943,22 +20398,22 @@ ApiKeyAuth ( Scopes: api_key )
             }
           ],
           "additionalRegisters": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           },
           "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
           "index": 0
         },
         "confirmationsNum": 147,
-        "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
-        "creationTransaction": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
+        "address": "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc",
+        "creationTransaction": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
         "spendingTransaction": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "spendingHeight": 147,
-        "inclusionHeight": 147,
+        "spendingHeight": 9150,
+        "inclusionHeight": 9149,
         "onchain": true,
-        "spent": false,
-        "creationOutIndex": 2,
+        "spent": true,
+        "creationOutIndex": 0,
         "scans": [
-          1
+          11
         ]
       }
     ]
@@ -21991,19 +20446,18 @@ Status Code **200**
 |»» transactionId|[TransactionId](#schematransactionid)(base16)|false|none|Base16-encoded transaction id bytes|
 |»» index|integer(int32)|false|none|Index in the transaction outputs|
 |» confirmationsNum|integer(int32)¦null|true|none|Number of confirmations, if the box is included into the blockchain|
-|» address|[ErgoAddress](#schemaergoaddress)|true|none|Encoded Ergo Address|
+|» address|string¦null|true|none|Encoded address when available|
 |» creationTransaction|[ModifierId](#schemamodifierid)(base16)|true|none|Base16-encoded 32 byte modifier id|
-|» spendingTransaction|[ModifierId](#schemamodifierid)(base16)|true|none|Base16-encoded 32 byte modifier id|
+|» spendingTransaction|string(base16)¦null|true|none|ID of the spending transaction, or null if unspent|
 |» spendingHeight|integer(int32)¦null|true|none|The height the box was spent at|
-|» inclusionHeight|integer(int32)|true|none|The height the transaction containing the box was included in a block at|
+|» inclusionHeight|integer(int32)¦null|true|none|Block height if confirmed|
 |» onchain|boolean|true|none|A flag signalling whether the box is created on main chain|
 |» spent|boolean|true|none|A flag signalling whether the box was spent|
 |» creationOutIndex|integer(int32)|true|none|An index of a box in the creating transaction|
 |» scans|[integer]|true|none|Scan identifiers the box relates to|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### scanStopTracking
@@ -22015,159 +20469,154 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /scan/stopTracking \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/scan/stopTracking' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --header @node.headers \
+      --data-binary @request.json \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     POST /scan/stopTracking HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    api_key: <your key>
+    Content-Length: 88
+
+    {"scanId":11,"boxId":"a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6"}
     ```
 
 === "javascript"
 
     ```javascript
     const inputBody = `{
-      "scanId": 0,
-      "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"
+      "scanId": 11,
+      "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6"
     }`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/scan/stopTracking',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/scan/stopTracking', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'api_key': apiKey,
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/scan/stopTracking',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key, request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/scan/stopTracking',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+          'api_key' => api_key,
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/scan/stopTracking', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key, request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/scan/stopTracking",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/scan/stopTracking', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key, string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/scan/stopTracking', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/scan/stopTracking");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey, byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/scan/stopTracking"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .header("api_key", apiKey)
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string, requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/scan/stopTracking", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/scan/stopTracking", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -22181,8 +20630,8 @@ ApiKeyAuth ( Scopes: api_key )
 
     ```json
     {
-      "scanId": 0,
-      "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"
+      "scanId": 11,
+      "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6"
     }
     ```
 
@@ -22200,8 +20649,8 @@ ApiKeyAuth ( Scopes: api_key )
 
     ```json
     {
-      "scanId": 0,
-      "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"
+      "scanId": 11,
+      "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6"
     }
     ```
 
@@ -22213,8 +20662,7 @@ ApiKeyAuth ( Scopes: api_key )
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### scriptP2SRule
@@ -22226,156 +20674,151 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /scan/p2sRule \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/scan/p2sRule' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --header @node.headers \
+      --data-binary @request.json \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     POST /scan/p2sRule HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    api_key: <your key>
+    Content-Length: 18
+
+    "4MQyML64GnzMxZgm"
     ```
 
 === "javascript"
 
     ```javascript
-    const inputBody = '4MQyML64GnzMxZgm';
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/scan/p2sRule',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    const inputBody = `"4MQyML64GnzMxZgm"`;
+
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/scan/p2sRule', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'api_key': apiKey,
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/scan/p2sRule',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key, request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/scan/p2sRule',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+          'api_key' => api_key,
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/scan/p2sRule', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key, request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/scan/p2sRule",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/scan/p2sRule', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key, string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/scan/p2sRule', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/scan/p2sRule");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey, byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/scan/p2sRule"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .header("api_key", apiKey)
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string, requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/scan/p2sRule", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/scan/p2sRule", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -22405,7 +20848,7 @@ ApiKeyAuth ( Scopes: api_key )
 
     ```json
     {
-      "scanId": 0
+      "scanId": 11
     }
     ```
 
@@ -22418,8 +20861,7 @@ ApiKeyAuth ( Scopes: api_key )
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ### addBox
@@ -22431,20 +20873,27 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /scan/addBox \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/scan/addBox' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --header @node.headers \
+      --data-binary @request.json \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     POST /scan/addBox HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    api_key: <your key>
+    Content-Length: 456
+
+    {"scanIds":[11],"box":{"boxId":"a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6","value":2000000,"ergoTree":"0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041","creationHeight":9149,"assets":[{"tokenId":"4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","amount":1000}],"additionalRegisters":{"R4":"0402"},"transactionId":"2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117","index":0}}
     ```
 
 === "javascript"
@@ -22452,11 +20901,11 @@ ApiKeyAuth ( Scopes: api_key )
     ```javascript
     const inputBody = `{
       "scanIds": [
-        0
+        11
       ],
       "box": {
-        "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "value": 147,
+        "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+        "value": 2000000,
         "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
         "creationHeight": 9149,
         "assets": [
@@ -22466,148 +20915,138 @@ ApiKeyAuth ( Scopes: api_key )
           }
         ],
         "additionalRegisters": {
-          "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+          "R4": "0402"
         },
         "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
         "index": 0
       }
     }`;
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/scan/addBox',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/scan/addBox', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'api_key': apiKey,
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/scan/addBox',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key, request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/scan/addBox',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+          'api_key' => api_key,
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/scan/addBox', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key, request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/scan/addBox",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/scan/addBox', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key, string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/scan/addBox', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/scan/addBox");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey, byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/scan/addBox"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .header("api_key", apiKey)
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string, requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/scan/addBox", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/scan/addBox", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
 `POST /scan/addBox`
 
-*Adds a box to scans, writes box to database if it is not there. You can use scan number 10 to add a box to the wallet.*
+*Adds a box to the specified scans and stores it if needed. Scan 10 is the built-in payments scan.*
+
+The [scan handler](https://github.com/ergoplatform/ergo/blob/v5.0.15/src/main/scala/org/ergoplatform/http/api/ScanApiRoute.scala#L85-L98) returns the computed ID of the box. The creating transaction has a separate ID. Use the scan ID returned by your own registration.
 
 > Body parameter
 
@@ -22616,11 +21055,11 @@ ApiKeyAuth ( Scopes: api_key )
     ```json
     {
       "scanIds": [
-        0
+        11
       ],
       "box": {
-        "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "value": 147,
+        "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+        "value": 2000000,
         "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
         "creationHeight": 9149,
         "assets": [
@@ -22630,7 +21069,7 @@ ApiKeyAuth ( Scopes: api_key )
           }
         ],
         "additionalRegisters": {
-          "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+          "R4": "0402"
         },
         "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
         "index": 0
@@ -22651,19 +21090,18 @@ ApiKeyAuth ( Scopes: api_key )
 === "json"
 
     ```json
-    "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"
+    "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6"
     ```
 
 <h3 id="addbox-responses">Responses</h3>
 
 |Status|Meaning|Description|Schema|
 |---|---|---|---|
-|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|It the box is added successfully, then its id is returned|[TransactionId](#schematransactionid)|
+|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|ID of the added box|[TransactionBoxId](#schematransactionboxid)|
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ## node
@@ -22677,149 +21115,132 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /node/shutdown \
-      -H 'Accept: application/json' \
-      -H 'api_key: API_KEY'
+    # node.headers contains a single line: api_key: <your key>
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/node/shutdown' \
+      --header 'Accept: application/json' \
+      --header @node.headers \
+      --output response.json
     ```
 
 === "http"
 
     ```http
     POST /node/shutdown HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
+    api_key: <your key>
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json',
-      'api_key':'API_KEY'
-    };
-    
-    fetch('/node/shutdown',
-    {
-      method: 'POST',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode(apiKey) {
+      return fetch('http://127.0.0.1:9053/node/shutdown', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'api_key': apiKey,
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json',
-      'api_key' => 'API_KEY'
-    }
-    
-    result = RestClient.post '/node/shutdown',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(api_key)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/node/shutdown',
+        headers: {
+          'Accept' => 'application/json',
+          'api_key' => api_key,
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json',
-      'api_key': 'API_KEY'
-    }
-    
-    r = requests.post('/node/shutdown', headers = headers)
-    
-    print(r.json())
+
+    def request_node(api_key):
+        headers = {
+            "Accept": "application/json",
+            "api_key": api_key,
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/node/shutdown",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-        'api_key' => 'API_KEY',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/node/shutdown', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $api_key) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/node/shutdown', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'api_key' => $api_key,
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/node/shutdown");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(String apiKey)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/node/shutdown"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("api_key", apiKey)
+            .method("POST", HttpRequest.BodyPublishers.noBody())
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
-            "api_key": []string{"API_KEY"},
+
+    func RequestNode(apiKey string) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/node/shutdown", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/node/shutdown", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("api_key", apiKey)
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -22849,8 +21270,7 @@ ApiKeyAuth ( Scopes: api_key )
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <aside class="warning">
-To perform this operation, you must be authenticated by means of one of the following methods:
-ApiKeyAuth ( Scopes: api_key )
+Send the node API key in the <code>api_key</code> header.
 </aside>
 
 ## emission
@@ -22864,143 +21284,122 @@ ApiKeyAuth ( Scopes: api_key )
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /emission/at/{blockHeight} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/emission/at/{blockHeight}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /emission/at/{blockHeight} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/emission/at/{blockHeight}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/emission/at/{blockHeight}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/emission/at/{blockHeight}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/emission/at/{blockHeight}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/emission/at/{blockHeight}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/emission/at/{blockHeight}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/emission/at/{blockHeight}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/emission/at/{blockHeight}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/emission/at/{blockHeight}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/emission/at/{blockHeight}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/emission/at/{blockHeight}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/emission/at/{blockHeight}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -23014,6 +21413,8 @@ ApiKeyAuth ( Scopes: api_key )
 |---|---|---|---|---|
 |blockHeight|path|integer(int32)|true|Height to get emission data for|
 
+The example shows the [emission fields](https://github.com/ergoplatform/ergo/blob/v5.0.15/src/main/scala/org/ergoplatform/http/api/EmissionApiRoute.scala#L66-L89) for height 1 on [devnet60](devnet60.md) with v6.0.8. Values depend on the network and height.
+
 > Example responses
 
 > 200 Response
@@ -23022,9 +21423,10 @@ ApiKeyAuth ( Scopes: api_key )
 
     ```json
     {
-      "minerReward": 0,
-      "totalCoinsIssued": 0,
-      "totalRemainCoins": 0,
+      "height": 1,
+      "minerReward": 67500000000,
+      "totalCoinsIssued": 75000000000,
+      "totalRemainCoins": 97739850000000000,
       "reemitted": 0
     }
     ```
@@ -23049,143 +21451,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /emission/scripts \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/emission/scripts' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /emission/scripts HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/emission/scripts',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/emission/scripts', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/emission/scripts',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/emission/scripts',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/emission/scripts', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/emission/scripts",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/emission/scripts', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/emission/scripts', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/emission/scripts");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/emission/scripts"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/emission/scripts", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/emission/scripts", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -23229,143 +21610,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /blockchain/indexedHeight \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/blockchain/indexedHeight' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /blockchain/indexedHeight HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/blockchain/indexedHeight',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/blockchain/indexedHeight', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/blockchain/indexedHeight',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/blockchain/indexedHeight',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/blockchain/indexedHeight', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/blockchain/indexedHeight",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/blockchain/indexedHeight', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/blockchain/indexedHeight', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/blockchain/indexedHeight");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/blockchain/indexedHeight"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/blockchain/indexedHeight", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/blockchain/indexedHeight", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -23414,143 +21774,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /blockchain/transaction/byId/{txId} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/blockchain/transaction/byId/{txId}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /blockchain/transaction/byId/{txId} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/blockchain/transaction/byId/{txId}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/blockchain/transaction/byId/{txId}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/blockchain/transaction/byId/{txId}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/blockchain/transaction/byId/{txId}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/blockchain/transaction/byId/{txId}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/blockchain/transaction/byId/{txId}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/blockchain/transaction/byId/{txId}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/blockchain/transaction/byId/{txId}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/blockchain/transaction/byId/{txId}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/blockchain/transaction/byId/{txId}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/blockchain/transaction/byId/{txId}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/blockchain/transaction/byId/{txId}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -23591,8 +21930,8 @@ This operation does not require authentication
       ],
       "outputs": [
         {
-          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "value": 147,
+          "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+          "value": 2000000,
           "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
           "creationHeight": 9149,
           "assets": [
@@ -23602,7 +21941,7 @@ This operation does not require authentication
             }
           ],
           "additionalRegisters": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           },
           "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
           "index": 0
@@ -23639,143 +21978,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /blockchain/transaction/byIndex/{txIndex} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/blockchain/transaction/byIndex/{txIndex}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /blockchain/transaction/byIndex/{txIndex} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/blockchain/transaction/byIndex/{txIndex}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/blockchain/transaction/byIndex/{txIndex}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/blockchain/transaction/byIndex/{txIndex}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/blockchain/transaction/byIndex/{txIndex}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/blockchain/transaction/byIndex/{txIndex}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/blockchain/transaction/byIndex/{txIndex}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/blockchain/transaction/byIndex/{txIndex}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/blockchain/transaction/byIndex/{txIndex}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/blockchain/transaction/byIndex/{txIndex}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/blockchain/transaction/byIndex/{txIndex}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/blockchain/transaction/byIndex/{txIndex}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/blockchain/transaction/byIndex/{txIndex}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -23787,7 +22105,7 @@ This operation does not require authentication
 
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
-|txIndex|path|number|true|index of the wanted transaction|
+|txIndex|path|integer(int64)|true|index of the wanted transaction|
 
 > Example responses
 
@@ -23816,8 +22134,8 @@ This operation does not require authentication
       ],
       "outputs": [
         {
-          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "value": 147,
+          "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+          "value": 2000000,
           "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
           "creationHeight": 9149,
           "assets": [
@@ -23827,7 +22145,7 @@ This operation does not require authentication
             }
           ],
           "additionalRegisters": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           },
           "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
           "index": 0
@@ -23864,150 +22182,141 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /blockchain/transaction/byAddress \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/blockchain/transaction/byAddress' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --data-binary @request.json
     ```
 
 === "http"
 
     ```http
     POST /blockchain/transaction/byAddress HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    Content-Length: 54
+
+    "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc"
     ```
 
 === "javascript"
 
     ```javascript
-    const inputBody = '"3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt"';
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json'
-    };
-    
-    fetch('/blockchain/transaction/byAddress',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    const inputBody = `"3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc"`;
+
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/blockchain/transaction/byAddress', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.post '/blockchain/transaction/byAddress',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/blockchain/transaction/byAddress',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    }
-    
-    r = requests.post('/blockchain/transaction/byAddress', headers = headers)
-    
-    print(r.json())
+
+    def request_node(request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/blockchain/transaction/byAddress",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/blockchain/transaction/byAddress', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/blockchain/transaction/byAddress', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/blockchain/transaction/byAddress");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/blockchain/transaction/byAddress"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
+
+    func RequestNode(requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/blockchain/transaction/byAddress", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/blockchain/transaction/byAddress", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -24020,7 +22329,7 @@ This operation does not require authentication
 === "json"
 
     ```json
-    "\"3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt\""
+    "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc"
     ```
 
 <h3 id="gettxsbyaddress-parameters">Parameters</h3>
@@ -24028,7 +22337,7 @@ This operation does not require authentication
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
 |offset|query|integer(int32)|false|amount of elements to skip from the start|
-|limit|query|integer(int32)|false|amount of elements to retrieve|
+|limit|query|integer(int32)|false|Maximum number of items to return (default 5, at most 16384)|
 |body|body|string|true|none|
 
 > Example responses
@@ -24060,8 +22369,8 @@ This operation does not require authentication
           ],
           "outputs": [
             {
-              "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-              "value": 147,
+              "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+              "value": 2000000,
               "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
               "creationHeight": 9149,
               "assets": [
@@ -24071,7 +22380,7 @@ This operation does not require authentication
                 }
               ],
               "additionalRegisters": {
-                "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+                "R4": "0402"
               },
               "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
               "index": 0
@@ -24086,7 +22395,7 @@ This operation does not require authentication
           "size": 0
         }
       ],
-      "total": 0
+      "total": 1
     }
     ```
 
@@ -24094,8 +22403,7 @@ This operation does not require authentication
 
 |Status|Meaning|Description|Schema|
 |---|---|---|---|
-|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|transactions associated with wanted address|Inline|
-|404|[Not Found](https://tools.ietf.org/html/rfc7231#section-6.5.4)|No transactions found for wanted address|[ApiError](#schemaapierror)|
+|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Transactions associated with wanted address. If there are no matches, items is empty and total is zero.|Inline|
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <h3 id="gettxsbyaddress-responseschema">Response Schema</h3>
@@ -24104,7 +22412,7 @@ Status Code **200**
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|» items|[[IndexedErgoTransaction](#schemaindexedergotransaction)]|false|none|Array of transactions|
+|» items|[[IndexedErgoTransaction](#schemaindexedergotransaction)]|true|none|Array of transactions|
 |»» id|[TransactionId](#schematransactionid)(base16)|true|none|Base16-encoded transaction id bytes|
 |»» inputs|[[ErgoTransactionInput](#schemaergotransactioninput)]|true|none|Transaction inputs|
 |»»» boxId|[TransactionBoxId](#schematransactionboxid)(base16)|true|none|Base16-encoded transaction box id bytes. Should be 32 bytes long|
@@ -24133,7 +22441,7 @@ Status Code **200**
 |»» index|integer(int32)|true|none|index of the transaction in the block it was included in|
 |»» globalIndex|integer(int64)|true|none|Global index of the transaction in the blockchain|
 |»» size|integer(int32)|true|none|Size in bytes|
-|» total|integer|false|none|Total count of retreived transactions|
+|» total|integer(int64)|true|none|Total number of matching transactions|
 
 <aside class="success">
 This operation does not require authentication
@@ -24148,143 +22456,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /blockchain/transaction/range \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/blockchain/transaction/range' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /blockchain/transaction/range HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/blockchain/transaction/range',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/blockchain/transaction/range', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/blockchain/transaction/range',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/blockchain/transaction/range',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/blockchain/transaction/range', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/blockchain/transaction/range",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/blockchain/transaction/range', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/blockchain/transaction/range', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/blockchain/transaction/range");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/blockchain/transaction/range"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/blockchain/transaction/range", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/blockchain/transaction/range", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -24297,7 +22584,7 @@ This operation does not require authentication
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
 |offset|query|integer(int32)|false|amount of elements to skip from the start|
-|limit|query|integer(int32)|false|amount of elements to retrieve|
+|limit|query|integer(int32)|false|Maximum number of items to return (default 5, at most 16384)|
 
 > Example responses
 
@@ -24343,143 +22630,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /blockchain/box/byId/{boxId} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/blockchain/box/byId/{boxId}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /blockchain/box/byId/{boxId} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/blockchain/box/byId/{boxId}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/blockchain/box/byId/{boxId}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/blockchain/box/byId/{boxId}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/blockchain/box/byId/{boxId}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/blockchain/box/byId/{boxId}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/blockchain/box/byId/{boxId}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/blockchain/box/byId/{boxId}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/blockchain/box/byId/{boxId}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/blockchain/box/byId/{boxId}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/blockchain/box/byId/{boxId}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/blockchain/box/byId/{boxId}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/blockchain/box/byId/{boxId}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -24501,8 +22767,8 @@ This operation does not require authentication
 
     ```json
     {
-      "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-      "value": 147,
+      "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+      "value": 2000000,
       "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
       "creationHeight": 9149,
       "assets": [
@@ -24512,14 +22778,13 @@ This operation does not require authentication
         }
       ],
       "additionalRegisters": {
-        "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+        "R4": "0402"
       },
       "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
       "index": 0,
-      "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
+      "address": "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc",
       "spentTransactionId": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-      "spendingHeight": 147,
-      "inclusionHeight": 147,
+      "inclusionHeight": 9149,
       "globalIndex": 83927
     }
     ```
@@ -24545,143 +22810,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /blockchain/box/byIndex/{boxIndex} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/blockchain/box/byIndex/{boxIndex}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /blockchain/box/byIndex/{boxIndex} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/blockchain/box/byIndex/{boxIndex}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/blockchain/box/byIndex/{boxIndex}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/blockchain/box/byIndex/{boxIndex}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/blockchain/box/byIndex/{boxIndex}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/blockchain/box/byIndex/{boxIndex}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/blockchain/box/byIndex/{boxIndex}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/blockchain/box/byIndex/{boxIndex}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/blockchain/box/byIndex/{boxIndex}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/blockchain/box/byIndex/{boxIndex}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/blockchain/box/byIndex/{boxIndex}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/blockchain/box/byIndex/{boxIndex}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/blockchain/box/byIndex/{boxIndex}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -24693,7 +22937,7 @@ This operation does not require authentication
 
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
-|boxIndex|path|number|true|index of the wanted box|
+|boxIndex|path|integer(int64)|true|index of the wanted box|
 
 > Example responses
 
@@ -24703,8 +22947,8 @@ This operation does not require authentication
 
     ```json
     {
-      "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-      "value": 147,
+      "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+      "value": 2000000,
       "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
       "creationHeight": 9149,
       "assets": [
@@ -24714,14 +22958,13 @@ This operation does not require authentication
         }
       ],
       "additionalRegisters": {
-        "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+        "R4": "0402"
       },
       "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
       "index": 0,
-      "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
+      "address": "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc",
       "spentTransactionId": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-      "spendingHeight": 147,
-      "inclusionHeight": 147,
+      "inclusionHeight": 9149,
       "globalIndex": 83927
     }
     ```
@@ -24747,143 +22990,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /blockchain/box/byTokenId/{tokenId} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/blockchain/box/byTokenId/{tokenId}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /blockchain/box/byTokenId/{tokenId} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/blockchain/box/byTokenId/{tokenId}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/blockchain/box/byTokenId/{tokenId}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/blockchain/box/byTokenId/{tokenId}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/blockchain/box/byTokenId/{tokenId}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/blockchain/box/byTokenId/{tokenId}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/blockchain/box/byTokenId/{tokenId}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/blockchain/box/byTokenId/{tokenId}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/blockchain/box/byTokenId/{tokenId}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/blockchain/box/byTokenId/{tokenId}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/blockchain/box/byTokenId/{tokenId}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/blockchain/box/byTokenId/{tokenId}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/blockchain/box/byTokenId/{tokenId}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -24909,8 +23131,8 @@ This operation does not require authentication
     {
       "items": [
         {
-          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "value": 147,
+          "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+          "value": 2000000,
           "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
           "creationHeight": 9149,
           "assets": [
@@ -24920,18 +23142,17 @@ This operation does not require authentication
             }
           ],
           "additionalRegisters": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           },
           "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
           "index": 0,
-          "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
+          "address": "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc",
           "spentTransactionId": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "spendingHeight": 147,
-          "inclusionHeight": 147,
+          "inclusionHeight": 9149,
           "globalIndex": 83927
         }
       ],
-      "total": 0
+      "total": 1
     }
     ```
 
@@ -24939,8 +23160,7 @@ This operation does not require authentication
 
 |Status|Meaning|Description|Schema|
 |---|---|---|---|
-|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|boxes associated with wanted token|Inline|
-|404|[Not Found](https://tools.ietf.org/html/rfc7231#section-6.5.4)|No boxes found for wanted token|[ApiError](#schemaapierror)|
+|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Boxes associated with wanted token. If there are no matches, items is empty and total is zero.|Inline|
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <h3 id="getboxesbytokenid-responseschema">Response Schema</h3>
@@ -24949,7 +23169,7 @@ Status Code **200**
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|» items|[allOf]|false|none|Array of boxes|
+|» items|[allOf]|true|none|Array of boxes|
 
 *allOf*
 
@@ -24974,8 +23194,7 @@ Status Code **200**
 |---|---|---|---|---|
 |»» *anonymous*|object|false|none|Box indexed with extra information|
 |»»» address|[ErgoAddress](#schemaergoaddress)|true|none|Encoded Ergo Address|
-|»»» spentTransactionId|[ModifierId](#schemamodifierid)(base16)|true|none|Base16-encoded 32 byte modifier id|
-|»»» spendingHeight|integer(int32)¦null|true|none|The height the box was spent at|
+|»»» spentTransactionId|string(base16)¦null|true|none|ID of the spending transaction, or null if unspent|
 |»»» inclusionHeight|integer(int32)|true|none|The height the transaction containing the box was included in a block at|
 |»»» globalIndex|integer(int64)|true|none|Global index of the output in the blockchain|
 
@@ -24983,7 +23202,7 @@ Status Code **200**
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|» total|integer|false|none|Total number of retreived boxes|
+|» total|integer(int64)|true|none|Total number of matching boxes|
 
 <aside class="success">
 This operation does not require authentication
@@ -24998,143 +23217,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /blockchain/box/unspent/byTokenId/{tokenId} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/blockchain/box/unspent/byTokenId/{tokenId}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /blockchain/box/unspent/byTokenId/{tokenId} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/blockchain/box/unspent/byTokenId/{tokenId}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/blockchain/box/unspent/byTokenId/{tokenId}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/blockchain/box/unspent/byTokenId/{tokenId}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/blockchain/box/unspent/byTokenId/{tokenId}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/blockchain/box/unspent/byTokenId/{tokenId}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/blockchain/box/unspent/byTokenId/{tokenId}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/blockchain/box/unspent/byTokenId/{tokenId}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/blockchain/box/unspent/byTokenId/{tokenId}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/blockchain/box/unspent/byTokenId/{tokenId}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/blockchain/box/unspent/byTokenId/{tokenId}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/blockchain/box/unspent/byTokenId/{tokenId}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/blockchain/box/unspent/byTokenId/{tokenId}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -25148,7 +23346,7 @@ This operation does not require authentication
 |---|---|---|---|---|
 |tokenId|path|[ModifierId](#schemamodifierid)|true|id of the token|
 |offset|query|integer(int32)|false|amount of elements to skip from the start|
-|limit|query|integer(int32)|false|amount of elements to retrieve|
+|limit|query|integer(int32)|false|Maximum number of items to return (default 5, at most 16384)|
 |sortDirection|query|string|false|desc = new boxes first ; asc = old boxes first|
 |includeUnconfirmed|query|boolean|false|if true include unconfirmed transactions from mempool|
 
@@ -25161,8 +23359,8 @@ This operation does not require authentication
     ```json
     [
       {
-        "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "value": 147,
+        "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+        "value": 2000000,
         "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
         "creationHeight": 9149,
         "assets": [
@@ -25172,14 +23370,13 @@ This operation does not require authentication
           }
         ],
         "additionalRegisters": {
-          "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+          "R4": "0402"
         },
         "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
         "index": 0,
-        "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
-        "spentTransactionId": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "spendingHeight": 147,
-        "inclusionHeight": 147,
+        "address": "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc",
+        "spentTransactionId": null,
+        "inclusionHeight": 9149,
         "globalIndex": 83927
       }
     ]
@@ -25189,8 +23386,7 @@ This operation does not require authentication
 
 |Status|Meaning|Description|Schema|
 |---|---|---|---|
-|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|unspent boxes associated with wanted token|Inline|
-|404|[Not Found](https://tools.ietf.org/html/rfc7231#section-6.5.4)|No unspent boxes found for wanted token|[ApiError](#schemaapierror)|
+|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Unspent boxes associated with wanted token. An empty match returns an empty array.|Inline|
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <h3 id="getboxesbytokenidunspent-responseschema">Response Schema</h3>
@@ -25226,8 +23422,7 @@ Status Code **200**
 |---|---|---|---|---|
 |» *anonymous*|object|false|none|Box indexed with extra information|
 |»» address|[ErgoAddress](#schemaergoaddress)|true|none|Encoded Ergo Address|
-|»» spentTransactionId|[ModifierId](#schemamodifierid)(base16)|true|none|Base16-encoded 32 byte modifier id|
-|»» spendingHeight|integer(int32)¦null|true|none|The height the box was spent at|
+|»» spentTransactionId|string(base16)¦null|true|none|ID of the spending transaction, or null if unspent|
 |»» inclusionHeight|integer(int32)|true|none|The height the transaction containing the box was included in a block at|
 |»» globalIndex|integer(int64)|true|none|Global index of the output in the blockchain|
 
@@ -25244,150 +23439,141 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /blockchain/box/byAddress \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/blockchain/box/byAddress' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --data-binary @request.json
     ```
 
 === "http"
 
     ```http
     POST /blockchain/box/byAddress HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    Content-Length: 54
+
+    "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc"
     ```
 
 === "javascript"
 
     ```javascript
-    const inputBody = '"3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt"';
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json'
-    };
-    
-    fetch('/blockchain/box/byAddress',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    const inputBody = `"3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc"`;
+
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/blockchain/box/byAddress', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.post '/blockchain/box/byAddress',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/blockchain/box/byAddress',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    }
-    
-    r = requests.post('/blockchain/box/byAddress', headers = headers)
-    
-    print(r.json())
+
+    def request_node(request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/blockchain/box/byAddress",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/blockchain/box/byAddress', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/blockchain/box/byAddress', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/blockchain/box/byAddress");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/blockchain/box/byAddress"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
+
+    func RequestNode(requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/blockchain/box/byAddress", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/blockchain/box/byAddress", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -25400,7 +23586,7 @@ This operation does not require authentication
 === "json"
 
     ```json
-    "\"3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt\""
+    "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc"
     ```
 
 <h3 id="getboxesbyaddress-parameters">Parameters</h3>
@@ -25408,7 +23594,7 @@ This operation does not require authentication
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
 |offset|query|integer(int32)|false|amount of elements to skip from the start|
-|limit|query|integer(int32)|false|amount of elements to retrieve|
+|limit|query|integer(int32)|false|Maximum number of items to return (default 5, at most 16384)|
 |body|body|string|true|none|
 
 > Example responses
@@ -25421,8 +23607,8 @@ This operation does not require authentication
     {
       "items": [
         {
-          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "value": 147,
+          "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+          "value": 2000000,
           "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
           "creationHeight": 9149,
           "assets": [
@@ -25432,18 +23618,17 @@ This operation does not require authentication
             }
           ],
           "additionalRegisters": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           },
           "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
           "index": 0,
-          "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
+          "address": "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc",
           "spentTransactionId": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "spendingHeight": 147,
-          "inclusionHeight": 147,
+          "inclusionHeight": 9149,
           "globalIndex": 83927
         }
       ],
-      "total": 0
+      "total": 1
     }
     ```
 
@@ -25451,8 +23636,7 @@ This operation does not require authentication
 
 |Status|Meaning|Description|Schema|
 |---|---|---|---|
-|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|boxes associated with wanted address|Inline|
-|404|[Not Found](https://tools.ietf.org/html/rfc7231#section-6.5.4)|No boxes found for wanted address|[ApiError](#schemaapierror)|
+|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Boxes associated with wanted address. If there are no matches, items is empty and total is zero.|Inline|
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <h3 id="getboxesbyaddress-responseschema">Response Schema</h3>
@@ -25461,7 +23645,7 @@ Status Code **200**
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|» items|[allOf]|false|none|Array of boxes|
+|» items|[allOf]|true|none|Array of boxes|
 
 *allOf*
 
@@ -25486,8 +23670,7 @@ Status Code **200**
 |---|---|---|---|---|
 |»» *anonymous*|object|false|none|Box indexed with extra information|
 |»»» address|[ErgoAddress](#schemaergoaddress)|true|none|Encoded Ergo Address|
-|»»» spentTransactionId|[ModifierId](#schemamodifierid)(base16)|true|none|Base16-encoded 32 byte modifier id|
-|»»» spendingHeight|integer(int32)¦null|true|none|The height the box was spent at|
+|»»» spentTransactionId|string(base16)¦null|true|none|ID of the spending transaction, or null if unspent|
 |»»» inclusionHeight|integer(int32)|true|none|The height the transaction containing the box was included in a block at|
 |»»» globalIndex|integer(int64)|true|none|Global index of the output in the blockchain|
 
@@ -25495,7 +23678,7 @@ Status Code **200**
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|» total|integer|false|none|Total number of retreived boxes|
+|» total|integer(int64)|true|none|Total number of matching boxes|
 
 <aside class="success">
 This operation does not require authentication
@@ -25510,150 +23693,141 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /blockchain/box/unspent/byAddress \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/blockchain/box/unspent/byAddress' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --data-binary @request.json
     ```
 
 === "http"
 
     ```http
     POST /blockchain/box/unspent/byAddress HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    Content-Length: 54
+
+    "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc"
     ```
 
 === "javascript"
 
     ```javascript
-    const inputBody = '"3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt"';
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json'
-    };
-    
-    fetch('/blockchain/box/unspent/byAddress',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    const inputBody = `"3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc"`;
+
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/blockchain/box/unspent/byAddress', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.post '/blockchain/box/unspent/byAddress',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/blockchain/box/unspent/byAddress',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    }
-    
-    r = requests.post('/blockchain/box/unspent/byAddress', headers = headers)
-    
-    print(r.json())
+
+    def request_node(request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/blockchain/box/unspent/byAddress",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/blockchain/box/unspent/byAddress', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/blockchain/box/unspent/byAddress', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/blockchain/box/unspent/byAddress");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/blockchain/box/unspent/byAddress"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
+
+    func RequestNode(requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/blockchain/box/unspent/byAddress", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/blockchain/box/unspent/byAddress", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -25666,7 +23840,7 @@ This operation does not require authentication
 === "json"
 
     ```json
-    "\"3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt\""
+    "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc"
     ```
 
 <h3 id="getboxesbyaddressunspent-parameters">Parameters</h3>
@@ -25674,7 +23848,7 @@ This operation does not require authentication
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
 |offset|query|integer(int32)|false|amount of elements to skip from the start|
-|limit|query|integer(int32)|false|amount of elements to retrieve|
+|limit|query|integer(int32)|false|Maximum number of items to return (default 5, at most 16384)|
 |sortDirection|query|string|false|desc = new boxes first ; asc = old boxes first|
 |includeUnconfirmed|query|boolean|false|if true include unconfirmed transactions from mempool|
 |body|body|string|true|none|
@@ -25688,8 +23862,8 @@ This operation does not require authentication
     ```json
     [
       {
-        "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "value": 147,
+        "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+        "value": 2000000,
         "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
         "creationHeight": 9149,
         "assets": [
@@ -25699,14 +23873,13 @@ This operation does not require authentication
           }
         ],
         "additionalRegisters": {
-          "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+          "R4": "0402"
         },
         "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
         "index": 0,
-        "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
-        "spentTransactionId": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "spendingHeight": 147,
-        "inclusionHeight": 147,
+        "address": "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc",
+        "spentTransactionId": null,
+        "inclusionHeight": 9149,
         "globalIndex": 83927
       }
     ]
@@ -25716,8 +23889,7 @@ This operation does not require authentication
 
 |Status|Meaning|Description|Schema|
 |---|---|---|---|
-|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|unspent boxes associated with wanted address|Inline|
-|404|[Not Found](https://tools.ietf.org/html/rfc7231#section-6.5.4)|No unspent boxes found for wanted address|[ApiError](#schemaapierror)|
+|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Unspent boxes associated with wanted address. An empty match returns an empty array.|Inline|
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <h3 id="getboxesbyaddressunspent-responseschema">Response Schema</h3>
@@ -25753,8 +23925,7 @@ Status Code **200**
 |---|---|---|---|---|
 |» *anonymous*|object|false|none|Box indexed with extra information|
 |»» address|[ErgoAddress](#schemaergoaddress)|true|none|Encoded Ergo Address|
-|»» spentTransactionId|[ModifierId](#schemamodifierid)(base16)|true|none|Base16-encoded 32 byte modifier id|
-|»» spendingHeight|integer(int32)¦null|true|none|The height the box was spent at|
+|»» spentTransactionId|string(base16)¦null|true|none|ID of the spending transaction, or null if unspent|
 |»» inclusionHeight|integer(int32)|true|none|The height the transaction containing the box was included in a block at|
 |»» globalIndex|integer(int64)|true|none|Global index of the output in the blockchain|
 
@@ -25771,143 +23942,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /blockchain/box/range \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/blockchain/box/range' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /blockchain/box/range HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/blockchain/box/range',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/blockchain/box/range', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/blockchain/box/range',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/blockchain/box/range',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/blockchain/box/range', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/blockchain/box/range",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/blockchain/box/range', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/blockchain/box/range', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/blockchain/box/range");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/blockchain/box/range"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/blockchain/box/range", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/blockchain/box/range", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -25920,7 +24070,7 @@ This operation does not require authentication
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
 |offset|query|integer(int32)|false|amount of elements to skip from the start|
-|limit|query|integer(int32)|false|amount of elements to retrieve|
+|limit|query|integer(int32)|false|Maximum number of items to return (default 5, at most 16384)|
 
 > Example responses
 
@@ -25964,150 +24114,141 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /blockchain/box/byErgoTree \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/blockchain/box/byErgoTree' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --data-binary @request.json
     ```
 
 === "http"
 
     ```http
     POST /blockchain/box/byErgoTree HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    Content-Length: 74
+
+    "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041"
     ```
 
 === "javascript"
 
     ```javascript
-    const inputBody = '"100204a00b08cd021cf943317b0fdb50f60892a46b9132b9ced337c7de79248b104b293d9f1f078eea02d192a39a8cc7a70173007301"';
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json'
-    };
-    
-    fetch('/blockchain/box/byErgoTree',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    const inputBody = `"0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041"`;
+
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/blockchain/box/byErgoTree', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.post '/blockchain/box/byErgoTree',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/blockchain/box/byErgoTree',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    }
-    
-    r = requests.post('/blockchain/box/byErgoTree', headers = headers)
-    
-    print(r.json())
+
+    def request_node(request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/blockchain/box/byErgoTree",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/blockchain/box/byErgoTree', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/blockchain/box/byErgoTree', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/blockchain/box/byErgoTree");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/blockchain/box/byErgoTree"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
+
+    func RequestNode(requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/blockchain/box/byErgoTree", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/blockchain/box/byErgoTree", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -26120,7 +24261,7 @@ This operation does not require authentication
 === "json"
 
     ```json
-    "\"100204a00b08cd021cf943317b0fdb50f60892a46b9132b9ced337c7de79248b104b293d9f1f078eea02d192a39a8cc7a70173007301\""
+    "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041"
     ```
 
 <h3 id="getboxesbyergotree-parameters">Parameters</h3>
@@ -26128,7 +24269,7 @@ This operation does not require authentication
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
 |offset|query|integer(int32)|false|amount of elements to skip from the start|
-|limit|query|integer(int32)|false|amount of elements to retrieve|
+|limit|query|integer(int32)|false|Maximum number of items to return (default 5, at most 16384)|
 |body|body|string|true|none|
 
 > Example responses
@@ -26141,8 +24282,8 @@ This operation does not require authentication
     {
       "items": [
         {
-          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "value": 147,
+          "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+          "value": 2000000,
           "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
           "creationHeight": 9149,
           "assets": [
@@ -26152,18 +24293,17 @@ This operation does not require authentication
             }
           ],
           "additionalRegisters": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           },
           "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
           "index": 0,
-          "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
+          "address": "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc",
           "spentTransactionId": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "spendingHeight": 147,
-          "inclusionHeight": 147,
+          "inclusionHeight": 9149,
           "globalIndex": 83927
         }
       ],
-      "total": 0
+      "total": 1
     }
     ```
 
@@ -26171,7 +24311,7 @@ This operation does not require authentication
 
 |Status|Meaning|Description|Schema|
 |---|---|---|---|
-|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|boxes with wanted ergotree|Inline|
+|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Boxes with wanted ErgoTree. If there are no matches, items is empty and total is zero.|Inline|
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <h3 id="getboxesbyergotree-responseschema">Response Schema</h3>
@@ -26180,7 +24320,7 @@ Status Code **200**
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|» items|[allOf]|false|none|Array of boxes|
+|» items|[allOf]|true|none|Array of boxes|
 
 *allOf*
 
@@ -26205,8 +24345,7 @@ Status Code **200**
 |---|---|---|---|---|
 |»» *anonymous*|object|false|none|Box indexed with extra information|
 |»»» address|[ErgoAddress](#schemaergoaddress)|true|none|Encoded Ergo Address|
-|»»» spentTransactionId|[ModifierId](#schemamodifierid)(base16)|true|none|Base16-encoded 32 byte modifier id|
-|»»» spendingHeight|integer(int32)¦null|true|none|The height the box was spent at|
+|»»» spentTransactionId|string(base16)¦null|true|none|ID of the spending transaction, or null if unspent|
 |»»» inclusionHeight|integer(int32)|true|none|The height the transaction containing the box was included in a block at|
 |»»» globalIndex|integer(int64)|true|none|Global index of the output in the blockchain|
 
@@ -26214,7 +24353,7 @@ Status Code **200**
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|» total|integer|false|none|Total number of retreived boxes|
+|» total|integer(int64)|true|none|Total number of matching boxes|
 
 <aside class="success">
 This operation does not require authentication
@@ -26229,150 +24368,141 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /blockchain/box/unspent/byErgoTree \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/blockchain/box/unspent/byErgoTree' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --data-binary @request.json
     ```
 
 === "http"
 
     ```http
     POST /blockchain/box/unspent/byErgoTree HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    Content-Length: 74
+
+    "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041"
     ```
 
 === "javascript"
 
     ```javascript
-    const inputBody = '"100204a00b08cd021cf943317b0fdb50f60892a46b9132b9ced337c7de79248b104b293d9f1f078eea02d192a39a8cc7a70173007301"';
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json'
-    };
-    
-    fetch('/blockchain/box/unspent/byErgoTree',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    const inputBody = `"0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041"`;
+
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/blockchain/box/unspent/byErgoTree', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.post '/blockchain/box/unspent/byErgoTree',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/blockchain/box/unspent/byErgoTree',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    }
-    
-    r = requests.post('/blockchain/box/unspent/byErgoTree', headers = headers)
-    
-    print(r.json())
+
+    def request_node(request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/blockchain/box/unspent/byErgoTree",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/blockchain/box/unspent/byErgoTree', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/blockchain/box/unspent/byErgoTree', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/blockchain/box/unspent/byErgoTree");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/blockchain/box/unspent/byErgoTree"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
+
+    func RequestNode(requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/blockchain/box/unspent/byErgoTree", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/blockchain/box/unspent/byErgoTree", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -26385,7 +24515,7 @@ This operation does not require authentication
 === "json"
 
     ```json
-    "\"100204a00b08cd021cf943317b0fdb50f60892a46b9132b9ced337c7de79248b104b293d9f1f078eea02d192a39a8cc7a70173007301\""
+    "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041"
     ```
 
 <h3 id="getboxesbyergotreeunspent-parameters">Parameters</h3>
@@ -26393,7 +24523,7 @@ This operation does not require authentication
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
 |offset|query|integer(int32)|false|amount of elements to skip from the start|
-|limit|query|integer(int32)|false|amount of elements to retrieve|
+|limit|query|integer(int32)|false|Maximum number of items to return (default 5, at most 16384)|
 |sortDirection|query|string|false|desc = new boxes first ; asc = old boxes first|
 |includeUnconfirmed|query|boolean|false|if true include unconfirmed transactions from mempool|
 |body|body|string|true|none|
@@ -26405,84 +24535,74 @@ This operation does not require authentication
 === "json"
 
     ```json
-    {
-      "items": [
-        {
-          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "value": 147,
-          "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
-          "creationHeight": 9149,
-          "assets": [
-            {
-              "tokenId": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-              "amount": 1000
-            }
-          ],
-          "additionalRegisters": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
-          },
-          "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "index": 0,
-          "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
-          "spentTransactionId": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "spendingHeight": 147,
-          "inclusionHeight": 147,
-          "globalIndex": 83927
-        }
-      ],
-      "total": 0
-    }
+    [
+      {
+        "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+        "value": 2000000,
+        "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
+        "creationHeight": 9149,
+        "assets": [
+          {
+            "tokenId": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
+            "amount": 1000
+          }
+        ],
+        "additionalRegisters": {
+          "R4": "0402"
+        },
+        "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
+        "index": 0,
+        "address": "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc",
+        "spentTransactionId": null,
+        "inclusionHeight": 9149,
+        "globalIndex": 83927
+      }
+    ]
     ```
 
 <h3 id="getboxesbyergotreeunspent-responses">Responses</h3>
 
 |Status|Meaning|Description|Schema|
 |---|---|---|---|
-|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|unspent boxes with wanted ergotree|Inline|
-|404|[Not Found](https://tools.ietf.org/html/rfc7231#section-6.5.4)|No unspent box found with wanted ergotree|[ApiError](#schemaapierror)|
+|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Unspent boxes with wanted ErgoTree. An empty match returns an empty array.|Inline|
 |default|Default|Error|[ApiError](#schemaapierror)|
 
 <h3 id="getboxesbyergotreeunspent-responseschema">Response Schema</h3>
 
 Status Code **200**
 
+*Array of boxes*
+
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|» items|[allOf]|false|none|Array of boxes|
+|*anonymous*|[allOf]|false|none|Array of boxes|
 
 *allOf*
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|»» *anonymous*|[ErgoTransactionOutput](#schemaergotransactionoutput)|false|none|none|
-|»»» boxId|[TransactionBoxId](#schematransactionboxid)(base16)|false|none|Base16-encoded transaction box id bytes. Should be 32 bytes long|
-|»»» value|integer(int64)|true|none|Amount of Ergo token|
-|»»» ergoTree|[ErgoTree](#schemaergotree)(base16)|true|none|Base16-encoded ergo tree bytes|
-|»»» creationHeight|integer(int32)|true|none|Height the output was created at|
-|»»» assets|[[Asset](#schemaasset)]|false|none|Assets list in the transaction|
-|»»»» tokenId|[Digest32](#schemadigest32)(base16)|true|none|Base16-encoded 32 byte digest|
-|»»»» amount|integer(int64)|true|none|Amount of the token|
-|»»» additionalRegisters|[Registers](#schemaregisters)|true|none|Ergo box registers|
-|»»»» **additionalProperties**|[SValue](#schemasvalue)(base16)|false|none|Base-16 encoded serialized Sigma-state value|
-|»»» transactionId|[TransactionId](#schematransactionid)(base16)|false|none|Base16-encoded transaction id bytes|
-|»»» index|integer(int32)|false|none|Index in the transaction outputs|
+|» *anonymous*|[ErgoTransactionOutput](#schemaergotransactionoutput)|false|none|none|
+|»» boxId|[TransactionBoxId](#schematransactionboxid)(base16)|false|none|Base16-encoded transaction box id bytes. Should be 32 bytes long|
+|»» value|integer(int64)|true|none|Amount of Ergo token|
+|»» ergoTree|[ErgoTree](#schemaergotree)(base16)|true|none|Base16-encoded ergo tree bytes|
+|»» creationHeight|integer(int32)|true|none|Height the output was created at|
+|»» assets|[[Asset](#schemaasset)]|false|none|Assets list in the transaction|
+|»»» tokenId|[Digest32](#schemadigest32)(base16)|true|none|Base16-encoded 32 byte digest|
+|»»» amount|integer(int64)|true|none|Amount of the token|
+|»» additionalRegisters|[Registers](#schemaregisters)|true|none|Ergo box registers|
+|»»» **additionalProperties**|[SValue](#schemasvalue)(base16)|false|none|Base-16 encoded serialized Sigma-state value|
+|»» transactionId|[TransactionId](#schematransactionid)(base16)|false|none|Base16-encoded transaction id bytes|
+|»» index|integer(int32)|false|none|Index in the transaction outputs|
 
 *and*
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|»» *anonymous*|object|false|none|Box indexed with extra information|
-|»»» address|[ErgoAddress](#schemaergoaddress)|true|none|Encoded Ergo Address|
-|»»» spentTransactionId|[ModifierId](#schemamodifierid)(base16)|true|none|Base16-encoded 32 byte modifier id|
-|»»» spendingHeight|integer(int32)¦null|true|none|The height the box was spent at|
-|»»» inclusionHeight|integer(int32)|true|none|The height the transaction containing the box was included in a block at|
-|»»» globalIndex|integer(int64)|true|none|Global index of the output in the blockchain|
-
-*continued*
-
-|Name|Type|Required|Restrictions|Description|
-|---|---|---|---|---|
-|» total|integer|false|none|Total number of retreived boxes|
+|» *anonymous*|object|false|none|Box indexed with extra information|
+|»» address|[ErgoAddress](#schemaergoaddress)|true|none|Encoded Ergo Address|
+|»» spentTransactionId|string(base16)¦null|true|none|ID of the spending transaction, or null if unspent|
+|»» inclusionHeight|integer(int32)|true|none|The height the transaction containing the box was included in a block at|
+|»» globalIndex|integer(int64)|true|none|Global index of the output in the blockchain|
 
 <aside class="success">
 This operation does not require authentication
@@ -26497,143 +24617,122 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X GET /blockchain/token/byId/{tokenId} \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request GET \
+      'http://127.0.0.1:9053/blockchain/token/byId/{tokenId}' \
+      --header 'Accept: application/json'
     ```
 
 === "http"
 
     ```http
     GET /blockchain/token/byId/{tokenId} HTTP/1.1
-    
+    Host: 127.0.0.1:9053
     Accept: application/json
     ```
 
 === "javascript"
 
     ```javascript
-    
-    const headers = {
-      'Accept':'application/json'
-    };
-    
-    fetch('/blockchain/token/byId/{tokenId}',
-    {
-      method: 'GET',
-    
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/blockchain/token/byId/{tokenId}', {
+        method: 'GET',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.get '/blockchain/token/byId/{tokenId}',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node
+      RestClient::Request.execute(
+        method: :get,
+        url: 'http://127.0.0.1:9053/blockchain/token/byId/{tokenId}',
+        headers: {
+          'Accept' => 'application/json',
+        },
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Accept': 'application/json'
-    }
-    
-    r = requests.get('/blockchain/token/byId/{tokenId}', headers = headers)
-    
-    print(r.json())
+
+    def request_node():
+        headers = {
+            "Accept": "application/json",
+        }
+        response = requests.get(
+            "http://127.0.0.1:9053/blockchain/token/byId/{tokenId}",
+            headers=headers,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('GET','/blockchain/token/byId/{tokenId}', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode() {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('GET', 'http://127.0.0.1:9053/blockchain/token/byId/{tokenId}', [
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/blockchain/token/byId/{tokenId}");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("GET");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode()
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/blockchain/token/byId/{tokenId}"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Accept": []string{"application/json"},
+
+    func RequestNode() (*http.Response, error) {
+        req, err := http.NewRequest("GET", "http://127.0.0.1:9053/blockchain/token/byId/{tokenId}", nil)
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("GET", "/blockchain/token/byId/{tokenId}", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -26685,150 +24784,141 @@ This operation does not require authentication
 === "shell"
 
     ```shell
-    ## You can also use wget
-    curl -X POST /blockchain/balance \
-      -H 'Content-Type: application/json' \
-      -H 'Accept: application/json'
+    curl --fail --silent --show-error --request POST \
+      'http://127.0.0.1:9053/blockchain/balance' \
+      --header 'Accept: application/json' \
+      --header 'Content-Type: application/json' \
+      --data-binary @request.json
     ```
 
 === "http"
 
     ```http
     POST /blockchain/balance HTTP/1.1
-    
-    Content-Type: application/json
+    Host: 127.0.0.1:9053
     Accept: application/json
+    Content-Type: application/json
+    Content-Length: 54
+
+    "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt"
     ```
 
 === "javascript"
 
     ```javascript
-    const inputBody = '"3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt"';
-    const headers = {
-      'Content-Type':'application/json',
-      'Accept':'application/json'
-    };
-    
-    fetch('/blockchain/balance',
-    {
-      method: 'POST',
-      body: inputBody,
-      headers: headers
-    })
-    .then(function(res) {
-        return res.json();
-    }).then(function(body) {
-        console.log(body);
-    });
+    const inputBody = `"3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt"`;
+
+    function requestNode() {
+      return fetch('http://127.0.0.1:9053/blockchain/balance', {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: inputBody,
+      });
+    }
     ```
 
 === "ruby"
 
     ```ruby
     require 'rest-client'
-    require 'json'
-    
-    headers = {
-      'Content-Type' => 'application/json',
-      'Accept' => 'application/json'
-    }
-    
-    result = RestClient.post '/blockchain/balance',
-      params: {
-      }, headers: headers
-    
-    p JSON.parse(result)
+
+    def request_node(request_body)
+      RestClient::Request.execute(
+        method: :post,
+        url: 'http://127.0.0.1:9053/blockchain/balance',
+        headers: {
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+        },
+        payload: request_body,
+        max_redirects: 0, timeout: 30
+      )
+    end
     ```
 
 === "python"
 
     ```python
     import requests
-    headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    }
-    
-    r = requests.post('/blockchain/balance', headers = headers)
-    
-    print(r.json())
+
+    def request_node(request_body):
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        response = requests.post(
+            "http://127.0.0.1:9053/blockchain/balance",
+            headers=headers,
+            data=request_body,
+            allow_redirects=False, timeout=30,
+        )
+        response.raise_for_status()
+        return response
     ```
 
 === "php"
 
     ```php
     <?php
-    
     require 'vendor/autoload.php';
-    
-    $headers = array(
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-    );
-    
-    $client = new \GuzzleHttp\Client();
-    
-    // Define array of request body.
-    $request_body = array();
-    
-    try {
-        $response = $client->request('POST','/blockchain/balance', array(
-            'headers' => $headers,
-            'json' => $request_body,
-           )
-        );
-        print_r($response->getBody()->getContents());
-     }
-     catch (\GuzzleHttp\Exception\BadResponseException $e) {
-        // handle exception or api errors.
-        print_r($e->getMessage());
-     }
-    
-     // ...
+
+    function requestNode(string $request_body) {
+        $client = new \GuzzleHttp\Client();
+        return $client->request('POST', 'http://127.0.0.1:9053/blockchain/balance', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ],
+            'body' => $request_body,
+            'allow_redirects' => false, 'timeout' => 30,
+        ]);
+    }
     ```
 
 === "java"
 
     ```java
-    URL obj = new URL("/blockchain/balance");
-    HttpURLConnection con = (HttpURLConnection) obj.openConnection();
-    con.setRequestMethod("POST");
-    int responseCode = con.getResponseCode();
-    BufferedReader in = new BufferedReader(
-        new InputStreamReader(con.getInputStream()));
-    String inputLine;
-    StringBuffer response = new StringBuffer();
-    while ((inputLine = in.readLine()) != null) {
-        response.append(inputLine);
+    static HttpResponse<byte[]> requestNode(byte[] requestBody)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:9053/blockchain/balance"))
+            .timeout(Duration.ofSeconds(30))
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofByteArray(requestBody))
+            .build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
     }
-    in.close();
-    System.out.println(response.toString());
     ```
 
 === "go"
 
     ```go
-    package main
-    
+    package node
+
     import (
-           "bytes"
-           "net/http"
+        "bytes"
+        "net/http"
+        "time"
     )
-    
-    func main() {
-    
-        headers := map[string][]string{
-            "Content-Type": []string{"application/json"},
-            "Accept": []string{"application/json"},
+
+    func RequestNode(requestBody []byte) (*http.Response, error) {
+        req, err := http.NewRequest("POST", "http://127.0.0.1:9053/blockchain/balance", bytes.NewReader(requestBody))
+        if err != nil {
+            return nil, err
         }
-    
-        data := bytes.NewBuffer([]byte{jsonReq})
-        req, err := http.NewRequest("POST", "/blockchain/balance", data)
-        req.Header = headers
-    
-        client := &http.Client{}
-        resp, err := client.Do(req)
-        // ...
+        req.Header.Set("Accept", "application/json")
+        req.Header.Set("Content-Type", "application/json")
+        client := &http.Client{
+            Timeout: 30 * time.Second,
+            CheckRedirect: func(*http.Request, []*http.Request) error {
+                return http.ErrUseLastResponse
+            },
+        }
+        return client.Do(req)
     }
     ```
 
@@ -26836,12 +24926,14 @@ This operation does not require authentication
 
 *Retrieve confirmed and unconfirmed balance of an address*
 
+The unconfirmed balance sums mempool outputs to this address without subtracting pending spends. Adding it to the confirmed balance can overstate spendable funds.
+
 > Body parameter
 
 === "json"
 
     ```json
-    "\"3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt\""
+    "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt"
     ```
 
 <h3 id="getaddressbalancetotal-parameters">Parameters</h3>
@@ -27048,7 +25140,7 @@ Spending proof for transaction input
 
     ```json
     {
-      "bytes": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"
+      "bytes": "0e240008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041"
     }
     ```
 
@@ -27090,8 +25182,8 @@ Spending proof for transaction input
 
     ```json
     {
-      "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-      "value": 147,
+      "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+      "value": 2000000,
       "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
       "creationHeight": 9149,
       "assets": [
@@ -27101,7 +25193,7 @@ Spending proof for transaction input
         }
       ],
       "additionalRegisters": {
-        "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+        "R4": "0402"
       },
       "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
       "index": 0
@@ -27133,8 +25225,8 @@ Spending proof for transaction input
     ```json
     {
       "box": {
-        "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "value": 147,
+        "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+        "value": 2000000,
         "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
         "creationHeight": 9149,
         "assets": [
@@ -27144,22 +25236,22 @@ Spending proof for transaction input
           }
         ],
         "additionalRegisters": {
-          "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+          "R4": "0402"
         },
         "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
         "index": 0
       },
       "confirmationsNum": 147,
-      "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
-      "creationTransaction": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-      "spendingTransaction": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-      "spendingHeight": 147,
-      "inclusionHeight": 147,
+      "address": "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc",
+      "creationTransaction": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
+      "spendingTransaction": null,
+      "spendingHeight": null,
+      "inclusionHeight": 9149,
       "onchain": true,
       "spent": false,
-      "creationOutIndex": 2,
+      "creationOutIndex": 0,
       "scans": [
-        1
+        11
       ]
     }
     ```
@@ -27170,11 +25262,11 @@ Spending proof for transaction input
 |---|---|---|---|---|
 |box|[ErgoTransactionOutput](#schemaergotransactionoutput)|true|none|none|
 |confirmationsNum|integer(int32)¦null|true|none|Number of confirmations, if the box is included into the blockchain|
-|address|[ErgoAddress](#schemaergoaddress)|true|none|Encoded Ergo Address|
-|creationTransaction|[ModifierId](#schemamodifierid)|true|none|Transaction which created the box|
-|spendingTransaction|[ModifierId](#schemamodifierid)|true|none|Transaction which created the box|
+|address|string¦null|true|none|Encoded address when available|
+|creationTransaction|[ModifierId](#schemamodifierid)|true|none|ID of the transaction that created the box|
+|spendingTransaction|string(base16)¦null|true|none|ID of the spending transaction, or null if unspent|
 |spendingHeight|integer(int32)¦null|true|none|The height the box was spent at|
-|inclusionHeight|integer(int32)|true|none|The height the transaction containing the box was included in a block at|
+|inclusionHeight|integer(int32)¦null|true|none|Block height if confirmed|
 |onchain|boolean|true|none|A flag signalling whether the box is created on main chain|
 |spent|boolean|true|none|A flag signalling whether the box was spent|
 |creationOutIndex|integer(int32)|true|none|An index of a box in the creating transaction|
@@ -27227,8 +25319,8 @@ Balance information
 
     ```json
     {
-      "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-      "value": 147,
+      "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+      "value": 2000000,
       "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
       "creationHeight": 9149,
       "assets": [
@@ -27238,14 +25330,13 @@ Balance information
         }
       ],
       "additionalRegisters": {
-        "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+        "R4": "0402"
       },
       "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
       "index": 0,
-      "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
+      "address": "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc",
       "spentTransactionId": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-      "spendingHeight": 147,
-      "inclusionHeight": 147,
+      "inclusionHeight": 9149,
       "globalIndex": 83927
     }
     ```
@@ -27264,8 +25355,7 @@ and
 |---|---|---|---|---|
 |*anonymous*|object|false|none|Box indexed with extra information|
 |» address|[ErgoAddress](#schemaergoaddress)|true|none|Encoded Ergo Address|
-|» spentTransactionId|[ModifierId](#schemamodifierid)|true|none|Transaction which spent the box|
-|» spendingHeight|integer(int32)¦null|true|none|The height the box was spent at|
+|» spentTransactionId|string(base16)¦null|true|none|ID of the spending transaction, or null if unspent|
 |» inclusionHeight|integer(int32)|true|none|The height the transaction containing the box was included in a block at|
 |» globalIndex|integer(int64)|true|none|Global index of the output in the blockchain|
 
@@ -27329,8 +25419,8 @@ Token indexed with extra information
       ],
       "outputs": [
         {
-          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "value": 147,
+          "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+          "value": 2000000,
           "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
           "creationHeight": 9149,
           "assets": [
@@ -27340,7 +25430,7 @@ Token indexed with extra information
             }
           ],
           "additionalRegisters": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           },
           "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
           "index": 0
@@ -27390,8 +25480,8 @@ Unsigned Ergo transaction
       ],
       "outputs": [
         {
-          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "value": 147,
+          "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+          "value": 2000000,
           "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
           "creationHeight": 9149,
           "assets": [
@@ -27401,7 +25491,7 @@ Unsigned Ergo transaction
             }
           ],
           "additionalRegisters": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           },
           "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
           "index": 0
@@ -27453,8 +25543,8 @@ ErgoTransaction is an atomic operation which changes UTXO state.
       ],
       "outputs": [
         {
-          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "value": 147,
+          "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+          "value": 2000000,
           "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
           "creationHeight": 9149,
           "assets": [
@@ -27464,7 +25554,7 @@ ErgoTransaction is an atomic operation which changes UTXO state.
             }
           ],
           "additionalRegisters": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           },
           "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
           "index": 0
@@ -27473,7 +25563,7 @@ ErgoTransaction is an atomic operation which changes UTXO state.
       "inclusionHeight": 20998,
       "numConfirmations": 20998,
       "scans": [
-        1
+        11
       ],
       "size": 0
     }
@@ -27524,8 +25614,8 @@ Transaction augmented with some useful information
       ],
       "outputs": [
         {
-          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "value": 147,
+          "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+          "value": 2000000,
           "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
           "creationHeight": 9149,
           "assets": [
@@ -27535,7 +25625,7 @@ Transaction augmented with some useful information
             }
           ],
           "additionalRegisters": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           },
           "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
           "index": 0
@@ -27712,8 +25802,8 @@ Hex-encoded big-endian 256-bits secret exponent "w" along with generators "g", "
         ],
         "outputs": [
           {
-            "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-            "value": 147,
+            "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+            "value": 2000000,
             "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
             "creationHeight": 9149,
             "assets": [
@@ -27723,7 +25813,7 @@ Hex-encoded big-endian 256-bits secret exponent "w" along with generators "g", "
               }
             ],
             "additionalRegisters": {
-              "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+              "R4": "0402"
             },
             "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
             "index": 0
@@ -27814,7 +25904,7 @@ A request to sign a transaction with secrets provided
 
     ```json
     {
-      "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt"
+      "address": "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc"
     }
     ```
 
@@ -27837,13 +25927,8 @@ Holds encoded ErgoAddress
 
     ```json
     {
-      "targetAssets": [
-        [
-          "string",
-          "string"
-        ]
-      ],
-      "targetBalance": 0
+      "targetAssets": {},
+      "targetBalance": 1000000
     }
     ```
 
@@ -27853,25 +25938,9 @@ Holds request for wallet boxes
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|targetAssets|[array]|true|none|Target assets|
+|targetAssets|object|true|none|Map of hex-encoded token IDs to required amounts in base units. Use `{}` for ERG only.|
+|targetBalance|integer(int64)|true|none|Target balance in nanoERG|
 
-anyOf
-
-|Name|Type|Required|Restrictions|Description|
-|---|---|---|---|---|
-|» *anonymous*|string|false|none|TokenId|
-
-or
-
-|Name|Type|Required|Restrictions|Description|
-|---|---|---|---|---|
-|» *anonymous*|integer|false|none|Long|
-
-continued
-
-|Name|Type|Required|Restrictions|Description|
-|---|---|---|---|---|
-|targetBalance|integer(int64)|true|none|Target balance|
 
 ### RequestsHolder
 <!-- backwards compatibility -->
@@ -27895,7 +25964,7 @@ continued
             }
           ],
           "registers": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           }
         }
       ],
@@ -27994,8 +26063,8 @@ continued
       ],
       "outputs": [
         {
-          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "value": 147,
+          "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+          "value": 2000000,
           "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
           "creationHeight": 9149,
           "assets": [
@@ -28005,7 +26074,7 @@ continued
             }
           ],
           "additionalRegisters": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           },
           "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
           "index": 0
@@ -28219,8 +26288,8 @@ Block header format used for sigma ErgoLikeContext
       },
       "dataBoxes": [
         {
-          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "value": 147,
+          "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+          "value": 2000000,
           "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
           "creationHeight": 9149,
           "assets": [
@@ -28230,7 +26299,7 @@ Block header format used for sigma ErgoLikeContext
             }
           ],
           "additionalRegisters": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           },
           "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
           "index": 0
@@ -28238,8 +26307,8 @@ Block header format used for sigma ErgoLikeContext
       ],
       "boxesToSpend": [
         {
-          "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "value": 147,
+          "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+          "value": 2000000,
           "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
           "creationHeight": 9149,
           "assets": [
@@ -28249,7 +26318,7 @@ Block header format used for sigma ErgoLikeContext
             }
           ],
           "additionalRegisters": {
-            "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+            "R4": "0402"
           },
           "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
           "index": 0
@@ -28275,8 +26344,8 @@ Block header format used for sigma ErgoLikeContext
         ],
         "outputs": [
           {
-            "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-            "value": 147,
+            "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+            "value": 2000000,
             "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
             "creationHeight": 9149,
             "assets": [
@@ -28286,7 +26355,7 @@ Block header format used for sigma ErgoLikeContext
               }
             ],
             "additionalRegisters": {
-              "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+              "R4": "0402"
             },
             "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
             "index": 0
@@ -28383,8 +26452,8 @@ Block header format used for sigma ErgoLikeContext
         },
         "dataBoxes": [
           {
-            "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-            "value": 147,
+            "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+            "value": 2000000,
             "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
             "creationHeight": 9149,
             "assets": [
@@ -28394,7 +26463,7 @@ Block header format used for sigma ErgoLikeContext
               }
             ],
             "additionalRegisters": {
-              "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+              "R4": "0402"
             },
             "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
             "index": 0
@@ -28402,8 +26471,8 @@ Block header format used for sigma ErgoLikeContext
         ],
         "boxesToSpend": [
           {
-            "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-            "value": 147,
+            "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+            "value": 2000000,
             "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
             "creationHeight": 9149,
             "assets": [
@@ -28413,7 +26482,7 @@ Block header format used for sigma ErgoLikeContext
               }
             ],
             "additionalRegisters": {
-              "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+              "R4": "0402"
             },
             "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
             "index": 0
@@ -28439,8 +26508,8 @@ Block header format used for sigma ErgoLikeContext
           ],
           "outputs": [
             {
-              "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-              "value": 147,
+              "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+              "value": 2000000,
               "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
               "creationHeight": 9149,
               "assets": [
@@ -28450,7 +26519,7 @@ Block header format used for sigma ErgoLikeContext
                 }
               ],
               "additionalRegisters": {
-                "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+                "R4": "0402"
               },
               "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
               "index": 0
@@ -28471,7 +26540,7 @@ Block header format used for sigma ErgoLikeContext
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
 |script|string|true|none|Sigma script to be executed|
-|namedConstants|object¦null|true|none|Environment for compiler|
+|namedConstants|object|true|none|Named constants for the compiler. Use `{}` when there are none.|
 |context|[ErgoLikeContext](#schemaergolikecontext)|true|none|Interpreter context|
 
 ### SigmaBoolean
@@ -28481,16 +26550,14 @@ Block header format used for sigma ErgoLikeContext
 <a id="tocSsigmaboolean"></a>
 <a id="tocssigmaboolean"></a>
 
+The [v5.0.15 codecs](https://github.com/ergoplatform/ergo/blob/v5.0.15/src/main/scala/org/ergoplatform/http/api/ApiCodecs.scala#L213-L247) write a signed byte for `op`. The decoder accepts `ProveDlog` (`-51`) with a compressed point in `h`. The composite examples below illustrate encoder output only.
+
 === "json"
 
     ```json
     {
-      "op": 0,
-      "h": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-      "g": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-      "u": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-      "v": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-      "condition": true
+      "op": -51,
+      "h": "0327e65711a59378c59359c3e1d0f7abe906479eccb76094e50fe79d743ccc15e6"
     }
     ```
 
@@ -28518,13 +26585,14 @@ Algebraic data type of sigma proposition expressions
 
     ```json
     {
+      "op": -106,
       "args": [
         {
-          "op": 0,
-          "h": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "g": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "u": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "v": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
+          "op": -51,
+          "h": "0327e65711a59378c59359c3e1d0f7abe906479eccb76094e50fe79d743ccc15e6"
+        },
+        {
+          "op": -45,
           "condition": true
         }
       ]
@@ -28556,7 +26624,7 @@ and
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
 |*anonymous*|object|false|none|none|
-|» args|[[SigmaBoolean](#schemasigmaboolean)]|false|none|[Algebraic data type of sigma proposition expressions]|
+|» args|[[SigmaBoolean](#schemasigmaboolean)]|true|none|[Algebraic data type of sigma proposition expressions]|
 
 ### SigmaBooleanOrPredicate
 <!-- backwards compatibility -->
@@ -28569,13 +26637,14 @@ and
 
     ```json
     {
+      "op": -105,
       "args": [
         {
-          "op": 0,
-          "h": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "g": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "u": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "v": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
+          "op": -51,
+          "h": "0327e65711a59378c59359c3e1d0f7abe906479eccb76094e50fe79d743ccc15e6"
+        },
+        {
+          "op": -45,
           "condition": true
         }
       ]
@@ -28607,7 +26676,7 @@ and
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
 |*anonymous*|object|false|none|none|
-|» args|[[SigmaBoolean](#schemasigmaboolean)]|false|none|[Algebraic data type of sigma proposition expressions]|
+|» args|[[SigmaBoolean](#schemasigmaboolean)]|true|none|[Algebraic data type of sigma proposition expressions]|
 
 ### SigmaBooleanThresholdPredicate
 <!-- backwards compatibility -->
@@ -28620,13 +26689,14 @@ and
 
     ```json
     {
+      "op": -104,
       "args": [
         {
-          "op": 0,
-          "h": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "g": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "u": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "v": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
+          "op": -51,
+          "h": "0327e65711a59378c59359c3e1d0f7abe906479eccb76094e50fe79d743ccc15e6"
+        },
+        {
+          "op": -45,
           "condition": true
         }
       ]
@@ -28658,7 +26728,7 @@ and
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
 |*anonymous*|object|false|none|none|
-|» args|[[SigmaBoolean](#schemasigmaboolean)]|false|none|[Algebraic data type of sigma proposition expressions]|
+|» args|[[SigmaBoolean](#schemasigmaboolean)]|true|none|[Algebraic data type of sigma proposition expressions]|
 
 ### CryptoResult
 <!-- backwards compatibility -->
@@ -28699,7 +26769,8 @@ Result of executeWithContext request (reduceToCrypto)
 
     ```json
     {
-      "predicate": "string"
+      "predicate": "containsAsset",
+      "assetId": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"
     }
     ```
 
@@ -28707,7 +26778,11 @@ Result of executeWithContext request (reduceToCrypto)
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|predicate|string|true|none|none|
+|predicate|string|true|none|`contains`, `equals`, `containsAsset`, `and` or `or`|
+|register|string|false|none|Register for `contains` or `equals`. Defaults to R1.|
+|value|string(base16)|false|none|Serialized register value for `contains` or `equals`|
+|args|array|false|none|Child predicates for `and` or `or`|
+|assetId|string(base16)|false|none|Token ID for `containsAsset`|
 
 ### ContainsPredicate
 <!-- backwards compatibility -->
@@ -28720,9 +26795,9 @@ Result of executeWithContext request (reduceToCrypto)
 
     ```json
     {
-      "predicate": "string",
-      "register": "string",
-      "bytes": "string"
+      "predicate": "contains",
+      "register": "R4",
+      "value": "0e2102dada811a888cd0dc7a0a41739a3ad9b0f427741fe6ca19700cf1a51200c96bf7"
     }
     ```
 
@@ -28752,7 +26827,7 @@ and
 |---|---|---|---|---|
 |*anonymous*|object|false|none|none|
 |» register|string|false|none|none|
-|» bytes|string|false|none|none|
+|» value|string(base16)|true|none|Serialized register value|
 
 ### EqualsPredicate
 <!-- backwards compatibility -->
@@ -28765,9 +26840,9 @@ and
 
     ```json
     {
-      "predicate": "string",
-      "register": "string",
-      "bytes": "string"
+      "predicate": "equals",
+      "register": "R4",
+      "value": "07029f2230dbe53f6b84d8a884a3407c3dffe43daf8037445441be7cdcd261feeaa4"
     }
     ```
 
@@ -28797,7 +26872,7 @@ and
 |---|---|---|---|---|
 |*anonymous*|object|false|none|none|
 |» register|string|false|none|none|
-|» bytes|string|false|none|none|
+|» value|string(base16)|true|none|Serialized register value|
 
 ### ContainsAssetPredicate
 <!-- backwards compatibility -->
@@ -28810,8 +26885,8 @@ and
 
     ```json
     {
-      "predicate": "string",
-      "assetId": "string"
+      "predicate": "containsAsset",
+      "assetId": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"
     }
     ```
 
@@ -28840,7 +26915,7 @@ and
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
 |*anonymous*|object|false|none|none|
-|» assetId|string|false|none|none|
+|» assetId|string|true|none|none|
 
 ### AndPredicate
 <!-- backwards compatibility -->
@@ -28853,10 +26928,16 @@ and
 
     ```json
     {
-      "predicate": "string",
+      "predicate": "and",
       "args": [
         {
-          "predicate": "string"
+          "predicate": "contains",
+          "register": "R4",
+          "value": "0e2102dada811a888cd0dc7a0a41739a3ad9b0f427741fe6ca19700cf1a51200c96bf7"
+        },
+        {
+          "predicate": "containsAsset",
+          "assetId": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"
         }
       ]
     }
@@ -28887,7 +26968,7 @@ and
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
 |*anonymous*|object|false|none|none|
-|» args|[[ScanningPredicate](#schemascanningpredicate)]|false|none|none|
+|» args|[[ScanningPredicate](#schemascanningpredicate)]|true|none|none|
 
 ### OrPredicate
 <!-- backwards compatibility -->
@@ -28900,10 +26981,16 @@ and
 
     ```json
     {
-      "predicate": "string",
+      "predicate": "or",
       "args": [
         {
-          "predicate": "string"
+          "predicate": "equals",
+          "register": "R4",
+          "value": "07029f2230dbe53f6b84d8a884a3407c3dffe43daf8037445441be7cdcd261feeaa4"
+        },
+        {
+          "predicate": "containsAsset",
+          "assetId": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"
         }
       ]
     }
@@ -28934,7 +27021,7 @@ and
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
 |*anonymous*|object|false|none|none|
-|» args|[[ScanningPredicate](#schemascanningpredicate)]|false|none|none|
+|» args|[[ScanningPredicate](#schemascanningpredicate)]|true|none|none|
 
 ### ScanRequest
 <!-- backwards compatibility -->
@@ -28952,7 +27039,7 @@ and
       "removeOffchain": true,
       "trackingRule": {
         "predicate": "containsAsset",
-        "assetId": "02dada811a888cd0dc7a0a41739a3ad9b0f427741fe6ca19700cf1a51200c96bf7"
+        "assetId": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"
       }
     }
     ```
@@ -28961,10 +27048,10 @@ and
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|scanName|string|false|none|none|
-|removeOffchain|boolean|false|none|none|
-|walletInteraction|string|false|none|none|
-|trackingRule|[ScanningPredicate](#schemascanningpredicate)|false|none|none|
+|scanName|string|true|none|Up to 255 UTF-8 bytes|
+|removeOffchain|boolean|false|none|Defaults to `true`|
+|walletInteraction|string|false|none|Defaults to `shared`|
+|trackingRule|[ScanningPredicate](#schemascanningpredicate)|true|none|none|
 
 ##### Enumerated Values
 
@@ -28985,13 +27072,13 @@ and
 
     ```json
     {
-      "scanId": 2,
+      "scanId": 11,
       "scanName": "Assets Tracker",
       "walletInteraction": "off",
       "removeOffchain": true,
       "trackingRule": {
         "predicate": "containsAsset",
-        "assetId": "02dada811a888cd0dc7a0a41739a3ad9b0f427741fe6ca19700cf1a51200c96bf7"
+        "assetId": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"
       }
     }
     ```
@@ -29000,11 +27087,11 @@ and
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|scanName|string|false|none|none|
-|scanId|integer|false|none|none|
-|walletInteraction|string|false|none|none|
-|removeOffchain|boolean|false|none|none|
-|trackingRule|[ScanningPredicate](#schemascanningpredicate)|false|none|none|
+|scanName|string|true|none|Up to 255 UTF-8 bytes|
+|scanId|integer|true|none|none|
+|walletInteraction|string|true|none|none|
+|removeOffchain|boolean|true|none|none|
+|trackingRule|[ScanningPredicate](#schemascanningpredicate)|true|none|none|
 
 ##### Enumerated Values
 
@@ -29025,7 +27112,7 @@ and
 
     ```json
     {
-      "scanId": 0
+      "scanId": 11
     }
     ```
 
@@ -29033,7 +27120,7 @@ and
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|scanId|integer|false|none|none|
+|scanId|integer|true|none|none|
 
 ### ScanIdBoxId
 <!-- backwards compatibility -->
@@ -29046,8 +27133,8 @@ and
 
     ```json
     {
-      "scanId": 0,
-      "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117"
+      "scanId": 11,
+      "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6"
     }
     ```
 
@@ -29070,11 +27157,11 @@ and
     ```json
     {
       "scanIds": [
-        0
+        11
       ],
       "box": {
-        "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "value": 147,
+        "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+        "value": 2000000,
         "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
         "creationHeight": 9149,
         "assets": [
@@ -29084,7 +27171,7 @@ and
           }
         ],
         "additionalRegisters": {
-          "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+          "R4": "0402"
         },
         "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
         "index": 0
@@ -29157,8 +27244,8 @@ Randomness and commitment for the first step of the Schnorr protocol
         ],
         "outputs": [
           {
-            "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-            "value": 147,
+            "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+            "value": 2000000,
             "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
             "creationHeight": 9149,
             "assets": [
@@ -29168,7 +27255,7 @@ Randomness and commitment for the first step of the Schnorr protocol
               }
             ],
             "additionalRegisters": {
-              "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+              "R4": "0402"
             },
             "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
             "index": 0
@@ -29178,22 +27265,14 @@ Randomness and commitment for the first step of the Schnorr protocol
       },
       "real": [
         {
-          "op": 0,
-          "h": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "g": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "u": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "v": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "condition": true
+          "op": -51,
+          "h": "0327e65711a59378c59359c3e1d0f7abe906479eccb76094e50fe79d743ccc15e6"
         }
       ],
       "simulated": [
         {
-          "op": 0,
-          "h": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "g": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "u": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "v": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "condition": true
+          "op": -51,
+          "h": "0327e65711a59378c59359c3e1d0f7abe906479eccb76094e50fe79d743ccc15e6"
         }
       ],
       "inputsRaw": [
@@ -29230,12 +27309,8 @@ request to extract prover hints from a transaction
     {
       "hint": "cmtReal",
       "pubkey": {
-        "op": 0,
-        "h": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "g": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "u": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "v": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "condition": true
+        "op": -51,
+        "h": "0327e65711a59378c59359c3e1d0f7abe906479eccb76094e50fe79d743ccc15e6"
       },
       "position": "string",
       "type": "dlog",
@@ -29279,12 +27354,8 @@ basic trait for prover commitments
     {
       "hint": "cmtWithSecret",
       "pubkey": {
-        "op": 0,
-        "h": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "g": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "u": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "v": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "condition": true
+        "op": -51,
+        "h": "0327e65711a59378c59359c3e1d0f7abe906479eccb76094e50fe79d743ccc15e6"
       },
       "position": "string",
       "type": "dlog",
@@ -29313,12 +27384,8 @@ All fields of [Commitment](#schemacommitment) with `hint` set to `cmtWithSecret`
       "hint": "proofReal",
       "challenge": "string",
       "pubkey": {
-        "op": 0,
-        "h": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "g": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "u": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "v": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-        "condition": true
+        "op": -51,
+        "h": "0327e65711a59378c59359c3e1d0f7abe906479eccb76094e50fe79d743ccc15e6"
       },
       "proof": "string",
       "position": "string"
@@ -29480,8 +27547,8 @@ prover hints extracted from a transaction
         ],
         "outputs": [
           {
-            "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-            "value": 147,
+            "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+            "value": 2000000,
             "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
             "creationHeight": 9149,
             "assets": [
@@ -29491,7 +27558,7 @@ prover hints extracted from a transaction
               }
             ],
             "additionalRegisters": {
-              "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+              "R4": "0402"
             },
             "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
             "index": 0
@@ -29554,7 +27621,7 @@ request to generate commitments to sign a transaction
         }
       ],
       "registers": {
-        "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+        "R4": "0402"
       }
     }
     ```
@@ -29616,7 +27683,7 @@ Request for burning tokens in wallet
       "description": "Test token",
       "decimals": 8,
       "registers": {
-        "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+        "R4": "0402"
       }
     }
     ```
@@ -29693,8 +27760,8 @@ Request for generation of asset issue transaction
             ],
             "outputs": [
               {
-                "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-                "value": 147,
+                "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+                "value": 2000000,
                 "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
                 "creationHeight": 9149,
                 "assets": [
@@ -29704,7 +27771,7 @@ Request for generation of asset issue transaction
                   }
                 ],
                 "additionalRegisters": {
-                  "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+                  "R4": "0402"
                 },
                 "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
                 "index": 0
@@ -30079,8 +28146,8 @@ Header of a block. It authenticates link to a previous block, other block sectio
           ],
           "outputs": [
             {
-              "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-              "value": 147,
+              "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+              "value": 2000000,
               "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
               "creationHeight": 9149,
               "assets": [
@@ -30090,7 +28157,7 @@ Header of a block. It authenticates link to a previous block, other block sectio
                 }
               ],
               "additionalRegisters": {
-                "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+                "R4": "0402"
               },
               "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
               "index": 0
@@ -30234,8 +28301,8 @@ Key-value record represented as a pair of hex strings in an array.
           ],
           "outputs": [
             {
-              "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-              "value": 147,
+              "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+              "value": 2000000,
               "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
               "creationHeight": 9149,
               "assets": [
@@ -30245,7 +28312,7 @@ Key-value record represented as a pair of hex strings in an array.
                 }
               ],
               "additionalRegisters": {
-                "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+                "R4": "0402"
               },
               "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
               "index": 0
@@ -30311,7 +28378,7 @@ Can be null if node is not mining or candidate block is not ready
       "isUnlocked": true,
       "changeAddress": "3WzCFq7mkykKqi4Ykdk8BK814tkh6EsPmA42pQZxU2NRwSDgd6yB",
       "walletHeight": 0,
-      "error": "string"
+      "error": ""
     }
     ```
 
@@ -30323,7 +28390,7 @@ Status of the node wallet
 |---|---|---|---|---|
 |isInitialized|boolean|true|none|true if wallet is initialized, false otherwise|
 |isUnlocked|boolean|true|none|true if wallet is unlocked, false otherwise|
-|changeAddress|string|true|none|address to send change to. Empty when wallet is not initialized or locked. By default change address correponds to root key address, could be set via /wallet/updateChangeAddress method.|
+|changeAddress|string|true|none|Active change address, or an empty string while locked or uninitialized. Check this value before spending.|
 |walletHeight|integer|true|none|last scanned height for the wallet (and external scans)|
 |error|string|true|none|last wallet error caught|
 
@@ -30418,7 +28485,7 @@ Status of the node wallet
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|mnemonic|string|true|none|Mnemonic seed (optional)|
+|mnemonic|string|true|none|Mnemonic seed|
 |mnemonicPass|string|false|none|Optional pass to password-protect mnemonic seed|
 
 ### UnlockWallet
@@ -30640,7 +28707,8 @@ Block candidate related data for external miner to perform work
       "address": "127.0.0.1:5673",
       "restApiUrl": "https://example.com",
       "name": "mynode",
-      "lastSeen": 1524143059077,
+      "lastMessage": 1524143059077,
+      "lastHandshake": 1524143059077,
       "connectionType": "Incoming"
     }
     ```
@@ -30650,10 +28718,11 @@ Block candidate related data for external miner to perform work
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
 |address|string|true|none|none|
-|restApiUrl|string¦null|false|none|none|
-|name|string¦null|false|none|none|
-|lastSeen|[Timestamp](#schematimestamp)|false|none|Basic timestamp definition|
-|connectionType|string¦null|false|none|none|
+|restApiUrl|string|false|none|Omitted when unknown|
+|name|string|true|none|none|
+|lastMessage|[Timestamp](#schematimestamp)|true|none|Basic timestamp definition|
+|lastHandshake|[Timestamp](#schematimestamp)|true|none|Basic timestamp definition|
+|connectionType|string|false|none|Omitted when unknown|
 
 ##### Enumerated Values
 
@@ -30674,7 +28743,7 @@ Block candidate related data for external miner to perform work
     ```json
     {
       "lastIncomingMessage": 1524143059077,
-      "currentNetworkTime": 1524143059077
+      "currentSystemTime": 1524143059077
     }
     ```
 
@@ -30683,7 +28752,7 @@ Block candidate related data for external miner to perform work
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
 |lastIncomingMessage|[Timestamp](#schematimestamp)|true|none|Basic timestamp definition|
-|currentNetworkTime|[Timestamp](#schematimestamp)|true|none|Basic timestamp definition|
+|currentSystemTime|[Timestamp](#schematimestamp)|true|none|Basic timestamp definition|
 
 ### PeerMode
 <!-- backwards compatibility -->
@@ -30738,7 +28807,7 @@ Block candidate related data for external miner to perform work
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
 |address|string|true|none|none|
-|mode|[PeerMode](#schemapeermode)|true|none|Peer operating mode parameters|
+|mode|[PeerMode](#schemapeermode)¦null|true|none|Peer operating mode parameters|
 |version|string|true|none|none|
 |status|string|true|none|none|
 |height|integer|true|none|none|
@@ -30965,39 +29034,42 @@ Block candidate related data for external miner to perform work
     ```json
     {
       "name": "my-node-1",
-      "appVersion": "0.0.1",
-      "fullHeight": 667,
-      "headersHeight": 667,
-      "maxPeerHeight": 706162,
-      "bestFullHeaderId": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-      "previousFullHeaderId": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-      "bestHeaderId": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-      "stateRoot": "dab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-      "stateType": "digest",
-      "stateVersion": "fab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-      "isMining": true,
-      "peersCount": 327,
-      "unconfirmedCount": 327,
-      "difficulty": 667,
-      "currentTime": 1524143059077,
-      "launchTime": 1524143059077,
-      "headersScore": 0,
-      "fullBlocksScore": 0,
-      "genesisBlockId": "3ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
+      "appVersion": "5.0.15",
+      "network": "mainnet",
+      "fullHeight": null,
+      "headersHeight": null,
+      "maxPeerHeight": null,
+      "bestFullHeaderId": null,
+      "previousFullHeaderId": null,
+      "bestHeaderId": null,
+      "stateRoot": null,
+      "stateType": "utxo",
+      "stateVersion": null,
+      "isMining": false,
+      "isExplorer": false,
+      "peersCount": 0,
+      "unconfirmedCount": 0,
+      "difficulty": null,
+      "currentTime": 1735689602000,
+      "launchTime": 1735689600000,
+      "lastSeenMessageTime": 1735689600000,
+      "headersScore": null,
+      "fullBlocksScore": null,
+      "genesisBlockId": null,
       "parameters": {
-        "height": 667,
-        "storageFeeFactor": 100000,
+        "height": 0,
+        "storageFeeFactor": 1250000,
         "minValuePerByte": 360,
-        "maxBlockSize": 1048576,
-        "maxBlockCost": 104876,
-        "blockVersion": 2,
+        "maxBlockSize": 524288,
+        "maxBlockCost": 1000000,
+        "blockVersion": 1,
         "tokenAccessCost": 100,
-        "inputCost": 100,
+        "inputCost": 2000,
         "dataInputCost": 100,
         "outputCost": 100
       },
       "eip27Supported": true,
-      "restApiUrl": "https://example.com"
+      "eip37Supported": true
     }
     ```
 
@@ -31009,6 +29081,7 @@ Data container for /info API request output. Contains information about node's s
 |---|---|---|---|---|
 |name|string|true|none|Node's (peer) self-chosen name from config|
 |appVersion|string|true|none|Node's application version|
+|network|string|true|none|Configured network name|
 |fullHeight|integer(int32)¦null|true|none|Height of the best block known to the node. Can be 'null' if state is empty (no full block is applied since node launch)|
 |headersHeight|integer(int32)¦null|true|none|The height of the best header (i.e. the one with the maximum height). Can be 'null' if state is empty (no header applied since node launch)|
 |maxPeerHeight|integer(int32)¦null|true|none|Maximum block height of connected peers. Can be 'null' if state is empty (no peer connected since node launch)|
@@ -31019,16 +29092,19 @@ Data container for /info API request output. Contains information about node's s
 |stateType|string|true|none|Whether the node is storing UTXO set or only its digest. Equals `digest` if only digest is stored, `utxo` if full UTXO set is stored.|
 |stateVersion|string¦null|true|none|Id of a block where UTXO set digest is taken from. Can be 'null' if no full block is applied since node launch.|
 |isMining|boolean|true|none|Whether the node is mining (i.e. generating blocks).|
+|isExplorer|boolean|true|none|Whether extra indexing is enabled|
 |peersCount|integer(int32)|true|none|Number of peers this node is connected with.|
 |unconfirmedCount|integer(int32)|true|none|Number of unconfirmed transactions in the mempool.|
 |difficulty|integer¦null|true|none|Difficulty on current bestFullHeaderId. Can be 'null' if no full block is applied since node launch. Difficulty is a BigInt integer.|
 |currentTime|[Timestamp](#schematimestamp)|true|none|Current internal node time|
 |launchTime|[Timestamp](#schematimestamp)|true|none|When the node was launched (in Java time format, UNIX time * 1000).|
+|lastSeenMessageTime|[Timestamp](#schematimestamp)|true|none|Time of the last incoming message, initialized at startup|
 |headersScore|integer¦null|true|none|Cumulative difficulty of best headers-chain. Can be 'null' if no headers is applied since node launch. headersScore is a BigInt integer.|
 |fullBlocksScore|integer¦null|true|none|Cumulative difficulty of best full blocks chain. Can be 'null' if no full block is applied since node launch. fullBlocksScore is a BigInt integer.|
 |genesisBlockId|[ModifierId](#schemamodifierid)¦null|true|none|Header id of genesis block. Can be 'null' if genesis blocks is not produced yet.|
 |parameters|[Parameters](#schemaparameters)|true|none|System parameters which could be readjusted via collective miners decision.|
-|eip27Supported|boolean|false|none|Whether EIP-27 locked in|
+|eip27Supported|boolean|true|none|Whether the node reports EIP-27 support|
+|eip37Supported|boolean|true|none|Whether the node reports EIP-37 support|
 |restApiUrl|string|false|none|Publicly accessible url of node which exposes restApi in firewall|
 
 ##### Enumerated Values
@@ -31045,18 +29121,20 @@ Data container for /info API request output. Contains information about node's s
 <a id="tocSparameters"></a>
 <a id="tocsparameters"></a>
 
+This example shows the initial parameters at height 0. Parameters can change through voting.
+
 === "json"
 
     ```json
     {
-      "height": 667,
-      "storageFeeFactor": 100000,
+      "height": 0,
+      "storageFeeFactor": 1250000,
       "minValuePerByte": 360,
-      "maxBlockSize": 1048576,
-      "maxBlockCost": 104876,
-      "blockVersion": 2,
+      "maxBlockSize": 524288,
+      "maxBlockCost": 1000000,
+      "blockVersion": 1,
       "tokenAccessCost": 100,
-      "inputCost": 100,
+      "inputCost": 2000,
       "dataInputCost": 100,
       "outputCost": 100
     }
@@ -31174,7 +29252,7 @@ Base16-encoded ergo tree bytes
 
     ```json
     {
-      "tree": "02a7955281885bf0f0ca4a48678848cad8dc5b328ce8bc1d4481d041c98e891ff3"
+      "tree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041"
     }
     ```
 
@@ -31182,7 +29260,7 @@ Base16-encoded ergo tree bytes
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|tree|string|false|none|serialized Ergo tree|
+|tree|string|true|none|Serialized ErgoTree|
 
 ### Transactions
 <!-- backwards compatibility -->
@@ -31215,8 +29293,8 @@ Base16-encoded ergo tree bytes
         ],
         "outputs": [
           {
-            "boxId": "1ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-            "value": 147,
+            "boxId": "a03f822eab50507834624a15786d0384c8c1f7fd369fa6b631f89df246117cf6",
+            "value": 2000000,
             "ergoTree": "0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041",
             "creationHeight": 9149,
             "assets": [
@@ -31226,7 +29304,7 @@ Base16-encoded ergo tree bytes
               }
             ],
             "additionalRegisters": {
-              "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+              "R4": "0402"
             },
             "transactionId": "2ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
             "index": 0
@@ -31332,7 +29410,7 @@ Token detail in the transaction
 
     ```json
     {
-      "R4": "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+      "R4": "0402"
     }
     ```
 
@@ -31354,7 +29432,7 @@ Ergo box registers
 === "json"
 
     ```json
-    "100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301"
+    "0402"
     ```
 
 Base-16 encoded serialized Sigma-state value
@@ -31565,9 +29643,10 @@ Basic timestamp definition
 
     ```json
     {
-      "minerReward": 0,
-      "totalCoinsIssued": 0,
-      "totalRemainCoins": 0,
+      "height": 1,
+      "minerReward": 67500000000,
+      "totalCoinsIssued": 75000000000,
+      "totalRemainCoins": 97739850000000000,
       "reemitted": 0
     }
     ```
@@ -31578,10 +29657,11 @@ Emission info for height
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|minerReward|integer(int64)|false|none|none|
-|totalCoinsIssued|integer(int64)|false|none|none|
-|totalRemainCoins|integer(int64)|false|none|none|
-|reemitted|integer(int64)|false|none|none|
+|height|integer(int32)|true|none|Requested block height|
+|minerReward|integer(int64)|true|none|Amount in nanoERG|
+|totalCoinsIssued|integer(int64)|true|none|Amount in nanoERG|
+|totalRemainCoins|integer(int64)|true|none|Amount in nanoERG|
+|reemitted|integer(int64)|true|none|Amount in nanoERG|
 
 ### EmissionScripts
 <!-- backwards compatibility -->
@@ -31621,14 +29701,11 @@ Emission related scripts
 
     ```json
     {
-      "height": 0,
-      "balance": 0,
-      "assets": [
-        {
-          "tokenId": "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117",
-          "amount": 1000
-        }
-      ]
+      "height": 9295,
+      "balance": 2000000,
+      "assets": {
+        "4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117": 1000
+      }
     }
     ```
 
@@ -31640,7 +29717,7 @@ Amount of Ergo tokens and assets
 |---|---|---|---|---|
 |height|integer(int32)|true|none|none|
 |balance|integer(int64)|true|none|none|
-|assets|[[Asset](#schemaasset)]|false|none|[Token detail in the transaction]|
+|assets|object|true|none|Token IDs mapped to amounts in base units. The empty map is `{}`.|
 
 ### AddressValidity
 <!-- backwards compatibility -->
@@ -31653,9 +29730,8 @@ Amount of Ergo tokens and assets
 
     ```json
     {
-      "address": "3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt",
-      "isValid": true,
-      "error": "string"
+      "address": "3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc",
+      "isValid": true
     }
     ```
 
@@ -31667,7 +29743,7 @@ Validity status of Ergo address
 |---|---|---|---|---|
 |address|[ErgoAddress](#schemaergoaddress)|true|none|Encoded Ergo Address|
 |isValid|boolean|true|none|none|
-|error|string|false|none|none|
+|error|string|false|none|Included when validation fails|
 
 ### ApiError
 <!-- backwards compatibility -->

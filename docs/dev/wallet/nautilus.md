@@ -31,7 +31,7 @@ source_of_truth:
 ## Recent updates
 
 - `May 9`: [Nautilus v1.3.3](https://github.com/nautls/nautilus-wallet/releases/tag/v1.3.3) added Crux and HOF token metadata, switched token-rate fetching to the Sigmaspace DEX API, added Javanese and Malaysian translations, bumped dependencies, and kept package-manager hardening through dependency overrides and explicit built-dependency allowlists.
-- `Mar 7`: [Nautilus v1.3.2](https://github.com/nautls/nautilus-wallet/releases/tag/v1.3.2) shipped with `USE`, `CLB USE`, and `DORT` additions.
+- `Dec 21` 2025: [Nautilus v1.3.2](https://github.com/nautls/nautilus-wallet/releases/tag/v1.3.2) added `USE`, `CLB USE` and `DORT`.
 - On Android and other browsers without popup windows, Nautilus 2.1 opens dApp requests in a tab.
 - `Apr 8`: Javanese translation work was submitted for the wallet app.
 - Keystone hardware-wallet integration remains unfinished; supply-chain review is important because that path introduced a large transient dependency set.

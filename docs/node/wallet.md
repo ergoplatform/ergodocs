@@ -83,13 +83,17 @@ Once the node is fully synchronized with the blockchain, you can check your wall
 
 Use `/wallet/balances/withUnconfirmed` when you need a balance that also accounts for unconfirmed transactions in the mempool.
 
+Both endpoints return `balance` in nanoERG and `assets` as a [map of token IDs to raw amounts](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/ApiExtraCodecs.scala#L94-L100). An empty token balance appears as `"assets": {}`. In an individual box, `assets` is a list of token objects.
+
 ![check balance](https://user-images.githubusercontent.com/23208922/71127598-66a37c00-2211-11ea-9d53-f6d7738d1726.png)
 
 ### Sending Funds
 
 If your wallet has a non-zero balance, you can initiate transactions (e.g., sending ERG) using endpoints like `/wallet/payment/send` via the Swagger UI or other API clients.
 
-Wallet box queries such as `/wallet/boxes` and `/wallet/boxes/unspent` support `minConfirmations=-1` when you want mempool boxes considered. For confirmed-only views, use a non-negative confirmation count.
+Wallet box queries such as `/wallet/boxes` and `/wallet/boxes/unspent` support `minConfirmations=-1` when you want mempool boxes considered. Leave `maxInclusionHeight` at its default of `-1` in that case. For confirmed-only views, use a non-negative confirmation count.
+
+In v6.0.8, [both routes](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala#L308-L330) filter the results before paging. The [default page size](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/WalletApiOperations.scala#L21-L45) is 500 boxes. Set `limit` between 1 and 2500 and start with `offset=0`. Advance the offset by the number returned until the page is shorter than the limit. For a balance, use the balance endpoints above. A single page can omit boxes, and the result set can change between requests.
 
 Recent transaction-builder code validates supplied input IDs before constructing unsigned inputs. Input IDs must be valid hex strings of the expected modifier-ID length; malformed or too-short IDs are rejected instead of being silently dropped.
 

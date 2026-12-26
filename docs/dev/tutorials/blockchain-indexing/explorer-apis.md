@@ -73,6 +73,8 @@ For this token, the transaction ID starts with `695f7249` and its inclusion heig
 
 ### JavaScript/TypeScript (with Axios)
 
+The client returns `null` if it cannot get a page of boxes. Only a successful response with an empty `items` array means that the page is empty.
+
 ```typescript
 import axios from 'axios';
 
@@ -94,10 +96,10 @@ explorerClient.interceptors.response.use(
   error => {
     if (error.response) {
       // Request made and server responded with a status code outside 2xx range
-      console.error('Explorer API Error:', error.response.status, error.response.data);
+      console.error('Explorer API Error:', error.response.status);
     } else if (error.request) {
       // Request made but no response received
-      console.error('Explorer API No Response:', error.request);
+      console.error('Explorer API No Response');
     } else {
       // Error setting up the request
       console.error('Explorer API Request Setup Error:', error.message);
@@ -120,12 +122,11 @@ async function getAddressBalance(address: string) {
 // Get unspent boxes for an address (first page)
 async function getUnspentBoxes(address: string, limit: number = 50) {
   try {
-    // API might use 'items' array and 'total' count for pagination
     const response = await explorerClient.get(`/boxes/unspent/byAddress/${address}`, { params: { limit } });
-    return response.data.items || []; // Return items array or empty array
+    return Array.isArray(response.data?.items) ? response.data.items : null;
   } catch (error) {
     console.error(`Failed to get unspent boxes for address ${address}`);
-    return [];
+    return null;
   }
 }
 
@@ -148,6 +149,10 @@ async function main() {
   if (balance) console.log('Balance:', balance);
   
   const unspentBoxes = await getUnspentBoxes(address);
+  if (unspentBoxes === null) {
+    console.error("Could not read unspent boxes");
+    return;
+  }
   console.log(`Found ${unspentBoxes.length} unspent boxes (first page)`);
   
   if (unspentBoxes.length > 0 && unspentBoxes[0].assets.length > 0) {
@@ -162,10 +167,30 @@ main().catch(e => console.error("Main execution failed:", e));
 
 ### Python Example
 
+This client uses `requests` for read-only queries. It makes at most three attempts for timeouts, connection errors and selected transient HTTP errors. [`Retry-After`](https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.3) can give a delay in seconds or an HTTP date. If the requested wait exceeds one minute, the example stops so the caller can defer the lookup.
+
 ```python
-import requests
+import math
 import time
+from email.utils import parsedate_to_datetime
 from typing import Dict, List, Any, Optional
+
+import requests
+
+
+def retry_delay(value, fallback):
+    if not value:
+        return fallback
+    try:
+        if value.isascii() and value.isdigit():
+            return int(value)
+        retry_at = parsedate_to_datetime(value)
+        if retry_at.tzinfo is not None:
+            return max(0, math.ceil(retry_at.timestamp() - time.time()))
+    except (ValueError, TypeError, OverflowError, OSError):
+        pass
+    return fallback
+
 
 class ErgoExplorerClient:
     """A simple client for interacting with the Ergo Explorer API v1."""
@@ -178,59 +203,47 @@ class ErgoExplorerClient:
             "User-Agent": "ErgoDocsPythonClient/1.0" # Good practice to identify your client
         })
     
-    def _request(self, method: str, endpoint: str, **kwargs) -> Optional[Dict[str, Any]]:
-        """Internal method to handle API requests with retries and error logging."""
+    def _get(self, endpoint: str, **kwargs) -> Optional[Dict[str, Any]]:
         url = f"{self.base_url}/{endpoint.lstrip('/')}"
-        max_retries = 3
-        retry_delay = 1  # seconds
-        
-        for attempt in range(max_retries):
+        for attempt in range(3):
+            delay = 2 ** attempt
             try:
-                response = self.session.request(method, url, timeout=10, **kwargs) # 10 second timeout
-                response.raise_for_status() # Raises HTTPError for bad responses (4xx or 5xx)
-                return response.json()
-            except requests.exceptions.HTTPError as e:
-                print(f"HTTP Error: {e.response.status_code} for URL {url}. Response: {e.response.text}")
-                if e.response.status_code == 429: # Rate limited
-                    retry_after = int(e.response.headers.get('Retry-After', retry_delay))
-                    print(f"Rate limited. Retrying after {retry_after} seconds...")
-                    time.sleep(retry_after)
-                    retry_delay = retry_after + 1 # Add buffer
-                elif attempt < max_retries - 1:
-                    print(f"Retrying in {retry_delay} seconds...")
-                    time.sleep(retry_delay)
-                    retry_delay *= 2 # Exponential backoff
+                response = self.session.get(url, timeout=10, **kwargs)
+                if response.status_code in (429, 500, 502, 503, 504):
+                    delay = retry_delay(response.headers.get("Retry-After"), delay)
                 else:
-                    print(f"Request failed after {max_retries} attempts.")
-                    return None # Return None on final failure
-            except requests.exceptions.RequestException as e:
-                print(f"Request failed: {e}. Attempt {attempt + 1}/{max_retries}")
-                if attempt < max_retries - 1:
-                    time.sleep(retry_delay)
-                    retry_delay *= 2
-                else:
-                    print(f"Request failed after {max_retries} attempts.")
-                    return None # Return None on final failure
+                    response.raise_for_status()
+                    data = response.json()
+                    return data if isinstance(data, dict) else None
+            except (requests.exceptions.Timeout, requests.exceptions.ConnectionError):
+                pass
+            except (requests.exceptions.RequestException, ValueError):
+                return None
+
+            if attempt == 2 or delay > 60:
+                return None
+            time.sleep(delay)
         return None
 
     def get_address_balance(self, address: str, confirmed: bool = True) -> Optional[Dict[str, Any]]:
         """Get address balance (confirmed or total)."""
         balance_type = "confirmed" if confirmed else "total"
-        return self._request("GET", f"/addresses/{address}/balance/{balance_type}")
+        return self._get(f"/addresses/{address}/balance/{balance_type}")
     
     def get_unspent_boxes(self, address: str, offset: int = 0, limit: int = 50) -> Optional[List[Dict[str, Any]]]:
         """Get unspent boxes for an address (paginated)."""
         params = {"offset": offset, "limit": limit}
-        response = self._request("GET", f"/boxes/unspent/byAddress/{address}", params=params)
-        return response.get("items") if response else None
+        response = self._get(f"/boxes/unspent/byAddress/{address}", params=params)
+        items = response.get("items") if response else None
+        return items if isinstance(items, list) else None
 
     def get_token_info(self, token_id: str) -> Optional[Dict[str, Any]]:
         """Get token information."""
-        return self._request("GET", f"/tokens/{token_id}")
+        return self._get(f"/tokens/{token_id}")
         
     def get_blockchain_info(self) -> Optional[Dict[str, Any]]:
         """Get general blockchain information."""
-        return self._request("GET", "/info")
+        return self._get("/info")
 
 # Example usage
 if __name__ == "__main__":
@@ -242,9 +255,9 @@ if __name__ == "__main__":
         print(f"Current Height: {info.get('height', 'N/A')}")
 
     balance_info = client.get_address_balance(address)
-    if balance_info:
-        erg_balance = balance_info.get('nanoErgs', 0) / 1e9
-        print(f"Address Balance: {erg_balance:.9f} ERG")
+    if balance_info and isinstance(balance_info.get("nanoErgs"), int):
+        erg, fraction = divmod(balance_info["nanoErgs"], 1_000_000_000)
+        print(f"Address Balance: {erg}.{fraction:09d} ERG")
         if balance_info.get('tokens'):
             print("Tokens:")
             for token in balance_info['tokens']:
@@ -278,7 +291,7 @@ Public APIs are shared resources. To ensure reliable operation and avoid being b
         return cache.get(url).data;
       }
       // Fetch fresh data if not cached or expired
-      const response = await fetch(url); // Use fetchWithRetry here
+      const response = await fetch(url);
       if (!response.ok) throw new Error(`API Error: ${response.status}`);
       const data = await response.json();
       cache.set(url, { data, timestamp: now });
@@ -286,12 +299,7 @@ Public APIs are shared resources. To ensure reliable operation and avoid being b
     }
     ```
 
-* **Use Retry Logic with Exponential Backoff:** If a request fails (especially due to rate limiting or transient network issues), don't immediately retry. Wait for a short period and increase the delay exponentially for subsequent retries. Respect the `Retry-After` header if provided in a `429` response.
-
-    ```python
-    # Conceptual retry logic within the Python client's _request method (see above)
-    # Handles retries with increasing delay for transient errors and respects Retry-After
-    ```
+* **Limit retries.** Use exponential backoff for transient read failures and respect `Retry-After`. Stop after a bounded number of attempts. Preserve the distinction between a failed lookup and an empty page.
 
 * **Be Specific:** Request only the data you need. Use API parameters (`limit`, `offset`, specific endpoints) to narrow down results instead of fetching large datasets and filtering client-side.
 * **Identify Your Client:** Use a descriptive `User-Agent` header in your requests so API providers can identify your application's traffic if issues arise.

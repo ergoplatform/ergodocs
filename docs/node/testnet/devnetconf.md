@@ -36,7 +36,7 @@ This setting defines the network type. For development purposes, it's set to "de
 This section includes parameters related to the blockchain.
 
 - `protocolVersion` sets the protocol version.
-- `addressPrefix` is the prefix for network addresses. Reserved values include 0 (for mainnet), 16 (for testnet), and 32 (for devnet).
+- The [v6.0.8 devnet configuration](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/devnet.conf#L13-L23) sets `ergo.chain.addressPrefix = 16`, the same prefix as testnet. [`NetworkType.DevNet`](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/settings/NetworkType.scala#L44-L51) declares 32, but the [node address encoder](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/settings/ErgoSettings.scala#L19) uses the configured chain prefix. Check the network before reusing any address.
 - `initialDifficultyHex` sets the initial difficulty for the network.
 - `epochLength` defines the length of an epoch in difficulty recalculation. A value of 1 means difficulty is recalculated every block.
 - `blockInterval` is the desired time interval between blocks.

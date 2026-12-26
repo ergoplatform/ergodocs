@@ -129,9 +129,9 @@ When this is done, you can add the following helper method that builds a transac
         });
     }
 
-    // Constants for mainnet and testnet nodes
-    public static final String NODE_MAINNET = "http://213.239.193.208:9053/";
-    public static final String NODE_TESTNET = "http://213.239.193.208:9052/";
+    // Use nodes running on the same host as this server.
+    public static final String NODE_MAINNET = "http://127.0.0.1:9053/";
+    public static final String NODE_TESTNET = "http://127.0.0.1:9052/";
 
     // Get the default node URL based on the network type
     private static String getDefaultNodeUrl(boolean mainNet) {

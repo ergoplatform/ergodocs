@@ -58,7 +58,7 @@ And there you go!
 
 ## Recent release note
 
-[AppKit `v6.0.0`](https://github.com/ergoplatform/ergo-appkit/releases/tag/v6.0.0) was released on June 7, 2026 on top of Sigma SDK 6.0.x and is published on Maven Central. The release notes mention vulnerability-related dependency removals, CLI removal, SQL date cleanup, module metadata, Scala/sbt/plugin updates, and the Sigma 6.0 / EIP-50 upgrade.
+[AppKit `v6.0.0`](https://github.com/ergoplatform/ergo-appkit/releases/tag/v6.0.0) was released on July 14, 2026 with Sigma SDK 6.0.2 and is published on Maven Central. The release notes mention vulnerability-related dependency removals, CLI removal, SQL date cleanup, module metadata, Scala/sbt/plugin updates, and the Sigma 6.0 / EIP-50 upgrade.
 
 ## What to start with
 
@@ -98,7 +98,7 @@ While Ergo Explorer is a central service to request information without the need
             // do something here with the blockchain context
         }
 
-How to obtain the node address? A few known peers [are listed on the node configuration file](https://github.com/ergoplatform/ergo/blob/e68ce6180b13bffb024cf9e26c7c16a7be70a22c/src/main/resources/mainnet.conf#L43). Make sure to use the correct port to connect to the node API, it is 9053 for Mainnet (e.g. <http://213.239.193.208:9053/>).
+Use the REST URL of your own node, for example `http://127.0.0.1:9053/` for local mainnet. Peer addresses in the node configuration are for peer-to-peer traffic. They do not establish that a peer offers an HTTP API. Send an [API key](swagger.md#accessing-the-api) only to a node you control over a trusted connection.
 
 Of course, the most interesting part here is to sign and send transactions with smart contracts. See below for examples.
 

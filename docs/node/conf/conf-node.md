@@ -39,6 +39,8 @@ The `extraIndex` setting, if set to true, allows the node to store all transacti
 
 Contract-template indexing hashes `ErgoTree.template` under the current version context. If an older or unversioned tree cannot expose a template, the node logs the failure and falls back to hashing the full ErgoTree bytes so indexing can continue instead of failing the extra indexer.
 
+Check the [extra index prerequisites](indexed-node.md#enable-the-index) before enabling this option. The node refuses to start with both block pruning and the extra index enabled.
+
 Enable this for nodes serving dApps, explorers, Rosen watcher health checks, and any workload that needs `/blockchain/...` indexed routes. Leave it disabled for a simple validating node where lower disk and indexing overhead matter more than query features.
 
 After enabling it, monitor [indexed height](indexed-node.md) separately from node sync height.
@@ -191,7 +193,7 @@ ergo.node.nipopow {
 
 `ergo.node.rejectStorageRentTxs` controls admission of storage-rent claim transactions to the mempool. It recognizes an empty spending proof together with context-extension variable `127`. The effective mainnet default is `true`; testnet and the base configuration default to `false`. This is relay/admission policy, not a change to whether a claim is valid in a block.
 
-Reference-client [v6.0.8](https://github.com/ergoplatform/ergo/releases/tag/v6.0.8) can build rent claims directly into mining candidates:
+Reference-client [v6.0.8](https://github.com/ergoplatform/ergo/releases/tag/v6.0.8) can build rent claims directly into mining candidates. This example requires an [unpruned node](indexed-node.md#enable-the-index).
 
 ```conf
 ergo.node.extraIndex = true

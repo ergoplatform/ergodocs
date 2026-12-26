@@ -25,8 +25,8 @@ source_repos:
 source_of_truth:
   - https://github.com/celaut-project/registry/blob/main/MCP.md
   - https://github.com/celaut-project/nodo
-  - https://github.com/celaut-project/nodo/releases/tag/v2
-  - https://github.com/celaut-project/nodo/releases/tag/guest-kernel-v2
+  - https://github.com/celaut-project/nodo/releases/tag/wsl-exe
+  - https://github.com/celaut-project/nodo/releases/tag/guest-kernel
   - https://github.com/celaut-project/nodo/pull/239
   - https://github.com/celaut-project/nodo/pull/241
   - https://github.com/celaut-project/nodo/pull/243
@@ -47,9 +47,9 @@ Celaut is a decentralized, peer-to-peer runtime for deploying and coordinating *
 - `Feb 11` and `Feb 17`: Celaut Node was back in beta testing on Linux sudo and Windows WSL.
 - `Apr 1`: Docker was replaced with microVMs, install scripts were improved, and a `doctor` command was added.
 - `Apr 9`: Celaut Node was being tested with [Game of Prompts](game-of-prompts.md) before an open competition launch.
-- `May 8`: Nodo `v1` shipped a Windows 11 WSL installer. The README now marks local execution and packaging as beta on Linux and Windows, local networking and trustless networking as alpha, and macOS as unsupported.
-- `Jul 17`: Nodo `v2` refreshed the Windows 11 WSL release assets. Follow-up source fixes added `iproute2`, systemd startup, and `nodo.service` to the release root filesystem; confirm the current release assets before reinstalling an older WSL image.
-- `Aug 14`: Nodo published `guest-kernel-v2`, a pinned guest kernel plus BusyBox userspace for its Cloud Hypervisor microVM path. Install scripts select it through `GUEST_KERNEL_VERSION`; treat this component release separately from the Nodo `v2` application release.
+- `May 8`: Nodo `v1` shipped a Windows 11 WSL installer.
+- `Jul 17`: Nodo refreshed the [Windows 11 WSL release](https://github.com/celaut-project/nodo/releases/tag/wsl-exe). Follow-up source fixes added `iproute2`, systemd startup and `nodo.service` to the release root filesystem. Confirm the current release assets before reinstalling an older WSL image.
+- `Aug 14`: Nodo's [guest-kernel release](https://github.com/celaut-project/nodo/releases/tag/guest-kernel) provides the kernel, BusyBox userspace and initramfs for Cloud Hypervisor microVMs. The [stable installer](https://github.com/celaut-project/nodo/blob/stable/install.sh#L33-L35) selects this release through `GUEST_KERNEL_VERSION`, independently of the Windows installer.
 - `Aug 8` to `Aug 14`: Nodo exposed peer payment contracts in its CLI/TUI, replaced UUID-style peer identities with signed public-key identities, and then switched those signatures to Ergo-compatible Schnorr proofs over Blake2b256. These changes break compatibility with older peers and remain pre-production.
 - `Aug 11` to `Aug 18`: the old gas model was replaced by per-resource CPU, memory, disk, and network prices. Nodo accounts internally in integer monetary units (MU), while each payment contract declares the MU conversion rate; Ergo is currently the only implemented settlement system. Follow-up fixes aligned quotes with allocated resources and converted balances correctly between peers with different rates.
 - `Aug 17`: operator views gained separate peer/client pages, payment and reputation-event histories, counterparties for recorded transactions, and a switch for automatic peer-deposit refills.
@@ -127,7 +127,7 @@ This creates a transparent ecosystem where bot performance and trust are the sol
 - Execute services in containerized sandboxes
 - Handle communication, scheduling, and per-resource metering
 - Publish metadata such as compute cost, architecture support, and uptime
-- Install on Linux with the `stable` branch install script, or use the Windows installer from the current `v2` release.
+- Install on Linux with the `stable` branch install script, or use `Nodo-Setup.exe` from the [Windows 11 x86-64 WSL release](https://github.com/celaut-project/nodo/releases/tag/wsl-exe).
 
 ### Services
 

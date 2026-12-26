@@ -1,82 +1,42 @@
 ---
 owner: docs
-last_reviewed: 2026-05-26
+last_reviewed: 2026-12-26
 source_repos:
   - repo: ergoplatform/eips
     branch: master
     paths:
       - eip-0031.md
 source_of_truth:
-  - https://github.com/ergoplatform/eips/tree/master/eip-0031.md
+  - https://github.com/ergoplatform/eips/blob/master/eip-0031.md
+  - https://tokenjay.app/babel.html
 ---
 
 # Babel Fees
 
-Babel fees (introduced via [EIP-0031](https://github.com/ergoplatform/eips/blob/master/eip-0031.md)) allow users to pay transaction fees in tokens other than the platform's primary token (ERG). This system is particularly helpful for users primarily interested in transferring tokens without needing to obtain ERG.
+[Babel fees](https://github.com/ergoplatform/eips/blob/master/eip-0031.md) let you exchange tokens for ERG in the same transaction that spends them. The miner fee is still paid in ERG. A provider supplies that ERG by offering to buy a particular token. This can help when your wallet holds the token but has too little spare ERG to cover the fee.
+
+For example, suppose a provider offers 100,000 nanoERG per raw token unit. Exchanging 11 units releases 1,100,000 nanoERG. That covers a fee of 1,100,000 nanoERG if the other outputs are already funded. You also need enough ERG for each new box, including any change.
 
 /// details | How Babel Fees Work on Ergo
     {type: info, open: false}
-On Ergo, Babel fee payments are facilitated through pre-defined Babel Fee pools, offering a predictable and transparent fee payment process. This system differs from Cardano's approach, where users broadcast incomplete transactions and wait for a third party to pay fees in ADA in exchange for the offered tokens.
 
-EIP-31 defines the protocol-level contract template and expected box shape used by these pools, so implementations can validate Babel Fee boxes before using them in a transaction.
+1. A provider locks ERG in a box whose script specifies the token ID. Register R4 identifies the provider's withdrawal condition. R5 gives the price in nanoERG per raw token unit.
+2. A wallet finds an unspent offer with a suitable price and enough ERG. The wallet includes it as an input alongside the user's boxes.
+3. The swap recreates the offer with the same script, R4 and R5. R6 records the ID of the spent offer. The first token in the replacement must be the specified token. The swap can release at most the increase in token units multiplied by the price.
+4. The transaction distributes ERG between the fee, payments and change. The user's remaining assets go to the intended outputs, including a change address controlled by the user.
 
-Here's how Babel fees work:
+A provider can also spend the offer using the withdrawal condition. If another transaction spends the box first, the wallet must find a fresh offer and recalculate the quote.
 
-1. **EIP-31 Supporters Provide Liquidity:**
-      - Users (referred to as "EIP-31 supporters") create Unspent Transaction Outputs (UTXOs) containing ERG locked in a smart contract
-      - These UTXOs have a price attribute specifying the amount of ERG the supporter is willing to pay for one unit of a specific "babel token"
-      - Smart contracts secure these UTXOs
-
-2. **Users Select a Babel Fee Box:**
-      - Users locate UTXOs for their desired token
-      - Verify sufficient ERG for transaction fees
-      - Evaluate exchange rates
-      - Choose the most favorable rate
-
-3. **Babel Fee Box is Spent and Recreated:**
-      - User spends the selected UTXO
-      - Recreates UTXO with identical parameters (creator's public key and price)
-      - Deposits required token amount
-      - Smart contract ensures the difference in ERG is less than or equal to the amount of inserted babel tokens multiplied by the price
-
-> **On Cardano**, you will send an "incomplete" transaction, offering to pay the fee using x amount of tokens and wait until a third party accepts your tokens in exchange for ADA to pay the fees.
->
-> **On Ergo**, we have pre-defined Babel Fee pools, so there is no waiting, and we can know in advance what tokens we can use to pay fees and the best price available.
-
-For more information about the origin of the term and concepts behind "babel fees", please see the following articles:
-
-- [Babel fees - denominating transaction costs in native tokens](https://www.iog.io/news/babel-fees)
-- [Paying fee in ErgoMix in primary tokens](https://www.ergoforum.org/t/paying-fee-in-ergomix-in-primary-tokens/73)
+For background, see [the original Babel fees proposal](https://www.iog.io/news/babel-fees) and [the ErgoMix discussion](https://www.ergoforum.org/t/paying-fee-in-ergomix-in-primary-tokens/73).
 
 ///
 
 ## Providing Babel Fee Liquidity
 
-Providing liquidity for Babel fees is a way to earn passive income while helping new users onboard to Ergo. As a liquidity provider, you lock up ERG in a smart contract and specify a rate at which you're willing to buy tokens. When users pay transaction fees with those tokens, you automatically receive them in exchange for your ERG. This creates a win-win situation - users can transact without needing ERG, and you accumulate tokens at your desired rate.
+Providing liquidity is an offer to **buy tokens with ERG at a fixed rate**. The tokens accumulate in the recreated box until the provider spends it. A trade can execute at the offered rate even after the market price moves. There is no guaranteed return.
 
-/// details | To provide Babel fee liquidity:
-
-    {type: question, open: true}
-
-1. Go to the [Tokenjay](https://tokenjay.app/) site
-2. Click "Open App"
-3. Click "Purchase Tokens"
-4. Click "Babel Fee Liquidity"
-5. Connect a compatible ErgoPay wallet
-6. Click "create new babel fee box"
-7. Select token from drop-down box or own ID entered below
-8. Optional: Enter token ID of a fungible token (not an NFT) not on drop-down list
-9. Enter rate, or number of $ERG per token, often as a decimal, such as 0.0001
-10. Enter the amount of $ERG you are willing to buy at that rate
-11. Click "create Babel fee box"
-12. Scan QR code
-13. Check the rates before signing
-14. Optional: Go back to Step 6 if the rates were not as expected
-15. Sign transaction in your ErgoPay compatible wallet
-///
+Check the token ID, decimals, exchange rate, ERG budget and withdrawal condition before funding an offer. See the [wallet walkthrough](babel-howto.md#providing-babel-fee-liquidity) and [TokenJay's guide](https://tokenjay.app/babel.html).
 
 ## Developers
 
-By implementing babel fees in your application, you can enable new users to start transacting immediately using tokens instead of ERG. The Fleet SDK makes this easy with its babel-fees plugin, which handles all the complexities of token-to-ERG conversions and contract interactions.
-
-You can see the full documentation [here](babel-fleet.md).
+The [Fleet plugin](babel-fleet.md) builds the swap. The [implementation guide](babel-impl.md) demonstrates how to preview an unsigned transaction with a testnet wallet.

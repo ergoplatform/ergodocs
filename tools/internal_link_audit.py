@@ -19,6 +19,11 @@ RAW_LINK = re.compile(
     r"\[[^\[\]\n]{1,240}\]\]?\((?:https?://[^\s)]+|[^\s()]+\.md(?:[?#][^\s)]*)?)\)"
 )
 LITERAL_TAGS = frozenset({"code", "pre", "kbd", "samp", "script", "style", "textarea"})
+# Inline formatting can split a literal Markdown link across several text nodes.
+# Keep separate paragraphs, real anchors and code examples out of each other's text.
+INLINE_FORMATTING = frozenset({
+    "b", "del", "em", "i", "ins", "mark", "s", "small", "span", "strong", "sub", "sup", "u",
+})
 
 
 class PageParser(HTMLParser):
@@ -31,8 +36,18 @@ class PageParser(HTMLParser):
         self.raw_links: set[str] = set()
         self.article_depth = 0
         self.literal_depth = 0
+        self.prose: list[str] = []
+
+    def flush_prose(self):
+        if self.prose:
+            text = "".join(self.prose)
+            if "](" in text:
+                self.raw_links.update(RAW_LINK.findall(text))
+            self.prose.clear()
 
     def handle_starttag(self, tag, attrs):
+        if tag not in INLINE_FORMATTING:
+            self.flush_prose()
         if tag == "article":
             self.article_depth += 1
         if tag in LITERAL_TAGS:
@@ -49,14 +64,20 @@ class PageParser(HTMLParser):
             self.links.add(attrs[key])
 
     def handle_endtag(self, tag):
+        if tag not in INLINE_FORMATTING:
+            self.flush_prose()
         if tag == "article" and self.article_depth:
             self.article_depth -= 1
         if tag in LITERAL_TAGS and self.literal_depth:
             self.literal_depth -= 1
 
     def handle_data(self, data):
-        if self.article_depth and not self.literal_depth and "](" in data:
-            self.raw_links.update(RAW_LINK.findall(data))
+        if self.article_depth and not self.literal_depth:
+            self.prose.append(data)
+
+    def close(self):
+        super().close()
+        self.flush_prose()
 
 
 @dataclass(frozen=True, order=True)
@@ -76,6 +97,7 @@ def audit(
         if path.suffix.lower() == ".html":
             parser = PageParser()
             parser.feed(path.read_text(encoding="utf-8"))
+            parser.close()
             pages[name] = parser
     issues = []
     for page, parsed in sorted(pages.items()):

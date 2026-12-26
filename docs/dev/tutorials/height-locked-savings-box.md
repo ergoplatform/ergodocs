@@ -43,7 +43,7 @@ A savings box is a [box](box.md) whose guard script says: *"spend me only if the
 
 ## Prerequisites
 
-- Node.js `>= 18` and `npm`
+- Node.js 24 and npm
 - A terminal and a text editor
 
 ## 1. Create the Project
@@ -51,9 +51,11 @@ A savings box is a [box](box.md) whose guard script says: *"spend me only if the
 ```bash
 mkdir ergo-savings-lock && cd ergo-savings-lock
 npm init -y
-npm pkg set type="module" scripts.test="vitest run"
-npm install --ignore-scripts -D typescript@5.9.3 vitest@3.2.4 @fleet-sdk/core@0.12.0 @fleet-sdk/compiler@0.12.0 @fleet-sdk/serializer@0.11.0 @fleet-sdk/mock-chain@0.12.0
+npm pkg set type="module" scripts.test="vitest run" overrides.diff=8.0.3
+npm install --ignore-scripts --save-exact -D typescript@5.9.3 vitest@5.1.2 @fleet-sdk/core@0.12.0 @fleet-sdk/compiler@0.12.0 @fleet-sdk/serializer@0.11.0 @fleet-sdk/mock-chain@0.12.0
 ```
+
+The override selects a [patched version of `diff`](https://github.com/advisories/GHSA-73rr-hh4g-fpgx) for MockChain 0.12.0. Keep the generated lockfile for repeat installs.
 
 Add a `tsconfig.json`:
 

@@ -1,43 +1,29 @@
+# Using Babel Fees
+
 ## The Problem
 
-Every blockchain requires a fee to fund transactions, and it is most often a blockchain's respective coin that pays for transactions on the network. In the case of Ergo, every transaction requires a payment in $ERG.
-
-For those who are active within a blockchain’s ecosystem, there is often a desire to hold assets other than that blockchain’s coin. You may want to buy NFTs, or you may want other tokens native to the blockchain. Depending on a wallet's holdings, the need to use $ERG to pay for transactions may create some complexities. What if the wallet does not have enough $ERG to fund a transaction where the user is trying to send a native token? This sort of scenario might discourage a person from using the chain because they cannot fund a transaction with $ERG.  
-
-Based on the above scenario, it would be more convenient to pay for transactions in native tokens rather than $ERG. This is now possible with the introduction of Babel fees.
+You have enough tokens for a transfer but too little spare ERG for the miner fee. The tokens already live in boxes that carry ERG. Some of that ERG may be needed to create the recipient's box and return change.
 
 ## Babel Fees
 
-With Babel fees, you no longer need $ERG to pay for a transaction. You can pay for the transaction using fungible, native tokens that have liquidity. Let’s take a look at how this new feature works on Ergo.
+A wallet that supports [Babel fees](babel-fees.md) can exchange some of your tokens for ERG inside the transaction. You need an available offer for the exact token ID, at a rate you accept, with enough ERG left to complete the swap.
 
 ## Providing Babel Fee Liquidity
 
-Before using Babel fees, someone (or many people) must provide liquidity on the blockchain. They agree to buy the native asset for $ERG at some rate. To illustrate:
+If you want to **buy** a token with ERG, you can create an offer. Skip this step if you only want to pay a fee.
 
-1. Go to the [Tokenjay](https://tokenjay.app/) site.
-2. Click “Open App”.
-3. Click “Purchase Tokens”.
-4. Click “Babel Fee Liquidity”.
-5. Connect a compatible ErgoPay wallet.
-6. Click “create new babel fee box”.
-7. Select token from drop-down box or own ID entered below.
-8. Optional: Enter token ID of a fungible token (not an NFT) not on drop-down list.
-9. Enter rate, or number of $ERG per token, often as a decimal, such as 0.0001.
-10. Enter the amount of $ERG you are willing to buy at that rate.
-11. Click “create Babel fee box”.
-12. Scan QR code.
-13. Check the rates before signing.
-14. Optional: Go back to Step 6 if the rates were not as expected.
-15. Sign transaction in your ErgoPay compatible wallet.
-
-
-This provides a Babel Fee bank box, which anyone can use to trade the digital asset for $ERG to pay for transactions. Building the transaction is handled within a wallet that supports Babel Fees.
+1. Follow [TokenJay's liquidity guide](https://tokenjay.app/babel.html) to open the app, select **Purchase Tokens** and open the Babel fee dashboard.
+2. Connect your ErgoPay-compatible wallet. Choose the token and verify the token ID independently. Names can be reused.
+3. Set the rate and the total **ERG you are offering**. Check which units the interface uses. For example, if a token has two decimal places, one displayed token equals 100 raw units. A price of 100,000 nanoERG per raw unit equals 0.01 ERG per displayed token.
+4. Review the proposed transaction in your wallet. Check the rate, amount of ERG locked, withdrawal rights, fee and change address before signing. Cancel if any detail differs from your intended offer.
 
 ## Using Babel Fee Bank Boxes
 
-Using Babel Fee Boxes is simple. Nautilus, for example, allows you to pick a token to pay a fee based on what is in your wallet, and it selects the best rate from the Babel Fee bank boxes available on the blockchain. For example, SigUSD can be used to swap for the necessary amount of $ERG to pay for the transaction. The process of choosing to pay with Babel fees is as simple as selecting the native asset from a pull-down list.
+1. Enter the payment and choose a supported fee token in your wallet. Check how many **additional** token units the swap will take.
+2. Review the quote. For example, [Nautilus](https://github.com/nautls/nautilus-wallet/blob/8740a53f92d6439af02f70b9d279f846afd64e78/src/chains/ergo/babelFees.ts) filters offers for sufficient liquidity and ranks eligible boxes by the nanoERG offered per raw unit.
+3. Check the recipient, payment, swap, miner fee and change. The provider receives the exchanged tokens in the replacement Babel box. Any wallet change should return to an address you control.
+4. If the offer has been spent, refresh the quote and review it again. A replacement offer can have a different price.
 
+## Conclusion
 
-#### Conclusion
-
-Babel Fees are an innovative solution that make blockchains easier to use. For users, they eliminate the need to keep the blockchain coin in each wallet they own. It basically helps to prevent assets from getting “stuck” because a wallet does not have the blockchain’s coin (or enough of that coin). The introduction of Babel fees on Ergo offers a significant boost to the versatility of the blockchain. With this newly implemented technology, Ergo becomes much more fluid and flexible by increasing the efficiency of transactions and interactions on the network.
+If no suitable offer is available, try another supported token or fund the fee with ERG. You can [preview a testnet swap](babel-impl.md) without signing.

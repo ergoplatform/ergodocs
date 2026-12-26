@@ -131,12 +131,13 @@ Second, the Sigma-rust library cannot compile any contract. One might think of N
 
 #### "Sign transaction" modal
 
-After an unsigned transaction is created, the Minotaur wallet displays a modal so the user can confirm his/her password and sign the transaction.
-Similarly, the same modal is displayed for a multi-sig wallet too.
+For manual signing, use Minotaur’s share action and pass the complete message to the other signers. Each signer should review the transaction in their wallet before signing.
 
-When a user enters his/her password into the modal, a commitment is generated, whose private part is stored locally, and then the following information is displayed in the form of a JSON string:
+In the [wallet version linked below](https://github.com/minotaur-ergo/minotaur-wallet/blob/e246c5e1832abbd79d34c0578475666378b9f035/apps/wallet/src/pages/wallet-page/multi-sig/components/ShareTransaction.tsx#L13-L40), the [clipboard action](https://github.com/minotaur-ergo/minotaur-wallet/blob/e246c5e1832abbd79d34c0578475666378b9f035/apps/wallet/src/components/display-qrcode/DisplayQRCode.tsx#L35-L40) copies a JSON object with an `MSR` key. Its value is a JSON string containing the transaction data. The [import code](https://github.com/minotaur-ergo/minotaur-wallet/blob/e246c5e1832abbd79d34c0578475666378b9f035/apps/wallet/src/pages/wallet-page/multi-sig/MultiSigCommunicationLocal.tsx#L80-L88) also accepts that inner string directly.
 
-The message sketches below use angle brackets for encoded values. The `MCR-` prefix belongs to the message envelope. Copy the actual wallet-generated message when coordinating signatures.
+The fields vary by version. The linked wallet uses `commitments` and `partial`. A [later development version](https://github.com/minotaur-ergo/minotaur-wallet/blob/5d51d6512e9bcfe1034797bf19d1b62c64ef4898/apps/wallet/src/pages/wallet-page/multi-sig/components/ShareTransaction.tsx#L23-L36) uses `hints`. Keep the wallet-generated message intact.
+
+**Historical design sketches.** The two examples below illustrate how signers exchange commitments and partial signatures. The `MCR-` notation and `partialTx` field are part of the sketches. Do not use them to construct a message for import.
 
 ```text
 MCR-{
@@ -146,21 +147,7 @@ MCR-{
 }
 ```
 
-A user must share this string with other wallets through any communication.
-
-For convenience, a *copy to clipboard* button has been provided in the modal.
-
-As soon as any other signer enters the JSON string into his/her wallet, the wallet displays information regarding the transaction.
-
-The signer generates personal commitment by entering his/her password and approving the transaction.
-
-The newly created commitment is merged with the received one, and a new JSON string is presented.
-
-This new string must be passed to the next signer.
-
-The process repeats until the last required signer generates his/her commitment.
-
-At this moment, the last signer signs the transaction and creates a JSON string containing the following information:
+In this design, signers add commitments in turn. Once enough signers have contributed, they exchange partial signatures.
 
 ```text
 {
@@ -173,9 +160,7 @@ At this moment, the last signer signs the transaction and creates a JSON string 
 }
 ```
 
-Similar to the process of commitment generation,
-every other signer must enter the received JSON string in his/her wallet, sign the transaction, generate a new JSON string, and pass it to the next signer.
-After signing the transaction, the last signer can submit it to the blockchain.
+Once the transaction has the required signatures, the last signer can submit it.
 
 ## CoSigning Server
 

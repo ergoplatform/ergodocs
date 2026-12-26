@@ -24,7 +24,7 @@ By the end of this tutorial, you will set up a repeatable [Vitest](https://vites
 
 ## Prerequisites
 
-- **Node.js** `>= 18` and `npm`
+- **Node.js 24** and npm
 - Basic familiarity with [ErgoScript](ergoscript.md) box registers (`R4`–`R9`) and [Fleet SDK](fleet.md) transaction builders
 
 ## 1. Initialize the Test Project
@@ -34,11 +34,14 @@ Create a fresh TypeScript project and install the Fleet SDK packages alongside `
 ```bash
 mkdir ergo-mockchain-tests && cd ergo-mockchain-tests
 npm init -y
-npm pkg set type="module" scripts.test="vitest run"
-npm install --ignore-scripts -D typescript@5.9.3 vitest@3.2.4 @fleet-sdk/core@0.12.0 @fleet-sdk/compiler@0.12.0 @fleet-sdk/mock-chain@0.12.0
+npm pkg set type="module" scripts.test="vitest run" overrides.diff=8.0.3
+npm install --ignore-scripts --save-exact -D typescript@5.9.3 vitest@5.1.2 @fleet-sdk/core@0.12.0 @fleet-sdk/compiler@0.12.0 @fleet-sdk/mock-chain@0.12.0
+mkdir tests
 ```
 
-These examples use the pinned versions above and generated test keys. They are learning fixtures; review any adapted contract before deploying it with funds. Create a minimal `tsconfig.json`:
+The override selects a [patched version of `diff`](https://github.com/advisories/GHSA-73rr-hh4g-fpgx) for MockChain 0.12.0. Keep `package-lock.json` so teammates can reproduce the setup with `npm ci --ignore-scripts`.
+
+These examples use generated test keys. Review any adapted contract before deploying it with funds. Create a minimal `tsconfig.json`:
 
 ```json
 {

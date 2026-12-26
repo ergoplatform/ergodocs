@@ -13,10 +13,8 @@ info:
     url: https://raw.githubusercontent.com/ergoplatform/ergo/master/LICENSE
 
 servers:
-  - url: /
-    description: Local full node
-  - url: http://213.239.193.208:9053
-    description: Known public node
+  - url: http://127.0.0.1:9053
+    description: Local mainnet node. Set the server URL to match your own node.
 
 components:
   securitySchemes:
@@ -92,6 +90,8 @@ components:
       type: object
       required:
         - bytes
+      example:
+        bytes: '0e240008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041'
       properties:
         bytes:
           $ref: '#/components/schemas/HexString'
@@ -122,7 +122,7 @@ components:
           type: integer
           format: int64
           minimum: 0
-          example: 147
+          example: 2000000
         ergoTree:
           $ref: '#/components/schemas/ErgoTree'
         creationHeight:
@@ -166,30 +166,35 @@ components:
           type: integer
           format: int32
           minimum: 0
-          example: 147
+          example: 9150
           nullable: true
         address:
-          $ref: '#/components/schemas/ErgoAddress'
-        creationTransaction:
-          description: Transaction which created the box
-          $ref: '#/components/schemas/ModifierId'
-        spendingTransaction:
-          description: Transaction which created the box
+          description: Encoded address, or null if the wallet cannot derive one from the script
+          type: string
           nullable: true
-          $ref: '#/components/schemas/ModifierId'
+        creationTransaction:
+          description: ID of the transaction that created the box
+          allOf:
+            - $ref: '#/components/schemas/ModifierId'
+        spendingTransaction:
+          description: ID of the transaction that spent the box, or null if unspent
+          type: string
+          format: base16
+          nullable: true
         spendingHeight:
           description: The height the box was spent at
           type: integer
           format: int32
           minimum: 0
-          example: 147
+          example: 9150
           nullable: true
         inclusionHeight:
+          nullable: true
           description: The height the transaction containing the box was included in a block at
           type: integer
           format: int32
           minimum: 0
-          example: 147
+          example: 9149
         onchain:
           description: A flag signalling whether the box is created on main chain
           type: boolean
@@ -202,14 +207,13 @@ components:
           description: An index of a box in the creating transaction
           type: integer
           format: int32
-          example: 2
+          example: 0
         scans:
           description: Scan identifiers the box relates to
           type: array
           items:
             type: integer
-            example: 1
-            default: 1
+            example: 11
 
     BalanceInfo:
       type: object
@@ -229,7 +233,8 @@ components:
             type: object
             properties:
               tokenId:
-                $ref: '#/components/schemas/ModifierId'
+                allOf:
+                  - $ref: '#/components/schemas/ModifierId'
                 description: Identifier of the token
               amount:
                 type: integer
@@ -250,29 +255,22 @@ components:
           required:
             - address
             - spentTransactionId
-            - spendingHeight
             - inclusionHeight
             - globalIndex
           properties:
             address:
               $ref: '#/components/schemas/ErgoAddress'
             spentTransactionId:
-              description: Transaction which spent the box
-              nullable: true
-              $ref: '#/components/schemas/ModifierId'
-            spendingHeight:
-              description: The height the box was spent at
-              type: integer
-              format: int32
-              minimum: 0
-              example: 147
+              description: ID of the transaction that spent the box, or null if unspent
+              type: string
+              format: base16
               nullable: true
             inclusionHeight:
               description: The height the transaction containing the box was included in a block at
               type: integer
               format: int32
               minimum: 0
-              example: 147
+              example: 9149
             globalIndex:
               description: Global index of the output in the blockchain
               type: integer
@@ -293,10 +291,12 @@ components:
       properties:
         id:
           description: Id of the token
-          $ref: '#/components/schemas/ModifierId'
+          allOf:
+            - $ref: '#/components/schemas/ModifierId'
         boxId:
           description: Id of the box that created the token
-          $ref: '#/components/schemas/ModifierId'
+          allOf:
+            - $ref: '#/components/schemas/ModifierId'
         emissionAmount:
           description: The total supply of the token
           type: integer
@@ -352,7 +352,8 @@ components:
       properties:
         id:
           description: Id of the transaction
-          $ref: '#/components/schemas/TransactionId'
+          allOf:
+            - $ref: '#/components/schemas/TransactionId'
         inputs:
           description: Inputs, that will be spent by this transaction
           type: array
@@ -416,8 +417,7 @@ components:
           type: array
           items:
             type: integer
-            example: 1
-            default: 1
+            example: 11
         size:
           description: Size in bytes
           type: integer
@@ -555,8 +555,8 @@ components:
       properties:
         tx:
           description: Unsigned transaction to sign
-          type: object
-          $ref: '#/components/schemas/UnsignedErgoTransaction'
+          allOf:
+            - $ref: '#/components/schemas/UnsignedErgoTransaction'
         inputsRaw:
           description: Optional list of inputs to be used in serialized form
           type: array
@@ -571,7 +571,8 @@ components:
             description: hex-encoded serialized box bytes
         hints:
           description: Optional list of hints used for signing
-          $ref: '#/components/schemas/TransactionHintsBag'
+          allOf:
+            - $ref: '#/components/schemas/TransactionHintsBag'
         secrets:
           description: Secrets used for signing
           type: object
@@ -604,22 +605,14 @@ components:
         - targetBalance
       properties:
         targetAssets:
-          description: Target assets
-          type: array
-          items:
-            description: Pair of TokenId and Long
-            type: array
-            minItems: 2
-            maxItems: 2
-            items:
-              description: TokenId or Long
-              anyOf:
-                - description: TokenId
-                  type: string
-                - description: Long
-                  type: integer
+          type: object
+          description: Map of hex-encoded token IDs to required amounts in base units. Use an empty object to request only nanoERG.
+          additionalProperties:
+            type: integer
+            format: int64
+          example: {}
         targetBalance:
-          description: Target balance
+          description: Target balance in nanoERG
           type: integer
           format: int64
 
@@ -673,7 +666,6 @@ components:
         - outputs
       properties:
         id:
-          type: object
           $ref: '#/components/schemas/ModifierId'
         inputs:
           type: array
@@ -792,6 +784,7 @@ components:
           example: "0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798"
 
     AvlTreeData:
+      type: object
       required:
         - digest
       properties:
@@ -810,6 +803,7 @@ components:
 
 
     ErgoLikeContext:
+      type: object
       required:
         - lastBlockUtxoRoot
         - headers
@@ -824,34 +818,32 @@ components:
         - initCost
       properties:
         lastBlockUtxoRoot:
-          type: object
           description: state root before current block application
-          $ref: '#/components/schemas/AvlTreeData'
+          allOf:
+            - $ref: '#/components/schemas/AvlTreeData'
         headers:
           type: array
           description: fixed number of last block headers in descending order (first header is the newest one)
           items:
             $ref: '#/components/schemas/SigmaHeader'
         preHeader:
-          type: object
           description: fields of block header with the current `spendingTransaction`, that can be predicted by a miner before its formation
-          $ref: '#/components/schemas/PreHeader'
+          allOf:
+            - $ref: '#/components/schemas/PreHeader'
         dataBoxes:
           type: array
           description: boxes, that corresponds to id's of `spendingTransaction.dataInputs`
           items:
-            type: ErgoBox
             $ref: '#/components/schemas/ErgoTransactionOutput'
         boxesToSpend:
           type: array
           description: boxes, that corresponds to id's of `spendingTransaction.inputs`
           items:
-            type: ErgoBox
             $ref: '#/components/schemas/ErgoTransactionOutput'
         spendingTransaction:
-          type: object
           description: transaction that contains `self` box
-          $ref: '#/components/schemas/ErgoLikeTransaction'
+          allOf:
+            - $ref: '#/components/schemas/ErgoLikeTransaction'
         selfIndex:
           type: integer
           format: int64
@@ -884,16 +876,15 @@ components:
           description: Sigma script to be executed
           type: string
         namedConstants:
-          description: Environment for compiler
+          description: Named constants for the compiler. Use an empty object when there are none.
           type: object
-          nullable: true
         context:
           description: Interpreter context
-          type: object
-          nullable: true
-          $ref: '#/components/schemas/ErgoLikeContext'
+          allOf:
+            - $ref: '#/components/schemas/ErgoLikeContext'
 
     SigmaBoolean:
+      type: object
       description: Algebraic data type of sigma proposition expressions
       required:
         - op
@@ -917,9 +908,9 @@ components:
       allOf:
         - $ref: '#/components/schemas/SigmaBoolean'
         - type: object
-        - required:
+          required:
             - args
-        - properties:
+          properties:
             args:
               type: array
               items:
@@ -929,9 +920,9 @@ components:
       allOf:
         - $ref: '#/components/schemas/SigmaBoolean'
         - type: object
-        - required:
+          required:
             - args
-        - properties:
+          properties:
             args:
               type: array
               items:
@@ -941,9 +932,9 @@ components:
       allOf:
         - $ref: '#/components/schemas/SigmaBoolean'
         - type: object
-        - required:
+          required:
             - args
-        - properties:
+          properties:
             args:
               type: array
               items:
@@ -958,7 +949,8 @@ components:
       properties:
         value:
           description: value of SigmaProp type which represents a statement verifiable via sigma protocol
-          $ref: '#/components/schemas/SigmaBoolean'
+          allOf:
+            - $ref: '#/components/schemas/SigmaBoolean'
         cost:
           description: Estimated cost of contract execution
           type: integer
@@ -976,38 +968,59 @@ components:
       properties:
         predicate:
           type: string
+          enum: [contains, equals, containsAsset, and, or]
+        register:
+          type: string
+          description: Register for contains or equals. Defaults to R1.
+        value:
+          type: string
+          format: base16
+          description: Serialized register value for contains or equals
+        args:
+          type: array
+          description: Child predicates for conjunction or disjunction
+          items:
+            $ref: '#/components/schemas/ScanningPredicate'
+        assetId:
+          type: string
+          format: base16
+          description: Token ID for the containsAsset predicate
+          minLength: 64
+          maxLength: 64
 
     ContainsPredicate:
       allOf:
         - $ref: '#/components/schemas/ScanningPredicate'
         - type: object
-        - required:
-            - bytes
-        - properties:
+          required:
+            - value
+          properties:
             register:
               type: string
-            bytes:
+            value:
               type: string
+              format: base16
 
     EqualsPredicate:
       allOf:
         - $ref: '#/components/schemas/ScanningPredicate'
         - type: object
-        - required:
-            - bytes
-        - properties:
+          required:
+            - value
+          properties:
             register:
               type: string
-            bytes:
+            value:
               type: string
+              format: base16
 
     ContainsAssetPredicate:
       allOf:
         - $ref: '#/components/schemas/ScanningPredicate'
         - type: object
-        - required:
+          required:
             - assetId
-        - properties:
+          properties:
             assetId:
               type: string
 
@@ -1015,9 +1028,9 @@ components:
       allOf:
         - $ref: '#/components/schemas/ScanningPredicate'
         - type: object
-        - required:
+          required:
             - args
-        - properties:
+          properties:
             args:
               type: array
               items:
@@ -1027,9 +1040,9 @@ components:
       allOf:
         - $ref: '#/components/schemas/ScanningPredicate'
         - type: object
-        - required:
+          required:
             - args
-        - properties:
+          properties:
             args:
               type: array
               items:
@@ -1037,52 +1050,61 @@ components:
 
     ScanRequest:
       type: object
+      required: [scanName, trackingRule]
       properties:
         scanName:
           type: string
+          description: Name of up to 255 UTF-8 bytes
         removeOffchain:
           type: boolean
+          default: true
         walletInteraction:
           type: string
-          enum: [off, shared, forced]
+          default: shared
+          enum: ['off', shared, forced]
         trackingRule:
           $ref: '#/components/schemas/ScanningPredicate'
       example:
         scanName: Assets Tracker
-        walletInteraction: off
+        walletInteraction: 'off'
         removeOffchain: true
         trackingRule:
           predicate: containsAsset
-          assetId: 02dada811a888cd0dc7a0a41739a3ad9b0f427741fe6ca19700cf1a51200c96bf7
+          assetId: '4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117'
 
     Scan:
       type: object
+      required: [scanId, scanName, trackingRule, walletInteraction, removeOffchain]
       properties:
         scanName:
           type: string
+          description: Name of up to 255 UTF-8 bytes
         scanId:
           type: integer
+          example: 11
         walletInteraction:
           type: string
-          enum: [off, shared, forced]
+          enum: ['off', shared, forced]
         removeOffchain:
           type: boolean
         trackingRule:
           $ref: '#/components/schemas/ScanningPredicate'
       example:
-        scanId: 2
+        scanId: 11
         scanName: Assets Tracker
-        walletInteraction: off
+        walletInteraction: 'off'
         removeOffchain: true
         trackingRule:
           predicate: containsAsset
-          assetId: 02dada811a888cd0dc7a0a41739a3ad9b0f427741fe6ca19700cf1a51200c96bf7
+          assetId: '4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117'
 
     ScanId:
       type: object
+      required: [scanId]
       properties:
         scanId:
           type: integer
+          example: 11
 
     ScanIdBoxId:
       type: object
@@ -1092,6 +1114,7 @@ components:
       properties:
         scanId:
           type: integer
+          example: 11
         boxId:
           $ref: '#/components/schemas/TransactionBoxId'
 
@@ -1104,6 +1127,7 @@ components:
       properties:
         scanIds:
           type: array
+          example: [11]
           items:
             type: integer
         box:
@@ -1135,7 +1159,8 @@ components:
       properties:
         tx:
           description:  Transaction to extract prover hints from
-          $ref: '#/components/schemas/ErgoTransaction'
+          allOf:
+            - $ref: '#/components/schemas/ErgoTransaction'
         real:
           description: Real signers of the transaction
           type: array
@@ -1274,8 +1299,8 @@ components:
       properties:
         tx:
           description: Unsigned transaction to sign
-          type: object
-          $ref: '#/components/schemas/UnsignedErgoTransaction'
+          allOf:
+            - $ref: '#/components/schemas/UnsignedErgoTransaction'
         secrets:
           description: Optionally, external secrets used for signing
           type: object
@@ -1348,7 +1373,8 @@ components:
       properties:
         address:
           description: Optional, first address in the wallet will be used if not defined
-          $ref: '#/components/schemas/ErgoAddress'
+          allOf:
+            - $ref: '#/components/schemas/ErgoAddress'
         ergValue:
           description: Optional, amount of ergs to be put into box with issued assets
           format: int64
@@ -1373,7 +1399,8 @@ components:
           example: 8
         registers:
           description: Optional, possible values for registers R7...R9
-          $ref: '#/components/schemas/Registers'
+          allOf:
+            - $ref: '#/components/schemas/Registers'
 
     FullBlock:
       description: Block with header and transactions
@@ -1546,22 +1573,28 @@ components:
       properties:
         id:
           description: Block id
-          $ref: '#/components/schemas/ModifierId'
+          allOf:
+            - $ref: '#/components/schemas/ModifierId'
         timestamp:
           description: Block generation time reported by a miner
-          $ref: '#/components/schemas/Timestamp'
+          allOf:
+            - $ref: '#/components/schemas/Timestamp'
         version:
           description: Protocol version used to generate the block
-          $ref: '#/components/schemas/Version'
+          allOf:
+            - $ref: '#/components/schemas/Version'
         adProofsRoot:
           description: Digest of UTXO set transformation proofs
-          $ref: '#/components/schemas/Digest32'
+          allOf:
+            - $ref: '#/components/schemas/Digest32'
         stateRoot:
           description: AVL+ tree digest of UTXO set (after the block is applied)
-          $ref: '#/components/schemas/ADDigest'
+          allOf:
+            - $ref: '#/components/schemas/ADDigest'
         transactionsRoot:
           description: Merkle tree digest of transactions in the block (BlockTransactions section)
-          $ref: '#/components/schemas/Digest32'
+          allOf:
+            - $ref: '#/components/schemas/Digest32'
         nBits:
           description: Proof-of-work target (difficulty encoded)
           type: integer
@@ -1570,10 +1603,12 @@ components:
           example: 19857408
         extensionHash:
           description: Merkle tree digest of the extension section of the block
-          $ref: '#/components/schemas/Digest32'
+          allOf:
+            - $ref: '#/components/schemas/Digest32'
         powSolutions:
           description: Solution for the proof-of-work puzzle
-          $ref: '#/components/schemas/PowSolutions'
+          allOf:
+            - $ref: '#/components/schemas/PowSolutions'
         height:
           description: Height of the block (genesis block height == 1)
           type: integer
@@ -1587,20 +1622,24 @@ components:
           $ref: '#/components/schemas/ModifierId'
         votes:
           description: Votes for changing system parameters
-          $ref: '#/components/schemas/Votes'
+          allOf:
+            - $ref: '#/components/schemas/Votes'
         size:
           description: Size of the header in bytes
           type: integer
           format: int32
         extensionId:
           description: Hash of the extension section of the block == hash(modifier type id, header id, extensionHash)
-          $ref: '#/components/schemas/ModifierId'
+          allOf:
+            - $ref: '#/components/schemas/ModifierId'
         transactionsId:
           description: Hash of the transactions section of the block == hash(modifier type id, header id, transactionsRoot)
-          $ref: '#/components/schemas/ModifierId'
+          allOf:
+            - $ref: '#/components/schemas/ModifierId'
         adProofsId:
           description: Hash of the UTXO set transformation proofs section of the block == hash(modifier type id, header id, adProofsRoot)
-          $ref: '#/components/schemas/ModifierId'
+          allOf:
+            - $ref: '#/components/schemas/ModifierId'
 
     BlockTransactions:
       description: Section of a block which contains transactions.
@@ -1612,10 +1651,12 @@ components:
       properties:
         headerId:
           description: Identifier of a header of a corresponding block
-          $ref: '#/components/schemas/ModifierId'
+          allOf:
+            - $ref: '#/components/schemas/ModifierId'
         transactions:
           description: Transactions of the block
-          $ref: '#/components/schemas/Transactions'
+          allOf:
+            - $ref: '#/components/schemas/Transactions'
         size:
           description: Size in bytes of all block transactions
           type: integer
@@ -1631,13 +1672,16 @@ components:
       properties:
         headerId:
           description: Identifier of a header of the block which contains the proofs
-          $ref: '#/components/schemas/ModifierId'
+          allOf:
+            - $ref: '#/components/schemas/ModifierId'
         proofBytes:
           description: Serialized bytes of the authenticated dictionary proof
-          $ref: '#/components/schemas/SerializedAdProof'
+          allOf:
+            - $ref: '#/components/schemas/SerializedAdProof'
         digest:
           description: Hash of the proofBytes
-          $ref: '#/components/schemas/Digest32'
+          allOf:
+            - $ref: '#/components/schemas/Digest32'
         size:
           description: Size in bytes
           type: integer
@@ -1653,10 +1697,12 @@ components:
       properties:
         headerId:
           description: Identifier of a header of a corresponding block
-          $ref: '#/components/schemas/ModifierId'
+          allOf:
+            - $ref: '#/components/schemas/ModifierId'
         digest:
           description: Root hash (aka digest) merkelized list of key-value records
-          $ref: '#/components/schemas/Digest32'
+          allOf:
+            - $ref: '#/components/schemas/Digest32'
         fields:
           description: List of key-value records
           type: array
@@ -1733,9 +1779,7 @@ components:
           description: true if wallet is unlocked, false otherwise
         changeAddress:
           type: string
-          description: address to send change to. Empty when wallet is not initialized or locked.
-            By default change address correponds to root key address, could be set via
-            /wallet/updateChangeAddress method.
+          description: Active change address, or an empty string while locked or uninitialized. Check this value before spending.
           example: '3WzCFq7mkykKqi4Ykdk8BK814tkh6EsPmA42pQZxU2NRwSDgd6yB'
         walletHeight:
           type: integer
@@ -1792,7 +1836,7 @@ components:
       properties:
         mnemonic:
           type: string
-          description: Mnemonic seed (optional)
+          description: Mnemonic seed
         mnemonicPass:
           type: string
           description: Optional pass to password-protect mnemonic seed
@@ -1900,13 +1944,15 @@ components:
           description: Base16-encoded miner public key
           example: '0350e25cee8562697d55275c96bb01b34228f9bd68fd9933f2a25ff195526864f5'
         proof:
-          type: object
           $ref: '#/components/schemas/ProofOfUpcomingTransactions'
 
     Peer:
       type: object
       required:
         - address
+        - lastMessage
+        - lastHandshake
+        - name
       properties:
         address:
           type: string
@@ -1914,16 +1960,15 @@ components:
         restApiUrl:
           type: string
           example: 'https://example.com'
-          nullable: true
         name:
           type: string
           example: mynode
-          nullable: true
-        lastSeen:
+        lastMessage:
+          $ref: '#/components/schemas/Timestamp'
+        lastHandshake:
           $ref: '#/components/schemas/Timestamp'
         connectionType:
           type: string
-          nullable: true
           enum:
             - Incoming
             - Outgoing
@@ -1932,19 +1977,20 @@ components:
       type: object
       required:
         - lastIncomingMessage
-        - currentNetworkTime
+        - currentSystemTime
       properties:
         lastIncomingMessage:
           type: integer
           allOf:
             - $ref: '#/components/schemas/Timestamp'
-        currentNetworkTime:
+        currentSystemTime:
           type: integer
           allOf:
             - $ref: '#/components/schemas/Timestamp'
 
     PeerMode:
       type: object
+      nullable: true
       required:
         - state
         - verifyingTransactions
@@ -1973,9 +2019,9 @@ components:
           type: string
           example: '127.0.0.1:5673'
         mode:
-          type: object
           description: Peer operating mode parameters
-          $ref: '#/components/schemas/PeerMode'
+          allOf:
+            - $ref: '#/components/schemas/PeerMode'
         version:
           type: string
           example: '4.0.16'
@@ -2067,6 +2113,7 @@ components:
       required:
         - name
         - appVersion
+        - network
         - fullHeight
         - headersHeight
         - maxPeerHeight
@@ -2079,13 +2126,17 @@ components:
         - stateType
         - stateVersion
         - isMining
+        - isExplorer
         - peersCount
         - unconfirmedCount
         - difficulty
         - currentTime
         - launchTime
+        - lastSeenMessageTime
         - genesisBlockId
         - parameters
+        - eip27Supported
+        - eip37Supported
       properties:
         name:
           description: Node's (peer) self-chosen name from config
@@ -2094,7 +2145,11 @@ components:
         appVersion:
           description: Node's application version
           type: string
-          example: 0.0.1
+          example: '5.0.15'
+        network:
+          type: string
+          description: Configured network name
+          example: mainnet
         fullHeight:
           type: integer
           format: int32
@@ -2163,6 +2218,10 @@ components:
           description: Whether the node is mining (i.e. generating blocks).
           type: boolean
           example: true
+        isExplorer:
+          type: boolean
+          description: Whether extra indexing is enabled
+          example: false
         peersCount:
           type: integer
           description: Number of peers this node is connected with.
@@ -2194,6 +2253,8 @@ components:
           description: When the node was launched (in Java time format, UNIX time * 1000).
           allOf:
             - $ref: '#/components/schemas/Timestamp'
+        lastSeenMessageTime:
+          $ref: '#/components/schemas/Timestamp'
         headersScore:
           type: integer
           description: Cumulative difficulty of best headers-chain.
@@ -2211,13 +2272,17 @@ components:
           allOf:
             - $ref: '#/components/schemas/ModifierId'
         parameters:
-          type: object
           description: System parameters which could be readjusted via collective miners decision.
-          $ref: '#/components/schemas/Parameters'
+          allOf:
+            - $ref: '#/components/schemas/Parameters'
         eip27Supported:
           type: boolean
           example: true
-          description: Whether EIP-27 locked in
+          description: Whether the node reports EIP-27 support
+        eip37Supported:
+          type: boolean
+          example: true
+          description: Whether the node reports EIP-37 support
         restApiUrl:
           type: string
           example: 'https://example.com'
@@ -2275,7 +2340,6 @@ components:
           nullable: false
         blockVersion:
           $ref: '#/components/schemas/Version'
-          nullable: false
         tokenAccessCost:
           type: integer
           format: int32
@@ -2331,11 +2395,12 @@ components:
 
     ErgoTreeObject:
       type: object
+      required: [tree]
       properties:
         tree:
           type: string
-          description: serialized Ergo tree
-          example: '02a7955281885bf0f0ca4a48678848cad8dc5b328ce8bc1d4481d041c98e891ff3'
+          description: Serialized ErgoTree
+          example: '0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041'
 
     Transactions:
       description: List of ErgoTransaction objects
@@ -2381,13 +2446,13 @@ components:
       additionalProperties:
         $ref: '#/components/schemas/SValue'
       example:
-        R4: '100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301'
+        R4: '0402'
 
     SValue:
       description: Base-16 encoded serialized Sigma-state value
       type: string
       format: base16
-      example: '100204a00b08cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041ea02d192a39a8cc7a70173007301'
+      example: '0402'
 
     Votes:
       description: Base16-encoded votes for a soft-fork and parameters
@@ -2446,7 +2511,12 @@ components:
     EmissionInfo:
       description: Emission info for height
       type: object
+      required: [height, minerReward, totalCoinsIssued, totalRemainCoins, reemitted]
       properties:
+        height:
+          type: integer
+          format: int32
+          description: Requested block height
         minerReward:
           type: integer
           format: int64
@@ -2477,6 +2547,7 @@ components:
       required:
         - height
         - balance
+        - assets
       properties:
         height:
           type: integer
@@ -2485,9 +2556,11 @@ components:
           type: integer
           format: int64
         assets:
-          type: array
-          items:
-            $ref: '#/components/schemas/Asset'
+          type: object
+          description: Token IDs mapped to amounts in base units. Empty when the wallet holds no tokens.
+          additionalProperties:
+            type: integer
+            format: int64
 
     AddressValidity:
       description: Validity status of Ergo address
@@ -2502,6 +2575,7 @@ components:
           type: boolean
         error:
           type: string
+          description: Included when validation fails
 
     ApiError:
       description: Error response from API
@@ -2536,21 +2610,22 @@ paths:
         - in: query
           name: limit
           required: false
-          description: The number of items in list to return
+          description: Maximum number of header IDs to return (0 to 16384, default 50)
           schema:
             type: integer
             format: int32
-            minimum: 10
-            maximum: 100
+            minimum: 0
+            maximum: 16384
             default: 50
         - in: query
           name: offset
           required: false
-          description: The first block height to include in the list
+          description: First height to look up (default 1)
           schema:
             type: integer
             format: int32
-            default: 0
+            minimum: 0
+            default: 1
       responses:
         '200':
           description: Array of header ids
@@ -2633,6 +2708,7 @@ paths:
   /blocks/chainSlice:
     get:
       summary: Get headers in a specified range of heights
+      description: The node walks back from the selected header and returns the headers in ascending order. In v5.0.15 a response contains at most twice the configured epoch length. Equal bounds select one header when that height is available.
       operationId: getChainSlice
       tags:
         - blocks
@@ -2640,19 +2716,19 @@ paths:
         - in: query
           name: fromHeight
           required: false
-          description: Min header height (start of the range)
+          description: Lower bound (default 1). For an ascending range, the first requested height is fromHeight + 1.
           schema:
             type: integer
             format: int32
-            default: 0
+            default: 1
         - in: query
           name: toHeight
           required: false
-          description: Max header height of the range (last header height then omitted)
+          description: Last height to include (default 16384). Must be at least fromHeight. If this header is unavailable, the node starts from its best header.
           schema:
             type: integer
             format: int32
-            default: -1
+            default: 16384
       responses:
         '200':
           description: Array of headers
@@ -2852,9 +2928,12 @@ paths:
         - in: path
           name: count
           required: true
-          description: a number of block headers to return
+          description: Number of recent headers to return (at most 16384)
           schema:
-            type: number
+            type: integer
+            format: int32
+            minimum: 0
+            maximum: 16384
       responses:
         '200':
           description: Array of block headers
@@ -2979,13 +3058,17 @@ paths:
           required: true
           description: Minimal superchain length
           schema:
-            type: number
+            type: integer
+            format: int32
+            minimum: 0
         - in: path
           name: suffixLength
           required: true
           description: Suffix length
           schema:
-            type: number
+            type: integer
+            format: int32
+            minimum: 0
       responses:
         '200':
           description: Nipopow proof object
@@ -3012,13 +3095,17 @@ paths:
           required: true
           description: Minimal superchain length
           schema:
-            type: number
+            type: integer
+            format: int32
+            minimum: 0
         - in: path
           name: suffixLength
           required: true
           description: Suffix length
           schema:
-            type: number
+            type: integer
+            format: int32
+            minimum: 0
         - in: path
           name: headerId
           required: true
@@ -3097,7 +3184,7 @@ paths:
             application/json:
               schema:
                 type: string
-                example: '"02c9e71790399816b3e40b2207e9ade19a9b7fe0600186cfb8e2b115bfdb34b57f38cd3c9f2890d11720eb3bb993993f00ededf812a590d2993df094a7ca4f0213e4820e1ab831eed5dc5c72665396d3a01d2a12900f1c3ab77700b284ae24fa8e8f7754f86f2282c795db6b0b17df1c29cc0552e59d01f7d777c638a813333277271c2f8b4d99d01ff0e6ee8695697bdd5b568089395620d7198c6093ce8bc59b928611b1b12452c05addaa42f4beff6a0a6fe90000000380d0dbc3f40210090402040005c801040205c8010500040004000e2003faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04d807d601e4c6a70408d602b2a5730000d603e4c6a70601d604e4c6a7080ed605e4c6a70505d606e4c6a70705d60795720399c1a7c1720299c17202c1a7eb027201d1ededededededededed93c27202c2a793e4c672020408720193e4c6720205059572039d9c72057eb272047301000573029d9c72057eb2720473030005730494e4c672020601720393e4c672020705720693e4c67202080e720493e4c67202090ec5a79572039072079c720672059272079c72067205917207730595ef720393b1db630872027306d801d608b2db63087202730700ed938c7208017308938c7208027206c8df35000508cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba0405c8a8c105010105dc8b020e0266608cdea8baf0380008cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba04c8df350000c0843d1005040004000e36100204a00b08cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ea02d192a39a8cc7a701730073011001020402d19683030193a38cc7b2a57300000193c2b2a57301007473027303830108cdeeac93b1a57304c8df350000"'
+                example: '02c9e71790399816b3e40b2207e9ade19a9b7fe0600186cfb8e2b115bfdb34b57f38cd3c9f2890d11720eb3bb993993f00ededf812a590d2993df094a7ca4f0213e4820e1ab831eed5dc5c72665396d3a01d2a12900f1c3ab77700b284ae24fa8e8f7754f86f2282c795db6b0b17df1c29cc0552e59d01f7d777c638a813333277271c2f8b4d99d01ff0e6ee8695697bdd5b568089395620d7198c6093ce8bc59b928611b1b12452c05addaa42f4beff6a0a6fe90000000380d0dbc3f40210090402040005c801040205c8010500040004000e2003faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04d807d601e4c6a70408d602b2a5730000d603e4c6a70601d604e4c6a7080ed605e4c6a70505d606e4c6a70705d60795720399c1a7c1720299c17202c1a7eb027201d1ededededededededed93c27202c2a793e4c672020408720193e4c6720205059572039d9c72057eb272047301000573029d9c72057eb2720473030005730494e4c672020601720393e4c672020705720693e4c67202080e720493e4c67202090ec5a79572039072079c720672059272079c72067205917207730595ef720393b1db630872027306d801d608b2db63087202730700ed938c7208017308938c7208027206c8df35000508cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba0405c8a8c105010105dc8b020e0266608cdea8baf0380008cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba04c8df350000c0843d1005040004000e36100204a00b08cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ea02d192a39a8cc7a701730073011001020402d19683030193a38cc7b2a57300000193c2b2a57301007473027303830108cdeeac93b1a57304c8df350000'
         responses:
           '200':
             description: JSON with ID of the new transaction
@@ -3153,7 +3240,7 @@ paths:
             application/json:
               schema:
                 type: string
-                example: '"02c9e71790399816b3e40b2207e9ade19a9b7fe0600186cfb8e2b115bfdb34b57f38cd3c9f2890d11720eb3bb993993f00ededf812a590d2993df094a7ca4f0213e4820e1ab831eed5dc5c72665396d3a01d2a12900f1c3ab77700b284ae24fa8e8f7754f86f2282c795db6b0b17df1c29cc0552e59d01f7d777c638a813333277271c2f8b4d99d01ff0e6ee8695697bdd5b568089395620d7198c6093ce8bc59b928611b1b12452c05addaa42f4beff6a0a6fe90000000380d0dbc3f40210090402040005c801040205c8010500040004000e2003faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04d807d601e4c6a70408d602b2a5730000d603e4c6a70601d604e4c6a7080ed605e4c6a70505d606e4c6a70705d60795720399c1a7c1720299c17202c1a7eb027201d1ededededededededed93c27202c2a793e4c672020408720193e4c6720205059572039d9c72057eb272047301000573029d9c72057eb2720473030005730494e4c672020601720393e4c672020705720693e4c67202080e720493e4c67202090ec5a79572039072079c720672059272079c72067205917207730595ef720393b1db630872027306d801d608b2db63087202730700ed938c7208017308938c7208027206c8df35000508cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba0405c8a8c105010105dc8b020e0266608cdea8baf0380008cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba04c8df350000c0843d1005040004000e36100204a00b08cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ea02d192a39a8cc7a701730073011001020402d19683030193a38cc7b2a57300000193c2b2a57301007473027303830108cdeeac93b1a57304c8df350000"'
+                example: '02c9e71790399816b3e40b2207e9ade19a9b7fe0600186cfb8e2b115bfdb34b57f38cd3c9f2890d11720eb3bb993993f00ededf812a590d2993df094a7ca4f0213e4820e1ab831eed5dc5c72665396d3a01d2a12900f1c3ab77700b284ae24fa8e8f7754f86f2282c795db6b0b17df1c29cc0552e59d01f7d777c638a813333277271c2f8b4d99d01ff0e6ee8695697bdd5b568089395620d7198c6093ce8bc59b928611b1b12452c05addaa42f4beff6a0a6fe90000000380d0dbc3f40210090402040005c801040205c8010500040004000e2003faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04d807d601e4c6a70408d602b2a5730000d603e4c6a70601d604e4c6a7080ed605e4c6a70505d606e4c6a70705d60795720399c1a7c1720299c17202c1a7eb027201d1ededededededededed93c27202c2a793e4c672020408720193e4c6720205059572039d9c72057eb272047301000573029d9c72057eb2720473030005730494e4c672020601720393e4c672020705720693e4c67202080e720493e4c67202090ec5a79572039072079c720672059272079c72067205917207730595ef720393b1db630872027306d801d608b2db63087202730700ed938c7208017308938c7208027206c8df35000508cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba0405c8a8c105010105dc8b020e0266608cdea8baf0380008cd030c8f9c4dc08f3c006fa85a47c9156dedbede000a8b764c6e374fd097e873ba04c8df350000c0843d1005040004000e36100204a00b08cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ea02d192a39a8cc7a701730073011001020402d19683030193a38cc7b2a57300000193c2b2a57301007473027303830108cdeeac93b1a57304c8df350000'
         responses:
           '200':
             description: JSON with ID of the new transaction
@@ -3173,12 +3260,10 @@ paths:
       - in: query
         name: limit
         required: false
-        description: The number of items in list to return
+        description: Maximum number of matching items to return (default 50)
         schema:
           type: integer
           format: int32
-          minimum: 10
-          maximum: 100
           default: 50
       - in: query
         name: offset
@@ -3258,12 +3343,10 @@ paths:
       - in: query
         name: limit
         required: false
-        description: The number of items in list to return
+        description: Maximum number of matching items to return (default 50)
         schema:
           type: integer
           format: int32
-          minimum: 10
-          maximum: 100
           default: 50
       - in: query
         name: offset
@@ -3284,7 +3367,7 @@ paths:
           application/json:
             schema:
               type: string
-              example: '"100204a00b08cd021cf943317b0fdb50f60892a46b9132b9ced337c7de79248b104b293d9f1f078eea02d192a39a8cc7a70173007301"'
+              example: '0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041'
       responses:
         '200':
           description: Ergo transaction
@@ -3358,12 +3441,10 @@ paths:
       - in: query
         name: limit
         required: false
-        description: The number of items in list to return
+        description: Maximum number of matching items to return (default 50)
         schema:
           type: integer
           format: int32
-          minimum: 10
-          maximum: 100
           default: 50
       - in: query
         name: offset
@@ -3384,7 +3465,7 @@ paths:
           application/json:
             schema:
               type: string
-              example: '"100204a00b08cd021cf943317b0fdb50f60892a46b9132b9ced337c7de79248b104b293d9f1f078eea02d192a39a8cc7a70173007301"'
+              example: '0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041'
       responses:
         '200':
           description: Unconfirmed transaction output boxes that correspond to given ErgoTree hex
@@ -3393,7 +3474,6 @@ paths:
               schema:
                 type: array
                 items:
-                  type: ErgoBox
                   $ref: '#/components/schemas/ErgoTransactionOutput'
         default:
           description: Error
@@ -3423,7 +3503,6 @@ paths:
               schema:
                 type: array
                 items:
-                  type: ErgoBox
                   $ref: '#/components/schemas/ErgoTransactionOutput'
         default:
           description: Error
@@ -3437,12 +3516,10 @@ paths:
       - in: query
         name: limit
         required: false
-        description: The number of items in list to return
+        description: Maximum number of matching items to return (default 50)
         schema:
           type: integer
           format: int32
-          minimum: 10
-          maximum: 100
           default: 50
       - in: query
         name: offset
@@ -3471,7 +3548,6 @@ paths:
               schema:
                 type: array
                 items:
-                  type: ErgoBox
                   $ref: '#/components/schemas/ErgoTransactionOutput'
         default:
           description: Error
@@ -3525,7 +3601,7 @@ paths:
     parameters:
       - in: query
         name: waitTime
-        required: true
+        required: false
         description: Maximum transaction wait time in minutes
         schema:
           type: integer
@@ -3534,7 +3610,7 @@ paths:
           default: 1
       - in: query
         name: txSize
-        required: true
+        required: false
         description: Transaction size
         schema:
           type: integer
@@ -3553,6 +3629,7 @@ paths:
             application/json:
               schema:
                 type: integer
+                format: int64
         default:
           description: Error
           content:
@@ -3564,16 +3641,16 @@ paths:
     parameters:
       - in: query
         name: fee
-        required: true
+        required: false
         description: Transaction fee (in nanoErgs)
         schema:
           type: integer
-          format: int32
+          format: int64
           minimum: 1
-          default: 1
+          default: 1000
       - in: query
         name: txSize
-        required: true
+        required: false
         description: Transaction size
         schema:
           type: integer
@@ -3592,6 +3669,7 @@ paths:
             application/json:
               schema:
                 type: integer
+                format: int64
         default:
           description: Error
           content:
@@ -3647,7 +3725,7 @@ paths:
     post:
       summary: Add address to peers list
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       operationId: connectToPeer
       tags:
         - peers
@@ -3657,7 +3735,7 @@ paths:
           application/json:
             schema:
               type: string
-              example: '"127.0.0.1:5673"'
+              example: '127.0.0.1:5673'
       responses:
         '200':
           description: Attempt to connect to the peer
@@ -3701,9 +3779,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/PeersStatus'
+                $ref: '#/components/schemas/PeersStatus'
         default:
           description: Error
           content:
@@ -3745,9 +3821,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/TrackInfo'
+                $ref: '#/components/schemas/TrackInfo'
         default:
           description: Error
           content:
@@ -3768,7 +3842,7 @@ paths:
             application/json:
               schema:
                 type: string
-                example: '"7e1e79dd4936bdc7d09f4ba9212849136b589fba4bcf4263a0961a95b65d08cb16"'
+                example: '7e1e79dd4936bdc7d09f4ba9212849136b589fba4bcf4263a0961a95b65d08cb16'
         default:
           description: Error
           content:
@@ -3817,7 +3891,7 @@ paths:
             schema:
               description: Encoded Ergo Address
               type: string
-              example: '"3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt"'
+              example: '3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc'
       responses:
         '200':
           description: Address validity with validation error
@@ -3847,12 +3921,18 @@ paths:
             $ref: '#/components/schemas/ErgoAddress'
       responses:
         '200':
-          description: hex-encoded public key (serialized secp256k1 element)
+          description: Address content bytes in hex
           content:
             application/json:
               schema:
-                type: string
-                example: '02a7955281885bf0f0ca4a48678848cad8dc5b328ce8bc1d4481d041c98e891ff3'
+                type: object
+                required: [raw]
+                properties:
+                  raw:
+                    type: string
+                    format: base16
+                    description: Address content bytes, the serialized public key for a P2PK address
+                    example: '0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041'
         default:
           description: Error
           content:
@@ -3873,14 +3953,14 @@ paths:
           description: public key to get address from
           schema:
             type: string
-            example: '02a7955281885bf0f0ca4a48678848cad8dc5b328ce8bc1d4481d041c98e891ff3'
+            example: '0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041'
       responses:
         '200':
           description: Pay-to-public-key (P2PK) address
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErgoAddress'
+                $ref: '#/components/schemas/AddressHolder'
         default:
           description: Error
           content:
@@ -3901,14 +3981,14 @@ paths:
           description: ErgoTree to derive an address from
           schema:
             type: string
-            example: '100204a00b08cd021cf943317b0fdb50f60892a46b9132b9ced337c7de79248b104b293d9f1f078eea02d192a39a8cc7a70173007301'
+            example: '0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041'
       responses:
         '200':
           description: Ergo address
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErgoAddress'
+                $ref: '#/components/schemas/AddressHolder'
         default:
           description: Error
           content:
@@ -3929,14 +4009,14 @@ paths:
           application/json:
             schema:
               type: string
-              example: '"100204a00b08cd021cf943317b0fdb50f60892a46b9132b9ced337c7de79248b104b293d9f1f078eea02d192a39a8cc7a70173007301"'
+              example: '0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041'
       responses:
         '200':
           description: Ergo address
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErgoAddress'
+                $ref: '#/components/schemas/AddressHolder'
         default:
           description: Error
           content:
@@ -3964,7 +4044,7 @@ paths:
             application/json:
               schema:
                 type: string
-                example: '"83375fd213cfd7dfd984ce1901d62c302a1db53160b416674c8da1a393a6bbc316"'
+                example: '83375fd213cfd7dfd984ce1901d62c302a1db53160b416674c8da1a393a6bbc316'
         default:
           description: Error
           content:
@@ -3984,7 +4064,7 @@ paths:
           application/json:
             schema:
               type: string
-              example: '"7yaASMijGEGTbttYHg1MrXnWB8EbzjJnFLSWvmNoHrXV"'
+              example: '7yaASMijGEGTbttYHg1MrXnWB8EbzjJnFLSWvmNoHrXV'
       responses:
         '200':
           description: Base16-encoded 32 byte hash
@@ -3992,7 +4072,7 @@ paths:
             application/json:
               schema:
                 type: string
-                example: '"6ed54addddaf10fe8fcda330bd443a57914fbce38a9fa27248b07e361cc76a41"'
+                example: '6ed54addddaf10fe8fcda330bd443a57914fbce38a9fa27248b07e361cc76a41'
         default:
           description: Error
           content:
@@ -4003,7 +4083,7 @@ paths:
   /wallet/init:
     post:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Initialize new wallet with randomly generated seed
       operationId: walletInit
       tags:
@@ -4031,7 +4111,7 @@ paths:
   /wallet/restore:
     post:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Create new wallet from existing mnemonic seed
       operationId: walletRestore
       tags:
@@ -4055,7 +4135,7 @@ paths:
   /wallet/check:
     post:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Check whether mnemonic phrase is corresponding to the wallet seed
       operationId: checkSeed
       tags:
@@ -4083,7 +4163,7 @@ paths:
   /wallet/unlock:
     post:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Unlock wallet
       operationId: walletUnlock
       tags:
@@ -4107,7 +4187,7 @@ paths:
   /wallet/lock:
     get:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Lock wallet
       operationId: walletLock
       tags:
@@ -4125,7 +4205,7 @@ paths:
   /wallet/rescan:
     post:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Rescan wallet (all the available full blocks). When fromHeight is set wallet would not see any boxes below it.
       operationId: walletRescan
       tags:
@@ -4157,7 +4237,7 @@ paths:
   /wallet/status:
     get:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Get wallet status
       operationId: getWalletStatus
       tags:
@@ -4179,17 +4259,20 @@ paths:
   /wallet/updateChangeAddress:
     post:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Update address to be used to send change to
       operationId: walletUpdateChangeAddress
       tags:
         - wallet
       requestBody:
+        description: Use a P2PK address controlled by your wallet on the correct network. This setting affects future change outputs.
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ErgoAddress"
+              $ref: '#/components/schemas/AddressHolder'
+            example:
+              address: YOUR_WALLET_P2PK_ADDRESS
       responses:
         '200':
           description: Change address updated successfully
@@ -4203,7 +4286,7 @@ paths:
   /wallet/deriveKey:
     post:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Derive new key according to a provided path
       operationId: walletDeriveKey
       tags:
@@ -4231,7 +4314,7 @@ paths:
   /wallet/deriveNextKey:
     get:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Derive next key
       operationId: walletDeriveNextKey
       tags:
@@ -4253,7 +4336,7 @@ paths:
   /wallet/balances:
     get:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Get total amount of confirmed Ergo tokens and assets
       operationId: walletBalances
       tags:
@@ -4282,6 +4365,7 @@ paths:
           type: integer
           format: int32
           minimum: 0
+          default: 0
       - in: query
         name: maxInclusionHeight
         required: false
@@ -4290,6 +4374,7 @@ paths:
           type: integer
           format: int32
           minimum: 0
+          default: 2147483647
       - in: query
         name: minConfirmations
         required: false
@@ -4298,6 +4383,7 @@ paths:
           type: integer
           format: int32
           minimum: 0
+          default: 0
       - in: query
         name: maxConfirmations
         required: false
@@ -4306,10 +4392,12 @@ paths:
           type: integer
           format: int32
           minimum: 0
+          default: 2147483647
     get:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Get a list of all wallet-related transactions
+      description: Filter by inclusion height or confirmation count. The node rejects a request that restricts both. Each range defaults to 0 through 2147483647.
       operationId: walletTransactions
       tags:
         - wallet
@@ -4339,7 +4427,7 @@ paths:
           type: string
     get:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Get wallet-related transaction by id
       operationId: walletGetTransaction
       tags:
@@ -4350,9 +4438,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/WalletTransaction'
+                $ref: '#/components/schemas/WalletTransaction'
         '404':
           description: Transaction with specified id not found in wallet
           content:
@@ -4376,6 +4462,7 @@ paths:
           type: integer
           format: int32
           minimum: 0
+          default: 0
       - in: query
         name: maxInclusionHeight
         required: false
@@ -4384,6 +4471,7 @@ paths:
           type: integer
           format: int32
           minimum: 0
+          default: 2147483647
       - in: query
         name: minConfirmations
         required: false
@@ -4392,6 +4480,7 @@ paths:
           type: integer
           format: int32
           minimum: 0
+          default: 0
       - in: query
         name: maxConfirmations
         required: false
@@ -4400,6 +4489,7 @@ paths:
           type: integer
           format: int32
           minimum: 0
+          default: 2147483647
       - in: query
         name: includeUnconfirmed
         required: false
@@ -4409,8 +4499,9 @@ paths:
           default: false
     get:
       security:
-        - ApiKeyAuth: [ api_key ]
+        - ApiKeyAuth: []
       summary: Get scan-related transactions by scan id
+      description: Filter by inclusion height or confirmation count. The node rejects a request that restricts both. Each range defaults to 0 through 2147483647.
       operationId: walletTransactionsByScanId
       tags:
         - wallet
@@ -4475,14 +4566,14 @@ paths:
       - in: query
         name: maxInclusionHeight
         required: false
-        description: Maximum box inclusion height, -1 means unlimited
+        description: Maximum inclusion height. Use the default of -1 (unlimited) when minConfirmations is -1.
         schema:
           type: integer
           format: int32
           default: -1
     get:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Get a list of all wallet-related boxes, both spent and unspent. Set minConfirmations to -1 to get
         mempool boxes included.
       operationId: walletBoxes
@@ -4507,13 +4598,13 @@ paths:
   /wallet/boxes/collect:
     post:
       security:
-        - ApiKeyAuth: [ api_key ]
+        - ApiKeyAuth: []
       summary: Get a list of collected boxes.
       operationId: walletBoxesCollect
       tags:
         - wallet
       requestBody:
-        description: This API method receives balance and assets, according to which, it's collecting result
+        description: Target balance in nanoERG and token amounts keyed by token ID
         required: true
         content:
           application/json:
@@ -4521,13 +4612,41 @@ paths:
               $ref: '#/components/schemas/BoxesRequestHolder'
       responses:
         '200':
-          description: A list of all collected boxes
+          description: Selected inputs and proposed change
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/WalletBox'
+                type: object
+                required: [boxes, changeBoxes]
+                properties:
+                  boxes:
+                    type: array
+                    description: Selected input boxes
+                    items:
+                      $ref: '#/components/schemas/ErgoTransactionOutput'
+                  changeBoxes:
+                    type: array
+                    description: Change amounts and tokens
+                    items:
+                      type: object
+                      required: [value, tokens]
+                      properties:
+                        value:
+                          type: integer
+                          format: int64
+                          description: Change in nanoERG
+                        tokens:
+                          type: object
+                          description: Map of token IDs to change amounts in base units
+                          additionalProperties:
+                            type: integer
+                            format: int64
+        '404':
+          description: The wallet could not collect boxes for this request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
         default:
           description: Error
           content:
@@ -4566,14 +4685,14 @@ paths:
       - in: query
         name: maxInclusionHeight
         required: false
-        description: Maximum box inclusion height, -1 means unlimited
+        description: Maximum inclusion height. Use the default of -1 (unlimited) when minConfirmations is -1.
         schema:
           type: integer
           format: int32
           default: -1
     get:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Get a list of unspent boxes. Set minConfirmations to -1 to have mempool boxes considered.
       operationId: walletUnspentBoxes
       tags:
@@ -4597,7 +4716,7 @@ paths:
   /wallet/balances/withUnconfirmed:
     get:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Get summary amount of confirmed plus unconfirmed Ergo tokens and assets
       operationId: walletBalancesUnconfirmed
       tags:
@@ -4619,7 +4738,7 @@ paths:
   /wallet/addresses:
     get:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Get wallet addresses
       operationId: walletAddresses
       tags:
@@ -4643,7 +4762,7 @@ paths:
   /wallet/transaction/generate:
     post:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Generate arbitrary transaction from array of requests.
       operationId: walletTransactionGenerate
       tags:
@@ -4663,6 +4782,18 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/RequestsHolder'
+            example:
+              requests:
+              - address: VERIFIED_RECIPIENT_ADDRESS
+                value: 2000000
+                assets:
+                - tokenId: 4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117
+                  amount: 1000
+                registers:
+                  R4: '0402'
+              fee: 1000000
+              inputsRaw: []
+              dataInputsRaw: []
       responses:
         '200':
           description: Generated Ergo transaction
@@ -4686,7 +4817,7 @@ paths:
   /wallet/transaction/generateUnsigned:
     post:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Generate unsigned transaction from array of requests.
       operationId: walletUnsignedTransactionGenerate
       tags:
@@ -4698,6 +4829,18 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/RequestsHolder'
+            example:
+              requests:
+              - address: VERIFIED_RECIPIENT_ADDRESS
+                value: 2000000
+                assets:
+                - tokenId: 4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117
+                  amount: 1000
+                registers:
+                  R4: '0402'
+              fee: 1000000
+              inputsRaw: []
+              dataInputsRaw: []
       responses:
         '200':
           description: Generated unsigned Ergo transaction
@@ -4722,7 +4865,7 @@ paths:
   /wallet/transaction/sign:
     post:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Sign arbitrary unsigned transaction with wallet secrets and also secrets provided.
       operationId: walletTransactionSign
       tags:
@@ -4763,7 +4906,7 @@ paths:
   /wallet/transaction/send:
     post:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Generate and send arbitrary transaction
       operationId: walletTransactionGenerateAndSend
       tags:
@@ -4775,6 +4918,18 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/RequestsHolder'
+            example:
+              requests:
+              - address: VERIFIED_RECIPIENT_ADDRESS
+                value: 2000000
+                assets:
+                - tokenId: 4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117
+                  amount: 1000
+                registers:
+                  R4: '0402'
+              fee: 1000000
+              inputsRaw: []
+              dataInputsRaw: []
       responses:
         '200':
           description: Identifier of an Ergo transaction generated
@@ -4798,8 +4953,8 @@ paths:
   /wallet/payment/send:
     post:
       security:
-        - ApiKeyAuth: [api_key]
-      summary: Generate and send payment transaction (default fee of 0.001 Erg is used)
+        - ApiKeyAuth: []
+      summary: Generate and send payments using the configured wallet fee
       operationId: walletPaymentTransactionGenerateAndSend
       tags:
         - wallet
@@ -4811,6 +4966,14 @@ paths:
               type: array
               items:
                 $ref: '#/components/schemas/PaymentRequest'
+            example:
+              - address: VERIFIED_RECIPIENT_ADDRESS
+                value: 2000000
+                assets:
+                - tokenId: 4ab9da11fc216660e974842cc3b7705e62ebb9e0bf5ff78e53f9cd40abadd117
+                  amount: 1000
+                registers:
+                  R4: '0402'
       responses:
         '200':
           description: Identifier of an Ergo transaction generated
@@ -4834,17 +4997,20 @@ paths:
   /wallet/getPrivateKey:
     post:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Get the private key corresponding to a known address
       operationId: walletGetPrivateKey
       tags:
         - wallet
       requestBody:
+        description: JSON object containing a P2PK address for this network
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ErgoAddress"
+              $ref: '#/components/schemas/AddressHolder'
+            example:
+              address: YOUR_WALLET_P2PK_ADDRESS
       responses:
         '200':
           description: Successfully retrieved secret key
@@ -4867,8 +5033,6 @@ paths:
 
   /mining/candidate:
     get:
-      security:
-        - ApiKeyAuth: [api_key]
       summary: Request block candidate
       operationId: miningRequestBlockCandidate
       tags:
@@ -4890,7 +5054,7 @@ paths:
   /mining/candidateWithTxs:
     post:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Request block candidate
       operationId: miningRequestBlockCandidateWithMandatoryTransactions
       tags:
@@ -4917,8 +5081,6 @@ paths:
 
   /mining/rewardAddress:
     get:
-      security:
-        - ApiKeyAuth: [api_key]
       summary: Read miner reward address
       operationId: miningReadMinerRewardAddress
       tags:
@@ -4939,8 +5101,6 @@ paths:
 
   /mining/rewardPublicKey:
     get:
-      security:
-        - ApiKeyAuth: [api_key]
       summary: Read public key associated with miner rewards
       operationId: miningReadMinerRewardPubkey
       tags:
@@ -4961,8 +5121,6 @@ paths:
 
   /mining/solution:
     post:
-      security:
-        - ApiKeyAuth: [api_key]
       summary: Submit solution for current candidate
       operationId: miningSubmitSolution
       tags:
@@ -4991,8 +5149,6 @@ paths:
 
   /utxo/getBoxesBinaryProof:
     post:
-      security:
-        -  ApiKeyAuth: [api_key]
       summary: Get serialized batch proof for given set of boxes
       operationId: getBoxesBinaryProof
       tags:
@@ -5245,8 +5401,6 @@ paths:
 
   /script/p2sAddress:
     post:
-      security:
-        - ApiKeyAuth: [api_key]
       summary: Create P2SAddress from Sigma source
       operationId: scriptP2SAddress
       tags:
@@ -5279,8 +5433,6 @@ paths:
 
   /script/p2shAddress:
     post:
-      security:
-        - ApiKeyAuth: [api_key]
       summary: Create P2SHAddress from Sigma source
       operationId: scriptP2SHAddress
       tags:
@@ -5368,8 +5520,6 @@ paths:
 
   /script/executeWithContext:
     post:
-      security:
-        - ApiKeyAuth: [api_key]
       summary: Execute script with context
       operationId: executeWithContext
       tags:
@@ -5403,7 +5553,7 @@ paths:
   /scan/register:
     post:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Register a scan
       operationId: registerScan
       tags:
@@ -5437,7 +5587,7 @@ paths:
   /scan/deregister:
     post:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Stop tracking and deregister scan
       operationId: deregisterScan
       tags:
@@ -5471,7 +5621,7 @@ paths:
   /scan/listAll:
     get:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: List all the registered scans
       operationId: listAllScans
       tags:
@@ -5523,14 +5673,14 @@ paths:
       - in: query
         name: maxInclusionHeight
         required: false
-        description: Maximum box inclusion height, -1 means unlimited
+        description: Maximum inclusion height. Use the default of -1 (unlimited) when minConfirmations is -1.
         schema:
           type: integer
           format: int32
           default: -1
     get:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: List boxes which are not spent.
       operationId: listUnspentScans
       tags:
@@ -5590,14 +5740,14 @@ paths:
       - in: query
         name: maxInclusionHeight
         required: false
-        description: Maximum box inclusion height, -1 means unlimited
+        description: Maximum inclusion height. Use the default of -1 (unlimited) when minConfirmations is -1.
         schema:
           type: integer
           format: int32
           default: -1
     get:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: List boxes which are spent.
       operationId: listSpentScans
       tags:
@@ -5629,7 +5779,7 @@ paths:
   /scan/stopTracking:
     post:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Stop scan-related box tracking
       operationId: scanStopTracking
       tags:
@@ -5657,7 +5807,7 @@ paths:
   /scan/p2sRule:
     post:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Create and register a scan to track P2S address provided
       operationId: scriptP2SRule
       tags:
@@ -5692,7 +5842,7 @@ paths:
   /wallet/generateCommitments:
     post:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Generate signature commitments for inputs of an unsigned transaction
       operationId: generateCommitments
       tags:
@@ -5727,7 +5877,7 @@ paths:
   /wallet/extractHints:
     post:
       security:
-        - ApiKeyAuth: [api_key]
+        - ApiKeyAuth: []
       summary: Extract hints from a transaction
       operationId: extractHints
       tags:
@@ -5762,8 +5912,8 @@ paths:
   /scan/addBox:
     post:
       security:
-        - ApiKeyAuth: [api_key]
-      summary: Adds a box to scans, writes box to database if it is not there. You can use scan number 10 to add a box to the wallet.
+        - ApiKeyAuth: []
+      summary: Adds a box to the specified scans and stores it if needed. Scan 10 is the built-in payments scan.
       operationId: addBox
       tags:
         - scan
@@ -5776,11 +5926,11 @@ paths:
               $ref: '#/components/schemas/ScanIdsBox'
       responses:
         '200':
-          description: It the box is added successfully, then its id is returned
+          description: ID of the added box
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TransactionId'
+                $ref: '#/components/schemas/TransactionBoxId'
         default:
           description: Error
           content:
@@ -5791,7 +5941,7 @@ paths:
   /node/shutdown:
     post:
       security:
-        - ApiKeyAuth: [ api_key ]
+        - ApiKeyAuth: []
       summary: Shuts down the node
       operationId: nodeShutdown
       tags:
@@ -5920,7 +6070,9 @@ paths:
           required: true
           description: index of the wanted transaction
           schema:
-            type: number
+            type: integer
+            format: int64
+            minimum: 0
       responses:
         '200':
           description: transaction with wanted index
@@ -5948,13 +6100,13 @@ paths:
       tags:
         - blockchain
       requestBody:
+        description: Address to look up transactions for
         required: true
         content:
           application/json:
-            description: adderess associated with transactions
             schema:
               type: string
-              example: '"3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt"'
+              example: '3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc'
       parameters:
         - in: query
           name: offset
@@ -5967,18 +6119,20 @@ paths:
         - in: query
           name: limit
           required: false
-          description: amount of elements to retrieve
+          description: Maximum number of items to return (default 5, at most 16384)
           schema:
             type: integer
             format: int32
+            maximum: 16384
             default: 5
       responses:
         '200':
-          description: transactions associated with wanted address
+          description: Transactions associated with wanted address. If there are no matches, items is empty and total is zero.
           content:
             application/json:
               schema:
                 type: object
+                required: [items, total]
                 properties:
                   items:
                     type: array
@@ -5987,13 +6141,8 @@ paths:
                       $ref: '#/components/schemas/IndexedErgoTransaction'
                   total:
                     type: integer
-                    description: Total count of retreived transactions
-        '404':
-          description: No transactions found for wanted address
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ApiError'
+                    format: int64
+                    description: Total number of matching transactions
         default:
           description: Error
           content:
@@ -6019,10 +6168,11 @@ paths:
         - in: query
           name: limit
           required: false
-          description: amount of elements to retrieve
+          description: Maximum number of items to return (default 5, at most 16384)
           schema:
             type: integer
             format: int32
+            maximum: 16384
             default: 5
       responses:
         '200':
@@ -6086,7 +6236,9 @@ paths:
           required: true
           description: index of the wanted box
           schema:
-            type: number
+            type: integer
+            format: int64
+            minimum: 0
       responses:
         '200':
           description: box with wanted index
@@ -6138,11 +6290,12 @@ paths:
             default: 5
       responses:
         '200':
-          description: boxes associated with wanted token
+          description: Boxes associated with wanted token. If there are no matches, items is empty and total is zero.
           content:
             application/json:
               schema:
                 type: object
+                required: [items, total]
                 properties:
                   items:
                     type: array
@@ -6151,13 +6304,8 @@ paths:
                       $ref: '#/components/schemas/IndexedErgoBox'
                   total:
                     type: integer
-                    description: Total number of retreived boxes
-        '404':
-          description: No boxes found for wanted token
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ApiError'
+                    format: int64
+                    description: Total number of matching boxes
         default:
           description: Error
           content:
@@ -6189,10 +6337,11 @@ paths:
         - in: query
           name: limit
           required: false
-          description: amount of elements to retrieve
+          description: Maximum number of items to return (default 5, at most 16384)
           schema:
             type: integer
             format: int32
+            maximum: 16384
             default: 5
         - in: query
           name: sortDirection
@@ -6210,7 +6359,7 @@ paths:
             default: false
       responses:
         '200':
-          description: unspent boxes associated with wanted token
+          description: Unspent boxes associated with wanted token. An empty match returns an empty array.
           content:
             application/json:
               schema:
@@ -6218,12 +6367,6 @@ paths:
                 description: Array of boxes
                 items:
                   $ref: '#/components/schemas/IndexedErgoBox'
-        '404':
-          description: No unspent boxes found for wanted token
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ApiError'
         default:
           description: Error
           content:
@@ -6238,13 +6381,13 @@ paths:
       tags:
         - blockchain
       requestBody:
+        description: Address to look up boxes for
         required: true
         content:
           application/json:
-            description: adderess associated with boxes
             schema:
               type: string
-              example: '"3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt"'
+              example: '3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc'
       parameters:
         - in: query
           name: offset
@@ -6257,18 +6400,20 @@ paths:
         - in: query
           name: limit
           required: false
-          description: amount of elements to retrieve
+          description: Maximum number of items to return (default 5, at most 16384)
           schema:
             type: integer
             format: int32
+            maximum: 16384
             default: 5
       responses:
         '200':
-          description: boxes associated with wanted address
+          description: Boxes associated with wanted address. If there are no matches, items is empty and total is zero.
           content:
             application/json:
               schema:
                 type: object
+                required: [items, total]
                 properties:
                   items:
                     type: array
@@ -6277,13 +6422,8 @@ paths:
                       $ref: '#/components/schemas/IndexedErgoBox'
                   total:
                     type: integer
-                    description: Total number of retreived boxes
-        '404':
-          description: No boxes found for wanted address
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ApiError'
+                    format: int64
+                    description: Total number of matching boxes
         default:
           description: Error
           content:
@@ -6298,13 +6438,13 @@ paths:
       tags:
         - blockchain
       requestBody:
+        description: Address to look up unspent boxes for
         required: true
         content:
           application/json:
-            description: adderess associated with unspent boxes
             schema:
               type: string
-              example: '"3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt"'
+              example: '3WxxmEVX8Sf8ZPNWtRfyvHLYSyQfWrgnGG55pMB1oPEA8BBa9CZc'
       parameters:
         - in: query
           name: offset
@@ -6317,10 +6457,11 @@ paths:
         - in: query
           name: limit
           required: false
-          description: amount of elements to retrieve
+          description: Maximum number of items to return (default 5, at most 16384)
           schema:
             type: integer
             format: int32
+            maximum: 16384
             default: 5
         - in: query
           name: sortDirection
@@ -6338,7 +6479,7 @@ paths:
             default: false
       responses:
         '200':
-          description: unspent boxes associated with wanted address
+          description: Unspent boxes associated with wanted address. An empty match returns an empty array.
           content:
             application/json:
               schema:
@@ -6346,12 +6487,6 @@ paths:
                 description: Array of boxes
                 items:
                   $ref: '#/components/schemas/IndexedErgoBox'
-        '404':
-          description: No unspent boxes found for wanted address
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ApiError'
         default:
           description: Error
           content:
@@ -6377,10 +6512,11 @@ paths:
         - in: query
           name: limit
           required: false
-          description: amount of elements to retrieve
+          description: Maximum number of items to return (default 5, at most 16384)
           schema:
             type: integer
             format: int32
+            maximum: 16384
             default: 5
       responses:
         '200':
@@ -6406,13 +6542,13 @@ paths:
       tags:
         - blockchain
       requestBody:
+        description: Hex-encoded ErgoTree
         required: true
         content:
           application/json:
-            description: hex encoded ergotree
             schema:
               type: string
-              example: '"100204a00b08cd021cf943317b0fdb50f60892a46b9132b9ced337c7de79248b104b293d9f1f078eea02d192a39a8cc7a70173007301"'
+              example: '0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041'
       parameters:
         - in: query
           name: offset
@@ -6425,18 +6561,20 @@ paths:
         - in: query
           name: limit
           required: false
-          description: amount of elements to retrieve
+          description: Maximum number of items to return (default 5, at most 16384)
           schema:
             type: integer
             format: int32
+            maximum: 16384
             default: 5
       responses:
         '200':
-          description: boxes with wanted ergotree
+          description: Boxes with wanted ErgoTree. If there are no matches, items is empty and total is zero.
           content:
             application/json:
               schema:
                 type: object
+                required: [items, total]
                 properties:
                   items:
                     type: array
@@ -6445,7 +6583,8 @@ paths:
                       $ref: '#/components/schemas/IndexedErgoBox'
                   total:
                     type: integer
-                    description: Total number of retreived boxes
+                    format: int64
+                    description: Total number of matching boxes
         default:
           description: Error
           content:
@@ -6460,13 +6599,13 @@ paths:
       tags:
         - blockchain
       requestBody:
+        description: Hex-encoded ErgoTree
         required: true
         content:
           application/json:
-            description: hex encoded ergotree
             schema:
               type: string
-              example: '"100204a00b08cd021cf943317b0fdb50f60892a46b9132b9ced337c7de79248b104b293d9f1f078eea02d192a39a8cc7a70173007301"'
+              example: '0008cd0336100ef59ced80ba5f89c4178ebd57b6c1dd0f3d135ee1db9f62fc634d637041'
       parameters:
         - in: query
           name: offset
@@ -6479,10 +6618,11 @@ paths:
         - in: query
           name: limit
           required: false
-          description: amount of elements to retrieve
+          description: Maximum number of items to return (default 5, at most 16384)
           schema:
             type: integer
             format: int32
+            maximum: 16384
             default: 5
         - in: query
           name: sortDirection
@@ -6500,26 +6640,14 @@ paths:
             default: false
       responses:
         '200':
-          description: unspent boxes with wanted ergotree
+          description: Unspent boxes with wanted ErgoTree. An empty match returns an empty array.
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  items:
-                    type: array
-                    description: Array of boxes
-                    items:
-                      $ref: '#/components/schemas/IndexedErgoBox'
-                  total:
-                    type: integer
-                    description: Total number of retreived boxes
-        '404':
-          description: No unspent box found with wanted ergotree
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ApiError'
+                type: array
+                description: Array of boxes
+                items:
+                  $ref: '#/components/schemas/IndexedErgoBox'
         default:
           description: Error
           content:
@@ -6563,17 +6691,18 @@ paths:
   /blockchain/balance:
     post:
       summary: Retrieve confirmed and unconfirmed balance of an address
+      description: The unconfirmed balance sums mempool outputs to this address without subtracting pending spends. Adding it to the confirmed balance can overstate spendable funds.
       operationId: getAddressBalanceTotal
       tags:
         - blockchain
       requestBody:
+        description: Address to look up the balance for
         required: true
         content:
           application/json:
-            description: adderess with balance
             schema:
               type: string
-              example: '"3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt"'
+              example: '3WwbzW6u8hKWBcL1W7kNVMr25s2UHfSBnYtwSHvrRQt7DdPuoXrt'
       responses:
         '200':
           description: balance information
