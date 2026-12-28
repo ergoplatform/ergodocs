@@ -40,7 +40,7 @@ This section contains parameters related to the node settings.
 `ergo.chain`
 This section includes parameters related to the blockchain.
 
-- `protocolVersion = 4` selects the protocol version in the v6.0.8 profile.
+- `protocolVersion = 4` selects the protocol version in the v6.0.9 profile.
 - `addressPrefix` is the prefix for network addresses. Reserved values include 0 (for mainnet) and 16 (for testnet).
 - `initialDifficultyHex` sets the initial difficulty for the network.
 - `epochLength` defines the length of an epoch in difficulty recalculation. A value of 1 means difficulty is recalculated every block.
@@ -72,7 +72,7 @@ Sets the directory for the wallet's secret storage.
 This section includes parameters related to the network settings.
 
 - `magicBytes` is a unique identifier for the network protocol.
-- `scorex.network.bindAddress` uses P2P port `9023` in the [v6.0.8 testnet profile](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/testnet.conf). The local [REST API](testnet-resources.md#port-reference) uses `9052`.
+- `scorex.network.bindAddress` uses P2P port `9023` in the [v6.0.9 testnet profile](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/testnet.conf). The local [REST API](testnet-resources.md#port-reference) uses `9052`.
 - `nodeName` assigns a visible name to your node for other participants in the P2P network.
 - `knownPeers` is a list of bootstrap nodes that your node will connect to upon initialization.
 

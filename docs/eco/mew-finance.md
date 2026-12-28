@@ -5,7 +5,7 @@ tags:
   - Asset Trading
   - dApp
 owner: docs
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-28
 source_repos:
   - repo: AcoSmrkas/mewfinance-ui
     branch: master
@@ -15,6 +15,7 @@ source_repos:
     branch: main
     paths:
       - README.md
+      - contracts/fund/pledge.es
   - repo: AcoSmrkas/mew-prediction
     branch: main
     paths:
@@ -59,7 +60,7 @@ Mew Finance launched with six core products in Q4 2024:
 * **Mew DEX:** A decentralized exchange designed for simple and fast token trading on Ergo.
 * **Mew Mart:** A marketplace for trading various tokens and NFTs within the Ergo ecosystem.
 * **Mew Store:** A marketplace focused on physical assets, including collaborations like the Sigma Shop.
-* **Mew Fund:** A platform facilitating community-driven investments.
+* **Mew Fund.** All-or-nothing [crowdfunding](#mew-fund-pledges) in ERG or a campaign token.
 * **Mew Tools:** A collection of utilities to assist users with blockchain transactions.
 * **Mew Fun:** A lottery service developed in collaboration with ErgOne, aimed at improving liquidity for both projects.
 
@@ -68,9 +69,19 @@ Mew Finance launched with six core products in Q4 2024:
 
 The [smart-contract repository](https://github.com/AcoSmrkas/mew-smart-contracts) publishes individual ErgoScript sources, deployed addresses and compiler settings in `deployed.json`, and verification commands for recompiling each source and comparing its bytes with the published deployment. It distinguishes current Mart/Lend versions from legacy contracts and includes MEOW staking and Lithos Lock campaign/position contracts.
 
+For Mew Fund, [`npm run verify`](https://github.com/AcoSmrkas/mew-smart-contracts/blob/c0c0155b54b5e8e1ec9d495081fa2a3f9dcf43f1/scripts/verify.mjs#L114-L134) compares the compiler and template outputs with the trees and addresses of three example campaigns. To check a particular campaign, use its actual settings.
+
 The repository lists Mew V2 full-range pools for ERG/token and token/token trades. A V2 swap order names a single pool and sets the minimum the trader will accept. MewPayments v2 instead fixes the amount due for each accepted asset. For names, use Registrar V6 and Name Record V3 when checking new registrations, renewal or release after expiry. Older records have separate sources under `legacy/`.
 
-Existing boxes remain governed by the contract version at their address. Read the matching current or legacy source before relying on fees, cancellation, lending, tier staking, or lock terms. Recompilation and byte matching establish source-to-address correspondence; they do not establish an independent security audit or guarantee returns.
+Existing boxes remain governed by the contract version at their address. Read the matching current or legacy source before relying on fees, cancellation, lending, tier staking, or lock terms. A match between source and address gives no assurance of an independent security audit or future returns.
+
+### Mew Fund pledges
+
+Each contribution creates a separate box. The [campaign settings](https://github.com/AcoSmrkas/mew-smart-contracts/blob/c0c0155b54b5e8e1ec9d495081fa2a3f9dcf43f1/contracts/fund/README.md#campaign-settings) determine the address, asset, goal, fees and payout deadlines. The [pledge script](https://github.com/AcoSmrkas/mew-smart-contracts/blob/c0c0155b54b5e8e1ec9d495081fa2a3f9dcf43f1/contracts/fund/pledge.es#L44-L79) checks the block height when a box is spent.
+
+- Through the campaign end plus 720 blocks (`_soloEnd`), only the creator can authorize a payout. The pledges spent together must reach the goal and the transaction must pay the creator and fee address as the contract specifies.
+- After `_soloEnd` through the end plus 2,160 blocks (`_payoutEnd`), anyone can submit a payout under the same payment rules.
+- After `_payoutEnd`, a backer can reclaim an unspent pledge by satisfying the proposition stored in its `R4`. A refund requires a transaction.
 
 ## MEW Tier System
 

@@ -12,7 +12,7 @@ The node discovers peers through its P2P network. Use `knownPeers` only as boots
 
 ### Node Configuration
 
-Use a separate working directory for testnet data. Save these overrides as `ergo.conf` there. Replace the placeholder with a [locally generated API key hash](conf.md#rest-api-settings). The [testnet profile](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/testnet.conf) supplies the network parameters and initial peers.
+Use a separate working directory for testnet data. Save these overrides as `ergo.conf` there. Replace the placeholder with a [locally generated API key hash](conf.md#rest-api-settings). The [testnet profile](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/testnet.conf) supplies the network parameters and initial peers.
 
 ```conf
 scorex.restApi {

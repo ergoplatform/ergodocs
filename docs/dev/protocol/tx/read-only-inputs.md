@@ -2,7 +2,7 @@
 tags:
   - Data Inputs
 owner: docs
-last_reviewed: 2026-10-14
+last_reviewed: 2026-12-28
 source_repos:
   - repo: ergoplatform/ergo
     branch: master
@@ -24,6 +24,8 @@ source_of_truth:
 
 # Data Inputs in ErgoScript
 
+The reference node’s [stateless checks](https://github.com/ergoplatform/ergo/blob/v6.0.9/ergo-core/src/main/scala/org/ergoplatform/modifiers/mempool/ErgoTransaction.scala#L92-L102) limit each list of spending inputs, data inputs and outputs to 32,767 entries (`Short.MaxValue`). Spending inputs must be distinct. [Repeated data inputs](#duplicate-data-input-limits) have a separate rule that depends on the block height.
+
 ErgoScript's data inputs are a novel feature that enhances the traditional UTXO-based blockchain's functionality. This section delves into the concept of data inputs, their advantages, and their application within Ergo transactions.
 
 ## Understanding Data Inputs
@@ -37,7 +39,7 @@ Traditional UTXO-based blockchains involve the consumption and subsequent destru
 
 ## Duplicate Data Input Limits
 
-The reference transaction validator limits repeated data inputs from height `1,885,000`. A transaction may have all distinct data-input IDs or one extra occurrence forming a single repeated pair; two repeated pairs or three occurrences of one ID are rejected. Build new transactions with unique data-input IDs rather than depending on the historical exception. This restricts repetition within one transaction, while different transactions can still read the same box without consuming it.
+The [reference transaction validator](https://github.com/ergoplatform/ergo/blob/v6.0.9/ergo-core/src/main/scala/org/ergoplatform/modifiers/mempool/ErgoTransaction.scala#L445-L451) limits repeated data inputs from height `1,885,000`. A transaction may have all distinct data-input IDs or one extra occurrence forming a single repeated pair; two repeated pairs or three occurrences of one ID are rejected. Build new transactions with unique data-input IDs rather than depending on the historical exception. This restricts repetition within one transaction, while different transactions can still read the same box without consuming it.
 
 ## Benefits of Data Inputs
 

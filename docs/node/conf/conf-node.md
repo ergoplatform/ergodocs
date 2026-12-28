@@ -1,6 +1,6 @@
 ---
 owner: docs
-last_reviewed: 2026-10-14
+last_reviewed: 2026-12-28
 source_repos:
   - repo: ergoplatform/ergo
     branch: master
@@ -69,7 +69,7 @@ The default `blocksToKeep = -1` keeps all block bodies. A positive value limits 
 
 ## PoPoW Bootstrap
 
-Use [`ergo.node.nipopow.nipopowBootstrap`](#nipopow-bootstrap) to bootstrap headers. On v6.0.8 it requires a configured genesis ID and either UTXO snapshot bootstrap or a nonnegative `blocksToKeep`. See the [settings checks](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/settings/ErgoSettingsReader.scala).
+Use [`ergo.node.nipopow.nipopowBootstrap`](#nipopow-bootstrap) to bootstrap headers. On v6.0.9 it requires a configured genesis ID and either UTXO snapshot bootstrap or a nonnegative `blocksToKeep`. See the [settings checks](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/settings/ErgoSettingsReader.scala).
 
 ## Mining
 
@@ -83,7 +83,7 @@ internalMinerPollingInterval = 500ms
 miningPubKeyHex = null
 ```
 
-These are the [base defaults](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf). The [mainnet profile](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/mainnet.conf) overrides `maxTransactionCost` to `4900000` and [testnet](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/testnet.conf) sets it to `800000`.
+These are the [base defaults](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/application.conf). The [mainnet profile](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/mainnet.conf) overrides `maxTransactionCost` to `4900000` and [testnet](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/testnet.conf) sets it to `800000`.
 
 These settings determine if you are mining through the node, the maximum transaction cost and size to propagate, whether to use an external miner, the number of internal miner threads to spawn, how frequently to ask for new block candidates, and a dedicated public key for mining rewards.
 
@@ -93,7 +93,7 @@ These settings determine if you are mining through the node, the maximum transac
 offlineGeneration = false
 ```
 
-The base setting is `false`. The mainnet profile sets it to `true`. When `mining` and `offlineGeneration` are both enabled, [the node starts the miner immediately](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/ErgoApp.scala).
+The base setting is `false`. The mainnet profile sets it to `true`. When `mining` and `offlineGeneration` are both enabled, [the node starts the miner immediately](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/ErgoApp.scala).
 
 ## Keep Versions
 
@@ -163,7 +163,7 @@ The `adProofsSuffixLength` setting specifies the length of the `ADProofs` suffix
 
 ## UTXO Bootstrap
 
-The [mainnet defaults](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/mainnet.conf) are nested under `ergo.node.utxo`.
+The [mainnet defaults](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/mainnet.conf) are nested under `ergo.node.utxo`.
 
 ```conf
 ergo.node.utxo {
@@ -173,7 +173,7 @@ ergo.node.utxo {
 }
 ```
 
-Use `utxoBootstrap` to start a UTXO node from a snapshot and apply subsequent full blocks. `storingUtxoSnapshots` controls the number of locally saved snapshots. Zero disables local snapshot storage. `p2pUtxoSnapshots` sets the required number of matching snapshot announcements before downloading.
+Enable `utxoBootstrap` to start from a snapshot and apply subsequent full blocks. This requires UTXO state. [Digest nodes reject it at startup](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/settings/ErgoSettingsReader.scala#L176-L178). `storingUtxoSnapshots` controls how many snapshots to save locally. Zero disables local snapshot storage. `p2pUtxoSnapshots` sets the required number of matching snapshot announcements before downloading.
 
 ## NiPoPoW Bootstrap
 
@@ -183,17 +183,16 @@ The mainnet defaults for header bootstrapping are independent of UTXO snapshot s
 ergo.node.nipopow {
   nipopowBootstrap = false
   p2pNipopows = 2
-  nipopowSuffix = 10
 }
 ```
 
-`nipopowBootstrap` enables a NiPoPoW proof for initial header synchronization. `p2pNipopows` sets how many proofs the node compares and `nipopowSuffix` sets the minimum proof suffix length. See the [Digest example](light-full-node.md) and [pruned UTXO setup](pruned-full-node.md).
+`nipopowBootstrap` enables header synchronization using NiPoPoWs. `p2pNipopows` sets how many proofs the node compares. For [Digest mode](light-full-node.md), set `blocksToKeep` to a nonnegative value. A [pruned UTXO node](pruned-full-node.md) can also use snapshot bootstrap.
 
 ## Storage Rent Policy
 
 `ergo.node.rejectStorageRentTxs` controls admission of storage-rent claim transactions to the mempool. It recognizes an empty spending proof together with context-extension variable `127`. The effective mainnet default is `true`; testnet and the base configuration default to `false`. This is relay/admission policy, not a change to whether a claim is valid in a block.
 
-Reference-client [v6.0.8](https://github.com/ergoplatform/ergo/releases/tag/v6.0.8) can build rent claims directly into mining candidates. This example requires an [unpruned node](indexed-node.md#enable-the-index).
+Reference-client [v6.0.9](https://github.com/ergoplatform/ergo/releases/tag/v6.0.9) can build rent claims directly into mining candidates. This example requires an [unpruned node](indexed-node.md#enable-the-index).
 
 ```conf
 ergo.node.extraIndex = true

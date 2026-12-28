@@ -1,6 +1,6 @@
 ---
 owner: docs
-last_reviewed: 2026-10-21
+last_reviewed: 2026-12-28
 source_repos:
   - repo: aslesarenko/ergo-appkit-examples
     branch: master
@@ -22,6 +22,10 @@ Among other things, the Appkit library allows us to communicate with Ergo nodes 
 For dApps that read UTXO state directly from a node, recent node API versions add mempool-aware options to unspent box endpoints. The `/blockchain/box/unspent/...` routes support `includeUnconfirmed=true` to include boxes created by mempool transactions and `excludeMempoolSpent=true` to filter out boxes that are already spent by pending mempool transactions. This is useful when building transaction flows that should avoid selecting boxes likely to be invalidated before confirmation.
 
 Nodes with `extraIndex = true` also expose indexed block lookups at `/blockchain/block/byHeaderId/{headerId}` and `/blockchain/block/byHeaderIds`. These endpoints return headers together with resolved indexed transaction bodies, which is useful for applications that need block-level history without reconstructing every transaction from lower-level routes.
+
+Check the [schema for your node version](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/api/openapi.yaml) before generating request types. For example, the script execution context includes `costLimit`, but the node replaces it with its configured maximum transaction cost. See the [REST API guide](swagger.md) for request size limits.
+
+For Autolykos V2, supply the nonce `n` in `PowSolutionsRequest`. When the node takes the miner key from the selected candidate, `pk`, `w` and `d` may be omitted. `WorkMessage.msg` is the Blake2b256 digest of the serialized header without its PoW solution.
 
 Let's see how we can write ErgoTool - a simple Java console application (similar to [ergo-tool](https://github.com/ergoplatform/ergo-tool) utility) which uses Appkit library.
 

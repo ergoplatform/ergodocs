@@ -5,7 +5,7 @@ tags:
   - Security
   - Node
 owner: docs
-last_reviewed: 2026-10-21
+last_reviewed: 2026-12-28
 source_repos:
   - repo: ergoplatform/ergo
     branch: master
@@ -44,5 +44,5 @@ Use this checklist for public or semi-public node hosts.
 
 - Use HTTPS for remote API access.
 - Add reverse-proxy rate limits before exposing transaction, mempool, wallet, or indexed query routes.
-- The [v6.0.8 HTTP service](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/ErgoHttpService.scala) sends a wildcard CORS origin. For browser clients, replace those headers at a trusted proxy, allow only the required origins and prevent direct access to the node.
+- The [v6.0.9 HTTP service](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/http/ErgoHttpService.scala) sends a wildcard CORS origin. For browser clients, replace those headers at a trusted proxy, allow only the required origins and prevent direct access to the node.
 - Treat the plain `api_key` header as a secret; TLS or tunnels matter because config stores only the hash.

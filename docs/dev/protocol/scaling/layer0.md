@@ -29,9 +29,9 @@ One of the key challenges in scaling blockchain networks is managing the growth 
 
 ## Miner-Adjustable Parameters
 
-In the context of scaling, Ergo provides miners with the flexibility to modify certain parameters that can directly impact the network's scalability:
+Block capacity and local transaction relay policy affect different parts of the network.
 
-- **Block size:** Miners can adjust this parameter based on the observed decrease in full block validation time due to advancements in hardware and software. The current block size is set to `8MB`. A larger block size can accommodate more transactions, improving the network's throughput. However, it also requires more computational resources, which can affect the network's decentralization.
-- **Transaction size:** As of node `4.0.23`, the transaction size limit for the mempool is `96kb`. Transactions exceeding this size can only be included manually by miners. This limit can be adjusted to balance the network's capacity to process transactions and the computational load on nodes.
+- **Block size.** Miners vote on the maximum block size. The [reference client starts with 512 KiB](https://github.com/ergoplatform/ergo/blob/v6.0.9/ergo-core/src/main/scala/org/ergoplatform/settings/Parameters.scala#L322-L335). Check `parameters.maxBlockSize` in `GET /info` on a synced node for the active value in bytes. Larger blocks can carry more transactions but take more resources to transmit and validate.
+- **Transaction relay.** The [default `ergo.node.maxTransactionSize`](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/application.conf#L54) is 98,304 bytes (96 KiB). The [network synchronizer](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/network/ErgoNodeViewSynchronizer.scala#L875-L882) checks this limit on incoming transactions. Changing one node’s setting does not change the maximum block size.
 
 For more details on how these parameters can be adjusted and their impact on the network's scalability, please refer to the [Governance](governance.md) section.

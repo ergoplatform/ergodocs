@@ -41,7 +41,7 @@ This cache holds recently used extra indexes. It has no effect when [extra index
 <a id="invalid-modifiers-bloom-filter-capacity"></a>
 <a id="invalid-modifiers-bloom-filter-expiration-rate"></a>
 
-The [v6.0.8 configuration](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf) uses size and expiration settings under `ergo.cache.network`. The old Bloom filter capacity and expiration-rate keys are absent.
+The [v6.0.9 configuration](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/application.conf) uses size and expiration settings under `ergo.cache.network`. The old Bloom filter capacity and expiration-rate keys are absent.
 
 ### Invalid Modifiers Cache Size
 

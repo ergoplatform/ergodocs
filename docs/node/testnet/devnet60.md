@@ -32,7 +32,7 @@ For public compatibility testing, use [testnet](testnet.md).
 ## What devnet60 Is
 
 `ergo.networkType = "devnet60"` selects a network type the node defines but ships no config file or CLI flag
-for. The [node settings](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/settings/ErgoSettings.scala#L35-L43)
+for. The [node settings](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/settings/ErgoSettings.scala#L35-L43)
 select different launch parameters for `devnet60` and the supplied [`devnet.conf`](devnetconf.md).
 
 | | `devnet` (`devnet.conf`) | `devnet60` (this page) |
@@ -121,7 +121,7 @@ The `--devnet` flag selects a different network and conflicts with the file. The
 
 ```bash
 mkdir -p ./devnet60-A
-java -Xmx1g -jar ergo-6.0.6.jar -c devnet60.conf
+java -Xmx1g -jar ergo-6.0.9.jar -c devnet60.conf
 ```
 
 The log says `Running without network config`; that is expected, the file carries the whole identity. Blocks
@@ -144,16 +144,16 @@ Keep the same chain settings and magic bytes. Remove the miner's `wallet` sectio
 
 ```bash
 mkdir -p ./devnet60-B
-java -Xmx1g -jar ergo-6.0.6.jar -c devnet60-B.conf
+java -Xmx1g -jar ergo-6.0.9.jar -c devnet60-B.conf
 ```
 
-Leave `declaredAddress` unset for this loopback setup. The [network controller](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/scorex/core/network/NetworkController.scala#L521-L532)
+Leave `declaredAddress` unset for this loopback setup. The [network controller](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/scorex/core/network/NetworkController.scala#L521-L532)
 prefers a peer's local address when available. With only a declared address matching the node's external IP,
 it tries a UPnP lookup, which can leave it without a destination. Check `/peers/connected` on both nodes for
 the other node's name. After sync, compare `stateRoot` in `/info` at the same `fullHeight`.
 
 If the nodes do not stay connected, check `magicBytes` on both sides. When the handshake includes a
-session ID with a different network magic, the [Scala node closes the connection and removes that peer](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/scorex/core/network/NetworkController.scala#L447-L459).
+session ID with a different network magic, the [Scala node closes the connection and removes that peer](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/scorex/core/network/NetworkController.scala#L447-L459).
 Correct the settings and restart the affected nodes.
 
 ## The Genesis Digest

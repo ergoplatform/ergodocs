@@ -3,7 +3,7 @@ tags:
   - Security
   - Audit
 owner: docs
-last_reviewed: 2026-10-21
+last_reviewed: 2026-12-28
 source_repos:
   - repo: ScorexFoundation/sigmastate-interpreter
     branch: develop
@@ -34,9 +34,9 @@ source_of_truth:
 
 # Security Audit
 
-Ergo has successfully passed a security audit of certain (most critical) parts of the code. The audit was performed by Jean-Philipee Aumasson (aka veorq, [aumasson.jp/](https://aumasson.jp/)).
+Jean-Philippe Aumasson assessed selected components of Ergo in December 2019. The [original announcement](https://ergoplatform.org/en/blog/2020_01_12_security_audit/) and report below describe the code at that time. For current wallet and node behavior, consult the [release notes](https://github.com/ergoplatform/ergo/releases) and [node configuration guide](conf.md).
 
-The detailed report is below. Nothing critical is found. Comments on issues found:
+The project’s response at the time included these comments.
 
 1. On wallet password, we'll provide a recommendation in subsequent versions of the protocol client. Not sure hard enforcement on passwords will take place, but we'll do more consultations on this.
 

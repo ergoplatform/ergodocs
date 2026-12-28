@@ -8,7 +8,7 @@ tags:
   - dApp
   - dApp-Live
 owner: docs
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-28
 source_repos:
   - repo: Lithos-Protocol/Sigma-Finance-V2
     branch: master
@@ -56,6 +56,6 @@ The platform utilizes the extended unspent transaction output (eUTXO) model to c
 The separate [Sigma Finance V2 repository](https://github.com/Lithos-Protocol/Sigma-Finance-V2/blob/master/README.MD) develops two SigmaBonds standards.
 
 - **Zero coupon (ZC)** bonds support tradeable bond assets, pluggable collateral and liquidation policies, fractional shares and paid refreshes. The borrower makes no scheduled interest payments.
-- **Fixed interest (FI)** bonds add a coupon schedule. The borrower pays into a separate coupon vault for each bond. The holder of the circulating bond unit can collect those payments. A missed coupon can trigger liquidation once its grace period expires.
+- **Fixed interest (FI)** bonds add a coupon schedule. The borrower pays into a separate coupon vault for each bond. The holder of the circulating bond unit can collect those payments. A missed coupon can trigger liquidation once its grace period expires. The [FI pricing rules](https://github.com/Lithos-Protocol/Sigma-Finance-V2/blob/a7af1d7534a253a7c61081162da86966dc442309/docs/FI_STANDARD.md#L286-L297) account for interest accrued between coupons when calculating repayment.
 
-The repository describes both current contract sets as **undeployed**. The [FI specification](https://github.com/Lithos-Protocol/Sigma-Finance-V2/blob/a7af1d7534a253a7c61081162da86966dc442309/docs/FI_STANDARD.md#L3-L19) distinguishes offline tests of the [merged contracts](https://github.com/Lithos-Protocol/Sigma-Finance-V2/pull/1) from mainnet runs of an earlier version. First-generation contracts remain under `contracts/old/`, with separate CLI commands for existing boxes. Match contract trees and addresses to the specific [Lithos client release](lithos.md) before interpreting a bond.
+The repository describes both current contract sets as **undeployed**. The [FI specification](https://github.com/Lithos-Protocol/Sigma-Finance-V2/blob/a7af1d7534a253a7c61081162da86966dc442309/docs/FI_STANDARD.md#L3-L19) distinguishes offline tests of the [merged contracts](https://github.com/Lithos-Protocol/Sigma-Finance-V2/pull/1) from [mainnet runs of an earlier version](https://github.com/Lithos-Protocol/Sigma-Finance-V2/blob/a7af1d7534a253a7c61081162da86966dc442309/docs/FI_STANDARD_RUNS.md#L1-L7). First-generation contracts remain under `contracts/old/`, with separate CLI commands for existing boxes. Match contract trees and addresses to the specific [Lithos client release](lithos.md) before interpreting a bond.

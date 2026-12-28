@@ -1,6 +1,6 @@
 ---
 owner: docs
-last_reviewed: 2026-10-21
+last_reviewed: 2026-12-28
 source_repos:
   - repo: ergoplatform/ergo
     branch: master
@@ -42,11 +42,13 @@ java -version
 
 ### Hardware
 
-The only hardware requirements are ~20GB of storage for the blockchain and ~8GB of RAM for handling the sync. The node utilizes Java, so it should work across all operating systems. You can even run it on a [Raspberry Pi](pi.md).
+Storage depends on your [node mode](modes.md), the history retained and any extra indexes. Use a fast SSD and leave room for growth. The [Raspberry Pi guide](pi.md) covers a small-device setup.
 
-> Note: Due to the intensive disk I/O, we recommend having 4-6GB of RAM with a fast SSD, running with the `-Xmx4G` flag on JVM9/11.
+If you use `-Xmx4G`, the Java heap can grow to 4 GiB. Leave additional RAM for the JVM and operating system.
 
-For current 6.0.x reference-node releases, mainnet protocol settings use protocol version 4. Use the latest release jar when syncing or upgrading, especially if your node relies on wallet cache or pruned-node features.
+### Can I use a snapshot in Digest mode?
+
+No. The [v6.0.9 settings checks](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/settings/ErgoSettingsReader.scala#L176-L178) reject `ergo.node.utxo.utxoBootstrap = true` with Digest state. Use a [pruned UTXO node](pruned-full-node.md) for snapshot bootstrap. For [Digest mode](light-full-node.md), leave UTXO bootstrap disabled and configure [header synchronization](conf-node.md#nipopow-bootstrap) separately.
 
 ## Running the Node
 
@@ -60,7 +62,7 @@ Please refer to the section on [swagger](swagger.md) for more information.
 
 ### Security
 
-Your node should be protected by your router unless it's running on a publicly accessible web-server. If you wish to host a public node, consider the following:
+Keep the REST API private even when the node accepts incoming P2P connections. Follow the [node hardening guide](hardening.md) and verify the bind address and firewall rules.
 
 - The `ergo.conf` file must never be made public.
 - Sensitive API methods require a security token that should not be transmitted over untrusted channels.
@@ -68,7 +70,7 @@ Your node should be protected by your router unless it's running on a publicly a
 
 ### Compiling from Source
 
-Instead of downloading the precompiled Ergo jar, you can clone the repository and compile the jar from source using the [`sbt assembly`](https://www.scala-sbt.org/) command.
+Follow the [source build guide](build-from-source.md) to select a release tag and run `sbt assembly`.
 
 ### Running as a Service
 
@@ -85,7 +87,7 @@ And enter the following content:
 Description=ErgoNode Service
 [Service]
 User=user
-WorkingDirectory=/mnt/HC_Volume_19304500/ergo
+WorkingDirectory=/var/lib/ergo
 ExecStart=/usr/bin/java -Xmx4G -jar ergo.jar --mainnet -c ergo.conf
 SuccessExitStatus=143
 Restart=on-failure

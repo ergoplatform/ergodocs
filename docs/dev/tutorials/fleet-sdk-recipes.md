@@ -16,7 +16,7 @@ tags:
   - compiler
   - troubleshooting
 owner: docs
-last_reviewed: 2026-10-26
+last_reviewed: 2026-12-28
 source_repos:
   - repo: fleet-sdk/fleet
     branch: master
@@ -35,6 +35,8 @@ source_of_truth:
 These helpers were checked with `@fleet-sdk/core` **0.12.0**, `@fleet-sdk/serializer` **0.11.0**, and `@fleet-sdk/compiler` **0.12.0**. Copy the shared setup and the functions you need into an existing TypeScript project. The register fixtures below are fabricated test data, not funded wallet examples.
 
 When trying [Fleet 0.13](fleet.md), check the prerelease changes to register serialization, change-box selection and signing before updating these versions.
+
+On the [Fleet development branch](https://github.com/fleet-sdk/fleet/blob/f395089f60d70a74bfac777733d795214d6c213b/packages/serializer/src/sigmaConstant.ts#L187-L212), `decodeAs(value, SLong)` checks the expected type at runtime. A missing, malformed or differently typed value returns `undefined`. A matching register type alone cannot establish the token identity or contract meaning. The examples below keep the checks explicit for the pinned serializer.
 
 ## Table of Contents
 

@@ -61,7 +61,7 @@ The latest versions of the node will attempt to fix any errors on their own, but
 
 ### Resyncing From Scratch
 
-Stop the node cleanly. Check the active data directory, wallet location and available disk space. Keep a backup of the configuration and wallet. The [default keystore](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf) lives **inside** `.ergo` at `wallet/keystore`. Deleting the entire data directory can destroy the only local copy.
+Stop the node cleanly. Check the active data directory, wallet location and available disk space. Keep a backup of the configuration and wallet. The [default keystore](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/application.conf) lives **inside** `.ergo` at `wallet/keystore`. Deleting the entire data directory can destroy the only local copy.
 
 To test a fresh sync without disturbing the original databases, create a separate empty directory writable by the node and point `ergo.directory` at it before restarting. Check for overrides such as a custom wallet directory and keep the original node stopped. A fresh directory starts without the old wallet by default. If only the wallet is behind, check [wallet rescan requirements](withdraw.md#step-3-checking-your-balance) first.
 

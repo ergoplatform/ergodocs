@@ -362,9 +362,13 @@ def build_candidates(
         if not changes:
             skipped.append({"title": base_title, "action": "skipped-open-pr-only", "url": ""})
             continue
-        if already_reviewed(page, changes) and not include_reviewed:
-            skipped.append({"title": base_title, "action": "skipped-reviewed", "url": ""})
-            continue
+        if not include_reviewed:
+            # A weekly window can span several releases and a page review.
+            # Keep undated leads, but don't let reviewed changes set the title.
+            changes = [change for change in changes if not already_reviewed(page, [change])]
+            if not changes:
+                skipped.append({"title": base_title, "action": "skipped-reviewed", "url": ""})
+                continue
         if low_only(changes) and not include_low_only:
             skipped.append({"title": base_title, "action": "skipped-low-only", "url": ""})
             continue
@@ -375,10 +379,17 @@ def build_candidates(
             skipped.append({"title": base_title, "action": "skipped-not-actionable", "url": ""})
             continue
         candidate_changes = unique_changes(filtered or changes)
-        subject = issue_subject(candidate_changes)
-        if skip_covered and already_covered(page_path, subject):
-            skipped.append({"title": f"Add info on {subject}: {page_path}", "action": "skipped-covered", "url": ""})
-            continue
+        if skip_covered:
+            uncovered = [
+                change for change in candidate_changes
+                if not already_covered(page_path, issue_subject([change]))
+            ]
+            if not uncovered:
+                subject = issue_subject(candidate_changes)
+                skipped.append({"title": f"Add info on {subject}: {page_path}", "action": "skipped-covered", "url": ""})
+                continue
+            candidate_changes = uncovered
+        subject = issue_subject(candidate_changes[::-1])
 
         candidates.append(
             Candidate(

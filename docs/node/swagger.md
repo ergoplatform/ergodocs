@@ -7,7 +7,7 @@ tags:
   - UI
   - RPC Endpoints
 owner: docs
-last_reviewed: 2026-10-14
+last_reviewed: 2026-12-28
 source_repos:
   - repo: ergoplatform/ergo
     branch: master
@@ -20,6 +20,7 @@ source_of_truth:
   - https://github.com/ergoplatform/ergo/pull/2459
   - https://github.com/ergoplatform/ergo/pull/2235
   - https://github.com/ergoplatform/ergo/pull/2222
+  - https://github.com/ergoplatform/ergo/releases/tag/v6.0.9
 ---
 
 # Swagger UI for Ergo Node
@@ -87,6 +88,13 @@ Node v6.0.4 rejects invalid API inputs earlier: out-of-range `/blocks/chainSlice
 
 The `PopowHeader` schema now matches the node encoder and decoder: `header`, `interlinks`, and `interlinksProof` are required. `interlinksProof` is a `BatchMerkleProof` containing indexed leaf digests and proof nodes with their side. Clients generated from an older OpenAPI file may omit this required proof field and should refresh against the v6.0.4 schema.
 
+Check the [v6.0.9 schema](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/api/openapi.yaml) when generating clients. In particular,
+
+- `GET /utils/seed/{length}` accepts 0 through 1,024 bytes. The response is hex-encoded.
+- `ErgoAddress` allows up to 6,400 characters. The ErgoTree-to-address routes allow 8,192 hex characters. The compile and execute requests allow 32,768 characters in `source` and `script` respectively.
+- For script execution the node replaces the requested `costLimit` with its configured maximum transaction cost.
+- `PowSolutionsRequest` requires the nonce `n`. For Autolykos V2, `pk`, `w` and `d` may be omitted when the node uses the miner key from the selected candidate.
+
 ### Blockchain Box Queries
 
 Current node API versions expose unspent-box lookup routes under `/blockchain/box/unspent/...` for token ID, address, template hash, and ErgoTree queries. These routes support pagination and sorting through `offset`, `limit`, and `sortDirection`.
@@ -120,4 +128,4 @@ Choose **Execute** and check the returned `address`. The node tracks derived add
 
 ## Indexed API Recovery
 
-The v6.0.8 OpenAPI specification defines `ExtraIndexRecovering`: affected `/blockchain/...` reads return HTTP `503` and `Retry-After` while the extra-index checkpoint is off the selected full chain or a rollback remains pending. Retry after the advertised delay and check `/blockchain/indexedHeight` and node logs. This response describes temporary index readiness, not a missing box, an empty balance, or an API-key failure. See [Indexed Node API](indexed-node.md).
+The v6.0.9 OpenAPI specification defines `ExtraIndexRecovering`: affected `/blockchain/...` reads return HTTP `503` and `Retry-After` while the extra-index checkpoint is off the selected full chain or a rollback remains pending. Retry after the advertised delay and check `/blockchain/indexedHeight` and node logs. This response describes temporary index readiness, not a missing box, an empty balance, or an API-key failure. See [Indexed Node API](indexed-node.md).

@@ -6,7 +6,7 @@ tags:
   - Compiler
   - Interpreter
 owner: docs
-last_reviewed: 2026-12-26
+last_reviewed: 2026-12-28
 source_repos:
   - repo: ergoplatform/sigmastate-interpreter
     branch: develop
@@ -22,6 +22,7 @@ source_repos:
     paths:
       - ergo-wallet
 source_of_truth:
+  - https://github.com/ergoplatform/sigmastate-interpreter/releases/tag/v6.0.10
   - https://github.com/ergoplatform/sigmastate-interpreter/releases/tag/v6.0.9
   - https://github.com/ergoplatform/sigmastate-interpreter/releases/tag/v6.0.8
   - https://github.com/ergoplatform/sigmastate-interpreter/releases/tag/v6.0.6
@@ -48,6 +49,7 @@ This library is integral to the operation of the [Ergo Node](https://github.com/
 
 ## Recent updates
 
+- [Sigma SDK v6.0.10](https://github.com/ergoplatform/sigmastate-interpreter/releases/tag/v6.0.10) fixes JavaScript conversion of `UnsignedBigInt` and `hashCode` for P2S addresses with fewer than four content bytes.
 - [Sigma SDK v6.0.9](https://github.com/ergoplatform/sigmastate-interpreter/releases/tag/v6.0.9) restores numeric JSON encoding for `Long` values. Check the [compatibility notes](#json-compatibility-for-long-values) before exchanging data with 6.0.8.
 - [Sigma SDK v6.0.8](https://github.com/ergoplatform/sigmastate-interpreter/releases/tag/v6.0.8) checks the types inside collections, options and tuples against explicit type annotations. For example, the [compiler rejects](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.8/sc/shared/src/test/scala/sigmastate/lang/SigmaTyperTest.scala) `val X: Coll[Int] = Coll(1L, 2L)` because the elements are `Long` values. The [`SecretString` documentation](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.8/sdk/shared/src/main/scala/org/ergoplatform/sdk/SecretString.scala#L29-L72) also clarifies that `erase()` can be called again, but `getData()` throws after erasure.
 - `Aug 21`: [Sigma SDK v6.0.6](https://github.com/ergoplatform/sigmastate-interpreter/releases/tag/v6.0.6) was released and published to Maven Central.
@@ -96,7 +98,7 @@ While the sigmastate-interpreter library provides the low-level primitives neces
 To start using the sigmastate-interpreter in your Scala project, add the following dependency to your SBT configuration:
 
 ```scala
-libraryDependencies += "org.scorexfoundation" %% "sigma-state" % "6.0.9"
+libraryDependencies += "org.scorexfoundation" %% "sigma-state" % "6.0.10"
 ```
 
 For more advanced usage and direct interaction with the ErgoTree and Sigma protocols, refer to the detailed [Sigma Language documentation](sigma-lang.md).

@@ -17,7 +17,7 @@ The samples target local mainnet (`http://127.0.0.1:9053`). Replace the URL, `{p
 * Pass the API key and the serialized JSON body to the other functions where shown. Use UTF-8 bytes for Python, Java and Go, or a JSON string for Ruby and PHP. The Python example uses Requests, Ruby uses RestClient and PHP uses Guzzle. Put the Java 11 methods in a class with imports for `java.io.IOException`, `java.net.URI`, `java.net.http.*` and `java.time.Duration`. Close the Go response body after use.
 * Check the HTTP status and content before decoding a response. The full box examples use synthetic data and testnet addresses. Transaction IDs, proofs and scripts illustrate the format. The examples do not form valid transactions for submission.
 
-For [unspent boxes](#getboxbyid), use `GET /utxo/byId/{boxId}`. For [indexed boxes](#getindexedboxbyid), use `GET /blockchain/box/byId/{boxId}`. The two routes shared an operation name in v5.0.15. This reference and the [downloadable schema](swagger_api.md) use the [v6.0.8 operation name](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/api/openapi.yaml) `getIndexedBoxById` for the second route.
+For [unspent boxes](#getboxbyid), use `GET /utxo/byId/{boxId}`. For [indexed boxes](#getindexedboxbyid), use `GET /blockchain/box/byId/{boxId}`. The two routes shared an operation name in v5.0.15. This reference and the [downloadable schema](swagger_api.md) use the [v6.0.9 operation name](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/api/openapi.yaml) `getIndexedBoxById` for the second route.
 
 The snapshot response and commitment fields follow the [v5.0.15 JSON codecs](https://github.com/ergoplatform/ergo/blob/v5.0.15/src/main/scala/org/ergoplatform/http/api/ApiCodecs.scala). The [snapshot route](https://github.com/ergoplatform/ergo/blob/v5.0.15/src/main/scala/org/ergoplatform/http/api/UtxoApiRoute.scala) uses `GET`.
 
@@ -10910,7 +10910,7 @@ Send the node API key in the <code>api_key</code> header.
 
 <a id="opIdwalletUpdateChangeAddress"></a>
 
-**Check ownership before changing this setting.** A [v5.0.15 node stores the supplied P2PK address](https://github.com/ergoplatform/ergo/blob/v5.0.15/src/main/scala/org/ergoplatform/nodeView/wallet/ErgoWalletActor.scala#L420-L427). Replace `YOUR_WALLET_P2PK_ADDRESS` with an address you control on the correct network. An incorrect address can redirect future change. [v6.0.8 checks wallet ownership](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/nodeView/wallet/ErgoWalletService.scala#L402-L414) and requires an unlocked wallet.
+**Check ownership before changing this setting.** A [v5.0.15 node stores the supplied P2PK address](https://github.com/ergoplatform/ergo/blob/v5.0.15/src/main/scala/org/ergoplatform/nodeView/wallet/ErgoWalletActor.scala#L420-L427). Replace `YOUR_WALLET_P2PK_ADDRESS` with an address you control on the correct network. An incorrect address can redirect future change. [v6.0.9 checks wallet ownership](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/nodeView/wallet/ErgoWalletService.scala#L402-L414) and requires an unlocked wallet.
 
 > Code samples
 

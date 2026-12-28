@@ -37,7 +37,7 @@ The `handshakeTimeout` parameter can be used to set the time period to wait for 
 
 You can configure the UPnP settings using parameters that begin with `upnp`. These settings are typically useful only if you're running your Ergo node on a home network where the node can request your router to establish a tunnel. By default, this functionality is disabled. Use the `upnpEnabled` parameter to enable it.
 
-These examples use [v6.0.8 application.conf](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf). Place each fragment under `scorex` in your local configuration.
+These examples use [v6.0.9 application.conf](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/application.conf). Place each fragment under `scorex` in your local configuration.
 
 ## Execution Context
 
@@ -77,11 +77,11 @@ restApi {
 
 This example keeps the mainnet REST API on localhost. Replace `REPLACE_WITH_YOUR_API_KEY_HASH` with a [locally generated API key hash](conf.md#rest-api-settings). For testnet use `127.0.0.1:9052`. The `timeout` setting limits request processing time. The optional `publicUrl` advertises an externally accessible REST endpoint.
 
-In v6.0.8 the [HTTP service](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/ErgoHttpService.scala) sets a wildcard CORS origin directly. Keep the API private even if you have set `corsAllowedOrigin`.
+In v6.0.9 the [HTTP service](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/http/ErgoHttpService.scala) sets a wildcard CORS origin directly. Keep the API private even if you have set `corsAllowedOrigin`.
 
 ## Network Configuration
 
-The [mainnet](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/mainnet.conf) and [testnet](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/testnet.conf) profiles set different peer lists, network identifiers and P2P ports. Inherit those values by starting with `--mainnet` or `--testnet`. Mainnet uses TCP `9030` and testnet uses TCP `9023`. These ports serve peer traffic separately from the REST API.
+The [mainnet](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/mainnet.conf) and [testnet](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/testnet.conf) profiles set different peer lists, network identifiers and P2P ports. Inherit those values by starting with `--mainnet` or `--testnet`. Mainnet uses TCP `9030` and testnet uses TCP `9023`. These ports serve peer traffic separately from the REST API.
 
 ```conf
 network {
@@ -99,4 +99,4 @@ network {
 
 ## NTP Configuration
 
-Keep the host clock synchronized using the operating system's time service. The v6.0.8 reference configuration has no `scorex.ntp` section.
+Keep the host clock synchronized using the operating system's time service. The v6.0.9 reference configuration has no `scorex.ntp` section.

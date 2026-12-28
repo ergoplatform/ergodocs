@@ -13,9 +13,15 @@ on:
         description: "Override start date, YYYY-MM-DD"
         required: false
       mode:
-        description: "Review mode: full, discord-only, or source-only"
+        description: "Review mode (discord-report skips all issue and label changes)"
         required: false
         default: "full"
+        type: choice
+        options:
+          - full
+          - discord-only
+          - source-only
+          - discord-report
 
 concurrency:
   group: docs-source-watch
@@ -32,7 +38,6 @@ jobs:
       issues: write
 
     env:
-      DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
       GITHUB_TOKEN: ${{ github.token }}
       GH_TOKEN: ${{ github.token }}
       GENERAL_CHANNEL: "668903786902847502"
@@ -45,6 +50,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -59,29 +66,37 @@ jobs:
         id: window
         run: |
           case "$REVIEW_MODE" in
-            full|discord-only|source-only) ;;
+            full|discord-only|source-only|discord-report) ;;
             *)
-              echo "Invalid mode: $REVIEW_MODE. Use full, discord-only, or source-only." >&2
+              echo "Invalid review mode" >&2
               exit 1
               ;;
           esac
 
           if [ -n "$SCAN_AFTER" ]; then
+            [[ "$SCAN_AFTER" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]
+            date -u -d "$SCAN_AFTER" +%F >/dev/null
             AFTER="$SCAN_AFTER"
           else
+            [[ "$SCAN_DAYS" =~ ^[0-9]+$ ]]
             AFTER="$(date -u -d "$SCAN_DAYS days ago" +%F)"
           fi
 
-          BEFORE="$(date -u +%F)"
+          TODAY="$(date -u +%F)"
+          BEFORE="$TODAY"
+          if [ "$REVIEW_MODE" = "discord-report" ]; then
+            BEFORE="$(date -u +%FT%TZ)"
+          fi
           mkdir -p "$REPORT_DIR"
 
           {
             echo "after=$AFTER"
             echo "before=$BEFORE"
-            echo "issue_date=$BEFORE"
+            echo "issue_date=$TODAY"
           } >> "$GITHUB_OUTPUT"
 
       - name: Ensure issue labels
+        if: env.REVIEW_MODE != 'discord-report'
         run: |
           gh label create docs --color 0e8a16 --description "Documentation work" || true
           gh label create source-watch --color 1d76db --description "Source Watch review lead" || true
@@ -92,15 +107,21 @@ jobs:
         if: env.REVIEW_MODE != 'source-only'
         run: |
           mkdir -p /tmp/discordchatexporter
-          gh release download \
+          gh release download 2.48 \
             --repo Tyrrrz/DiscordChatExporter \
-            --pattern "DiscordChatExporter.Cli.*linux-x64*.zip" \
+            --pattern "DiscordChatExporter.Cli.linux-x64.zip" \
             --dir /tmp/discordchatexporter
-          unzip /tmp/discordchatexporter/DiscordChatExporter.Cli.*linux-x64*.zip -d /tmp/discordchatexporter
+          cd /tmp/discordchatexporter
+          echo "3e253e28ec7ea034b2201443fa84571142945299296541ecbe196ffceef8bc3c  DiscordChatExporter.Cli.linux-x64.zip" | sha256sum -c -
+          unzip DiscordChatExporter.Cli.linux-x64.zip
           chmod +x /tmp/discordchatexporter/DiscordChatExporter.Cli
 
       - name: Export Discord discussion leads
         if: env.REVIEW_MODE != 'source-only'
+        env:
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          GH_TOKEN: ""
+          GITHUB_TOKEN: ""
         run: |
           if [ -z "$DISCORD_TOKEN" ]; then
             echo "DISCORD_TOKEN repository secret is required for mode '$REVIEW_MODE'." >&2
@@ -188,6 +209,7 @@ jobs:
 
       - name: Open or update tracking issue
         id: tracking_issue
+        if: env.REVIEW_MODE != 'discord-report'
         run: |
           TITLE="Weekly Docs Review: ${{ steps.window.outputs.issue_date }}"
           RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
@@ -237,7 +259,7 @@ jobs:
           echo "issue_number=$ISSUE_NUMBER" >> "$GITHUB_OUTPUT"
 
       - name: Scan all watched source repos
-        if: env.REVIEW_MODE != 'discord-only'
+        if: env.REVIEW_MODE == 'full' || env.REVIEW_MODE == 'source-only'
         run: |
           python tools/source_watch.py scan \
             --github \
@@ -251,12 +273,12 @@ jobs:
             --no-fail-on-changes
 
       - name: Prepare empty source summary
-        if: env.REVIEW_MODE == 'discord-only'
+        if: env.REVIEW_MODE == 'discord-only' || env.REVIEW_MODE == 'discord-report'
         run: |
           echo '{"issues":[], "coverage":{"gaps":[]}}' > "$REPORT_DIR/per-page-issues.json"
 
       - name: Open per-page source review issues
-        if: env.REVIEW_MODE != 'discord-only'
+        if: env.REVIEW_MODE == 'full' || env.REVIEW_MODE == 'source-only'
         run: |
           RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           python tools/weekly_docs_prs.py \
@@ -326,7 +348,7 @@ jobs:
           cat "$REPORT_DIR/issue-summary.env" >> "$GITHUB_OUTPUT"
 
       - name: Close tracking issue when no review is needed
-        if: env.REVIEW_MODE != 'discord-only'
+        if: env.REVIEW_MODE == 'full' || env.REVIEW_MODE == 'source-only'
         run: |
           ISSUE_NUMBER="${{ steps.tracking_issue.outputs.issue_number }}"
           RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
@@ -379,7 +401,7 @@ jobs:
             echo "- Mode: \`$REVIEW_MODE\`"
             echo "- Window: \`${{ steps.window.outputs.after }}\` to \`${{ steps.window.outputs.before }}\` UTC"
             echo "- Discord repositories needing triage: \`${{ steps.discord_summary.outputs.lead_count || steps.discord_summary_empty.outputs.lead_count || '0' }}\`"
-            echo "- Full watched-source scan: $([ "$REVIEW_MODE" = "discord-only" ] && echo "skipped" || echo "completed")"
+            echo "- Full watched-source scan: $([ -f "$REPORT_DIR/source-watch.json" ] && echo "completed" || echo "skipped")"
             echo "- Candidate page results: \`${{ steps.issue_summary.outputs.total || '0' }}\`"
             echo "- Skipped already reviewed: \`${{ steps.issue_summary.outputs.skipped_reviewed || '0' }}\`"
             echo "- Skipped low-signal: \`${{ steps.issue_summary.outputs.skipped_low_only || '0' }}\`"
@@ -400,3 +422,4 @@ jobs:
         with:
           name: weekly-docs-review-${{ steps.window.outputs.issue_date }}
           path: weekly-discord-docs/
+          retention-days: ${{ env.REVIEW_MODE == 'discord-report' && 1 || 0 }}

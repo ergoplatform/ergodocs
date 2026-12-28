@@ -11,7 +11,7 @@ tags:
 
 # Android Node: Direct Termux Setup (Digest Mode)
 
-Check the [device requirements](node-android.md#device-requirements) and install Termux. This example uses the [reference node's Digest mode](https://github.com/ergoplatform/ergo/blob/v6.0.8/README.md). It keeps the authenticated state digest and avoids downloading a UTXO snapshot.
+Check the [device requirements](node-android.md#device-requirements) and install Termux. This example uses the [reference node's Digest mode](https://github.com/ergoplatform/ergo/blob/v6.0.9/README.md). It keeps the authenticated state digest and avoids downloading a UTXO snapshot.
 
 ## Prepare Termux
 
@@ -24,10 +24,10 @@ cd "$HOME/ergo-digest"
 
 ## Download and verify the JAR
 
-Use a new directory for a first installation. These commands download the [v6.0.8 JAR and matching checksum](https://github.com/ergoplatform/ergo/releases/tag/v6.0.8). To use another stable release, check the [release assets](https://github.com/ergoplatform/ergo/releases) before updating the version. Keep the original filename until verification succeeds.
+Use a new directory for a first installation. These commands download the [v6.0.9 JAR and matching checksum](https://github.com/ergoplatform/ergo/releases/tag/v6.0.9). To use another stable release, check the [release assets](https://github.com/ergoplatform/ergo/releases) before updating the version. Keep the original filename until verification succeeds.
 
 ```bash
-version=6.0.8
+version=6.0.9
 jar="ergo-$version.jar"
 base="https://github.com/ergoplatform/ergo/releases/download/v$version"
 wget -O "$jar" "$base/$jar" &&

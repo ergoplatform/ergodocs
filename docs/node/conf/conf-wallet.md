@@ -1,6 +1,6 @@
 # Wallet Configuration
 
-Use these settings under `ergo.wallet` in `ergo.conf`. The secret directory belongs under `ergo.wallet.secretStorage` and encryption parameters under `ergo.wallet.secretStorage.encryption`. See the [v6.0.8 defaults](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf).
+Use these settings under `ergo.wallet` in `ergo.conf`. The secret directory belongs under `ergo.wallet.secretStorage` and encryption parameters under `ergo.wallet.secretStorage.encryption`. See the [v6.0.9 defaults](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/application.conf).
 
 ## Secret Storage
 
@@ -70,7 +70,7 @@ This option determines whether to keep spent transaction outputs or to delete th
 defaultTransactionFee = 1000000
 ```
 
-The [payment route](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala) adds this fee in nanoERG for `POST /wallet/payment/send`. For `/wallet/transaction/generate`, `/wallet/transaction/generateUnsigned` and `/wallet/transaction/send`, include the `fee` field explicitly. The [request builder](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/nodeView/wallet/requests/RequestsHolder.scala) adds no fee output when that field is omitted.
+The [payment route](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala) adds this fee in nanoERG for `POST /wallet/payment/send`. For `/wallet/transaction/generate`, `/wallet/transaction/generateUnsigned` and `/wallet/transaction/send`, include the `fee` field explicitly. The [request builder](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/nodeView/wallet/requests/RequestsHolder.scala) adds no fee output when that field is omitted.
 
 ## Use Pre-EIP3 Derivation
 
@@ -86,7 +86,7 @@ This setting determines whether to use the pre-EIP3 key derivation scheme or not
 dustLimit = null
 ```
 
-The [wallet scan](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/nodeView/wallet/WalletScanLogic.scala) compares each box's value in nanoERGs with this optional threshold. With `dustLimit = 1000000`, it ignores boxes worth **0.001 ERG or less**, even if they carry valuable tokens. Leave it at `null` to disable this filter. The setting has no effect on the minimum value required to create an output.
+The [wallet scan](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/nodeView/wallet/WalletScanLogic.scala) compares each box's value in nanoERGs with this optional threshold. With `dustLimit = 1000000`, it ignores boxes worth **0.001 ERG or less**, even if they carry valuable tokens. Leave it at `null` to disable this filter. The setting has no effect on the minimum value required to create an output.
 
 ## Maximum and Optimal Inputs
 
@@ -101,7 +101,7 @@ optimalInputs = 3
 
 ### How Optimal Inputs Works
 
-With `optimalInputs = 3`, a payment needing one input can include up to two additional small inputs if suitable boxes are available. The [selector](https://github.com/ergoplatform/ergo/blob/v6.0.8/ergo-wallet/src/main/scala/org/ergoplatform/wallet/boxes/ReplaceCompactCollectBoxSelector.scala) recalculates change after adding inputs. It does not send background transactions.
+With `optimalInputs = 3`, a payment needing one input can include up to two additional small inputs if suitable boxes are available. The [selector](https://github.com/ergoplatform/ergo/blob/v6.0.9/ergo-wallet/src/main/scala/org/ergoplatform/wallet/boxes/ReplaceCompactCollectBoxSelector.scala) recalculates change after adding inputs. It does not send background transactions.
 
 ### Benefits of This Approach
 

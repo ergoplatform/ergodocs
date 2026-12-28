@@ -16,9 +16,9 @@ tags:
 
 # Android Node: Linux via proot (UTXO Mode)
 
-This example uses [proot-distro](https://github.com/termux/proot-distro) to run the standard [v6.0.8 JAR](https://github.com/ergoplatform/ergo/releases/tag/v6.0.8) in Debian on a 64-bit ARM Android device. It provides a Linux user space with glibc when native libraries have trouble loading directly in Termux. The UTXO state keeps the set of unspent boxes, which takes more space than [Digest mode](termux-digest.md).
+This example uses [proot-distro](https://github.com/termux/proot-distro) to run the standard [v6.0.9 JAR](https://github.com/ergoplatform/ergo/releases/tag/v6.0.9) in Debian on a 64-bit ARM Android device. It provides a Linux user space with glibc when native libraries have trouble loading directly in Termux. The UTXO state keeps the set of unspent boxes, which takes more space than [Digest mode](termux-digest.md).
 
-The [6.0.8 build](https://github.com/ergoplatform/ergo/blob/v6.0.8/build.sbt) uses LevelDB. There is no separate `-rocksdb.jar` asset for this release. Keep [different database versions](upgrades.md) in separate data directories.
+The [6.0.9 build](https://github.com/ergoplatform/ergo/blob/v6.0.9/build.sbt) uses LevelDB. There is no separate `-rocksdb.jar` asset for this release. Keep [different database versions](upgrades.md) in separate data directories.
 
 ## Prepare the Linux environment
 
@@ -61,7 +61,7 @@ scorex.restApi {
 }
 ```
 
-This [bootstrap combination](https://github.com/ergoplatform/ergo/blob/v6.0.8/README.md) uses NiPoPoW headers and a UTXO snapshot. The example retains 5,040 full blocks, about one week at the two-minute target. Pruning does not limit the size of the UTXO set.
+This [bootstrap combination](https://github.com/ergoplatform/ergo/blob/v6.0.9/README.md) uses NiPoPoW headers and a UTXO snapshot. The example retains 5,040 full blocks, about one week at the two-minute target. Pruning does not limit the size of the UTXO set.
 
 ## Start the node
 

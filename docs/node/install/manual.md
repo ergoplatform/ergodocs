@@ -43,7 +43,7 @@ This guide covers the manual setup process for running an Ergo full node. For al
       }
       ```
 
-    * Keep the API private. In v6.0.8 the [HTTP service](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/ErgoHttpService.scala#L25-L38) sends a wildcard CORS header regardless of `corsAllowedOrigin`.
+    * Keep the API private. In v6.0.9 the [HTTP service](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/http/ErgoHttpService.scala#L25-L38) sends a wildcard CORS header regardless of `corsAllowedOrigin`.
     * For more configuration options, see the [Configuration Files documentation](conf.md).
 
 2. **Launch Your Node:**

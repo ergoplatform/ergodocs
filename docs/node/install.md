@@ -6,7 +6,7 @@ tags:
   - Setup
   - Guide
 owner: docs
-last_reviewed: 2026-10-14
+last_reviewed: 2026-12-28
 source_repos:
   - repo: ergoplatform/ergo
     branch: master
@@ -16,8 +16,8 @@ source_repos:
       - src/main/scala/org/ergoplatform/nodeView/
 source_of_truth:
   - https://github.com/ergoplatform/ergo
-  - https://github.com/ergoplatform/ergo/releases/tag/v6.0.6
-  - https://github.com/ergoplatform/ergo/releases/tag/v6.1.6
+  - https://github.com/ergoplatform/ergo/releases/tag/v6.0.9
+  - https://github.com/ergoplatform/ergo/releases/tag/v6.1.9
   - https://github.com/ergoplatform/ergo/releases/tag/v6.5.0-RC3
 ---
 
@@ -44,26 +44,25 @@ java -version
 
 **Hardware**
 
-The minimum hardware requirements are approximately ~20GB of storage for the blockchain and ~8GB of RAM for handling the initial sync. Due to potentially intensive disk I/O during sync, we recommend having at least 4-6GB of RAM available for the node process and using a fast SSD. Running with the `-Xmx4G` flag on the JVM is advised.
+Plan disk space for the [mode you choose](modes.md). An archival node keeps the full block history. A pruned UTXO node still needs space for the current UTXO set, headers and recent blocks. Allow for growth and use a fast SSD for synchronization. If you set `-Xmx4G`, leave memory available for the rest of the JVM and the operating system.
 
-The default `application.conf` is a testnet configuration and advertises `appVersion = 6.0.8`. Both mainnet and testnet chain configurations use protocol version 4 for the 6.0 interpreter feature set.
+The default `application.conf` is a testnet configuration and advertises `appVersion = 6.0.9`. Both mainnet and testnet chain configurations use protocol version 4 for the 6.0 interpreter feature set.
 
-The latest checked stable reference-client release is [v6.0.8](https://github.com/ergoplatform/ergo/releases/tag/v6.0.8). It adds optional storage-rent collection during mining, durable extra-index checkpoint recovery, and index reads that report temporary unavailability during recovery. Enable collection only with mining and the extra index, and track `/blockchain/indexedHeight`; see [Node Configuration](conf-node.md). The separately published [v6.1.7](https://github.com/ergoplatform/ergo/releases/tag/v6.1.7) is a RocksDB prerelease from the earlier 6.0.7 implementation line; it does not contain the 6.0.8 changes. For Matrix DevNet testing, [v6.5.0-RC3](https://github.com/ergoplatform/ergo/releases/tag/v6.5.0-RC3) remains the special prerelease build.
+Use the [v6.0.9 stable release](https://github.com/ergoplatform/ergo/releases/tag/v6.0.9) for LevelDB. The [v6.1.9 prerelease](https://github.com/ergoplatform/ergo/releases/tag/v6.1.9) uses RocksDB and needs a separate data directory. Verify the JAR checksum and [stop the node cleanly](upgrades.md) before replacing an existing JAR.
 
-If node-view validation rejects a locally mined block, v6.0.4 clears the solved-block and candidate caches so the next mining request can build fresh work. When the validation error identifies a failing transaction, the node also removes that transaction from the mempool. Operators should still inspect the warning and underlying transaction failure; the recovery prevents the miner from remaining stuck on the rejected candidate.
 ////
 //// details | Modes of operation
     {type: notes, open: true}
-Ergo node offers various [Modes of Operation](modes.md) for user flexibility. For quick sync and full node security, consider setting up a Pruned Full Node.
+Choose a [mode of operation](modes.md) based on how much history you need and how you want to synchronize.
 /// details | Full Archival Node
     {type: tip, open: false}
 This mode stores the entire blockchain history. To install from scratch, refer to the [manual install](manual.md) page for detailed instructions.
 ///
 /// details | Pruned Full Node
     {type: tip, open: false}
-Bootstrap a [pruned full node](pruned-full-node.md) using a verified UTXO set snapshot and [NiPoPoWs](nipopows.md). This feature allows you to achieve full node security on standard hardware within minutes, eliminating the need to download and validate most of the historical blockchain data.
+A [pruned full node](pruned-full-node.md) can start from a UTXO snapshot and use [NiPoPoWs](nipopows.md) for header synchronization. It validates subsequent blocks without replaying the full history. Sync time depends on peers, network speed and disk performance.
 
-Recent node fixes also cover wallet cache handling and versioned tree-template handling during node-view processing. If you are upgrading from an older 5.x node, prefer the latest 6.0.x reference release and let the node shut down cleanly before replacing the jar.
+For wallet recovery that requires a full rescan, use an [unpruned node](wallet-setup.md).
 ///
 /// details | Light Full Node
     {type: tip, open: false}

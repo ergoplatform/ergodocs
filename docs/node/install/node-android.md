@@ -18,7 +18,7 @@ This guide provides an overview of the methods available using the [Termux](http
 
 ## Overview of Methods
 
-Both examples use the standard JAR from the [v6.0.8 release](https://github.com/ergoplatform/ergo/releases/tag/v6.0.8). The node's state type determines what it stores. A Linux environment can help with native-library compatibility on Android.
+Both examples use the standard JAR from the [v6.0.9 release](https://github.com/ergoplatform/ergo/releases/tag/v6.0.9). The node's state type determines what it stores. A Linux environment can help with native-library compatibility on Android.
 
 <a id="direct-termux-setup-digest-mode"></a>
 

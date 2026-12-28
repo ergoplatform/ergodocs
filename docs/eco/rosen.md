@@ -7,7 +7,7 @@ tags:
   - dApp
   - dApp-Beta
 owner: docs
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-28
 source_repos:
   - repo: rosen-bridge/watcher
     branch: master
@@ -52,6 +52,10 @@ source_repos:
 source_of_truth:
   - https://github.com/rosen-bridge/guard-service/releases/tag/13.0.0
   - https://github.com/rosen-bridge/guard-service/releases/tag/13.0.1
+  - https://github.com/rosen-bridge/guard-service/releases/tag/13.0.2
+  - https://github.com/rosen-bridge/ui/releases/tag/watcher-app-4.5.7
+  - https://github.com/rosen-bridge/ui/releases/tag/guard-app-4.5.7
+  - https://github.com/rosen-bridge/ui/releases/tag/rosen-service-5.2.0
   - https://rosen.tech
   - https://github.com/rosen-bridge/ui/releases/tag/watcher-app-4.5.0
   - https://github.com/rosen-bridge/ui/releases/tag/guard-app-4.5.0
@@ -124,8 +128,9 @@ Please see [this video](https://www.youtube.com/watch?v=Xsiy-yPJQ6w) for a visua
 
 ## Recent updates
 
+- [Guard service 13.0.2](https://github.com/rosen-bridge/guard-service/releases/tag/13.0.2) adds HTTP timeouts and updates the last check height when a sent transaction is missing but still valid.
 - [Guard service 13.0.0](https://github.com/rosen-bridge/guard-service/releases/tag/13.0.0) derives cold-storage thresholds from the minimum bridge fee and fixes approval checks between guards running different minor or patch protocol versions. Follow the [guard configuration changes](guard.md) before upgrading. [13.0.1](https://github.com/rosen-bridge/guard-service/releases/tag/13.0.1) updates chain dependencies.
-- The [watcher app](https://github.com/rosen-bridge/ui/releases/tag/watcher-app-4.5.6) and [guard app](https://github.com/rosen-bridge/ui/releases/tag/guard-app-4.5.6) 4.5.6 releases update the shared UI kit to 6.3.2. The apps and their backend services have separate version numbers.
+- The [watcher app](https://github.com/rosen-bridge/ui/releases/tag/watcher-app-4.5.7) and [guard app](https://github.com/rosen-bridge/ui/releases/tag/guard-app-4.5.7) 4.5.7 update their shared UI kit to 6.3.3. The backend has separate versions. [rosen-service 5.2.0](https://github.com/rosen-bridge/ui/releases/tag/rosen-service-5.2.0) refreshes the event list at startup and when its source tables change. It stores wrapped-token supply in the database instead of Redis.
 - [Watcher 6.4.1](https://github.com/rosen-bridge/watcher/releases/tag/6.4.1) and [guard service 12.0.1](https://github.com/rosen-bridge/guard-service/releases/tag/12.0.1) correct Handshake lock address detection. Use the [Handshake configuration](watcher.md#handshake-watchers) for watchers observing that chain.
 - [rosen-service 5.1.1](https://github.com/rosen-bridge/ui/releases/tag/rosen-service-5.1.1) skips invalid EIP-7702 authorization tuples so a malformed entry no longer prevents the entire block from loading. [Watcher app](https://github.com/rosen-bridge/ui/releases/tag/watcher-app-4.5.5) and [guard app 4.5.5](https://github.com/rosen-bridge/ui/releases/tag/guard-app-4.5.5) update Next.js to 16.4.6.
 - [rosen-service 5.0.0](https://github.com/rosen-bridge/ui/releases/tag/rosen-service-5.0.0) changes service lifecycle and configuration: service-manager startup, an on-chain TokenMap with Redis caching, per-chain activation/endpoints and cleanup, and per-extractor initialization controls. [5.1.0](https://github.com/rosen-bridge/ui/releases/tag/rosen-service-5.1.0) adds Handshake integration. Reconcile configuration before upgrading across the major version.

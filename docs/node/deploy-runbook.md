@@ -6,7 +6,7 @@ tags:
   - Indexing
   - Watchers
 owner: docs
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-28
 source_repos:
   - repo: ergoplatform/ergo
     branch: master
@@ -60,7 +60,9 @@ Use this page to choose the right operational setup before following a specific 
 | Rosen watcher UI/API | `3030` | Prefer private access | Use SSH forwarding for headless servers. |
 | PostgreSQL / Redis | deployment-specific | No | Keep bound to private network/container network. |
 
-The reference client’s [mainnet settings](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/mainnet.conf) override the base REST port. Set [REST API access](conf.md#rest-api-settings) explicitly in your local configuration. Bind to localhost and use a secure tunnel or an HTTPS reverse proxy for remote access. The `api_key` header carries the original key.
+The reference client’s [v6.0.9 mainnet settings](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/mainnet.conf) override the base REST port. Set [REST API access](conf.md#rest-api-settings) explicitly in your local configuration. Bind to localhost and use a secure tunnel or an HTTPS reverse proxy for remote access. The `api_key` header carries the original key.
+
+When a client or proxy validates requests, use the [node API schema](swagger.md) for the deployed version. For example, v6.0.9 limits the `source` and `script` fields to 32,768 characters and `/utils/seed/{length}` to 0–1,024 bytes. These field limits differ from the total JSON request size.
 
 ## Node Configuration Checklist
 
@@ -150,4 +152,4 @@ Run this as an indexer workload, not as a replacement for the node's own validat
 
 ## Index Recovery Readiness
 
-In 6.0.8, affected indexed reads return `503` with `Retry-After` during checkpoint/rollback recovery. Keep the error distinct from an empty balance/history and monitor `/blockchain/indexedHeight` beside full-block progress. An upgrade can require an index rebuild; deleting node data restarts work rather than resolving temporary readiness. See [Indexed Node API](indexed-node.md).
+In v6.0.9, affected indexed reads can return `503` with `Retry-After` during checkpoint/rollback recovery. Keep the error distinct from an empty balance/history and monitor `/blockchain/indexedHeight` beside full-block progress. An upgrade can require an index rebuild; deleting node data restarts work rather than resolving temporary readiness. See [Indexed Node API](indexed-node.md).

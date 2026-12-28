@@ -5,6 +5,10 @@ on:
     - cron: "17 8 * * 1"
   workflow_dispatch:
 
+concurrency:
+  group: docs-source-watch
+  cancel-in-progress: false
+
 jobs:
   scan:
     name: Scan watched source repos
@@ -17,6 +21,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -34,18 +40,31 @@ jobs:
         run: |
           python tools/source_watch.py scan \
             --github \
-            --new-only \
-            --update-baseline \
+            --release-owner ergoplatform \
+            --release-owner ScorexFoundation \
+            --no-open-prs \
             --format json \
             --output source-watch.json \
             --pr-comment-file source-watch.md \
-            --create-issues \
             --no-fail-on-changes
 
+      - name: Review page-specific candidates
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python tools/weekly_docs_prs.py \
+            --report source-watch.json \
+            --repo "$GITHUB_REPOSITORY" \
+            --artifact-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --window "Since each page's configured review date" \
+            --output per-page-issues.json
+
       - name: Upload report
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: source-watch-report
           path: |
             source-watch.json
             source-watch.md
+            per-page-issues.json

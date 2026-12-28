@@ -74,4 +74,4 @@ Use these symbolic modes rather than fixed numeric permissions; they remain effe
 
 ## Indexed Readiness
 
-For index-serving nodes, monitor `/blockchain/indexedHeight` alongside `/info`. In v6.0.8, affected indexed reads can return `503` with `Retry-After` during checkpoint/rollback recovery. Treat this as temporary unavailability, preserve the error in application health reporting, and retry after the advertised delay. Do not convert it into an empty wallet history or balance.
+For index-serving nodes, monitor `/blockchain/indexedHeight` alongside `/info`. In v6.0.9, affected indexed reads can return `503` with `Retry-After` during checkpoint/rollback recovery. Treat this as temporary unavailability, preserve the error in application health reporting, and retry after the advertised delay. Do not convert it into an empty wallet history or balance.

@@ -10,19 +10,21 @@ source_of_truth:
 
 # Pruned Full-Node Mode
 
-The [Ergo Protocol Reference Client 5.0.13](https://github.com/ergoplatform/ergo/releases/tag/v5.0.13) introduced a new feature: bootstrapping using a *verified UTXO set snapshot* and [NiPoPoWS](nipopows.md). This feature allows you to achieve full node security on a standard laptop within minutes, eliminating the need to check approximately 95% of the blockchain. This addresses the increasing demands for downloading, storing, and processing the entire blockchain.
+A pruned UTXO node can synchronize headers with [NiPoPoWs](nipopows.md), load a UTXO snapshot and validate later blocks. This avoids replaying the full history. Sync time depends on peer availability, bandwidth and disk performance.
 
-This mode is akin to the *fast-sync* in Geth or Grothendieck and *warp-mode* in Parity, used by Ethereum protocol clients, but with more aggressive optimizations.
+Use a fresh data directory. The [reference client](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/settings/ErgoSettingsReader.scala#L176-L204) rejects snapshot bootstrap with Digest state and rejects the extra index on pruned nodes.
 
 ## Getting Started
 
-> **Wallet recovery** — The [v6.0.8 wallet service](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/nodeView/wallet/ErgoWalletService.scala) rejects restoration when full blocks are pruned. Use an [unpruned node](wallet-setup.md#initializing-the-wallet-for-the-first-time) with the required history for recovery. The [snapshot wallet proposal](https://github.com/ergoplatform/ergo/pull/2337) closed without merging.
+> **Wallet recovery** — The [v6.0.9 wallet service](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/nodeView/wallet/ErgoWalletService.scala) rejects restoration when full blocks are pruned. Use an [unpruned node](wallet-setup.md#initializing-the-wallet-for-the-first-time) with the required history for recovery. The [snapshot wallet proposal](https://github.com/ergoplatform/ergo/pull/2337) closed without merging.
 
-Add the following `utxo` and `nipopow` sections to your node configuration to enable UTXO Set Snapshots.
+This example retains 5,040 full blocks, about one week at the target interval. Change `blocksToKeep` to suit your history requirements. The setting does not cap the size of the UTXO set.
 
 ```conf
 ergo {
     node {
+        stateType = "utxo"
+        blocksToKeep = 5040
         mining = false
 
         utxo {
@@ -34,7 +36,6 @@ ergo {
            p2pNipopows = 2
         }
     }
-    
 }
 
 scorex {

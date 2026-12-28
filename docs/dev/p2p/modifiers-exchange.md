@@ -2,7 +2,7 @@
 tags:
 - P2P
 owner: docs
-last_reviewed: 2026-10-21
+last_reviewed: 2026-12-28
 source_repos:
   - repo: ergoplatform/ergo
     branch: master
@@ -53,7 +53,7 @@ The Modifier Exchange process involves several steps:
 
 The reference node derives its global P2P frame cap from the modifier limit: `MessageConstants.MaxMessageSize` is twice `ModifiersSpec.maxMsgSizeWithReserve`, while that reserve is four times the base modifier-message limit. Implementations should follow the current constants instead of hard-coding the former 16 MiB value.
 
-This process ensures that all nodes in the network maintain an up-to-date state of the blockchain, crucial for the integrity and performance of the Ergo network.
+The [reference parser](https://github.com/ergoplatform/ergo/blob/v6.0.9/ergo-core/src/main/scala/org/ergoplatform/network/message/ModifiersSpec.scala#L58-L65) accepts a legacy `Modifier` response containing zero objects. The requester treats it as a missing delivery and can retry.
 
 ## Source Code
 

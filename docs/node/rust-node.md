@@ -5,7 +5,7 @@ tags:
   - Infrastructure
   - Experimental
 owner: docs
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-28
 source_repos:
   - repo: mwaddip/ergo-node-rust
     branch: main
@@ -97,7 +97,7 @@ Related Rust-node references include [Luivatra/ergo-rust-node](https://github.co
 
 [SANTA](https://github.com/mwaddip/santa) is a related cross-implementation conformance suite for Ergo consensus behavior. It keeps shared test vectors and runner contracts so independent implementations can compare wire, evaluation, transaction, block, and chain behavior against canonical expected outputs. Related runners include [Blitzen](https://github.com/mwaddip/santa-blitzen) for `sigma-rust`, [Vixen](https://github.com/mwaddip/santa-vixen) for the `arkadianet/ergo` Rust node, and [Donner](https://github.com/mwaddip/santa-donner) for block-tier validation in `mwaddip/ergo-node-rust`.
 
-SANTA uses `ergo-core` 6.0.8 for its JVM reference calculations. Record the reference version, test tier and runner revision when comparing results. [hexless](https://github.com/mwaddip/hexless) uses JVM serializers to build and inspect transactions and other binary fixtures.
+SANTA uses `ergo-core` 6.0.8 for its JVM reference calculations. The [selection tests](https://github.com/mwaddip/santa/blob/6ee9d4ea5fb4bf16d7b3fe35ff0dc4a5a1031f36/oracle/selection.json) cover the `scripts` scope key, which can change the set of vectors a runner selects. Record the reference version, test tier and runner revision when comparing results. [hexless](https://github.com/mwaddip/hexless) uses JVM serializers to build and inspect transactions and other binary fixtures.
 
 SANTA's [`pr-check` templates](https://github.com/mwaddip/santa/tree/main/pr-check) replace the retired `santa-pr` action and local command. Configure `RUNNER_DIR`, `LABEL` and `SANTA_REF` for the implementation under test. Compare results for the same reference and test tier. Passing those vectors alone cannot establish full-node consensus compatibility.
 
@@ -125,7 +125,9 @@ Recent release highlights:
 - [v0.3.1](https://github.com/mwaddip/ergo-node-rust/releases/tag/v0.3.1) unblocked mainnet sync stalls around a voting-epoch boundary and a sigma-rust v6 parse-time type check. [v0.3.0](https://github.com/mwaddip/ergo-node-rust/releases/tag/v0.3.0) reduced observed peak RSS during mainnet sync from about `14.95 GB` to about `9.5 GB`.
 - [v0.1.0](https://github.com/mwaddip/ergo-node-rust/releases/tag/v0.1.0) was the first public release after early P2P, sync, NiPoPoW, and mining-endpoint work. Treat these early releases as historical implementation milestones, not stable-node recommendations.
 
-The independent [arkadianet/ergo](https://github.com/arkadianet/ergo) implementation is currently pre-1.0 alpha software. Its README documents six node modes, UTXO snapshot and NiPoPoW bootstrap, an extra index, external-miner support in UTXO modes, and a separately operated HD wallet daemon; it explicitly says not to use the node for production infrastructure or funds custody. The repository's `l4-inputs-2026-09-20` release is a data-only package for mainnet replay tests, not a software release. Verify results against the Scala reference node.
+The independent [arkadianet/ergo](https://github.com/arkadianet/ergo) node is alpha software. Its [operating modes](https://github.com/arkadianet/ergo/blob/c4f003f5d7713fa613194d1c79f35ba881f4b98a/README.md#L172-L180) include full archive, snapshot, two pruned modes, digest and headers only. The project lists pruning and digest support as partial and snapshot trust as provisional. Headers-only mode cannot validate transactions or answer UTXO queries.
+
+The [platform archives](https://github.com/arkadianet/ergo/blob/c4f003f5d7713fa613194d1c79f35ba881f4b98a/README.md#L11-L29) bundle `ergo-node`, the `ergo-wallet` CLI and `ergo-walletd`. Debian packages and a Compose setup are also available. The API and dashboard default to `127.0.0.1:9099`. Wallet routes and mining controls require an API key.
 
 Current development areas include mining endpoint support, NiPoPoW bootstrapping, RequestModifiers serving, mempool/API work, peer penalties, indexer behavior, API parity, and validation against JVM behavior.
 

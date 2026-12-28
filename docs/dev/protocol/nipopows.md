@@ -4,7 +4,7 @@ tags:
   - Light Clients
   - Sidechains
 owner: docs
-last_reviewed: 2026-09-07
+last_reviewed: 2026-12-28
 source_repos:
   - repo: a-shannon/ergo-nipopow-v2
     branch: main
@@ -89,6 +89,8 @@ For implementation research, [sdaveas/nipopow-verifier](https://github.com/sdave
 [Ergo NiPoPoW V2](https://github.com/a-shannon/ergo-nipopow-v2) explores sampling and incremental proofs of header history. The proposed [EIP-0054](https://github.com/ergoplatform/eips/pull/111) describes optional, read-only transport for precomputed certificates and continuation data. The [node implementation](https://github.com/ergoplatform/ergo/pull/3010) is under review. Clients must still verify downloaded data and should not assume a public node serves `/nipopow/v2/*`.
 
 For a specific payment, pass its 64-character hexadecimal transaction ID as the fourth argument to `fetchLiveBlockProofBundle` in [`@ergo-nipopow-v2/light-wasm` 0.4.8](https://github.com/a-shannon/ergo-nipopow-v2/blob/5256b99b5875c4d342cd78478e2910432ebeb22e/packages/light-wasm/README.md). With the default index selector, the node chooses which transaction to return. If you assemble the JSON yourself, a `merkle_tx_proof` requires a matching `expected_tx_id`.
+
+The [light-WASM client](https://github.com/a-shannon/ergo-nipopow-v2/blob/63db191a15bbd48af52c2272428c43db7f8dfbec/packages/light-wasm/README.md) accepts up to 2,048 headers per live continuation batch. `syncCheckpointChunked` caps a catch-up call at 250,000 headers. For a longer gap, request smaller ranges or start from a newer verified checkpoint. `verifyCheckpointBlockState` takes at most 8,192 descending headers, including the tip and the target’s parent. The target must have height 2 or higher and be at most 8,190 blocks behind the tip.
 
 ## Conclusion
 

@@ -20,11 +20,11 @@ source_of_truth:
 
 # Indexed Node API
 
-An indexed Ergo node serves historical blocks, transactions, boxes, tokens and balances under `/blockchain`. These examples follow the [v6.0.8 routes](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/BlockchainApiRoute.scala) and [JSON encoders](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/ApiExtraCodecs.scala). Check [Swagger UI](swagger.md#accessing-the-api) on your own node for the installed version. The [v5.0.15 reference](openapi.md) documents an older version.
+An indexed Ergo node serves historical blocks, transactions, boxes, tokens and balances under `/blockchain`. These examples follow the [v6.0.9 routes](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/http/api/BlockchainApiRoute.scala) and [JSON encoders](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/http/api/ApiExtraCodecs.scala). Check [Swagger UI](swagger.md#accessing-the-api) on your own node for the installed version. The [v5.0.15 reference](openapi.md) documents an older version.
 
 ## Enable the Index
 
-Use an unpruned node for the extra index. The [v6.0.8 settings reader](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/src/main/scala/org/ergoplatform/settings/ErgoSettingsReader.scala#L189-L190) rejects `extraIndex = true` if [`ergo.node.blocksToKeep` is nonnegative or `ergo.node.utxo.utxoBootstrap` is enabled](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/src/main/scala/org/ergoplatform/settings/NodeConfigurationSettings.scala#L61). The defaults `blocksToKeep = -1` and `utxo.utxoBootstrap = false` are compatible.
+Use an unpruned node for the extra index. The [v6.0.9 settings reader](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/src/main/scala/org/ergoplatform/settings/ErgoSettingsReader.scala#L189-L190) rejects `extraIndex = true` if [`ergo.node.blocksToKeep` is nonnegative or `ergo.node.utxo.utxoBootstrap` is enabled](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/src/main/scala/org/ergoplatform/settings/NodeConfigurationSettings.scala#L61). The defaults `blocksToKeep = -1` and `utxo.utxoBootstrap = false` are compatible.
 
 If the node has already discarded blocks, changing those settings cannot restore its history. Use a separate node with full history for indexed queries.
 
@@ -50,7 +50,7 @@ Do not treat node sync height and indexed height as the same signal. During star
 
 ## Recovery and Temporary Unavailability
 
-In v6.0.8, affected indexed reads return HTTP `503` with a `Retry-After` header while an extra-index checkpoint is off the selected full chain or a rollback remains pending. This protects readers from inconsistent indexed data. Keep polling `/blockchain/indexedHeight`, compare `indexedHeight` with `fullHeight`, and inspect node logs. Honor the retry delay rather than treating the response as an empty history or deleting the index. Ordinary catch-up and checkpoint recovery are different conditions; a height lag alone is not the definition of this error.
+In v6.0.9, affected indexed reads return HTTP `503` with a `Retry-After` header while an extra-index checkpoint is off the selected full chain or a rollback remains pending. This protects readers from inconsistent indexed data. Keep polling `/blockchain/indexedHeight`, compare `indexedHeight` with `fullHeight`, and inspect node logs. Honor the retry delay rather than treating the response as an empty history or deleting the index. Ordinary catch-up and checkpoint recovery are different conditions; a height lag alone is not the definition of this error.
 
 ## Indexed Route Map
 
@@ -214,7 +214,7 @@ curl -fsS "$api/balance" \
   --data "$(jq -Rn --arg address "$address" '$address')"
 ```
 
-Each balance object has a `nanoErgs` value and a `tokens` array. In v6.0.8, [the node sums mempool outputs](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/BlockchainApiRoute.scala#L475-L494) to the address for `unconfirmed`. It does not deduct pending spends. Adding `confirmed` and `unconfirmed` can therefore double-count funds, for example when change returns to the same address. To check individual boxes, use the unspent query above with `excludeMempoolSpent=true`.
+Each balance object has a `nanoErgs` value and a `tokens` array. In v6.0.9, [the node sums mempool outputs](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/http/api/BlockchainApiRoute.scala#L475-L494) to the address for `unconfirmed`. It does not deduct pending spends. Adding `confirmed` and `unconfirmed` can therefore double-count funds, for example when change returns to the same address. To check individual boxes, use the unspent query above with `excludeMempoolSpent=true`.
 
 An address without any funds or pending activity returns the following.
 

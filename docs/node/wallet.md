@@ -12,7 +12,7 @@ tags:
   - BIP39
   - BIP32
 owner: docs
-last_reviewed: 2026-10-21
+last_reviewed: 2026-12-28
 source_repos:
   - repo: ergoplatform/ergo
     branch: master
@@ -30,6 +30,7 @@ source_of_truth:
   - https://github.com/ergoplatform/ergo/pull/2477
   - https://github.com/ergoplatform/ergo/tree/master/ergo-wallet/src/main/scala/org/ergoplatform/wallet
   - https://github.com/ergoplatform/ergo/tree/master/src/main/scala/org/ergoplatform/nodeView/wallet
+  - https://github.com/ergoplatform/ergo/releases/tag/v6.0.9
   - https://github.com/ergoplatform/ergo/tree/master/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala
   - https://github.com/ergoplatform/ergo/tree/master/src/main/scala/org/ergoplatform/http/api/WalletApiOperations.scala
 ---
@@ -71,9 +72,11 @@ After successfully restoring the wallet from the mnemonic sentence, you will see
 
 To verify the wallet is initialized or restored correctly, you can retrieve its addresses. Using the Swagger UI panel, navigate to the `Wallet` section and execute the `/wallet/addresses` endpoint. The response should list at least one derived address if the wallet setup was successful.
 
-Recent node versions also refresh the wallet's tracked public-key cache during initialization and restore. After either flow, `/wallet/deriveNextKey` can derive additional EIP-3 or legacy keys without losing the already tracked keys. Wallet restore remains disabled on pruned nodes.
+Recent node versions also refresh the wallet's tracked public-key cache during initialization and restore. After either flow, `/wallet/deriveNextKey` can derive additional EIP-3 or legacy keys without losing the already tracked keys.
 
-The [snapshot wallet proposal](https://github.com/ergoplatform/ergo/pull/2337) closed without merging. In [v6.0.8](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/nodeView/wallet/ErgoWalletService.scala), restoring an existing wallet requires full block history.
+The [v6.0.9 wallet](https://github.com/ergoplatform/ergo/releases/tag/v6.0.9) clears seed-check inputs and wallet setup secrets after use. Keep recovery phrases, passphrases and API keys out of client logs and support bundles.
+
+The [snapshot wallet proposal](https://github.com/ergoplatform/ergo/pull/2337) closed without merging. In [v6.0.9](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/nodeView/wallet/ErgoWalletService.scala), restoring an existing wallet requires full block history. During a [rescan](scanner-ops.md#operator-notes), missing blocks are skipped. A failure to scan an available block stops the rescan.
 
 ![Get addresses](https://user-images.githubusercontent.com/23208922/69978955-5b82f780-1553-11ea-85b6-413c63a46334.png)
 
@@ -83,7 +86,7 @@ Once the node is fully synchronized with the blockchain, you can check your wall
 
 Use `/wallet/balances/withUnconfirmed` when you need a balance that also accounts for unconfirmed transactions in the mempool.
 
-Both endpoints return `balance` in nanoERG and `assets` as a [map of token IDs to raw amounts](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/ApiExtraCodecs.scala#L94-L100). An empty token balance appears as `"assets": {}`. In an individual box, `assets` is a list of token objects.
+Both endpoints return `balance` in nanoERG and `assets` as a [map of token IDs to raw amounts](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/http/api/ApiExtraCodecs.scala#L94-L100). An empty token balance appears as `"assets": {}`. In an individual box, `assets` is a list of token objects.
 
 ![check balance](https://user-images.githubusercontent.com/23208922/71127598-66a37c00-2211-11ea-9d53-f6d7738d1726.png)
 
@@ -93,7 +96,7 @@ If your wallet has a non-zero balance, you can initiate transactions (e.g., send
 
 Wallet box queries such as `/wallet/boxes` and `/wallet/boxes/unspent` support `minConfirmations=-1` when you want mempool boxes considered. Leave `maxInclusionHeight` at its default of `-1` in that case. For confirmed-only views, use a non-negative confirmation count.
 
-In v6.0.8, [both routes](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala#L308-L330) filter the results before paging. The [default page size](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/WalletApiOperations.scala#L21-L45) is 500 boxes. Set `limit` between 1 and 2500 and start with `offset=0`. Advance the offset by the number returned until the page is shorter than the limit. For a balance, use the balance endpoints above. A single page can omit boxes, and the result set can change between requests.
+In v6.0.9, [both routes](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala#L308-L330) filter the results before paging. The [default page size](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/http/api/WalletApiOperations.scala#L21-L45) is 500 boxes. Set `limit` between 1 and 2500 and start with `offset=0`. Advance the offset by the number returned until the page is shorter than the limit. For a balance, use the balance endpoints above. A single page can omit boxes, and the result set can change between requests.
 
 Recent transaction-builder code validates supplied input IDs before constructing unsigned inputs. Input IDs must be valid hex strings of the expected modifier-ID length; malformed or too-short IDs are rejected instead of being silently dropped.
 

@@ -1,6 +1,6 @@
 ---
 owner: docs
-last_reviewed: 2026-10-21
+last_reviewed: 2026-12-28
 source_repos:
   - repo: ergoplatform/ergo
     branch: master
@@ -76,7 +76,7 @@ In the Ergo blockchain, BlockP2P is implemented in the core node software, enabl
   
 - **Ergo Full Node**: As a full node, an Ergo node stores the entire blockchain and participates in BlockP2P by both sending and receiving blocks and transactions. This ensures the full node can validate new blocks and transactions independently, contributing to the security and decentralization of the network.
 
-- **Network Messages**: The Ergo P2P protocol includes various types of messages, such as `Inv`, `GetData`, and `Tx`, which are used to exchange information about transactions, blocks, and other data. These messages are implemented in the node's networking module.
+- **Network Messages**: The Ergo P2P protocol includes messages such as `Inv`, `RequestModifier`, and `Modifier`, which announce, request, and deliver block sections or transactions. These messages are implemented in the node's networking module.
 
 ### Enhancements and Optimizations
 

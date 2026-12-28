@@ -15,7 +15,7 @@ tags:
   - Ruby
   - Python
 owner: docs
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-28
 source_repos:
   - repo: ergoplatform/bounded-vec
     branch: develop
@@ -218,3 +218,5 @@ A merged development-branch [NiPoPoW fix](https://github.com/ergoplatform/sigma-
 SANTA compares raw wire bytes, evaluation values and costs, transaction validity, and block/chain behavior against scoped canonical oracles. Recent authored cases cover sized-tree parsing and reader-level leakage, context-extension values, node-construction failures, Deserialize substitution, storage-rent recreation, and accumulated validation cost. A passing runner corpus covers its declared slices and pinned implementation revision; it does not establish production readiness or full consensus completeness.
 
 The suite distinguishes upstream `sigma-rust` development from the cost-enabled `mwaddip` fork. Its maintained fork runner is `blitzen-mwaddip`; older `blitzen-eni` results are historical. Keep the resolved implementation SHA with any reported conformance result.
+
+Before running vectors, [SANTA checks](https://github.com/mwaddip/santa/blob/6ee9d4ea5fb4bf16d7b3fe35ff0dc4a5a1031f36/README.md#L156-L164) that a runner grades results and selects files correctly. The [selection tests](https://github.com/mwaddip/santa/blob/6ee9d4ea5fb4bf16d7b3fe35ff0dc4a5a1031f36/oracle/selection.json) include the `scripts` scope key. Compare two runners’ declared scopes before comparing pass counts.

@@ -7,7 +7,7 @@ tags:
   - EIP
   - Test Vectors
 owner: docs
-last_reviewed: 2026-10-21
+last_reviewed: 2026-12-28
 source_repos:
   - repo: ergoplatform/ergo
     branch: master
@@ -34,6 +34,8 @@ This page provides a collection of resources related to Ergo mining. It includes
 The [Ergo GitHub repository](https://github.com/ergoplatform/ergo/tree/master/src/main/scala/org/ergoplatform/mining) contains the Scala files related to Ergo's mining algorithm. This is a great resource if you're interested in understanding the technical details of Ergo mining.
 
 Recent node versions cache block candidates and regenerate them on a timed interval. The default `blockCandidateGenerationInterval` in the reference configuration is `60s`, and mining code handles expired cached candidates before producing work for miners.
+
+The [candidate generator](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/mining/CandidateGenerator.scala) can start with only the genesis block. If generation throws an exception, the caller receives an error. Once a full block is applied the generator clears the cached solution, even if generation of the next candidate is deferred. For Autolykos V2 solutions without `pk`, the node uses the selected candidate’s key.
 
 Reference client v6.0.4 also recovers when a locally mined block fails syntactic or semantic validation. The candidate generator clears the rejected solved block and cached candidates, while the node removes an identifiable failing transaction from the mempool; a subsequent mining request then generates fresh work instead of repeatedly returning `Block already solved`.
 

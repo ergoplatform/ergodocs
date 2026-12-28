@@ -1,6 +1,6 @@
 # Chain Configuration Settings
 
-The [v6.0.8 base settings](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf) are combined with the selected [mainnet](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/mainnet.conf) or [testnet](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/testnet.conf) profile. Let the node load these parameters under `ergo.chain`. Changing them can make your node incompatible with its peers.
+The [v6.0.9 base settings](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/application.conf) are combined with the selected [mainnet](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/mainnet.conf) or [testnet](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/testnet.conf) profile. Let the node load these parameters under `ergo.chain`. Changing them can make your node incompatible with its peers.
 
 ### protocolVersion
 
@@ -72,7 +72,7 @@ This represents the delay (about 1 day) between the block being mined and the mi
 
 ### Reemission Configuration
 
-The [mainnet profile](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/mainnet.conf) specifies the identifiers and injection box used by [EIP-27](https://github.com/ergoplatform/eips/blob/master/eip-0027.md). Use the profile supplied with your node. Empty identifiers would discard these network-specific values.
+The [mainnet profile](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/mainnet.conf) specifies the identifiers and injection box used by [EIP-27](https://github.com/ergoplatform/eips/blob/master/eip-0027.md). Use the profile supplied with your node. Empty identifiers would discard these network-specific values.
 
 | Mainnet setting | Block height | Meaning |
 | --- | ---: | --- |
@@ -81,8 +81,8 @@ The [mainnet profile](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/
 
 ### noPremineProof
 
-The [mainnet proof](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/mainnet.conf) includes Bitcoin and Ethereum block hashes and contemporary news headlines. The [genesis box](faq.md#background) stores these values in its additional registers. The base file contains different example values.
+The [mainnet proof](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/mainnet.conf) includes Bitcoin and Ethereum block hashes and contemporary news headlines. The [genesis box](faq.md#background) stores these values in its additional registers. The base file contains different example values.
 
 ### foundersPubkeys
 
-The [genesis state builder](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/nodeView/state/ErgoState.scala) uses the founder public keys to construct a two-of-three condition for the foundation box. The keys are defined in the [base configuration](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf).
+The [genesis state builder](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/nodeView/state/ErgoState.scala) uses the founder public keys to construct a two-of-three condition for the foundation box. The keys are defined in the [base configuration](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/application.conf).

@@ -1,6 +1,6 @@
 ---
 owner: docs
-last_reviewed: 2026-10-21
+last_reviewed: 2026-12-28
 ia_status: directory
 source_repos:
   - repo: kushti/rosen-intents
@@ -8,6 +8,7 @@ source_repos:
     paths:
       - specs/monero-implementation.md
       - contracts/src/main/ergoscript/rosen_pool.es
+      - specs/oracle-pool-state-machine.md
 source_of_truth:
   - https://github.com/rosen-bridge/docs/pull/1
   - https://github.com/kushti/rosen-intents/blob/master/specs/monero-implementation.md
@@ -19,6 +20,8 @@ Monero remains a proposed Rosen integration. The current [RCS-003 design review]
 Production gaps include disposition of unclaimed deposits, restart before signing and partial settlement, permanent Guard absence and real 3-of-4 custody, and payout reorg/finality policy after rewards. A laboratory two-confirmation terminal state is not a production finality policy. The separate FCMP++/CARROT experiment has no Ergo settlement leg or qualified new-address journey. Design acceptance, ordinary dependency installation and production qualification remain open.
 
 A separate [Rosen Intents prototype](https://github.com/kushti/rosen-intents/blob/8a6cd9426283a550dc735681de916fffd442cca5/specs/monero-implementation.md) uses a pool of operators. Five of eight admitted operators independently verify Monero payment evidence off chain. Ergo contracts check the operators' signatures and the transitions of the deal. This prototype is separate from the RCS-003 bridge proposal.
+
+The prototype’s [payment check](https://github.com/kushti/rosen-intents/blob/bda7eb6ee5f4baa5eaec54e5135edc56f7140144/specs/monero-implementation.md#L124-L128) rejects underpayment. An overpayment still produces an event for the committed amount. In the [pool state machine](https://github.com/kushti/rosen-intents/blob/bda7eb6ee5f4baa5eaec54e5135edc56f7140144/specs/oracle-pool-state-machine.md#L22-L30), `CloseDispute` settles a dispute while `DissolvePool` permanently retires the pool.
 
 The wallet-RPC examples below describe an earlier multisig proof of concept for engineering experiments. They are not a current production integration or a sufficient launch checklist.
 

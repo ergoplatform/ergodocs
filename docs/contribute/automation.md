@@ -72,10 +72,15 @@ The scheduled `Weekly Docs Review` workflow has two independent inputs:
 
 The workflow combines those reports into a weekly review package, then opens GitHub issues only when the shared candidate layer finds a page-specific source change that is not already obvious in the page text. These issues are leads, not automatic change requests.
 
-Manual runs support three modes:
+Monday's `Source Watch` run scans all configured watch modes with each page's own review window. It saves the full report and uses the same candidate filter for issues. Only the weekly review closes stale issues automatically.
+
+The candidate filter checks each change against the page’s review date and text. A reviewed release or a topic already covered on the page cannot hide another matching change. The newest remaining change supplies the suggested issue title.
+
+Choose a mode for manual `Weekly Docs Review` runs.
 
 - `full`: export Discord leads and scan all watched source repos.
 - `discord-only`: export Discord leads without running Source Watch.
+- `discord-report`: export general and development leads through the current UTC time. This mode skips all issue and label changes and keeps reports for one day.
 - `source-only`: scan all watched source repos without exporting Discord.
 
 Each run writes a GitHub Actions summary with candidate counts, skipped pages, created or updated issues, errors, and the tracking issue number. Reports and the per-page issue summary are uploaded as workflow artifacts.

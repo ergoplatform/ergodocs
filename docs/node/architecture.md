@@ -8,11 +8,11 @@ owner: docs
 
 # Node Architecture
 
-The [reference node](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/ErgoApp.scala) connects to peers, validates blocks and transactions, and exposes a local REST API. If the panel reports different heights, check which part of the node each height describes.
+The [reference node](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/ErgoApp.scala) connects to peers, validates blocks and transactions, and exposes a local REST API. If the panel reports different heights, check which part of the node each height describes.
 
 ## What the node tracks
 
-The [node view holder](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/nodeView/ErgoNodeViewHolder.scala) coordinates four components.
+The [node view holder](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/nodeView/ErgoNodeViewHolder.scala) coordinates four components.
 
 | Component | What it tracks | Where to look |
 | --- | --- | --- |

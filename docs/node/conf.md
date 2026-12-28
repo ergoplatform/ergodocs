@@ -41,7 +41,7 @@ Feel free to navigate through each file's documentation for a deeper understandi
 
 The root configuration section `ergo` encompasses essential application parameters and various other configuration subsections. There is also another root section, `scorex`, which contains parameters inherited from the [Scorex project](https://github.com/ScorexFoundation/Scorex).
 
-The default `ergo.directory` is `.ergo` under the working directory (`user.dir`) of the node process. The [base configuration](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf) also reads the optional `DATADIR` environment variable. For an explicit override in `ergo.conf`, create the target directory and grant the node user write access first.
+The default `ergo.directory` is `.ergo` under the working directory (`user.dir`) of the node process. The [base configuration](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/application.conf) also reads the optional `DATADIR` environment variable. For an explicit override in `ergo.conf`, create the target directory and grant the node user write access first.
 
 ### Network Settings
 
@@ -98,19 +98,19 @@ In the `ergo.node` section, you can configure parameters related to the node's o
 
 Use the `mining` parameter (previously `enable`) to enable or disable block generation (mining) on the node. By default, it's disabled (`mining = false`).
 
-In [v6.0.8](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/ErgoApp.scala), `offlineGeneration = true` lets an enabled miner start immediately. This setting is `false` in the base configuration and `true` in the [mainnet profile](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/mainnet.conf). It does not enable mining by itself.
+In [v6.0.9](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/ErgoApp.scala), `offlineGeneration = true` lets an enabled miner start immediately. This setting is `false` in the base configuration and `true` in the [mainnet profile](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/mainnet.conf). It does not enable mining by itself.
 
 The default `blockCandidateGenerationInterval` is `60s`, so mining nodes regenerate block candidates about once per minute unless configured otherwise.
 
-The v6.0.8 base configuration advertises `appVersion = 6.0.8`. Mainnet and testnet chain settings use `protocolVersion = 4`, which corresponds to the 6.0 interpreter feature set.
+The v6.0.9 base configuration advertises `appVersion = 6.0.9`. Mainnet and testnet chain settings use `protocolVersion = 4`, which corresponds to the 6.0 interpreter feature set.
 
 ### Storage Rent Admission and Collection
 
-Mainnet defaults to `ergo.node.rejectStorageRentTxs = true`, which keeps empty-proof storage-rent claims out of the mempool without making them invalid in blocks. Testnet defaults to `false`. Mining nodes running v6.0.8 can enable `storageRentCollection` with `mining` and `extraIndex`; see [Node Configuration](conf-node.md) before enabling it.
+Mainnet defaults to `ergo.node.rejectStorageRentTxs = true`, which keeps empty-proof storage-rent claims out of the mempool without making them invalid in blocks. Testnet defaults to `false`. Mining nodes running v6.0.9 can enable `storageRentCollection` with `mining` and `extraIndex`; see [Node Configuration](conf-node.md) before enabling it.
 
 ### REST API Settings
 
-> **Before starting the node**, override both `scorex.restApi.bindAddress` and `scorex.restApi.apiKeyHash`. The v6.0.8 [base configuration](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf#L440-L456) and [mainnet settings](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/mainnet.conf#L149-L157) bind to all IPv4 interfaces and include a publicly known example key hash.
+> **Before starting the node**, override both `scorex.restApi.bindAddress` and `scorex.restApi.apiKeyHash`. The v6.0.9 [base configuration](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/application.conf#L442-L455) and [mainnet settings](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/mainnet.conf#L148-L156) bind to all IPv4 interfaces and include a publicly known example key hash.
 
 For a local node, set `scorex.restApi.bindAddress` to `"127.0.0.1:9053"` on mainnet or `"127.0.0.1:9052"` on testnet. Use an authenticated SSH tunnel for remote access. For a container, follow the [Docker networking instructions](docker.md).
 
@@ -134,7 +134,7 @@ Set `scorex.restApi.apiKeyHash` in `ergo.conf` to the quoted hash and restart th
 
 > **Warning!** The API key is transmitted as plain text in the HTTP header and can be intercepted if the connection is not secured (e.g., using HTTPS or SSH tunneling). An attacker intercepting the key could potentially access wallet functions and transfer your funds! Always protect API access.
 
-The v6.0.8 [HTTP service](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/ErgoHttpService.scala) sets `Access-Control-Allow-Origin: *` directly. Do not rely on `scorex.restApi.corsAllowedOrigin` to restrict browser access. If you need an origin allowlist, enforce it at a reverse proxy that replaces the upstream [CORS headers](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS) and restrict direct access to the node. Keep wallet routes private.
+The v6.0.9 [HTTP service](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/http/ErgoHttpService.scala) sets `Access-Control-Allow-Origin: *` directly. Do not rely on `scorex.restApi.corsAllowedOrigin` to restrict browser access. If you need an origin allowlist, enforce it at a reverse proxy that replaces the upstream [CORS headers](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS) and restrict direct access to the node. Keep wallet routes private.
 
 ### API Performance, Timeouts, and Limits
 

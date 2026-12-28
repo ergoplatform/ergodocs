@@ -54,7 +54,7 @@ Here's a comparison of the main operational modes:
     * **Peer Relaying:** Digest nodes typically cannot relay transactions received from peers, as they don't validate them against the full UTXO set.
 
 3. **Wallet Restoration (Pruned & Digest Modes):**
-    * The [v6.0.8 settings](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/settings/NodeConfigurationSettings.scala) classify full blocks as pruned if `blocksToKeep >= 0` **or** `utxoBootstrap = true`. The [wallet service](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/nodeView/wallet/ErgoWalletService.scala) rejects `POST /wallet/restore` in either case, regardless of the wallet's age.
+    * The [v6.0.9 settings](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/settings/NodeConfigurationSettings.scala) classify full blocks as pruned if `blocksToKeep >= 0` **or** `utxoBootstrap = true`. The [wallet service](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/nodeView/wallet/ErgoWalletService.scala) rejects `POST /wallet/restore` in either case, regardless of the wallet's age.
     * For [wallet recovery](wallet-setup.md#initializing-the-wallet-for-the-first-time), use a separate archival node synchronized from genesis with `ergo.node.blocksToKeep = -1` and `ergo.node.utxo.utxoBootstrap = false`. Changing these settings cannot reconstruct already discarded blocks. Never enter a mnemonic into a block explorer.
 
 4. **Resource Usage:**

@@ -5,7 +5,7 @@ tags:
   - Upgrades
   - Rollback
 owner: docs
-last_reviewed: 2026-10-14
+last_reviewed: 2026-12-28
 source_repos:
   - repo: ergoplatform/ergo
     branch: master
@@ -56,8 +56,10 @@ The [upstream migration](https://github.com/rosen-bridge/operation/blob/82f0da2d
 3. Restore into a fresh database compatible with the target image. Check for errors and compare the schema, migration records and recent data with the original.
 4. Confirm the target database and credentials before starting the guard. Check service health and retain the original backup for rollback. Keep only one active instance of the signing service.
 
-## Reference Client 6.0.8
+## Reference Client 6.0.9
 
-[v6.0.8](https://github.com/ergoplatform/ergo/releases/tag/v6.0.8) includes durable extra-index recovery and optional mining-time storage-rent collection. After upgrade, watch indexed height and any temporary `503` responses from indexed reads; do not delete the index merely because recovery is pending. Collection stays off unless `ergo.node.storageRentCollection = true`, and also needs `mining = true` and `extraIndex = true`.
+The [v6.0.9 LevelDB release](https://github.com/ergoplatform/ergo/releases/tag/v6.0.9) includes extra-index recovery fixes. After upgrading, monitor [indexed height](indexed-node.md). Indexed reads may return `503` during recovery. Check `Retry-After` and the logs before deciding to rebuild the index.
 
-Mainnet's `rejectStorageRentTxs = true` is a mempool policy; it does not ban rent claims from blocks. Check inherited network defaults before copying overrides between mainnet and testnet. Keep LevelDB 6.0.x data separate from the RocksDB 6.1.x line; the published v6.1.7 prerelease belongs to the earlier 6.0.7 implementation line.
+Before starting a Digest node, check that `ergo.node.utxo.utxoBootstrap` is `false`. Version 6.0.9 rejects UTXO snapshot bootstrap in Digest mode. Keep your original data directory available until the replacement has synced.
+
+The [v6.1.9 prerelease](https://github.com/ergoplatform/ergo/releases/tag/v6.1.9) uses RocksDB. Start it with a separate data directory. Never open a LevelDB data directory with the RocksDB build or vice versa.

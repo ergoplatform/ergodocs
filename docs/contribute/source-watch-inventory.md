@@ -21,16 +21,16 @@ Source Watch checks watched repositories for commits touching declared paths. Gi
 - Watched repositories: `234`
 - Watched GitHub owners: `97`
 - Watched repo/branch pairs: `240`
-- Watched paths: `543`
+- Watched paths: `546`
 - Release-watched page/repository refs: `16`
 
 ## Coverage Groups
 
 | Group | Owners | Repositories | Pages | Paths |
 | --- | ---: | ---: | ---: | ---: |
-| Core / infrastructure | 5 | 29 | 133 | 205 |
+| Core / infrastructure | 5 | 29 | 133 | 206 |
 | Ecosystem org | 9 | 39 | 27 | 46 |
-| Developer / project | 81 | 164 | 122 | 120 |
+| Developer / project | 81 | 164 | 122 | 122 |
 | External standard/vendor | 2 | 2 | 4 | 5 |
 
 ## Coverage By Area
@@ -53,7 +53,7 @@ Source Watch checks watched repositories for commits touching declared paths. Gi
 
 | Owner | Group | Repositories | Pages | Paths |
 | --- | --- | ---: | ---: | ---: |
-| [`ergoplatform`](https://github.com/ergoplatform) | Core / infrastructure | 16 | 109 | 162 |
+| [`ergoplatform`](https://github.com/ergoplatform) | Core / infrastructure | 16 | 109 | 163 |
 | [`ScorexFoundation`](https://github.com/ScorexFoundation) | Core / infrastructure | 1 | 23 | 30 |
 | [`rosen-bridge`](https://github.com/rosen-bridge) | Core / infrastructure | 10 | 10 | 7 |
 | [`arkadianet`](https://github.com/arkadianet) | Developer / project | 7 | 9 | 5 |
@@ -61,7 +61,7 @@ Source Watch checks watched repositories for commits touching declared paths. Gi
 | [`mwaddip`](https://github.com/mwaddip) | Developer / project | 8 | 9 | 7 |
 | [`BetterMoneyLabs`](https://github.com/BetterMoneyLabs) | Ecosystem org | 3 | 7 | 20 |
 | [`mgpai22`](https://github.com/mgpai22) | Developer / project | 5 | 7 | 4 |
-| [`kushti`](https://github.com/kushti) | Developer / project | 5 | 6 | 9 |
+| [`kushti`](https://github.com/kushti) | Developer / project | 5 | 6 | 10 |
 | [`Lithos-Protocol`](https://github.com/Lithos-Protocol) | Ecosystem org | 4 | 6 | 9 |
 | [`SavonarolaLabs`](https://github.com/SavonarolaLabs) | Ecosystem org | 7 | 6 | 8 |
 | [`ThierryM1212`](https://github.com/ThierryM1212) | Developer / project | 4 | 6 | 5 |
@@ -105,7 +105,7 @@ Source Watch checks watched repositories for commits touching declared paths. Gi
 | [`scalahub`](https://github.com/scalahub) | Core / infrastructure | 1 | 2 | 5 |
 | [`2ndtlmining`](https://github.com/2ndtlmining) | Developer / project | 1 | 1 | 1 |
 | [`accord-protocol`](https://github.com/accord-protocol) | Developer / project | 1 | 1 | 3 |
-| [`AcoSmrkas`](https://github.com/AcoSmrkas) | Developer / project | 4 | 1 | 1 |
+| [`AcoSmrkas`](https://github.com/AcoSmrkas) | Developer / project | 4 | 1 | 2 |
 | [`Auction-Coin`](https://github.com/Auction-Coin) | Developer / project | 3 | 1 | 1 |
 | [`Blitz-TCG`](https://github.com/Blitz-TCG) | Developer / project | 2 | 1 | 1 |
 | [`capt-nemo429`](https://github.com/capt-nemo429) | Developer / project | 1 | 1 | 1 |
@@ -155,7 +155,7 @@ Source Watch checks watched repositories for commits touching declared paths. Gi
 
 | Repository | Owner group | Branches | Pages | Paths |
 | --- | --- | --- | ---: | ---: |
-| [`ergoplatform/ergo`](https://github.com/ergoplatform/ergo) | Core / infrastructure | `master`, `testnet60`, `v6.0.3`, `weak-blocks` | 51 | 58 |
+| [`ergoplatform/ergo`](https://github.com/ergoplatform/ergo) | Core / infrastructure | `master`, `testnet60`, `v6.0.3`, `weak-blocks` | 51 | 59 |
 | [`ergoplatform/eips`](https://github.com/ergoplatform/eips) | Core / infrastructure | `eip16`, `master` | 25 | 17 |
 | [`ScorexFoundation/sigmastate-interpreter`](https://github.com/ScorexFoundation/sigmastate-interpreter) | Core / infrastructure | `develop` | 23 | 30 |
 | [`ergoplatform/sigma-rust`](https://github.com/ergoplatform/sigma-rust) | Core / infrastructure | `develop` | 15 | 35 |
@@ -235,7 +235,7 @@ Source Watch checks watched repositories for commits touching declared paths. Gi
 | [`accord-protocol/accord-protocol`](https://github.com/accord-protocol/accord-protocol) | Developer / project | `main` | 1 | 3 |
 | [`AcoSmrkas/mew-lock`](https://github.com/AcoSmrkas/mew-lock) | Developer / project | `main` | 1 | 1 |
 | [`AcoSmrkas/mew-prediction`](https://github.com/AcoSmrkas/mew-prediction) | Developer / project | `main` | 1 | 1 |
-| [`AcoSmrkas/mew-smart-contracts`](https://github.com/AcoSmrkas/mew-smart-contracts) | Developer / project | `main` | 1 | 1 |
+| [`AcoSmrkas/mew-smart-contracts`](https://github.com/AcoSmrkas/mew-smart-contracts) | Developer / project | `main` | 1 | 2 |
 | [`AcoSmrkas/mewfinance-ui`](https://github.com/AcoSmrkas/mewfinance-ui) | Developer / project | `master` | 1 | 1 |
 | [`andrehafner/ergoland`](https://github.com/andrehafner/ergoland) | Developer / project | `main` | 1 | 2 |
 | [`andrehafner/indexed_node_explorer_replacement`](https://github.com/andrehafner/indexed_node_explorer_replacement) | Developer / project | `main` | 1 | 1 |
@@ -319,7 +319,7 @@ Source Watch checks watched repositories for commits touching declared paths. Gi
 | [`knizhnik/scorex_crypto_avltree`](https://github.com/knizhnik/scorex_crypto_avltree) | Developer / project | `main` | 1 | 1 |
 | [`kushti/dexy-stable`](https://github.com/kushti/dexy-stable) | Developer / project | `master` | 1 | 3 |
 | [`kushti/ergo-book`](https://github.com/kushti/ergo-book) | Developer / project | `master` | 1 | 1 |
-| [`kushti/rosen-intents`](https://github.com/kushti/rosen-intents) | Developer / project | `master` | 1 | 2 |
+| [`kushti/rosen-intents`](https://github.com/kushti/rosen-intents) | Developer / project | `master` | 1 | 3 |
 | [`lazypinkpatrick/minotaur-wallet`](https://github.com/lazypinkpatrick/minotaur-wallet) | Developer / project | `main` | 1 | 1 |
 | [`ldgaetano/trade-in`](https://github.com/ldgaetano/trade-in) | Developer / project | `main` | 1 | 1 |
 | [`LiliumErgo/nest-api`](https://github.com/LiliumErgo/nest-api) | Developer / project | `main` | 1 | 1 |
@@ -411,7 +411,7 @@ Source Watch checks watched repositories for commits touching declared paths. Gi
 | [`dev/tutorials/blockchain-indexing/custom-indexer.md`](custom-indexer.md) | 4 | 6 |
 | [`eco/ergonames.md`](ergonames.md) | 4 | 4 |
 | [`eco/game-of-prompts.md`](game-of-prompts.md) | 4 | 5 |
-| [`eco/mew-finance.md`](mew-finance.md) | 4 | 4 |
+| [`eco/mew-finance.md`](mew-finance.md) | 4 | 5 |
 | [`node/deploy-runbook.md`](deploy-runbook.md) | 4 | 5 |
 | [`ai.md`](ai.md) | 3 | 7 |
 | [`dev/p2p/network.md`](network.md) | 3 | 8 |
@@ -433,7 +433,7 @@ Source Watch checks watched repositories for commits touching declared paths. Gi
 | [`accord-protocol/accord-protocol`](https://github.com/accord-protocol/accord-protocol) | `main` | `README.md`<br>`docs/status.md`<br>`specs` | `docs/ai.md` |
 | [`AcoSmrkas/mew-lock`](https://github.com/AcoSmrkas/mew-lock) | `main` | `README.md` | `docs/eco/mew-finance.md` |
 | [`AcoSmrkas/mew-prediction`](https://github.com/AcoSmrkas/mew-prediction) | `main` | `README.md` | `docs/eco/mew-finance.md` |
-| [`AcoSmrkas/mew-smart-contracts`](https://github.com/AcoSmrkas/mew-smart-contracts) | `main` | `README.md` | `docs/eco/mew-finance.md` |
+| [`AcoSmrkas/mew-smart-contracts`](https://github.com/AcoSmrkas/mew-smart-contracts) | `main` | `README.md`<br>`contracts/fund/pledge.es` | `docs/eco/mew-finance.md` |
 | [`AcoSmrkas/mewfinance-ui`](https://github.com/AcoSmrkas/mewfinance-ui) | `master` | `README.md` | `docs/eco/mew-finance.md` |
 | [`andrehafner/ergoland`](https://github.com/andrehafner/ergoland) | `main` | `README.md`<br>`sort.json` | `docs/eco/sigmaverse.md` |
 | [`andrehafner/indexed_node_explorer_replacement`](https://github.com/andrehafner/indexed_node_explorer_replacement) | `main` | `README.md` | `docs/dev/tutorials/blockchain-indexing.md` |
@@ -512,7 +512,7 @@ Source Watch checks watched repositories for commits touching declared paths. Gi
 | [`ergoplatform/bounded-vec`](https://github.com/ergoplatform/bounded-vec) | `develop` | `README.md` | `docs/dev/stack/sigma-rust.md` |
 | [`ergoplatform/eips`](https://github.com/ergoplatform/eips) | `eip16` | `eip-0016.md` | `docs/eco/oracles-v2.md`<br>`docs/uses/oracles.md` |
 | [`ergoplatform/eips`](https://github.com/ergoplatform/eips) | `master` | `eip-0001.md`<br>`eip-0003.md`<br>`eip-0004.md`<br>`eip-0005.md`<br>`eip-0006.md`<br>`eip-0015.md`<br>`eip-0017.md`<br>`eip-0019.md`<br>+8 more | `docs/dev/protocol/tx/babel-fees.md`<br>`docs/dev/protocol/tx/babel-fleet.md`<br>`docs/dev/protocol/tx/babel-impl.md`<br>`docs/dev/scs/contracts.md`<br>`docs/dev/scs/ergotree/script-optimisation.md`<br>`docs/dev/stack/headless.md`<br>+17 more |
-| [`ergoplatform/ergo`](https://github.com/ergoplatform/ergo) | `master` | `avldb/src/main/scala/org/ergoplatform/serialization/ErgoSerializer.scala`<br>`ergo-core/src/main/scala/org/ergoplatform/mining/AutolykosPowScheme.scala`<br>`ergo-core/src/main/scala/org/ergoplatform/modifiers`<br>`ergo-core/src/main/scala/org/ergoplatform/modifiers/history/ADProofs.scala`<br>`ergo-core/src/main/scala/org/ergoplatform/modifiers/history/BlockTransactions.scala`<br>`ergo-core/src/main/scala/org/ergoplatform/modifiers/history/extension/Extension.scala`<br>`ergo-core/src/main/scala/org/ergoplatform/modifiers/history/extension/ExtensionCandidate.scala`<br>`ergo-core/src/main/scala/org/ergoplatform/modifiers/history/extension/ExtensionSerializer.scala`<br>+44 more | `docs/dev/data-model/block-adproofs.md`<br>`docs/dev/data-model/block-header.md`<br>`docs/dev/data-model/block-transactions.md`<br>`docs/dev/data-model/extension-section.md`<br>`docs/dev/data-model/merkle-tree-overview.md`<br>`docs/dev/data-model/structures/interlink-vectors.md`<br>+41 more |
+| [`ergoplatform/ergo`](https://github.com/ergoplatform/ergo) | `master` | `avldb/src/main/scala/org/ergoplatform/serialization/ErgoSerializer.scala`<br>`ergo-core/src/main/scala/org/ergoplatform/mining/AutolykosPowScheme.scala`<br>`ergo-core/src/main/scala/org/ergoplatform/modifiers`<br>`ergo-core/src/main/scala/org/ergoplatform/modifiers/history/ADProofs.scala`<br>`ergo-core/src/main/scala/org/ergoplatform/modifiers/history/BlockTransactions.scala`<br>`ergo-core/src/main/scala/org/ergoplatform/modifiers/history/extension/Extension.scala`<br>`ergo-core/src/main/scala/org/ergoplatform/modifiers/history/extension/ExtensionCandidate.scala`<br>`ergo-core/src/main/scala/org/ergoplatform/modifiers/history/extension/ExtensionSerializer.scala`<br>+45 more | `docs/dev/data-model/block-adproofs.md`<br>`docs/dev/data-model/block-header.md`<br>`docs/dev/data-model/block-transactions.md`<br>`docs/dev/data-model/extension-section.md`<br>`docs/dev/data-model/merkle-tree-overview.md`<br>`docs/dev/data-model/structures/interlink-vectors.md`<br>+41 more |
 | [`ergoplatform/ergo`](https://github.com/ergoplatform/ergo) | `testnet60` | `src/main/resources/testnet.conf` | `docs/dev/p2p/network.md`<br>`docs/dev/p2p/p2p-handshake.md` |
 | [`ergoplatform/ergo`](https://github.com/ergoplatform/ergo) | `v6.0.3` | `ergo-core/src/main/scala/org/ergoplatform/settings/ValidationRules.scala`<br>`ergo-core/src/main/scala/org/ergoplatform/validation/ModifierError.scala`<br>`src/main/scala/org/ergoplatform/network/ErgoNodeViewSynchronizer.scala`<br>`src/main/scala/org/ergoplatform/nodeView/mempool/ErgoMemPool.scala`<br>`src/main/scala/org/ergoplatform/nodeView/mempool/OrderedTxPool.scala` | `docs/node/protocol.md`<br>`docs/node/synchronisation.md` |
 | [`ergoplatform/ergo`](https://github.com/ergoplatform/ergo) | `weak-blocks` | `ergo-core/src/main/scala/org/ergoplatform/network/message/inputblocks`<br>`papers/inputblocks/main.pdf` | `docs/uses/sidechains/subblocks.md` |
@@ -557,7 +557,7 @@ Source Watch checks watched repositories for commits touching declared paths. Gi
 | [`kushti/dexy-stable`](https://github.com/kushti/dexy-stable) | `master` | `contracts/bank/intervention.es`<br>`paper-jft/dexy.tex`<br>`src/test/scala/dexy/bank/InterventionSpec.scala` | `docs/eco/dexy.md` |
 | [`kushti/ergo-book`](https://github.com/kushti/ergo-book) | `master` | `src/SUMMARY.md` | `docs/ef/ef-future.md` |
 | [`kushti/kya`](https://github.com/kushti/kya) | `master` | `kya.pdf` | `docs/contribute/standards/kya.md`<br>`docs/documents.md` |
-| [`kushti/rosen-intents`](https://github.com/kushti/rosen-intents) | `master` | `contracts/src/main/ergoscript/rosen_pool.es`<br>`specs/monero-implementation.md` | `docs/eco/rosen/bringing-monero.md` |
+| [`kushti/rosen-intents`](https://github.com/kushti/rosen-intents) | `master` | `contracts/src/main/ergoscript/rosen_pool.es`<br>`specs/monero-implementation.md`<br>`specs/oracle-pool-state-machine.md` | `docs/eco/rosen/bringing-monero.md` |
 | [`lazypinkpatrick/minotaur-wallet`](https://github.com/lazypinkpatrick/minotaur-wallet) | `main` | `doc/MultiSig.md` | `docs/events/ergohack.md` |
 | [`ldgaetano/trade-in`](https://github.com/ldgaetano/trade-in) | `main` | `src/main/scala/contracts` | `docs/dev/scs/contracts.md` |
 | [`LEEKOHCHING/TabbyPOS-Introduction`](https://github.com/LEEKOHCHING/TabbyPOS-Introduction) | `main` | `README.md` | `docs/eco/emerging-projects.md`<br>`docs/eco/tabbypos.md` |

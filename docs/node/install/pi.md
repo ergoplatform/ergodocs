@@ -46,7 +46,7 @@ Follow [manual setup](manual.md) to download and verify the JAR. On a 4 GB Pi, t
 
 ## Light Mode
 
-For a **fresh** data directory, put the following in `ergo.conf`. Supply a [locally generated API key hash](conf.md#rest-api-settings). This example follows the [reference client's stateless mode](https://github.com/ergoplatform/ergo/blob/v6.0.8/README.md).
+For a **fresh** data directory, put the following in `ergo.conf`. Supply a [locally generated API key hash](conf.md#rest-api-settings). This example follows the [reference client's stateless mode](https://github.com/ergoplatform/ergo/blob/v6.0.9/README.md).
 
 ```conf
 ergo.node {

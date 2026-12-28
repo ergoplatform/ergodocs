@@ -4,7 +4,7 @@ tags:
   - Transactions
   - Data Model
 owner: docs
-last_reviewed: 2026-10-14
+last_reviewed: 2026-12-28
 source_repos:
   - repo: ergoplatform/ergo
     branch: master

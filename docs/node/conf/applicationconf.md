@@ -1,6 +1,6 @@
 # application.conf
 
-The node ships with [`application.conf`](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf). Use it to look up base settings. For a running node, keep only your overrides in a separate file such as `ergo.conf`. The [settings reader](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/settings/ErgoSettingsReader.scala) combines that file with the selected network profile and base configuration.
+The node ships with [`application.conf`](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/application.conf). Use it to look up base settings. For a running node, keep only your overrides in a separate file such as `ergo.conf`. The [settings reader](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/settings/ErgoSettingsReader.scala) combines that file with the selected network profile and base configuration.
 
 ## Mainnet example
 
@@ -31,8 +31,8 @@ Check the network and block heights at `http://127.0.0.1:9053/info`. This exampl
 
 | Profile | P2P port | REST port |
 | --- | --- | --- |
-| [`--mainnet`](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/mainnet.conf) | 9030 | 9053 |
-| [`--testnet`](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/testnet.conf) | 9023 | 9052 |
+| [`--mainnet`](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/mainnet.conf) | 9030 | 9053 |
+| [`--testnet`](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/testnet.conf) | 9023 | 9052 |
 
 A user override takes precedence over the network profile. If you reuse the example unchanged with `--testnet`, it still overrides the REST port to `9053`. Use [separate testnet data and settings](testnet-resources.md) and never share a live data directory between nodes.
 

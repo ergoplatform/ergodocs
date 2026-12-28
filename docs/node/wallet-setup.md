@@ -34,13 +34,13 @@ All wallet interactions with the node are performed through its REST API. Before
 
 Wallet-related settings are managed in the `ergo.wallet` section of the node configuration file. Key parameters include:
 
-* `seedStrengthBits`: Specifies the bit-length (entropy) for newly generated seeds. A higher value results in a longer, more secure mnemonic phrase. Options: `128, 160, 192, 224, 256`. The [v6.0.8 default](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf) is `160` (15 words).
+* `seedStrengthBits`: Specifies the bit-length (entropy) for newly generated seeds. A higher value results in a longer, more secure mnemonic phrase. Options: `128, 160, 192, 224, 256`. The [v6.0.9 default](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/application.conf) is `160` (15 words).
 * `secretStorage.secretDir`: Selects the encrypted keystore directory, by default `wallet/keystore` under `ergo.directory`.
 * `mnemonicPhraseLanguage`: Selects the word list used when generating a mnemonic. For recovery, supply the original phrase exactly as recorded. Options: `"chinese_simplified", "chinese_traditional", "english", "french", "italian", "japanese", "korean", "spanish"`. Default is "english".
 
 ## Initializing the Wallet for the First Time
 
-Use only the [wallet API](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala) on your own trusted local node. Check `GET /wallet/status` first. If `isInitialized` is false, choose one of the following methods. The request bodies show placeholders. Omit `mnemonicPass` when no mnemonic passphrase is used.
+Use only the [wallet API](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala) on your own trusted local node. Check `GET /wallet/status` first. If `isInitialized` is false, choose one of the following methods. The request bodies show placeholders. Omit `mnemonicPass` when no mnemonic passphrase is used.
 
 1. **Initialize a New Wallet**: The node generates a new seed phrase for you.
    * **Endpoint**: `POST /wallet/init`

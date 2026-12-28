@@ -2,7 +2,7 @@
 tags:
   - Roadmap
 owner: docs
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-28
 source_repos:
   - repo: ergoplatform/eips
     branch: master
@@ -112,7 +112,8 @@ source_repos:
 source_of_truth:
   - https://github.com/ergoplatform/eips/tree/master/eip-0044.md
   - https://github.com/ergoplatform/ergo/releases
-  - https://github.com/ergoplatform/ergo/releases/tag/v6.0.8
+  - https://github.com/ergoplatform/ergo/releases/tag/v6.0.9
+  - https://github.com/ergoplatform/ergo/releases/tag/v6.1.9
   - https://github.com/ScorexFoundation/sigmastate-interpreter/releases
   - https://github.com/ergoplatform/sigma-rust
   - https://github.com/ergoplatform/ergo-appkit/releases/tag/v6.0.1
@@ -171,12 +172,13 @@ Month buckets summarize roadmap-relevant changes from the latest docs sweep. Use
 
 #### December
 
-- The [reference node release](https://github.com/ergoplatform/ergo/releases/tag/v6.0.8) is v6.0.8. The [v6.0.9 candidate](https://github.com/ergoplatform/ergo/pull/3051) is under review. Two proposals for [merged mining](sigma-chains.md#revitalizing-proof-of-work-with-merged-mining) would let miners supply [one commitment](https://github.com/ergoplatform/ergo/pull/3028) or [several commitments](https://github.com/ergoplatform/ergo/pull/3037).
+- The [v6.0.9 reference node](https://github.com/ergoplatform/ergo/releases/tag/v6.0.9) fixes wallet rescans and extra-index recovery. The [v6.1.9 prerelease](https://github.com/ergoplatform/ergo/releases/tag/v6.1.9) uses RocksDB. Two proposals for [merged mining](sigma-chains.md#revitalizing-proof-of-work-with-merged-mining) would let miners supply [one commitment](https://github.com/ergoplatform/ergo/pull/3028) or [several commitments](https://github.com/ergoplatform/ergo/pull/3037).
+- [Sigma SDK 6.0.10](sigmastate-interpreter.md) fixes JavaScript conversion of `UnsignedBigInt` and `hashCode` for P2S addresses with fewer than four content bytes.
 - [Nautilus](nautilus.md) switched to the hergmes relay in v2.1.0 and moved SigmaUSD operations into Swap in v2.2.0. [Mosaik](mosaik.md) added version 3 UI options with version negotiation for older executors.
 - [Lithos](lithos.md) 1.1.0 enables LithosDex V2 on mainnet and testnet. Version 1.1.1 corrects fill accounting and adds a full-size quote for streams.
-- [Rosen Guard](guard.md) 13 derives cold-storage limits from minimum bridge fees. The [Rosen watcher and guard apps](rosen.md) have separate 4.5.6 releases.
+- [Rosen Guard](guard.md) 13 derives cold-storage limits from minimum bridge fees. Guard service 13.0.2 adds request timeouts. The [Rosen watcher and guard apps](rosen.md) have separate 4.5.7 releases alongside `rosen-service` 5.2.0.
 - [Ergo Wallet App 2.5.5](wallets-overview.md) adds automatic endpoint failover and removes the token warning service. The [Fleet 0.13 beta](fleet.md) changes input selection, signing and MockChain height handling.
-- [Gluon](gluon.md) Gold and Dollar v3 are in mainnet beta. The interface retries a complete reactor read on another indexed node when the first is unavailable. [Mew Finance](mew-finance.md) publishes its V2 pool and swap contracts and updated name records.
+- [Gluon](gluon.md) Gold and Dollar v3 are in mainnet beta. The interface retries a complete reactor read on another indexed node when the first is unavailable. [Mew Finance](mew-finance.md) publishes V2 pool and swap contracts, updated name records and the [Mew Fund pledge script](mew-finance.md#mew-fund-pledges).
 - [Rust nodes](rust-node.md) can be compared with the 6.0.8 JVM reference using SANTA. The arkadianet 0.17.0 release adds offline repair for blocks marked invalid by earlier versions. [ergots](ergots.md) distinguishes wire parsing from evaluation and accounts for prior block cost.
 - [NiPoPoW V2 transport](nipopows.md#ongoing-research-and-development) and the [EIP-0055 wallet descriptor format](https://github.com/ergoplatform/eips/pull/112) are proposals. The [Ergo–Frontier bridge](sidechains.md) project reports a committee-backed testnet round trip.
 
@@ -286,8 +288,8 @@ This is the clearest short-form view of what is in the pipeline. Items are group
 
 | Area | Status |
 | --- | --- |
-| Reference node | **Released / prerelease**: v6.0.8 is stable. The separately published v6.1.7 RocksDB prerelease belongs to the earlier 6.0.7 line; the 6.5.0 Matrix build is for DevNet testing. |
-| Sigma / ErgoScript | [Sigma SDK 6.0.9](sigmastate-interpreter.md) is released. Scala 2.11 support ended with the move to 6.0.7. |
+| Reference node | [v6.0.9](install.md) is stable. The v6.1.9 RocksDB build is a prerelease. The 6.5.0 Matrix build is for DevNet testing. |
+| Sigma / ErgoScript | [Sigma SDK 6.0.10](sigmastate-interpreter.md) is released. Scala 2.11 support ended with the move to 6.0.7. |
 | AppKit | **Released**: AppKit 6.0.1 was released in August 2026 on Sigma SDK 6.0.6. |
 | Rust / TypeScript stack | **Active implementation research**: `sigma-rust`, `mwaddip/ergo-node-rust`, `arkadianet/ergo`, `ergots`, and SANTA runners are differential-testing surfaces, not replacements for the JVM consensus authority unless upstream marks a path stable. |
 | Scaling | **Research / testnet**: sub-blocks, Braid / merged-mined sidechain design, NiPoPoW bootstrapping, pruned operation, and devnet testing remain active tracks. |

@@ -20,7 +20,7 @@ While downloading the pre-compiled JAR from the [Ergo GitHub releases page](http
 ## Prerequisites
 
 * **Git:** [Install Git](https://git-scm.com/downloads) if you don't have it.
-* **Java Development Kit (JDK):** Match the JDK used to build the version you selected. For example, the [v6.0.8 release workflow](https://github.com/ergoplatform/ergo/blob/v6.0.8/.github/workflows/release-binaries.yml#L89-L101) uses Temurin 8.
+* **Java Development Kit (JDK):** Match the JDK used to build the version you selected. For example, the [v6.0.9 release workflow](https://github.com/ergoplatform/ergo/blob/v6.0.9/.github/workflows/release-binaries.yml#L89-L101) uses Temurin 8.
 * **SBT (Scala Build Tool):** [Install SBT](https://www.scala-sbt.org/download.html).
 
 ## Build Steps
@@ -37,10 +37,10 @@ While downloading the pre-compiled JAR from the [Ergo GitHub releases page](http
     cd ergo
     ```
 
-3. **Select a version.** A fresh clone starts on the default branch. For a release, verify the tag and check it out explicitly. The following example selects `v6.0.8`. Replace the tag to build another release.
+3. **Select a version.** A fresh clone starts on the default branch. For a release, verify the tag and check it out explicitly. The following example selects `v6.0.9`. Replace the tag to build another release.
 
     ```bash
-    git checkout --detach refs/tags/v6.0.8
+    git checkout --detach refs/tags/v6.0.9
     ```
 
 4. **Handle SNAPSHOT Dependencies (If Applicable):**
@@ -54,7 +54,7 @@ While downloading the pre-compiled JAR from the [Ergo GitHub releases page](http
       sbt assembly
       ```
 
-6. **Locate the JAR.** The [v6.0.8 build](https://github.com/ergoplatform/ergo/blob/v6.0.8/build.sbt#L7-L13) defaults to Scala 2.12 and names the assembly [`ergo-<version>.jar`](https://github.com/ergoplatform/ergo/blob/v6.0.8/build.sbt#L127). Look under `target/scala-2.12/` for this version. If you chose a different Scala version, check its matching target directory.
+6. **Locate the JAR.** The [v6.0.9 build](https://github.com/ergoplatform/ergo/blob/v6.0.9/build.sbt#L7-L13) defaults to Scala 2.12 and names the assembly [`ergo-<version>.jar`](https://github.com/ergoplatform/ergo/blob/v6.0.9/build.sbt#L127). Look under `target/scala-2.12/` for this version. If you chose a different Scala version, check its matching target directory.
 
 ## Alternative: Docker Build
 
