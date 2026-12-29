@@ -1,3 +1,5 @@
+import hashlib
+from pathlib import Path
 import re
 
 _FENCE = re.compile(r"^[ \t]*(```|~~~)")
@@ -7,6 +9,23 @@ _CODE_PART = re.compile(
     r"<[^>]+>|(?<![\w.-])(?P<ref>git@github\.com(?=:)|[\w.-]+@v?\d+(?:\.\d+)+\b"
     r"|[\w.-]+@example\.invalid(?![\w.-]))"
 )
+
+
+def version_assets(config, **kwargs):
+    """Give the site's unversioned styles and scripts a content-based cache key."""
+    def versioned(entry):
+        if not isinstance(entry, str):
+            return entry
+        match = re.fullmatch(r"(assets/[\w.-]+\.(?:css|js))(?:\?v=[0-9a-f]{12})?", entry)
+        if not match:
+            return entry
+        path = match[1]
+        digest = hashlib.sha256((Path(config.docs_dir) / path).read_bytes()).hexdigest()
+        return f"{path}?v={digest[:12]}"
+
+    config.extra_css = [versioned(entry) for entry in config.extra_css]
+    config.extra_javascript = [versioned(entry) for entry in config.extra_javascript]
+    return config
 
 
 def preserve_code_references(html: str, **kwargs) -> str:

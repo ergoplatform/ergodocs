@@ -159,6 +159,7 @@ plugins:
   #- pagenav-generator
   - mkdocs-simple-hooks:
       hooks:
+        on_config: "tools.hooks:version_assets"
         on_page_markdown: "tools.hooks:fix_lists"
         on_page_content: "tools.hooks:preserve_code_references"
 

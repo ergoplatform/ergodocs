@@ -1,7 +1,9 @@
 """Exercise the production Markdown extensions and our Material template overrides."""
 
 from base64 import b64decode
+import hashlib
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 
@@ -9,6 +11,9 @@ from bs4 import BeautifulSoup
 from jinja2 import ChoiceLoader, DictLoader, Environment, FileSystemLoader
 import markdown
 from mkdocs.config import load_config
+
+from tools.hooks import version_assets
+from tools.verify_deployment import THEME_ASSETS
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -62,6 +67,31 @@ class SiteRenderingTest(unittest.TestCase):
                     self.assertEqual(len(b64decode(digest, validate=True)), 48)
         for entry in self.config.extra_javascript:
             self.assertNotRegex(str(entry).lower(), "mermaid|mathjax|chatbase")
+
+    def test_config_versions_every_verified_theme_asset(self):
+        config = load_config(config_file=str(ROOT / "mkdocs.yml"))
+        config = config.plugins.on_config(config)
+        urls = [*config.extra_css, *config.extra_javascript]
+        expected = []
+        for name in THEME_ASSETS:
+            data = (ROOT / "docs" / name).read_bytes()
+            expected.append(f"{name}?v={hashlib.sha256(data).hexdigest()[:12]}")
+        self.assertCountEqual([url for url in urls if str(url).startswith("assets/")], expected)
+
+    def test_rebuild_only_changes_the_modified_assets_url(self):
+        with TemporaryDirectory() as tmp:
+            asset = Path(tmp) / "assets/extra.js"
+            asset.parent.mkdir()
+            asset.write_bytes(b"original")
+            external = "https://example.org/assets/extra.js"
+            config = SimpleNamespace(docs_dir=tmp, extra_css=[], extra_javascript=["assets/extra.js", external])
+            first = version_assets(config).extra_javascript.copy()
+            self.assertEqual(version_assets(config).extra_javascript, first)
+            asset.write_bytes(b"new")
+            second = version_assets(config).extra_javascript
+            self.assertNotEqual(first[0], second[0])
+            self.assertRegex(second[0], r"^assets/extra\.js\?v=[a-f0-9]{12}$")
+            self.assertEqual(second[1], external)
 
     def test_chat_starts_offline_and_has_a_keyboard_fallback(self):
         doc = self.render("Plain text")

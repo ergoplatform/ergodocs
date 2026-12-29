@@ -122,7 +122,11 @@ Use this workflow as a drafting assistant, not as an authority. Reviewers must v
 
 The main-branch workflow uses Python 3.12 on Linux. The [regression tests](start_here.md#documentation-regression-tests), strict build and rendered link audit must pass before a separate job publishes the static files. Only committed files reach the runner, and paths are case-sensitive.
 
-Before publication, the server compares staged HTML files with the previous site. The publisher checks the deployment marker and homepage. A third job compares the title, description, canonical URL and main content of every changed page, including its code examples, with the build. Manual deployments and reruns check all HTML pages, even if a previous attempt already published the files. It also checks search and sitemap contents and confirms that each updated guide appears in both. A failure at this stage reports a problem with the published site and does not roll back the deployment.
+Before publication, the server compares staged HTML files with the previous site. The publisher checks the deployment marker and homepage. A third job compares the title, description, canonical URL, theme asset URLs and main content of every changed page, including its code examples, with the build. Manual deployments and reruns check all HTML pages, even if a previous attempt already published the files.
+
+The build appends a content hash to each local stylesheet and script listed under `assets/` in `extra_css` and `extra_javascript`. This lets browsers and the CDN reuse unchanged files and fetch new versions when their contents change. The verifier checks the versioned URLs on the homepage and compares the public files with the build. When adding or renaming a theme file, update `THEME_ASSETS` in `tools/verify_deployment.py` as well.
+
+The verifier also checks search and sitemap contents and confirms that each updated guide appears in both. A failure at this stage reports a problem with the published site and does not roll back the deployment.
 
 If a remote build warns about missing files that build locally:
 

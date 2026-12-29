@@ -1,5 +1,6 @@
 """Exercise the production verifier with local responses, including stale HTTP 200s."""
 
+import hashlib
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -20,7 +21,20 @@ class VerifyDeploymentTest(unittest.TestCase):
         self.marker = b"2026-12-26T19:37:10Z\n"
         (self.receipt / "marker").write_bytes(self.marker)
         (self.receipt / "pages").write_bytes(b"index.html\0guide with space/index.html\0")
-        (self.site / "index.html").write_bytes(b"<main><article>Home</article></main>")
+        (self.site / "assets").mkdir()
+        assets = {}
+        styles = scripts = ""
+        for name in deployment.THEME_ASSETS:
+            data = f"/* {name} */".encode()
+            (self.site / name).write_bytes(data)
+            url = f"{name}?v={hashlib.sha256(data).hexdigest()[:12]}"
+            assets["/" + url] = data
+            if name.endswith(".css"):
+                styles += f'<link rel="stylesheet" href="{url}">'
+            else:
+                scripts += f'<script src="{url}"></script>'
+        home = f"<head>{styles}</head><main><article>Home</article></main>{scripts}".encode()
+        (self.site / "index.html").write_bytes(home)
         (self.site / "guide with space/index.html").write_bytes(
             b"<main><article><pre>npm install <!--email_off-->lib@1.0<!--/email_off--></pre></article></main>"
         )
@@ -35,7 +49,8 @@ class VerifyDeploymentTest(unittest.TestCase):
         self.guide = "/guide%20with%20space/"
         self.responses = {
             "/.deployed-at": self.marker,
-            "/": b"<head>edge</head><main><article>Home</article></main>",
+            "/": home.replace(b"<head>", b"<head>edge"),
+            **assets,
             self.guide: b"<main><article><pre>npm install lib@1.0</pre></article></main>",
             "/" + deployment.SEARCH: self.search,
             "/" + deployment.SITEMAP: self.sitemap,
@@ -53,6 +68,27 @@ class VerifyDeploymentTest(unittest.TestCase):
         requests = [call.args[0] for call in self.public.get.call_args_list]
         self.assertCountEqual(requests, [*self.responses, "/.deployed-at"])
         self.assertEqual(requests[0], requests[-1])
+
+    def test_rejects_old_asset_bytes_and_old_urls_even_with_current_articles(self):
+        for route in self.responses.copy():
+            if route.startswith("/assets/"):
+                with self.subTest(route=route), patch.dict(self.responses, {route: b"old"}):
+                    with self.assertRaisesRegex(RuntimeError, "Published content differs"):
+                        self.verify()
+        with patch.dict(self.responses, {"/": self.responses["/"].replace(b"?v=", b"?old=")}):
+            with self.assertRaisesRegex(RuntimeError, "Published content differs"):
+                self.verify()
+        (self.site / "assets/extra.js").write_bytes(b"changed after HTML was built")
+        with self.assertRaisesRegex(ValueError, "stale asset URL"):
+            self.verify()
+
+    def test_nested_pages_keep_their_asset_versions(self):
+        page = (b'<link rel="stylesheet" href="../../assets/extra.css?v=123">'
+                b'<main><article>Hello</article></main><script src="../../assets/extra.js?v=456"></script>')
+        expected = deployment.main_content(page)
+        self.assertFalse(deployment.matches_html(expected, page.replace(b"?v=123", b"")))
+        self.assertFalse(deployment.matches_html(expected, page.replace(b"?v=456", b"?v=000")))
+        self.assertTrue(deployment.matches_html(expected, page + b'<script src="/cdn-cgi/x.js"></script>'))
 
     def test_rerun_checks_previously_published_guide_even_if_unchanged(self):
         (self.receipt / "pages").write_bytes(b"index.html\0")

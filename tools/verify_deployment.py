@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 from http.client import HTTPException, HTTPSConnection
 import json
 from pathlib import Path
@@ -16,6 +17,10 @@ from xml.etree import ElementTree
 HOST = "docs.ergoplatform.com"
 SEARCH = "search/search_index.json"
 SITEMAP = "sitemap.xml"
+THEME_ASSETS = ("assets/extra.css", "assets/neoteroi-mkdocs.css", "assets/extra.js")
+ASSET_URL = re.compile(
+    rb'<(?:link|script)\b[^>]*?\s(?:href|src)="((?:\.\./|/)*assets/[\w.-]+\.(?:css|js)(?:\?[^"]*)?)"'
+)
 MAX_BYTES = 24 * 1024 * 1024
 
 
@@ -53,6 +58,8 @@ def main_content(page: bytes) -> bytes:
         raise ValueError("Missing main article")
     head = page[:main.start()]
     metadata = re.findall(rb'<title>.*?</title>|<link rel="canonical"[^>]*>|<meta name="description"[^>]*>', head, re.S)
+    # The edge may inject other scripts, but readers must get these exact URLs.
+    metadata.extend(ASSET_URL.findall(page))
     return b"".join(metadata) + re.sub(rb"<!--/?email_off-->", b"", main[0])
 
 
@@ -141,6 +148,14 @@ def verify(site: Path, receipt: Path, public: PublicSite, *, all_pages: bool = F
     for index in (SEARCH, SITEMAP):
         public.match("/" + index, (site / index).read_bytes())
     check_indexes(site, pages)
+    # Never follow arbitrary URLs in HTML. Verify only the site's own theme files.
+    home_assets = ASSET_URL.findall(pages["/"].read_bytes())
+    for name in THEME_ASSETS:
+        content = (site / name).read_bytes()
+        url = f"{name}?v={hashlib.sha256(content).hexdigest()[:12]}"
+        if url.encode() not in home_assets:
+            raise ValueError(f"Missing or stale asset URL for {name}")
+        public.match("/" + url, content)
     blocks = 0
     for route, page in sorted(pages.items()):
         content = main_content(page.read_bytes())
@@ -148,7 +163,7 @@ def verify(site: Path, receipt: Path, public: PublicSite, *, all_pages: bool = F
         blocks += len(re.findall(rb"<pre\b", content))
         print(f"Verified {route}", flush=True)
     public.match("/.deployed-at", marker)
-    print(f"Verified {len(pages)} public pages including home, {blocks} code blocks, search and sitemap.")
+    print(f"Verified {len(pages)} public pages including home, {blocks} code blocks, theme assets, search and sitemap.")
 
 
 def main() -> None:
