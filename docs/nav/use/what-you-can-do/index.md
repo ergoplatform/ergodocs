@@ -22,5 +22,5 @@ The table links to the next useful page or sub-hub, keeping the sidebar staged i
 | [NFTs](nft.md) | Use this page to find NFT marketplaces, minting guidance, standards, and game-related NFT projects on Ergo. |
 | [Gaming](gaming.md) | Game and interactive application use cases on Ergo. |
 | [Mixing](mixer.md) | Use this page as the entry point for privacy-related tools and concepts in the Ergo ecosystem. |
-| [DAOs](dao.md) | DAO stands for Decentral Autonomous Organizations. |
+| [DAOs](dao.md) | How decentralized autonomous organizations make decisions and manage shared funds. |
 | [Crowdfunding](crowdfunding.md) | Crowdfunding for common infrastructure and tooling on the Ergo network is a way for users, developers, and miners to work together to fund and advance the network far int... |

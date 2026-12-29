@@ -13,9 +13,11 @@ Use this page to find NFT marketplaces, minting guidance, standards, and game-re
 
 ## Background
 
-Blockchains offer more than just cryptocurrencies. They can also host audio or visual artworks through immutable smart contracts. These artworks are represented as [Non-Fungible Tokens](https://en.wikipedia.org/wiki/Non-fungible_token) (NFTs). Moreover, these NFTs can be traded in decentralized auction houses, providing artists with a global platform free from governmental restrictions or the need for centralized licensing firms. This leads to the democratization of art markets through public blockchain.
+A [non-fungible token](https://en.wikipedia.org/wiki/Non-fungible_token) (NFT) can represent a particular artwork or collectible. On Ergo, the [asset standard](eip4.md) describes how a picture, audio or video NFT can record a hash of the media and an optional link. The media may be stored separately from the token.
 
-There are existing examples like [Rarible](https://rarible.com/) and [Opensea](https://opensea.io/), which are auction markets operating on the Ethereum Network. While these platforms allow any artist to create and sell their artwork, the gas prices for minting an NFT can reach up to $100. Ergo's scalable and efficient design significantly reduces these gas costs without compromising on security or speed.
+[Rarible](https://rarible.com/) and [OpenSea](https://opensea.io/) support multiple networks. Check which network a marketplace supports for the collection you want to trade. Network fees vary with the transaction and network conditions. A marketplace can also charge a separate fee.
+
+To mint on Ergo, follow the [minting guide](create.md) and check the [transaction fee](min-fee.md) and value assigned to the output box in your wallet.
 
 //// note | Marketplaces
 /// details | ErgoAuctions

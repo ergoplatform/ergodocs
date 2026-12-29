@@ -20,9 +20,9 @@ The [ErgoDEX MCP server](https://github.com/ergodex/mcp) builds unsigned transac
 
 ## Background
 
-Until 2020 DeFi Summer, Value Locked in DeFi ([TVL](https://medium.com/coinmonks/google-sheets-analytics-total-value-locked-in-defi-33b926c18a9f)) was too low to use the platforms effectively. After an increasing interest and new token issuance every day, Decentralized Exchanges (DEX) came into the sunlight.
+[Total value locked (TVL)](https://medium.com/coinmonks/google-sheets-analytics-total-value-locked-in-defi-33b926c18a9f) measures the value of assets deposited in a protocol. A DEX can have high TVL across all its pools and still have little liquidity for the pair you want to trade.
 
-Their benefits are for people who don’t want to give up the custody of their funds. DEXes democratized the exchange experience for both blockchain developers and crypto investors.
+For a particular swap, compare the quoted output, price impact and fees for your trade size. Check the asset IDs and minimum amount you will receive before you sign.
 
 //// note | Decentralised Exchanges on Ergo
 

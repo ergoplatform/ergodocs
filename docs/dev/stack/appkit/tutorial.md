@@ -34,7 +34,7 @@ source_of_truth:
 
 ## Features
 
-[Ergo Appkit](https://github.com/aslesarenko/ergo-appkit) is a library for polyglot development of Ergo Applications based on [GraalVM](https://www.graalvm.org/). GraalVM has many [great use cases](https://medium.com/graalvm/graalvm-ten-things-12d9111f307d). Expanding on that, in this article, we will go through some of the Appkit features inherited from GraalVM and take you step-by-step in learning how to take advantage of them.
+[Ergo Appkit](https://github.com/ergoplatform/ergo-appkit) is a Java and Scala library for building applications that interact with Ergo. The Java example runs on the JVM. Later sections use [GraalVM](https://www.graalvm.org/) to build a native executable and call Java code from other languages. See [GraalVM use cases](https://medium.com/graalvm/graalvm-ten-things-12d9111f307d) for background.
 
 ### Example Scenario
 
@@ -65,15 +65,15 @@ The first condition forbids anyone from spending the box before the Ergo
 blockchain grows to the given height. Because new blocks on the blockchain are mined approximately every 2 minutes on average, using the current
 blockchain height, it is easy to define any duration of delays we wish, such as 1 day, 1 week, or 1 month. _(i.e. (60 / 2) * 24 * 7 = 5040, which is the # of blocks per week)_.
 
-We will now be going in-depth on how we can take this Freezer Contract and integrate it with the Apkit library in order to create the FreezeCoin console application so that anyone and everyone can choose to freeze their coins if they so wish. (Granted, this contract/dApp is not useful; however, it is an effective, simple example for displaying how this technology stack works so that you can build useful dApps down the line.)
+The FreezeCoin console application uses Appkit to create a box guarded by this contract.
 
 ### Java Ergo App Development
 
 Appkit aims to provide a set of interfaces that can be used idiomatically in Java. You will feel right at home using Appkit if you are a Java veteran.
 
-Please follow the [setup instructions](https://github.com/aslesarenko/ergo-appkit#setup) for GraalVM and Appkit if you wish to reproduce the examples below.
+Follow the [Appkit setup instructions](https://github.com/ergoplatform/ergo-appkit#setup) for the Java example. GraalVM is optional for this step.
 
-To use Appkit in our Java implementation of FreezeCoin, we must add the following dependency in the [gradle file](https://github.com/aslesarenko/ergo-appkit-examples/blob/master/java-examples/build.gradle.kts)
+The original [FreezeCoin Gradle file](https://github.com/aslesarenko/ergo-appkit-examples/blob/master/java-examples/build.gradle.kts) uses Appkit 4.0.2. For a project using Appkit 6.0.0, the Kotlin DSL dependency is
 
 ```kotlin
 dependencies {
@@ -285,11 +285,9 @@ As seen above, this tiny application took 2 parallel threads almost 4
 seconds to run. Most of that time can be attributed to the JVM startup and
 the background JIT compiler running. This is quite a sub-par performance, and we know we can do a lot better.
 
-Luckily, GraalVM provides us with the perfect solution.
+GraalVM Native Image can compile Java code ahead of time into a native executable. This can reduce startup time.
 
-We can solve this inherent issue with the JVM by compiling the Java code
-ahead of time into a native executable image via GraalVM. This skips over the need to use the Java just-in-time compiler
-at runtime.
+The native and polyglot examples below show the original project’s toolchain. Commands that refer to `appkit-examples-3.1.0-all.jar` use a historical example JAR name. Check the artifact in `build/libs` and the launchers available in your installation before adapting these commands.
 
 The experience for us (the developer using GraalVM) is quite similar to a conventional compiler like GCC. Note,
 we may need to run `./gradlew clean shadowJar` first.
@@ -362,23 +360,13 @@ This is just one of the great benefits of GraalVM, which we get to take advantag
 
 ### Develop Ergo Applications in JavaScript, Python, Ruby
 
-GraalVM supports so-called _polyglot programming_ in which different components of
-an application can be developed using the most suitable language and then seamlessly combined together at runtime. In this way, a unique library written in, say, Java can be used in a node.js application written in JavaScript, for example.
-
-To support polyglot programming GraalVM platform has high-performance implementations of popular languages. We are going to take advantage of this for our FreezeCoin example project to show you how easy this is to use your preferred language.
-
-Before running the examples below (in JavaScript, Python and Ruby), please make sure that you have the Java version of FreezeCoin working locally in order to ensure everything is set up correctly.
+In these polyglot examples, JavaScript, Python and Ruby call Java classes from the FreezeCoin example. Run the Java version on testnet first. Use the matching language runtime and check that it supports Java interoperability.
 
 #### JavaScript
 
-GraalVM can [run JavaScript and Node.js](https://www.graalvm.org/latest/reference-manual/js/) applications out of the box. It is compatible with the [ECMAScript 2019
-specification](https://262.ecma-international.org/10.0/index.html).
+The [GraalVM JavaScript and Node.js](https://www.graalvm.org/latest/reference-manual/js/) example uses a launcher with JVM interoperability. The `--jvm` and `--polyglot` flags in the example are specific to that environment. A standard Node.js installation cannot run this command unchanged.
 
-Additionally, `js` and `node` launchers accept special `--jvm` and `--polyglot` command-line options which allow JS scripts to access Java objects and classes.
-
-Given that being the case, a JS implementation of FreezeCoin can be easily written using the Appkit.
-
-API interface.
+For the language version used in the original example, see the [ECMAScript 2019 specification](https://262.ecma-international.org/10.0/index.html).
 
 Please see the full source code of [FreezeCoin JS implementation](https://github.com/aslesarenko/ergo-appkit-examples/blob/master/js-examples/FreezeCoin.js)
 for details.
@@ -395,11 +383,7 @@ Note, the paths in the command are relative to the root of
 
 #### Python
 
-GraalVM can [run Python
-scripts](https://www.graalvm.org/latest/reference-manual/python/), thoughthe Python implementation is still experimental (see also
-[compatibility section](https://www.graalvm.org/latest/reference-manual/python/#python-compatibility) for details).
-
-[Python example of FreezeCoin](https://github.com/aslesarenko/ergo-appkit-examples/blob/master/python-examples/FreezeCoin.py) can be executed using the following command
+The [FreezeCoin Python example](https://github.com/aslesarenko/ergo-appkit-examples/blob/master/python-examples/FreezeCoin.py) uses the older `graalpython` launcher. Consult the [GraalPy documentation](https://www.graalvm.org/latest/reference-manual/python/) for the launcher and Java interoperability options in your release.
 
 ```shell
 $ graalpython --jvm --polyglot --vm.cp=build/libs/appkit-examples-3.1.0-all.jar \
@@ -408,11 +392,7 @@ $ graalpython --jvm --polyglot --vm.cp=build/libs/appkit-examples-3.1.0-all.jar 
 
 #### Ruby
 
-GraalVM can [run Ruby scripts](https://www.graalvm.org/latest/reference-manual/ruby/) using TruffleRuby implementation, which is however still experimental (see also [compatibility section](https://www.graalvm.org/latest/reference-manual/ruby/#compatibility) for details).
-
-TruffleRuby aims to be fully compatible with the standard implementation of Ruby, MRI, version 2.6.2
-
-[Ruby example of FreezeCoin](https://github.com/aslesarenko/ergo-appkit-examples/blob/master/ruby-examples/FreezeCoin.rb) can be executed using the following command
+The [FreezeCoin Ruby example](https://github.com/aslesarenko/ergo-appkit-examples/blob/master/ruby-examples/FreezeCoin.rb) uses [TruffleRuby](https://www.graalvm.org/latest/reference-manual/ruby/) with JVM support. The flags below are for the original example.
 
 ```shell
 $ truffleruby --polyglot --jvm --vm.cp=build/libs/appkit-examples-3.1.0-all.jar \
