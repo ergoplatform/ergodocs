@@ -48,7 +48,7 @@ Several mining pools offer a solo port for those who prefer this method. A compr
   - [WoolyPooly Discord](https://woolypooly.com/discord)
   - [WoolyPooly Telegram Chat](https://woolypooly.com/telegram)
 - [NanoPool](https://ergo.nanopool.org/)
-  - [How to start mining Ergo (ERG) on NanoPool](https://help.nanopool.org/hc/en-us/categories/4896043358365-Ergo-ERG-pool)
+  - [Nanopool’s step-by-step Ergo mining guide](https://help.nanopool.org/hc/en-us/articles/4899483612573-Step-by-step-guide)
 - [K1pool](https://k1pool.com/pool/erg)
   - [How to start mining on K1pool](https://k1pool.com/pool/erg/how-to-start)
 - [2Miners](https://2miners.com/erg-mining-pool)

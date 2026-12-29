@@ -173,7 +173,7 @@ While running your own node provides the most control and trust, many users rely
 **Known Public Resources (Community-Run, Status May Vary):**
 
 - **Node Lists:**
-  - [ergonodes.net](https://ergonodes.net/list): Provides a list of public nodes with basic status monitoring.
+  - [Ergonodes](https://ergonodes.net/list) lists peers observed by a network crawler. If the list is unavailable or your node is missing, check `GET /peers/connected` and `GET /info` on your own node. See [node monitoring](monitoring.md) for how to interpret the results.
 - **Explorers (Often provide public API access):**
   - [explorer.ergoplatform.com](https://explorer.ergoplatform.com/en/) (Official)
   - [ergexplorer.com](https://ergexplorer.com/)

@@ -33,7 +33,7 @@ The idea for Hodlcoin dates back to 2020 when the goal was to simplify the desig
 
 ## Security Incident
 
-Regrettably, a vulnerability was introduced during the development process that allowed the bank box to be drained. Krasavice Blasen, the developer behind Duckpools and SkyHarbor, identified this error and swiftly drained the funds to prevent a malicious actor from doing so. A more detailed technical description of the flaw can be found in [this Reddit post](https://www.reddit.com/r/ergonauts/comments/14plqu9/hodlcoin_update/). The funds are currently being returned to the users.
+Krasavice Blasen found a vulnerability in the original bank contract and moved the ERG out of the bank box to protect it. The team’s [incident report](https://www.reddit.com/r/ergonauts/comments/14plqu9/hodlcoin_update/) describes how the flaw arose, the fix and the plan to refund users.
 
 ## Revamp and Relaunch
 

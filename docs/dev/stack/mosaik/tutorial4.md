@@ -264,7 +264,7 @@ The tutorial on implementations is now done. The next part will take a look at w
 
 ---
 
-[1] [https://medium.com/@bschulte19e/implement-a-dApp-using-ergopay-d95e17a51410](https://medium.com/@bschulte19e/implement-a-dApp-using-ergopay-d95e17a51410)
+[1] [Implement a dApp using ErgoPay](https://medium.com/@bschulte19e/implement-a-dapp-using-ergopay-d95e17a51410)
 
 [2] [https://github.com/ergoplatform/eips/blob/master/eip-0020.md](https://github.com/ergoplatform/eips/blob/master/eip-0020.md)
 

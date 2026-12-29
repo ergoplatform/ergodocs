@@ -5,33 +5,30 @@ tags:
 
 # ErgoPay
 
-ErgoPay is Ergo's dedicated dApp connector for non-web wallet applications. It has been fully operational for some time now and has been thoroughly tested by end-users.
+[ErgoPay](eip20.md) lets a dApp ask a compatible wallet to sign a transaction. You can open a link on the same device or use a wallet on another device to scan a QR code. The wallet shows the request for your review.
 
-While many may associate a dApp connector with a bridge between a website-based dApp and a browser extension wallet, like Yoroi and Metamask, not all users prefer to use a web extension wallet, and not all dApps are websites. To cater to this diversity, ErgoPay was developed, a versatile connector that can link any wallet with any dApp. For a non-technical overview of ErgoPay, [click here](https://www.reddit.com/r/ergonauts/comments/sc9lbk/comment/hu9v6dk/?utm_source=share&utm_medium=web2x&context=3).
+In this [developer discussion of ErgoPay](https://www.reddit.com/r/ergonauts/comments/sc9lbk/comment/hu9v6dk/), the wallet developer explains which parts of a transaction the dApp prepares.
 
-ErgoPay was integrated into **Ergo Wallet App 1.6**, and a demonstration dApp for minting and burning tokens has been live for a while.
+## How the showcase works
 
-If you're interested in trying it out, follow these steps:
+The [example frontend](https://github.com/MrStahlfelge/ergopay-frontend-example) builds links for minting and burning tokens. The [example server](https://github.com/MrStahlfelge/ergopay-server-example) prepares the signing request. The original hosted demo depends on a server that is no longer available.
 
-1. Ensure you have installed Ergo Wallet App 1.6. It's available on Google Play ([join](https://play.google.com/apps/testing/org.ergoplatform.android)) and on TestFlight (DM me your Apple ID to join). Alternatively, [download the APK on GitHub](https://github.com/ergoplatform/ergo-wallet-app/releases) and sideload.
-2. Visit the demonstration app: [https://golfgl.de/ergopayshowcase/](https://golfgl.de/ergopayshowcase/). ErgoPay supports both mobile and desktop devices, and even Cold wallets.
-3. The demonstration dApp has a menu on the left side where you can choose to mint a new token or burn a token. The dApp supports both testnet and mainnet, and will automatically detect this through the information provided by ErgoPay.
-4. To mint a token, enter the required information and scan the presented QR code with your wallet app if you are on a desktop. If you are on mobile, tap the button to open the wallet app. The wallet app will ask which wallet should process the request, and a confirmation screen will show you the transaction details.
-5. Confirm the transaction and wait for your new token to be minted once the transaction is confirmed. (*Note: Emojis in the token name are supported.*)
-6. To burn a token, select the "Burn a token" option from the demonstration dApp. For this, the dApp needs to connect to your wallet to display a list of available tokens to burn. Do this by scanning the QR code or tapping the button.
-7. Once your wallet is connected, you can select the token to burn. Be careful: You can burn any token, so avoid choosing valuable tokens unless you intend to.
-8. Follow the same procedure as before to confirm the transaction and burn the token.
+To try the flow, follow the [ErgoPay implementation tutorial](ep-tutorial.md) with a testnet wallet. If you reuse the frontend, point its `ERGOPAY_URL` and `BACKEND_URL` at your own server. Make sure both the browser and the wallet can reach it.
 
-We hope you enjoy exploring ErgoPay! We look forward to seeing more dApps implementing the ErgoPay protocol.
+Check the network, outputs, token IDs, amounts and fee in your wallet before signing. Burning destroys the selected tokens. Use only test tokens created for the exercise.
 
 ## Implementing a dApp using ErgoPay
 
-Ergo Wallet App 1.6 and above support ErgoPay, a protocol that facilitates transaction data exchange with dApps. With ErgoPay, your dApp can prepare a transaction for the user to sign within their wallet app. The user can then choose to accept or decline the transaction. This ensures that the user's secrets never leave their device and they can verify the transaction before confirming it.
+The dApp prepares the transaction. The wallet reviews it with the user and, if approved, signs it. See [EIP-0020](https://github.com/ergoplatform/eips/blob/master/eip-0020.md) for the request formats.
 
 ### ErgoPay vs web dApp connector
 
-ErgoPay differs from a web dApp connector like those provided by SAFEW and Nautilus wallet in its versatility. While a web dApp connector is limited to web extension wallets and website dApps, ErgoPay can connect any wallet with any dApp. However, this means that some of your dApp logic must run on a server that can be accessed by user’s wallet applications. For a website dApp, this means that some of your code needs to live on your backend. This doesn't necessarily complicate things. In fact, on the backend, you aren't restricted to using JavaScript or its derivatives. You are free to choose the language and framework that best suits your needs.
+A browser connector exposes wallet functions to a web page. ErgoPay hands a request to the wallet through a URI. Both the wallet and the dApp must support the protocol.
+
+* A **dynamic request** tells the wallet where to fetch the signing request. That endpoint must be reachable from the wallet, including when the wallet is on a different device.
+* A **static request** embeds a reduced transaction directly in the URI. It avoids the extra request but has to fit in the link or QR code and cannot carry the optional message or reply URL.
 
 ## Resources
 
+- [Ergo Wallet App](https://github.com/ergoplatform/ergo-wallet-app)
 - [ergopay-payment-portal](https://github.com/MrStahlfelge/ergopay-payment-portal)

@@ -116,7 +116,7 @@ See [the developer examples](sigusd-dev.md) for Mosaik and AppKit integrations.
 - [AgeUSD Protocol: SigRSV and SigUSD](https://old.ergoplatform.com/en/blog/2021-07-30-ergos-ageusd-protocol-sigrsv-and-sigusd/)
 - [SigmaUSD vs the competition.](https://curiaregiscrypto.medium.com/sigmausd-vs-the-competition-e70b23fe37a3)
 - [SigmaUSD on Ergo - Privacy, Stability and Governance](https://curiaregiscrypto.medium.com/sigmausd-on-ergo-a36e0cdff743)
-- [Risk and reward mechanism](https://veriumfellow.medium.com/introduction-to-ergos-sigmausd-stablecoin-risk-and-reward-mechanism-18690b52d672)
+- [Risk and reward mechanism](https://upwindstrategy.medium.com/introduction-to-ergos-sigmausd-stablecoin-risk-and-reward-mechanism-18690b52d672)
 ///
 
 /// details | Explainer Threads

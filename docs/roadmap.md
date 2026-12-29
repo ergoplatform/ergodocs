@@ -678,9 +678,9 @@ Ergo is developed a by a combination of the [Ergo Foundation](ergo-foundation.md
     - **01/23**: `sigmanauts.com` launches.
     - **03/23**: Sigmanauts [voting rework](https://docs.google.com/document/d/1kuf_l9tZOdg7vMgVSKuV0FIUlpHmxWiWjMi89z-XTdE/edit#heading=h.e1tnpe3qjzte).
     - **03/23**: [Mission Statement](https://docs.google.com/document/d/1J6PdyyxoEEqI0nEr64ZZBGU4Lkr8Cr37GqNSs4qHo7Q/edit) published.
-    - **00/23**: The Sigmanauts attend their first event @ RareEVO.
-    - **00/23**: The Ergo Foundation donates 160,000 SPF to the Sigmanauts treasury.
-    - **00/23**: The Sigmanauts begin managing the [@ergo_platform](https://x.com/ergo_platform) Twitter account.
+    - The Sigmanauts attend their first event @ RareEVO.
+    - The Ergo Foundation donates 160,000 SPF to the Sigmanauts treasury.
+    - The Sigmanauts begin managing the [@Ergo_Platform](https://x.com/Ergo_Platform) Twitter account.
 - **Integrations:**
   - Bitpanda listing
   - nonkyc.io
@@ -1191,7 +1191,7 @@ These strategies will help fund ongoing development and foster a thriving commun
 ///
 
 - (Nov 22) [A Scalability Plan for Ergo](https://www.ergoforum.org/t/a-scalability-plan-for-ergo/226/4?u=glasgowm)
-- (Dec 21) [Ergo protocol research and client development roadmap](https://www.reddit.com/r/ergonauts/comments/qfjhw4/ergo_protocol_research_and_client_development/)
+- (Oct 21) [Ergo protocol research and client development roadmap](https://www.reddit.com/r/ergonauts/comments/qfjhw4/ergo_protocol_research_and_client_development/)
 - (Sep 21) [Long-term vision for Ergo](https://www.ergoforum.org/t/long-term-vision-for-ergo/2629)
 - (Jul 21) [Network congestion on Jul 10th, 2021](https://www.ergoforum.org/t/network-congestion-on-jul-10th-2021/1945)
 - (May 20) [Protecting mempool from computationally heavy transactions](https://www.ergoforum.org/t/protecting-mempool-from-computationally-heavy-transactions/231)

@@ -1103,8 +1103,8 @@ News and analytics platform focusing on Cardano ecosystem projects.
 #### Core Integrations
 
 - Decentralised exchange: [Spectrum Finance](https://spectrum.fi/) and [MewMart](https://mart.mewfinance.com/)
-- ErgoTipperBot: Social tipping service, helps with community engagement. Tip your rsToken in Telegram, Discord, bsky, Reddit, and more.
-  - To add a token to the list, [simply create a PR that adds your token to the list](https://github.com/Luivatra/ergotipper-tokens#supported-tokens-in-the-ergotipper-bot).
+- [ErgoTipperBot](tipbot.md) supports social tipping with listed tokens. Check the bot’s supported tokens before advertising an rsToken integration.
+  - Propose additions through the [ErgoTipper token list](https://github.com/Luivatra/ergotipper-tokens#supported-token-list).
 - SigmaFi PR: Decentralised bonds
   - [Add as a verified token](https://github.com/capt-nemo429/sigmafi-ui/pull/14)
 - DuckPools: DAO-governed liquidity platform
@@ -1121,8 +1121,4 @@ News and analytics platform focusing on Cardano ecosystem projects.
 
 ### Gas Fee Management
 
-Track real-time gas prices on [Etherscan Gas Tracker](https://etherscan.io/gastracker) to:
-
-- Optimize transaction timing
-- Reduce costs for users
-- Plan liquidity operations
+Use the [Etherscan Gas Tracker](https://etherscan.io/gastracker) to check current network conditions. The [gas cost](https://ethereum.org/en/developers/docs/gas/) of a specific transaction depends on the gas it consumes and the effective price per unit. Review the estimate in your wallet before submitting.

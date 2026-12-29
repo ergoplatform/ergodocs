@@ -70,11 +70,6 @@ General materials not specific to ErgoScript or a particular section of developm
     "url": "https://medium.com/@ergoplatform/blockchain-for-beginners-what-is-a-blockchain-23f3b66f7c62"
   },
   {
-    "title": "Finding Freedom with Ergo",
-    "url": "https://sujectiveobjectivity.substack.com/p/finding-freedom-with-ergo"
-
-  },
-  {
     "title": "What Is Ergo?",
     "url": "../../what-is-ergo.md"
  }]

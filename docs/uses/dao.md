@@ -1,6 +1,8 @@
 # DAO
 
-DAO stands for [Decentral Autonomous Organizations](https://www.investopedia.com/tech/what-dao/). Cryptocurrencies are decentralized (not all of them!), and so are their platforms. The governance of these platforms is run by decentralized entities. Every decision is made by pseudo-anonym individuals of DeFi platforms for prohibiting the centralization of power. Therefore, certain tokens are used for voting or making enhancements to these DeFi platforms. [New coin issuances](https://wbtc.network/), redefinition of purposes etc., are all very vital features and can’t be left to a small group of individuals if the crypto ecosystem is for the masses. [Zero-Knowledge Treasury Vaults](https://old.ergoplatform.com/en/blog/2020-09-04-announcing-the-zk-treasury-on-ergo/) with multi-key signature are the first example of a DAO in Ergo Blockchain.
+A [decentralized autonomous organization](https://www.investopedia.com/tech/what-dao/) (DAO) uses agreed rules to coordinate decisions and manage shared resources. Members may vote with tokens, but the rules for proposing, approving and executing a decision vary by project.
+
+On Ergo, a [multi-key treasury](https://old.ergoplatform.com/en/blog/2020-09-04-announcing-the-zk-treasury-on-ergo/) can require several participants to approve a payment. The signing rule alone does not determine how the group decides what to fund.
 
 ## Paideia
 

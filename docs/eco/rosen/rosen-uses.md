@@ -24,7 +24,7 @@ This unlocks cross-ecosystem DeFi, liquidity, and utility without sacrificing or
 - Build sustainable liquidity on-chain, fewer exchange fees, market maker retainers
 - Access to stablecoins, ecosystem and protocol tokens from the Rosen network of chains.
 - Path to Monero support that preserves privacy: see [Bringing Monero](bringing-monero.md)
-- Runes plus support to bring stablecoins and rich assets to Bitcoin layer one (upcoming) — see [A Runes strategy for rich cross-chain assets](https://curiaregiscrypto.medium.com/a-runes-strategy-for-rich-cross-chain-assets-c6868b7d4ac3)
+- [A Runes+ strategy for rich, cross-chain assets](https://curiaregiscrypto.medium.com/a-runes-strategy-for-rich-cross-chain-assets-c6868b7d4ac3) explores a proposed use of Bitcoin Runes. Check [Rosen’s asset list](https://app.rosen.tech/assets) for supported transfers.
 
 ## Integration Opportunities and Tutorials
 

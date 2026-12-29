@@ -72,7 +72,7 @@ For an easy docker setup see [easy-ergo-oracle](https://github.com/reqlez/ergo-e
 - [Oracle Pools - A New Oracle Model](https://www.ergoforum.org/t/oracle-pools-a-new-oracle-model/263)
 - [Interoperability with Cardano Oracles](https://old.ergoplatform.com/en/blog/2020-11-09-first-steps-towards-interoperability-with-cardano-oracles/)
 - [Ergo Blockchain: Oracle Pool Governance Update](https://curiaregiscrypto.medium.com/ergo-blockchain-oracle-pool-governance-update-d078d58571b0)
-- [The Role of Ergo Oracles](https://veriumfellow.medium.com/oracle-special-4e36cfa6a852)
+- [Oracle Special](https://upwindstrategy.medium.com/oracle-special-4e36cfa6a852)
 
 ### The Delphi Project (Inactive)
 

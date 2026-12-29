@@ -17,7 +17,7 @@ Our flagship events, [ErgoHack](ergohack.md) and [ErgoSummit](ergosummit.md), ar
 
 ## AMAs and dev updates
 
-We host weekly [Ask Me Anything (AMAs)](https://www.reddit.com/r/ergonauts/search?q=flair%3AAMA&restrict_sr=on&sort=relevance&t=all) sessions and regular [developer updates](https://www.reddit.com/r/ergonauts/search?sort=new&restrict_sr=on&q=flair%3AWEEKLY-DEV) on Reddit. These sessions provide insights into Ergo's development progress and offer a platform for the community to ask questions directly to the team.
+Browse past [Ask Me Anything sessions](https://www.reddit.com/r/ergonauts/search?q=flair%3AAMA&restrict_sr=on&sort=relevance&t=all) and [developer updates](https://www.reddit.com/r/ergonauts/search?sort=new&restrict_sr=on&q=flair%3AWEEKLY-DEV) on r/ergonauts. Check the date on each post for the event or release it covers.
 
 ## Join the community
 

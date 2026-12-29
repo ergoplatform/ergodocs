@@ -20,7 +20,7 @@ source_of_truth:
 
 # Nautilus Wallet
 
-[Nautilus Wallet](https://twitter.com/NautilusWallet) is a privacy-focused, web-based wallet designed for the secure management of digital assets within the Ergo ecosystem. It offers an intuitive user interface that caters to both novice and experienced users.
+[Nautilus Wallet](https://github.com/nautls/nautilus-wallet) is a browser extension for managing Ergo assets and interacting with dApps. The project repository links to the extension listings.
 
 ## Features
 

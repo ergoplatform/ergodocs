@@ -27,7 +27,7 @@ source_of_truth:
 | Coins | Miners | nvidia | AMD | Intel | Dev Fee |
 |-------|--------|--------|-----|-------|---------|
 | ERG | [lolminer](https://github.com/Lolliedieb/lolMiner-releases) | | | | 1.5 % |
-| ERG | [Nanominer](https://github.com/nanopool/nanominer/releases) | | | | 2.5 % or [5 %](https://help.nanopool.org/hc/en-us/categories/4896043358365-Ergo-ERG-pool) |
+| ERG | [Nanominer](https://github.com/nanopool/nanominer/releases) | | | | [2.5%](https://github.com/nanopool/nanominer#readme) for Autolykos |
 | ERG | [SRB Miner](https://github.com/doktor83/SRBMiner-Multi/releases) | | | | 2 % |
 | ERG | [NB Miner](https://github.com/NebuTech/NBMiner) | | | | 2 % |
 | ERG | [Team Red Miner](https://github.com/todxx/teamredminer/releases) | | | | 2 % |
@@ -36,6 +36,8 @@ source_of_truth:
 | ERG+KAS | Gminer | | | | |
 | ERG+KAS | [SRB Miner](https://github.com/doktor83/SRBMiner-Multi/releases) | | | | 2 % |
 | ERG | [Rigel](https://github.com/rigelminer/rigel) | | | | Check upstream |
+
+Nanominer’s developer fee and Nanopool’s pool fee are separate charges. The miner’s README and [Autolykos2 guide](https://help.nanopool.org/hc/en-us/articles/4910969348509-Autolykos2-Ergo) list a developer fee of 2.5% of mining time. The [pool information page](https://help.nanopool.org/hc/en-us/articles/4899456782237-Pool-information) lists 5% for Nanominer. Check the documentation for your installed version before estimating returns.
 
 ### Source Code Miners
 
