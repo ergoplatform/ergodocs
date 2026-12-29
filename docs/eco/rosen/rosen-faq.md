@@ -8,11 +8,11 @@ ia_status: directory
 
 ### What is the bridge fee structure?
 
-Initially, it's the greater of $10 or 0.5% of the transaction value, plus network fees, adjustable by the guard set. The fee is collected in the transferred token on Ergo. Network fees vary: static for Ergo and Cardano, dynamic for EVM-based networks.
+Check the quote in the [Rosen app](https://app.rosen.tech/). The **Bridge Fee** is the greater of a minimum and a percentage. The **Transaction Fee** covers the destination payment. Both reduce the amount received. Your wallet also pays the source chain's network fee. See [Rosen's fee calculation](https://github.com/rosen-bridge/ui/blob/91e68cbf771c7a70d337d9dba8607ddbd5d98b20/apps/rosen/src/app/%28main%29/faqs/config.tsx#L401-L442).
 
 ### Is there a maximum amount for a single transaction on Rosen Bridge?
 
-No fixed maximum, but large transfers may take longer, from hours to 1-2 days, due to manual guard intervention for fund transfers from cold to hot wallets.
+Rosen's [FAQ](https://github.com/rosen-bridge/ui/blob/91e68cbf771c7a70d337d9dba8607ddbd5d98b20/apps/rosen/src/app/%28main%29/faqs/config.tsx#L68-L70) lists no fixed maximum. Allow for fees and check the app's current limits. Large transfers can take longer if funds must move from offline storage.
 
 ### How is ADA managed within the system for transactions to Cardano?
 
@@ -22,23 +22,25 @@ Network fees in the transaction token on Ergo are sent to a dedicated address fo
 
 Projects pay a listing fee to the Rosen Fund, with potential discounts for open-source projects. This involves minting wrapped tokens and updating the token map. Fees are distributed to watchers and guards.
 
-### What are the next chains to be added following ADA?
+<a id="what-are-the-next-chains-to-be-added-following-ada"></a>
 
-The roadmap includes BTC, BSC (EVM-chains), and Dogecoin in the midterm. Code refactoring aims to facilitate adding new chains, with initial chains being the most challenging.
+### How do I check whether a route is available?
 
-### What is the size and composition of the team?
+Choose the source chain and then the target chain in the [Rosen app](https://app.rosen.tech/). The token list depends on the [selected route](https://github.com/rosen-bridge/ui/blob/91e68cbf771c7a70d337d9dba8607ddbd5d98b20/apps/rosen/src/app/%28main%29/faqs/config.tsx#L54-L60). Check any warning banner before sending.
 
-The team includes 8 developers, with some frontend and UI tasks outsourced. Additionally, 2-3 developers have worked part-time over the past year, supported by several advisors.
+<a id="what-is-the-size-and-composition-of-the-team"></a>
 
-For more information, please see the [Team](rosen-team.md) section.
+### Who works on the bridge?
+
+See the [team overview](rosen-team.md) and [Rosen repositories](https://github.com/rosen-bridge).
 
 ### How long do transfers take?
 
-Typical transfers complete in about 1–2 hours. Timing depends on:
+The [Rosen FAQ](https://github.com/rosen-bridge/ui/blob/91e68cbf771c7a70d337d9dba8607ddbd5d98b20/apps/rosen/src/app/%28main%29/faqs/config.tsx#L565-L593) estimates one to two hours for a typical transfer. Timing depends on several factors.
 
 - Source chain confirmation requirements (e.g., Bitcoin can take longer).
 - Watcher consensus on Ergo and Guard validation/signatures.
-- Network congestion and large-value cold hot wallet movements.
+- Network congestion and whether the bridge needs to move funds from offline storage.
 
 If your event appears delayed beyond expectations, see “My event looks stuck — what should I check?” below.
 
@@ -54,7 +56,7 @@ Thresholds are parameterized and may evolve; the Rosen UI tracks and enforces cu
 
 - Use the Rosen Events page: https://app.rosen.tech/events
 - Monitor your source chain transaction on a reputable explorer.
-- Events typically progress through stages: detected → approved → signed → broadcast → confirmed.
+- Use the [status guide](events-and-status.md#status-mapping-in-the-app) to distinguish payment processing from reward processing. Do not resend a pending transfer.
 
 ### My event looks stuck — what should I check?
 
@@ -66,15 +68,13 @@ Thresholds are parameterized and may evolve; the Rosen UI tracks and enforces cu
 
 ### Are there minimums or maximums?
 
-- No fixed maximum; very large transfers can require coordination and may take longer (hours to 1–2 days).
-- Practical minimums are enforced by fees and dust thresholds on Ergo; small transfers may be uneconomical.
-- The Rosen UI prevents attempts that do not meet current operational thresholds.
+- The [minimum transfer](https://github.com/rosen-bridge/ui/blob/91e68cbf771c7a70d337d9dba8607ddbd5d98b20/apps/rosen/src/app/%28main%29/faqs/config.tsx#L461-L467) is the sum of the Bridge Fee, the Transaction Fee and one smallest unit of the token. Check **Min Transfer** on the form.
+- The app may reserve part of the source chain’s native coin for fees.
+- See [maximum transfer size](#is-there-a-maximum-amount-for-a-single-transaction-on-rosen-bridge).
 
 ### What fees do I pay and when?
 
-- Bridge fee: greater of $10 or 0.5% of the transfer value, plus network fees. Adjustable by the guard set.
-- Network fees: depend on source/target chains (static on Ergo/Cardano, dynamic on EVMs).
-- Fees are shown up-front in the Rosen UI prior to confirmation. See also [Fees & Dust](fees-and-dust.md).
+See the [fee breakdown](#what-is-the-bridge-fee-structure) and [Ergo fee and dust handling](fees-and-dust.md). Recheck the quote before you sign, especially if you left the form open.
 
 ### How do I verify token contracts and avoid scams?
 
@@ -93,7 +93,7 @@ Thresholds are parameterized and may evolve; the Rosen UI tracks and enforces cu
 
 ### How are fees and rewards distributed?
 
-- Fees are distributed between Watchers and Guards for successful events.
+- The bridge fee is shared between Watchers, Guards and the bridge.
 - A portion of RSN emissions rewards participants during bootstrapping.
 - See [Tokenomics](rosen-tokenomics.md) for the fee split and emission details.
 

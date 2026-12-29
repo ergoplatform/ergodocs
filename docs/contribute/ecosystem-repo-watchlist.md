@@ -196,6 +196,7 @@ These repositories are retained as a broad maintainer reference list. They are n
 | [`vorujack/node-stratum-pool`](https://github.com/vorujack/node-stratum-pool) | `default` | `README.md` |
 | [`zargarzadehm/ergo-faucet`](https://github.com/zargarzadehm/ergo-faucet) | `default` | `README.md` |
 | [`zkastn/reduced-transactions`](https://github.com/zkastn/reduced-transactions) | `default` | `README.md` |
+
 ## Org-Level Entries Represented Elsewhere
 
 Some source-list rows pointed at GitHub organizations rather than repositories. Those are covered by existing repo-level watches where known:

@@ -12,7 +12,7 @@ Layer 2 solutions are secondary frameworks or protocols constructed on top of a 
 
 Ergo is compatible with a broad range of Layer 2 solutions derived from other UTXO blockchains. The platform can implement various off-chain solutions like [Hydra](https://www.iog.io/papers/hydra-fast-isomorphic-state-channels) and sidechains, which help alleviate blockchain congestion and offer benefits akin to ZK-rollups.
 
-> Join the Layer 2 discussion on [Telegram](https://t.me/ErgoLayer2) or [Discord]().
+> Join the Layer 2 discussion on [Telegram](https://t.me/ErgoLayer2) or visit the [Ergo Discord](https://discord.com/invite/ergo-platform-668903786361651200).
 
 ## ErgoScript: Powering Layer 2 Transactions
 

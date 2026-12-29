@@ -17,20 +17,20 @@ Source Watch checks watched repositories for commits touching declared paths. Gi
 
 ## Summary
 
-- Source-watched pages: `239`
+- Source-watched pages: `240`
 - Watched repositories: `234`
 - Watched GitHub owners: `97`
 - Watched repo/branch pairs: `240`
-- Watched paths: `546`
+- Watched paths: `553`
 - Release-watched page/repository refs: `16`
 
 ## Coverage Groups
 
 | Group | Owners | Repositories | Pages | Paths |
 | --- | ---: | ---: | ---: | ---: |
-| Core / infrastructure | 5 | 29 | 133 | 206 |
+| Core / infrastructure | 5 | 29 | 134 | 209 |
 | Ecosystem org | 9 | 39 | 27 | 46 |
-| Developer / project | 81 | 164 | 122 | 122 |
+| Developer / project | 81 | 164 | 122 | 126 |
 | External standard/vendor | 2 | 2 | 4 | 5 |
 
 ## Coverage By Area
@@ -41,7 +41,7 @@ Source Watch checks watched repositories for commits touching declared paths. Gi
 | `dev` | 100 |
 | `doc` | 1 |
 | `docs` | 9 |
-| `eco` | 74 |
+| `eco` | 75 |
 | `ef` | 1 |
 | `events` | 1 |
 | `mining` | 7 |
@@ -55,7 +55,7 @@ Source Watch checks watched repositories for commits touching declared paths. Gi
 | --- | --- | ---: | ---: | ---: |
 | [`ergoplatform`](https://github.com/ergoplatform) | Core / infrastructure | 16 | 109 | 163 |
 | [`ScorexFoundation`](https://github.com/ScorexFoundation) | Core / infrastructure | 1 | 23 | 30 |
-| [`rosen-bridge`](https://github.com/rosen-bridge) | Core / infrastructure | 10 | 10 | 7 |
+| [`rosen-bridge`](https://github.com/rosen-bridge) | Core / infrastructure | 10 | 11 | 10 |
 | [`arkadianet`](https://github.com/arkadianet) | Developer / project | 7 | 9 | 5 |
 | [`cannonQ`](https://github.com/cannonQ) | Developer / project | 6 | 9 | 3 |
 | [`mwaddip`](https://github.com/mwaddip) | Developer / project | 8 | 9 | 7 |
@@ -105,7 +105,7 @@ Source Watch checks watched repositories for commits touching declared paths. Gi
 | [`scalahub`](https://github.com/scalahub) | Core / infrastructure | 1 | 2 | 5 |
 | [`2ndtlmining`](https://github.com/2ndtlmining) | Developer / project | 1 | 1 | 1 |
 | [`accord-protocol`](https://github.com/accord-protocol) | Developer / project | 1 | 1 | 3 |
-| [`AcoSmrkas`](https://github.com/AcoSmrkas) | Developer / project | 4 | 1 | 2 |
+| [`AcoSmrkas`](https://github.com/AcoSmrkas) | Developer / project | 4 | 1 | 6 |
 | [`Auction-Coin`](https://github.com/Auction-Coin) | Developer / project | 3 | 1 | 1 |
 | [`Blitz-TCG`](https://github.com/Blitz-TCG) | Developer / project | 2 | 1 | 1 |
 | [`capt-nemo429`](https://github.com/capt-nemo429) | Developer / project | 1 | 1 | 1 |
@@ -222,6 +222,7 @@ Source Watch checks watched repositories for commits touching declared paths. Gi
 | [`oliverw/miningcore`](https://github.com/oliverw/miningcore) | Developer / project | `master` | 2 | 1 |
 | [`paideiadao/paideia-contracts`](https://github.com/paideiadao/paideia-contracts) | Developer / project | `main` | 2 | 1 |
 | [`rosen-bridge/guard-service`](https://github.com/rosen-bridge/guard-service) | Core / infrastructure | `master` | 2 | 1 |
+| [`rosen-bridge/ui`](https://github.com/rosen-bridge/ui) | Core / infrastructure | `master` | 2 | 4 |
 | [`rosen-bridge/watcher`](https://github.com/rosen-bridge/watcher) | Core / infrastructure | `master` | 2 | 1 |
 | [`Satergo/Ergonnection`](https://github.com/Satergo/Ergonnection) | Developer / project | `master` | 2 | 5 |
 | [`SavonarolaLabs/hodlbox-xyz`](https://github.com/SavonarolaLabs/hodlbox-xyz) | Ecosystem org | `main` | 2 | 2 |
@@ -235,8 +236,8 @@ Source Watch checks watched repositories for commits touching declared paths. Gi
 | [`accord-protocol/accord-protocol`](https://github.com/accord-protocol/accord-protocol) | Developer / project | `main` | 1 | 3 |
 | [`AcoSmrkas/mew-lock`](https://github.com/AcoSmrkas/mew-lock) | Developer / project | `main` | 1 | 1 |
 | [`AcoSmrkas/mew-prediction`](https://github.com/AcoSmrkas/mew-prediction) | Developer / project | `main` | 1 | 1 |
-| [`AcoSmrkas/mew-smart-contracts`](https://github.com/AcoSmrkas/mew-smart-contracts) | Developer / project | `main` | 1 | 2 |
-| [`AcoSmrkas/mewfinance-ui`](https://github.com/AcoSmrkas/mewfinance-ui) | Developer / project | `master` | 1 | 1 |
+| [`AcoSmrkas/mew-smart-contracts`](https://github.com/AcoSmrkas/mew-smart-contracts) | Developer / project | `main` | 1 | 5 |
+| [`AcoSmrkas/mewfinance-ui`](https://github.com/AcoSmrkas/mewfinance-ui) | Developer / project | `master` | 1 | 2 |
 | [`andrehafner/ergoland`](https://github.com/andrehafner/ergoland) | Developer / project | `main` | 1 | 2 |
 | [`andrehafner/indexed_node_explorer_replacement`](https://github.com/andrehafner/indexed_node_explorer_replacement) | Developer / project | `main` | 1 | 1 |
 | [`anon-real/ErgoAuctionHouse`](https://github.com/anon-real/ErgoAuctionHouse) | Developer / project | `master` | 1 | 1 |
@@ -364,7 +365,6 @@ Source Watch checks watched repositories for commits touching declared paths. Gi
 | [`rosen-bridge/rosen-sdk`](https://github.com/rosen-bridge/rosen-sdk) | Core / infrastructure | `dev` | 1 | 1 |
 | [`rosen-bridge/rosenet`](https://github.com/rosen-bridge/rosenet) | Core / infrastructure | `dev` | 1 | 1 |
 | [`rosen-bridge/sign-protocols`](https://github.com/rosen-bridge/sign-protocols) | Core / infrastructure | `dev` | 1 | 1 |
-| [`rosen-bridge/ui`](https://github.com/rosen-bridge/ui) | Core / infrastructure | `master` | 1 | 1 |
 | [`ross-weir/chain-name-service`](https://github.com/ross-weir/chain-name-service) | Developer / project | `main` | 1 | 1 |
 | [`ross-weir/ergo-script-re`](https://github.com/ross-weir/ergo-script-re) | Developer / project | `main` | 1 | 1 |
 | [`ross-weir/ergohack-sidechain`](https://github.com/ross-weir/ergohack-sidechain) | Developer / project | `main` | 1 | 1 |
@@ -411,7 +411,7 @@ Source Watch checks watched repositories for commits touching declared paths. Gi
 | [`dev/tutorials/blockchain-indexing/custom-indexer.md`](custom-indexer.md) | 4 | 6 |
 | [`eco/ergonames.md`](ergonames.md) | 4 | 4 |
 | [`eco/game-of-prompts.md`](game-of-prompts.md) | 4 | 5 |
-| [`eco/mew-finance.md`](mew-finance.md) | 4 | 5 |
+| [`eco/mew-finance.md`](mew-finance.md) | 4 | 9 |
 | [`node/deploy-runbook.md`](deploy-runbook.md) | 4 | 5 |
 | [`ai.md`](ai.md) | 3 | 7 |
 | [`dev/p2p/network.md`](network.md) | 3 | 8 |
@@ -433,8 +433,8 @@ Source Watch checks watched repositories for commits touching declared paths. Gi
 | [`accord-protocol/accord-protocol`](https://github.com/accord-protocol/accord-protocol) | `main` | `README.md`<br>`docs/status.md`<br>`specs` | `docs/ai.md` |
 | [`AcoSmrkas/mew-lock`](https://github.com/AcoSmrkas/mew-lock) | `main` | `README.md` | `docs/eco/mew-finance.md` |
 | [`AcoSmrkas/mew-prediction`](https://github.com/AcoSmrkas/mew-prediction) | `main` | `README.md` | `docs/eco/mew-finance.md` |
-| [`AcoSmrkas/mew-smart-contracts`](https://github.com/AcoSmrkas/mew-smart-contracts) | `main` | `README.md`<br>`contracts/fund/pledge.es` | `docs/eco/mew-finance.md` |
-| [`AcoSmrkas/mewfinance-ui`](https://github.com/AcoSmrkas/mewfinance-ui) | `master` | `README.md` | `docs/eco/mew-finance.md` |
+| [`AcoSmrkas/mew-smart-contracts`](https://github.com/AcoSmrkas/mew-smart-contracts) | `main` | `README.md`<br>`contracts/dex/pool-n2t.es`<br>`contracts/fund/pledge.es`<br>`contracts/lend/lend.es`<br>`contracts/mart/offer.es` | `docs/eco/mew-finance.md` |
+| [`AcoSmrkas/mewfinance-ui`](https://github.com/AcoSmrkas/mewfinance-ui) | `master` | `README.md`<br>`src/lib/components/tokenomics/Tokenomics.svelte` | `docs/eco/mew-finance.md` |
 | [`andrehafner/ergoland`](https://github.com/andrehafner/ergoland) | `main` | `README.md`<br>`sort.json` | `docs/eco/sigmaverse.md` |
 | [`andrehafner/indexed_node_explorer_replacement`](https://github.com/andrehafner/indexed_node_explorer_replacement) | `main` | `README.md` | `docs/dev/tutorials/blockchain-indexing.md` |
 | [`anon-real/ErgoAuctionHouse`](https://github.com/anon-real/ErgoAuctionHouse) | `master` | `README.md` | `docs/eco/ergo-auctions.md` |
@@ -630,7 +630,7 @@ Source Watch checks watched repositories for commits touching declared paths. Gi
 | [`rosen-bridge/rosen-sdk`](https://github.com/rosen-bridge/rosen-sdk) | `dev` | `README.md` | `docs/eco/rosen.md` |
 | [`rosen-bridge/rosenet`](https://github.com/rosen-bridge/rosenet) | `dev` | `README.md` | `docs/eco/rosen.md` |
 | [`rosen-bridge/sign-protocols`](https://github.com/rosen-bridge/sign-protocols) | `dev` | `README.md` | `docs/eco/rosen.md` |
-| [`rosen-bridge/ui`](https://github.com/rosen-bridge/ui) | `master` | `README.md` | `docs/eco/rosen.md` |
+| [`rosen-bridge/ui`](https://github.com/rosen-bridge/ui) | `master` | `README.md`<br>`apps/rosen/src/app/(main)/events/(list)/config.ts`<br>`apps/rosen/src/app/(main)/faqs/config.tsx`<br>`packages/event-list-view/lib/constants.ts` | `docs/eco/rosen.md`<br>`docs/eco/rosen/events-and-status.md` |
 | [`rosen-bridge/utils`](https://github.com/rosen-bridge/utils) | `dev` | `packages/cli` | `docs/eco/rosen/bitcoin-watcher.md`<br>`docs/eco/rosen/guard.md`<br>`docs/eco/rosen/watcher.md` |
 | [`rosen-bridge/watcher`](https://github.com/rosen-bridge/watcher) | `master` | `README.md` | `docs/eco/rosen.md`<br>`docs/roadmap.md` |
 | [`ross-weir/chain-name-service`](https://github.com/ross-weir/chain-name-service) | `main` | `contracts` | `docs/dev/scs/contracts.md` |

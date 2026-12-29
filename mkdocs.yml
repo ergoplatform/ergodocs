@@ -125,15 +125,9 @@ theme:
 extra_css:
   - assets/extra.css
   - assets/neoteroi-mkdocs.css
-  # - https://unpkg.com/mermaid@8.5.1/dist/mermaid.css
 
 extra_javascript:
   - assets/extra.js
-  #- assets/mathjax.js
-  #- https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS-MML_HTMLorMML
-  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
-  - https://unpkg.com/mermaid@8.5.1/dist/mermaid.min.js
-  # - https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS_HTML
 
 extra:
   version:

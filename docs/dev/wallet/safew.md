@@ -2,12 +2,12 @@
 
 /// details | Disclaimer
     {type: warning, open: true}
-The wallet is not actively maintaned, but still usable for those who desire the extra features offered.
+The latest [published release](https://github.com/ThierryM1212/SAFEW/releases/tag/0.7.2) is from May 2023. These instructions describe that extension. Confirm compatibility with your browser and dApp before use.
 ///
 
 [SafeW](https://github.com/ThierryM1212/SAFEW) is a Simple And Fast Ergo Wallet that integrates a dApp connector compatible with EIP-12. It is compatible with Chrome-based browsers (Opera, Brave, Edge, Kiwi, etc.) and Firefox. SAFEW was recognized in [ErgoHack](ergohack.md) 3.
 
-It is ideal for developers because it provides access to the ErgoMixer, a transaction builder in Expert mode, and additional advanced features.
+The [extension](https://github.com/ThierryM1212/SAFEW/blob/0.7.2/README.md) includes an Expert mode for building transactions and supports ErgoPay wallets.
 
 ## Storing Ergo with SAFEW
 

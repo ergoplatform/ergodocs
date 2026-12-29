@@ -1,135 +1,92 @@
 # Ergo Mosaik: Build, dockerize and deploy
 
-In our Mosaik tutorial series, we've built a Mosaik app using Spring Boot. It runs perfectly on our
-local machine, but what we really want is other people enjoying our application. These people might
-not want to deal with Gradle and Git, so let's see how we can bring our app to them!
-
-All examples here are done to our Mosaik example app we've built in the tutorial series. You can
-find the [repository on GitHub](https://github.com/MrStahlfelge/mosaik-tutorial-series).
+The [Mosaik tutorial project](https://github.com/MrStahlfelge/mosaik-tutorial-series) is a Spring Boot application. You can run its executable JAR directly or package it in a container. The examples below use the tutorial's [build settings](https://github.com/MrStahlfelge/mosaik-tutorial-series/blob/f9adab39d0c04028ba96161ea6c6e146e2849a6c/build.gradle.kts), including Spring Boot 2.7.1. Review dependencies and deployment settings before exposing a service publicly.
 
 ## Building the jar
 
-Although we used Kotlin to write parts of our application, it compiles to a plain JAR file - a
-Java ARchive. That is a good thing: Java is a widely used language for applications and runs on all
-desktop and server systems. The only prerequisite to run a JAR file is installing a JRE - a Java
-Runtime Environment - first.
+From the project root, use the included Gradle wrapper to build the executable JAR. Use a JDK compatible with the project's [Gradle version](https://github.com/MrStahlfelge/mosaik-tutorial-series/blob/f9adab39d0c04028ba96161ea6c6e146e2849a6c/gradle/wrapper/gradle-wrapper.properties).
 
-Building the jar file for your Mosaik app based on Spring Boot is quite simple: You do it with the
-`gradlew bootJar` command. When this finished, you will find your compiled jar in the `build/libs`
-subdirectory. It is named with the project name and version, so in our case it is
-`mosaikapp-0.0.1-SNAPSHOT.jar`. Try running it with `java -jar mosaikapp-0.0.1-SNAPSHOT.jar`: Your
-application starts up and the Mosaik app is served on your local network.
+```bash
+./gradlew bootJar
+java -jar build/libs/mosaikapp-0.0.1-SNAPSHOT.jar
+```
 
-You can now give this JAR file to other people to run it, or run it on a server. For running it on
-a server, it often is needed to pack the application into a Docker container. We'll do that next!
+On Windows, run `gradlew.bat bootJar`. The JAR name combines the [project name](https://github.com/MrStahlfelge/mosaik-tutorial-series/blob/f9adab39d0c04028ba96161ea6c6e146e2849a6c/settings.gradle.kts) and version. If you change either, check `build/libs` and update the command and container image accordingly. The example [listens on port 8080](https://github.com/MrStahlfelge/mosaik-tutorial-series/blob/f9adab39d0c04028ba96161ea6c6e146e2849a6c/src/main/resources/application.properties). Stop the local process before testing a container on the same port.
 
 ## Dockerizing the jar
 
-[Docker](https://docs.docker.com/) is an application to package and run your application within its
-own predefined container. You already know that you need a JRE to run the application. With Docker,
-you can build an image with an installed Java and your application, and with predefined commands to
-run your application. This is not aiming to end users: for end users it is better to download JRE
-and run your application manually. But on servers, it is very good to have an image defining what to
-spin up and how, and Docker is usually available. It is also prerequisite to host your application
-on [Flux](https://runonflux.io/), which is a natural fit for dAps and Ergo is partnering with.
+The repository includes a lowercase [`dockerfile`](https://github.com/MrStahlfelge/mosaik-tutorial-series/blob/f9adab39d0c04028ba96161ea6c6e146e2849a6c/dockerfile) beside `gradlew` and `build.gradle.kts`. Build the JAR first. The image copies it from the build context.
 
-To dockerize your application, place a plain text file named `dockerfile` on the root level of your
-Mosaik app repo (next to `gradlew` and `build.gradle` files) with the following content:
+```dockerfile
+# syntax=docker/dockerfile:1
 
-        # syntax=docker/dockerfile:1
-        FROM eclipse-temurin:17-jdk-jammy
-        COPY build/libs/mosaikapp-0.0.1-SNAPSHOT.jar app.jar
-        EXPOSE 8080
-        ENTRYPOINT ["java","-jar","/app.jar"]
+FROM eclipse-temurin:17-jdk-jammy
+COPY build/libs/mosaikapp-0.0.1-SNAPSHOT.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java","-jar","/app.jar"]
+```
 
-The first line is defining the docker file syntax and not interesting for us. The second line is
-the most powerful one: It defines that our Docker image will built up on the definitions of a
-Docker image called `eclipse-temurin:17-jdk-jammy` - it is an image shipping a Java 17 JDK.
-Find more information on the [project page](https://hub.docker.com/_/eclipse-temurin).
+The [Eclipse Temurin image](https://hub.docker.com/_/eclipse-temurin) provides Java 17. The entry point runs the JAR. `EXPOSE` documents the container port. Use `-p` when starting the container to publish that port on the host.
 
-The third line copies our jar we've built before into the Docker image, and the last line defines
-running it is the "entry point" to the container image.
+```bash
+docker build -f dockerfile -t mosaikappexample:latest .
+docker run --rm -p 127.0.0.1:8080:8080 mosaikappexample:latest
+```
 
-Our Spring Boot server runs on port 8080, so line 4 defines that this port is exposed when the image
-runs in a Docker container.
-
-With this file, we can build a Docker image. You'll need to install Docker on your system for this.
-You'll find information how to do so on [Docker Docs](https://docs.docker.com/). When Docker is
-installed, you can build the Docker image with a command like the following
-
-    docker build -t mosaikappexample:latest .
-
-Don't miss the last character (point), it defines that `docker build` runs in the current directory.
-The `-t ...`
-parameter define a name and version tag for our image. When the build completes, you can run your
-image from Docker Desktop or command line and verify that your application works the same as run
-directly on your system. You can now push this image to remote Docker repositories to run it on
-other machines. There is also an [official dockerhub repository](https://hub.docker.com/) that
-you'll need to sign up for and push to deploy on Flux.
+The final `.` makes the repository root the build context. `-f dockerfile` selects the file with its exact case. The run command binds the published port to the host's loopback address for local testing.
 
 ## Deploy on Flux
 
-You can deploy your jar or docker image on any hosting provider. We emphasize Flux here because it
-is decentralized, can be paid with the Flux cryptocurrency and is very inexpensive for a Mosaik app.
+The following settings describe how the tutorial maps to a container host. Use the current [Flux documentation](https://docs.runonflux.io/) for registration, resource requirements and pricing. Publish your image to a registry accessible to the host, with a versioned tag or digest.
 
-See the current [Flux documentation](https://docs.runonflux.io/) for its application deployment flow.
-Besides the Docker image from the step before, you'll need a Zel ID and
-around 1 USD in Flux.
-
-Follow the Flux guide to register your app, but take care on the following steps:
-
-### Step 1  
+### Step 1
 
 #### App name
 
-The app name defines on which URL your Mosaik app will be available later. Replace `127.0.0.1:8080`
-with this URL in your app source before building the Docker image.
+Choose a public name and confirm the URL clients will use. Replace any hard-coded `127.0.0.1:8080` callback URLs in the application with the public endpoint before building the deployment image.
 
 #### Owner / Zel ID
 
-Don't confuse Zel ID with your ZelCore log in name. You find your Zel ID on the Zel ID app.
+The original tutorial used a Zel ID for ownership. Follow the current registration form for the required owner identifier.
 
 ### Step 2
 
 #### Run command
 
-You can leave it blank, our Docker image already defines its run command.
+Keep the image entry point unless you need to supply a different startup command.
 
 ### Step 3
 
 #### Public port
 
-You must enter a port here. Just enter 31000.
+Choose an available port supported by your host. It can differ from the port inside the container.
 
 #### Domains
 
-Leave it blank
+Map the public hostname to the running service and verify that the client can reach it over HTTPS.
 
 #### Private ports
 
-Enter 8080 here, as this was the port our Spring Boot process is listening on.
+Route requests to container port `8080` for the tutorial configuration.
 
 ### Step 4
 
 #### Instances
 
-You can leave it at 3
+Set the replica count according to availability needs. Check whether session state survives requests going to different instances.
 
 #### Processors
 
-Your Mosaik app will perform okay on 0.1 processors, but of course it will be three times faster
-with 0.3 processors. Go for 0.1 if you want it as cheap as possible, or more if you want a better
-performance.
+Measure response times under representative load before changing CPU allocations.
 
 #### RAM
 
-The Java process will take around 300 MB of RAM, so give it 1000 here to be safe to not run into
-problems.
+Allow for the Java heap, native memory and startup overhead. Check actual peak usage against the container limit.
 
 #### SSD space
 
-Our image is around 750 MB in size, so give it 2 GB here to be safe.
+Account for the image, logs and any application data. Check the host's persistence policy before relying on local files.
 
 ## Deploy on other hosters
 
-If you deployed to other hosters, feel free to enhance this guide.
+On another container platform, use the same image, check the port mapping and confirm the public URL from a Mosaik client.

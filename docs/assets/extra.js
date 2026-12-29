@@ -1,8 +1,3 @@
-document.body.style.backgroundImage = "url('/assets/frame_52.png')";
-document.body.style.backgroundRepeat = "no-repeat";
-document.body.style.backgroundSize = "auto";
-document.body.style.backgroundPosition = "center right";
-
 function collapseActiveSectionIndexNav() {
   const normalize = (href) => {
     try {
@@ -36,4 +31,25 @@ if (document.readyState === "loading") {
   collapseActiveSectionIndexNav();
 }
 
-(function(){if(!window.chatbase||window.chatbase("getState")!=="initialized"){window.chatbase=(...arguments)=>{if(!window.chatbase.q){window.chatbase.q=[]}window.chatbase.q.push(arguments)};window.chatbase=new Proxy(window.chatbase,{get(target,prop){if(prop==="q"){return target.q}return(...args)=>target(prop,...args)}})}const onLoad=function(){const script=document.createElement("script");script.src="https://www.chatbase.co/embed.min.js";script.id="zxB2uzZfYoHIpA98eTzgM";script.domain="www.chatbase.co";document.body.appendChild(script)};if(document.readyState==="complete"){onLoad()}else{window.addEventListener("load",onLoad)}})();
+// Leave the ordinary link usable without JS or native dialog support.
+// Chatbase runs inside its own frame only after the reader opens chat.
+const chatLink = document.getElementById("docs-chat-link");
+const headerTitle = document.querySelector(".md-header__inner .md-header__title");
+if (chatLink && headerTitle) {
+  chatLink.classList.add("md-header__button");
+  headerTitle.after(chatLink);
+}
+const chatDialog = document.getElementById("docs-chat");
+if (chatLink && chatDialog && typeof chatDialog.showModal === "function") {
+  const frame = chatDialog.querySelector("iframe");
+  chatLink.setAttribute("aria-haspopup", "dialog");
+  chatLink.addEventListener("click", (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (!frame.hasAttribute("src")) frame.src = chatLink.href;
+    chatDialog.showModal();
+  });
+  chatDialog.addEventListener("close", () => {
+    if (!chatDialog.open) frame.removeAttribute("src");
+  });
+}

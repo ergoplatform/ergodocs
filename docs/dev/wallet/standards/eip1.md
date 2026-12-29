@@ -18,7 +18,7 @@ source_of_truth:
 Motivation
 ----------
 
-[EIP-1](https://github.com/ergoplatform/eips/blob/master/eip-0001.md) introduced scans so applications could track boxes beyond the wallet's own payment and mining scripts. The proposal and the early implementation use some historical route names. For calls against a v6.0.8 node, use the [scanner routes](scanner-ops.md#core-routes).
+[EIP-1](https://github.com/ergoplatform/eips/blob/master/eip-0001.md) introduced scans so applications could track boxes beyond the wallet's own payment and mining scripts. The proposal and the early implementation use some historical route names. For calls against a v6.0.9 node, use the [scanner routes](scanner-ops.md#core-routes).
 
 Each scan has a given scan ID, and each box found that matches said scan is tracked by the wallet and thus is associated with the scan ID. Among possible scans, there are some pre-defined scans
 implemented by the node wallet, to track wallet's public keys and also mining rewards. Other scans are not directly implemented inside of
@@ -29,7 +29,7 @@ Specification: Scanning
 
 Register a scan with `POST /scan/register`. It applies to new boxes as the wallet processes them. To review earlier blocks, read the [rescan precautions](scanner-ops.md#operator-notes) first.
 
-A tracking rule combines [predicates](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/nodeView/wallet/scanning/ScanningPredicateJsonCodecs.scala). In the JSON request, `contains` and `equals` default to R1, the script register, when `register` is omitted.
+A tracking rule combines [predicates](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/nodeView/wallet/scanning/ScanningPredicateJsonCodecs.scala). In the JSON request, `contains` and `equals` default to R1, the script register, when `register` is omitted.
 
 * `CONTAINS(register, value)` looks for a byte sequence in a register.
 * `EQUALS(register, value)` tests for an exact match.
@@ -50,7 +50,7 @@ AND(
    )
 ```
 
-Send the same rule as JSON with a scan name of at most [255 UTF-8 bytes](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/nodeView/wallet/scanning/Scan.scala#L30-L34).
+Send the same rule as JSON with a scan name of at most [255 UTF-8 bytes](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/nodeView/wallet/scanning/Scan.scala#L30-L34).
 
 ```json
 {
@@ -70,7 +70,7 @@ A successful registration returns a scan ID, for example `{"scanId":11}`. Store 
 Specification: Interaction With the Wallet
 ------------------------------------------
 
-The external scan tracks matching boxes. `walletInteraction` controls whether those boxes can also enter the wallet's payment scan. In v6.0.8, the [registration defaults](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/nodeView/wallet/scanning/Scan.scala#L89-L101) are `"shared"` and `removeOffchain: true`.
+The external scan tracks matching boxes. `walletInteraction` controls whether those boxes can also enter the wallet's payment scan. In v6.0.9, the [registration defaults](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/nodeView/wallet/scanning/Scan.scala#L89-L101) are `"shared"` and `removeOffchain: true`.
 
 * **off** keeps a match in the external scan alone when no other matching scan requests wallet interaction.
 * **shared** also includes the box in the payment scan if its script matches a tracked wallet payment script.
@@ -97,7 +97,7 @@ An application can supply a known box to [`POST /scan/addBox`](openapi.md#addbox
 Specification: Removing False Positive Boxes
 --------------------------------------------
 
-To remove a box from a scan in v6.0.8, call [`POST /scan/stopTracking`](scanner-ops.md#core-routes) with `scanId` and `boxId` in the JSON body.
+To remove a box from a scan in v6.0.9, call [`POST /scan/stopTracking`](scanner-ops.md#core-routes) with `scanId` and `boxId` in the JSON body.
 
 Specification: Reading Boxes
 -----------------------------
@@ -136,9 +136,9 @@ For lookups outside the wallet's scans, the [indexed node API](indexed-node.md) 
 Specification: Predefined Scans
 ----------------------------------------
 
-The node [reserves scan IDs](https://github.com/ergoplatform/ergo/blob/v6.0.8/ergo-wallet/src/main/scala/org/ergoplatform/wallet/Constants.scala#L6-L16) below 11. Mining rewards use 9 and wallet payments use 10. User scans start at 11.
+The node [reserves scan IDs](https://github.com/ergoplatform/ergo/blob/v6.0.9/ergo-wallet/src/main/scala/org/ergoplatform/wallet/Constants.scala#L6-L16) below 11. Mining rewards use 9 and wallet payments use 10. User scans start at 11.
 
-Matching an external scan does not always exclude a box from the payment scan. The [wallet scan logic](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/nodeView/wallet/WalletScanLogic.scala#L190-L250) checks the matching scans' interaction settings and compares scripts with the wallet's tracked scripts.
+Matching an external scan does not always exclude a box from the payment scan. The [wallet scan logic](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/nodeView/wallet/WalletScanLogic.scala#L190-L250) checks the matching scans' interaction settings and compares scripts with the wallet's tracked scripts.
 
 UTXO-Set Scanning dApp Examples
 --------------------

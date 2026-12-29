@@ -1,0 +1,21 @@
+{% set chat_url = "https://www.chatbase.co/chatbot-iframe/zxB2uzZfYoHIpA98eTzgM" %}
+<a id="docs-chat-link" class="docs-chat-link md-icon" href="{{ chat_url }}"
+   target="_blank" rel="noopener noreferrer" title="Ask ErgoDocs on Chatbase"
+   aria-label="Ask ErgoDocs on Chatbase">
+  {% include ".icons/material/chat-question-outline.svg" %}
+  <span>Ask ErgoDocs on Chatbase</span>
+</a>
+<dialog id="docs-chat" class="docs-chat" aria-labelledby="docs-chat-title">
+  <form method="dialog">
+    <span id="docs-chat-title">ErgoDocs · Chatbase</span>
+    <a class="md-icon" href="{{ chat_url }}" target="_blank" rel="noopener noreferrer"
+       aria-label="Open chat in a new tab" title="Open chat in a new tab">
+      {% include ".icons/material/open-in-new.svg" %}
+    </a>
+    <button class="md-icon" type="submit" aria-label="Close chat" title="Close chat" autofocus>
+      {% include ".icons/material/close.svg" %}
+    </button>
+  </form>
+  <iframe title="ErgoDocs chat" referrerpolicy="no-referrer"
+          sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+</dialog>

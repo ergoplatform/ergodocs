@@ -49,10 +49,10 @@ $\frac{\DerEnv{e_1 :~T_1}~\wedge~\forall k\in\{2,\dots,n\}~\Der{\Gamma,x_1:~T_1,
 
 > Note that each well-typed term has exactly one type; hence we assume there exists a function $termType: Term \to \mathcal{T}$ which relates each well-typed term with the corresponding type.
 
-**Primitive operations** can be parameterized with type variables; for example,[addition](https://raw.githubusercontent.com/ScorexFoundation/sigmastate-interpreter/4daec63275fd4e1364cf7a1132f3e7be6157bb5c/docs/spec/ergotree.pdf) has the signature $+~:~ (T,T) \to T$ where $T$ is a [numeric type](types.md). Function $ptype$, defined in [primops](), returns a type of primitive operation specialized for concrete types of its arguments, for example, $ptype(+,Int, Int) = (Int, Int) \to Int$.
+A [primitive operation](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.10/docs/spec/types.tex#L19-L23) can have type parameters. For example, addition has the signature $+~:~ (T,T) \to T$ for a [numeric type](types.md) $T$. The function $ptype$ specializes that signature for the argument types. For two integers, $ptype(+, Int, Int) = (Int, Int) \to Int$.
 
-Similarly, the function $mtype$ returns a type of method specialized for concrete types of the arguments of the MethodCall term.
+Similarly, $mtype$ specializes a method signature for the concrete argument types of a `MethodCall`.
 
-**BlockExpr** rule defines a type of well-formed block expression. It assumes a total ordering on **val** definitions. If a block expression is not well-formed, than is cannot be typed and evaluated.
+The **BlockExpr** rule considers `val` definitions in order. Each definition can use the types of earlier bindings. A block that fails this rule cannot be typed or evaluated.
 
 The rest of the rules are standard for typed lambda calculus.

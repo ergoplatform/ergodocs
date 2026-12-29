@@ -2,11 +2,11 @@
 
 ## Opcodes
 
-An ErgoTree expression can contain constants and operations. To decode an expression, first identify the format at the current position. The [value reader](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/data/shared/src/main/scala/sigma/serialization/ValueSerializer.scala#L397-L410) treats a leading byte up to `LastConstantCode` as the start of a constant. For operations it looks up the byte in the serializer registry. The first byte of a whole ErgoTree is its header.
+An ErgoTree expression can contain constants and operations. To decode an expression, first identify the format at the current position. The [value reader](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.10/data/shared/src/main/scala/sigma/serialization/ValueSerializer.scala#L397-L410) treats a leading byte up to `LastConstantCode` as the start of a constant. For operations it looks up the byte in the serializer registry. The first byte of a whole ErgoTree is its header.
 
-[Ergo node 6.0.8](https://github.com/ergoplatform/ergo/blob/v6.0.8/build.sbt#L46-L51) uses Sigma-State 6.0.7 by default. In that version [`LastConstantCode` is 112](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/core/shared/src/main/scala/sigma/ast/TypeCodes.scala#L10-L33). The [opcode definitions](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/data/shared/src/main/scala/sigma/serialization/OpCodes.scala) add a shift to that base. For example, `LtCode` uses a shift of 31, so its byte is `112 + 31 = 143` (`0x8f`).
+[Ergo node 6.0.9](https://github.com/ergoplatform/ergo/blob/v6.0.9/build.sbt#L46-L51) uses Sigma-State 6.0.10 by default. In that version [`LastConstantCode` is 112](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.10/core/shared/src/main/scala/sigma/ast/TypeCodes.scala#L10-L33). The [opcode definitions](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.10/data/shared/src/main/scala/sigma/serialization/OpCodes.scala) add a shift to that base. For example, `LtCode` uses a shift of 31, so its byte is `112 + 31 = 143` (`0x8f`).
 
-The table gives selected *unsigned* byte values. For the operands that follow each opcode, consult the [registered serializers](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/data/shared/src/main/scala/sigma/serialization/ValueSerializer.scala) and the [serialization guide](serialization.md).
+The table gives selected *unsigned* byte values. For the operands that follow each opcode, consult the [registered serializers](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.10/data/shared/src/main/scala/sigma/serialization/ValueSerializer.scala) and the [serialization guide](serialization.md).
 
 | Interpreter constant | Decimal | Hex |
 | --- | ---: | --- |
@@ -75,26 +75,26 @@ The [SigmaBoolean serializer](sigmaboolean.md#exploring-sigmaboolean-structure) 
 
 ## UnknownByteArray
 
-A byte collection has type `Coll[Byte]` in ErgoScript. The interpreter calls this [`SByteArray`](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/core/shared/src/main/scala/sigma/ast/SType.scala#L811-L824). A [byte array constant](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/data/shared/src/main/scala/sigma/ast/values.scala#L638-L650) carries a type and data. It has no separate `UnknownByteArray` opcode.
+A byte collection has type `Coll[Byte]` in ErgoScript. The interpreter calls this [`SByteArray`](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.10/core/shared/src/main/scala/sigma/ast/SType.scala#L830-L843). A [byte array constant](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.10/data/shared/src/main/scala/sigma/ast/values.scala#L638-L650) carries a type and data. It has no separate `UnknownByteArray` opcode.
 
 ## TaggedVariable
 
-[`TaggedVariable` is deprecated](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/data/shared/src/main/scala/sigma/ast/values.scala#L449-L475). Version 6.0.7 [retains its serializer](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/data/shared/src/main/scala/sigma/serialization/ValueSerializer.scala#L94-L98) for code `0x71`. For new expressions, distinguish local value references (`ValUse`) from reads of a context extension variable (`GetVar`).
+[`TaggedVariable` is deprecated](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.10/data/shared/src/main/scala/sigma/ast/values.scala#L449-L475). Version 6.0.10 [retains its serializer](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.10/data/shared/src/main/scala/sigma/serialization/ValueSerializer.scala#L94-L98) for code `0x71`. For new expressions, distinguish local value references (`ValUse`) from reads of a context extension variable (`GetVar`).
 
 ## SGroupElement
 
-[`SGroupElement`](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/core/shared/src/main/scala/sigma/ast/SType.scala#L604-L609) is the interpreter type for an ErgoScript `GroupElement`. See how a [P2PK script](sigmaboolean.md#serializing-sigmaboolean-from-a-p2pk-address) uses a compressed public key.
+[`SGroupElement`](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.10/core/shared/src/main/scala/sigma/ast/SType.scala#L608-L613) is the interpreter type for an ErgoScript `GroupElement`. See how a [P2PK script](sigmaboolean.md#serializing-sigmaboolean-from-a-p2pk-address) uses a compressed public key.
 
 ## Blockchain related objects
 
 ### BoxLeafConstant
 
-The [`BoxConstant` constructor](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/data/shared/src/main/scala/sigma/ast/values.scala#L555-L557) creates a constant with type `SBox`. To access the box being spent in an ErgoScript expression, use `SELF`.
+The [`BoxConstant` constructor](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.10/data/shared/src/main/scala/sigma/ast/values.scala#L555-L557) creates a constant with type `SBox`. To access the box being spent in an ErgoScript expression, use `SELF`.
 
 ### SAvlTree (AvlTreeData)
 
-The interpreter represents the ErgoScript `AvlTree` type as [`SAvlTree`](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/core/shared/src/main/scala/sigma/ast/SType.scala#L889-L894). [`AvlTreeData`](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/core/shared/src/main/scala/sigma/data/AvlTreeData.scala#L40-L54) includes a digest, flags for allowed operations, the key length and an optional fixed value length.
+The interpreter represents the ErgoScript `AvlTree` type as [`SAvlTree`](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.10/core/shared/src/main/scala/sigma/ast/SType.scala#L913-L918). [`AvlTreeData`](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.10/core/shared/src/main/scala/sigma/data/AvlTreeData.scala#L40-L54) includes a digest, flags for allowed operations, the key length and an optional fixed value length.
 
 ## Height
 
-[`HEIGHT`](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.7/data/shared/src/main/scala/sigma/ast/values.scala#L1477-L1488) reads the current height from the evaluation context as an `Int`. The expression serializes to `0xa3`. The actual height comes from the context during evaluation.
+[`HEIGHT`](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.10/data/shared/src/main/scala/sigma/ast/values.scala#L1477-L1488) reads the current height from the evaluation context as an `Int`. The expression serializes to `0xa3`. The actual height comes from the context during evaluation.

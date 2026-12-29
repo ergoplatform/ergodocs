@@ -23,5 +23,5 @@ The table links to the next useful page or sub-hub, keeping the sidebar staged i
 | [Chained Transactions](chained.md) | Chained transactions allow for the sequential use of outputs from off-chain transactions. |
 | [Multi-stage Transactions](multi-stage-txs.md) | A simple transaction (tx) is the foundation of all transactions, representing a direct exchange between two parties. |
 | [Unified Transactions](unified.md) | Transactions in Ergo are pivotal in enabling a variety of operations within the network. |
-| [Model Transaction](model-tx.md) | The UTXO (Unspent Transaction Output) model, which we use, can be a bit confusing if you're used to the Account model. |
+| [Model Transaction](model-tx.md) | Follow a payment from one input to recipient, fee and change boxes, and check where the tokens go. |
 | [Payments Overview](payments.md) | ErgoPay and the web dApp connectors that Nautilus uses serve similar purposes but have key differences. |

@@ -364,7 +364,7 @@ Several ErgoHack IX ideas remain useful prompts for future builders. Treat this 
 10. **Oracle-Pools2**: MVP implementation of EIP-23 oracle pools v2, implementing three core operations. ([Report](https://docs.google.com/document/d/1YxSc0tKi86tDRU-2RRemwefZTRYBTFBwxnYuYbaOgBk/edit))
 11. **SwampAudio**: A Layer-2 Music Launchpad concept. ([Report](https://docs.google.com/document/d/1ARevOdDiUkqYLzJ3WjjsRNNkgChJebbhcxh8SSANzio/))
 12. **Tensile**: Decentralised, open-source, non-custodial derivatives trading platform (leverage, hedging). ([GitHub](https://github.com/DeCo-Education/DeCo-Homeworks/blob/main/ErgoScript-Developer-Course/batch-0/team-tensile/future%20contract/), [Report](pdf/Tensile_Ergoscript_Course_Final_Presentation.pdf))
-13. **ColivingDAO**: Aims to facilitate a global ecosystem of coliving projects using DAO principles. ([Website](https://colivingdao.io/))
+13. **ColivingDAO**: Aims to facilitate a global ecosystem of coliving projects using DAO principles. ([Website](https://colivingdao.com/))
 14. **RubyNFTs**: NFT Minting library using `sigma_rb`. ([Presentation](https://twotens.art/ergohack_iv.html), [Lib GitHub](https://github.com/thedlop/sigma_mint))
 15. **SentientChain/SentientSWAP**: Gaming sidechain concept. ([Presentation](https://drive.google.com/drive/folders/1Xprwfz-MrgS4PFQ3cETE7JbTenPRtQRw))
 16. **InERGitance**: A decentralised inheritance solution for the Ergo blockchain. ([GitHub](https://github.com/inergitance), [Docs](https://github.com/inergitance/doc), [Frontend](https://github.com/inergitance/frontend))

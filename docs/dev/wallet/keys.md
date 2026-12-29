@@ -68,4 +68,4 @@ On your trusted local node, [authorize in Swagger UI](swagger.md#authorization-p
 {"derivationPath": "m/44'/429'/0'/0/0"}
 ```
 
-The [wallet route](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala) returns an `address`. Change only the last index to derive another address on the same branch. Check `GET /wallet/addresses` for addresses already tracked by the wallet.
+The [wallet route](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala) returns an `address`. Change only the last index to derive another address on the same branch. Check `GET /wallet/addresses` for addresses already tracked by the wallet.

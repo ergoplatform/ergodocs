@@ -114,7 +114,7 @@ Tor (The Onion Router) is a free and open-source software that provides anonymou
 
 To use Tor, you'll need to download and install the Tor Browser. Here are the steps to do so:
 
-- Go to the Tor Project website at <https://www.torproject.org/download/> and download the appropriate version of the Tor Browser for your operating system.
+- Go to the Tor Project website at <https://download.torproject.org/> and download the appropriate version of the Tor Browser for your operating system.
 - Once the download is complete, open the installation file and follow the instructions to install the Tor Browser.
 - After the installation is complete, open the Tor Browser.
 - The Tor Browser should automatically connect to the Tor network and open a new window with the Tor Browser home page.

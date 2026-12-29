@@ -8,29 +8,19 @@ tags:
 
 # On-chain NFTs
 
-/// admonition | Warning
-    type: warning
-
-This method is not yet incorporated in [EIP-0004: Asset Standard](eip4.md). For more information, refer to this discussion [on Discord](https://discord.com/channels/668903786361651200/940209605299036170/942656843619106827).
-///
+A picture NFT can point to an image or carry the image itself. In both cases, inspect the **issuance box**. Later transfers can move the token without copying that box's registers.
 
 ## On-chain NFTs: Technical Aspects
 
-On-chain NFTs on Ergo differ from [regular NFTs](#the-technical-aspects-of-regular-ergo-nfts) as they store images directly on the blockchain, specifically in the `R9` register of the NFT box. This eliminates the need for third-party storage. However, this comes with a size constraint. The maximum size for on-chain NFTs on Ergo is approximately **3.5 Kb**, considering space for the NFT name, description, and other data within the total **4 Kb** limit. This constraint challenges artists to create captivating pieces within a limited space.
+[EIP-4](eip4.md#ergo-asset-types) describes R9 as an optional UTF-8 link for picture artwork. A [data URI](https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Schemes/data) puts the content inside the link. A wallet must support that URI format to display it.
 
-**Steps to create an on-chain SVG:**
+**Steps to create an on-chain SVG**
 
-1. Draw a relatively simple image in SVG vector format and manually optimize your art: smooth lines, remove minor details, reduce the number of colors, etc. Further optimize using svg-optimizers.
-2. Convert your *.svg file to [**Data URI format**](https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/Data_URLs) (_there are many online/offline converters available_).
-3. Check if your data fits within the **4 kb** box limit (<3.5 Kb). If not, return to the first step.
-4. Place this data in the `R9` register.
-5. **Most challenging part**: [Mint](https://docs.ergoplatform.com/dev/tokens/nfts/nft-examples/) the NFT using a tool that allows you to manipulate the `R9` register.
-
-/// admonition | Textual Data
-    type: tip
-
-If the data is textual, you can embed the text (using the appropriate entities or **escapes** based on the enclosing document's type). Otherwise, you can specify **base64** to embed base64-encoded binary data.
-///
+1. Simplify the SVG and make it self-contained. A reference to an external image still requires that image to be available.
+2. Encode the SVG as a data URI with the correct media type. Count the encoded bytes, including the prefix and any escaping or base64 expansion.
+3. Build the issuance output. Store the URI's UTF-8 bytes as `Coll[Byte]` in R9 and populate the earlier [registers](registers.md) in order.
+4. Serialize the complete box. Its [4,096-byte limit](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.10/core/shared/src/main/scala/sigma/data/SigmaConstants.scala#L24-L45) includes the script, token entries, metadata and transaction references. There is no fixed 3.5 KB allowance for artwork.
+5. Check the [minimum box value](min-fee.md#minimum-values) and review the [minting transaction](nft-examples.md) before signing.
 
 ### Examples of On-chain Collections
 
@@ -42,7 +32,7 @@ If the data is textual, you can embed the text (using the appropriate entities o
 - [Monument #02. Spring Temple Buddha](https://ergotokens.org/#/?token=d935e4fa226bbd89dfc37e45f5a6bbcdee259f1368210aca61f1b6183e01c408)
 - ![VectorMinimalism](https://github.com/ergoplatform/ergodocs/assets/99899807/10efaf86-a7ba-46ec-a620-db9a4f59a29a)
 
-**Tokenart** collection uses SVG as a container for **ASСII art**:
+**Tokenart** collection uses SVG as a container for **ASCII art**:
 
 - [Tokenart Cat #2](https://ergotokens.org/#/?token=14435234f5fdf1bfc0f98c2186512db292266bf4ac8d0c74f6ad056dcfaf36d1)  
 - [Tokenart Shark #2](https://ergotokens.org/#/?token=723f7eb846895bd0294619300488eb1974e6827e27d1624289019b42ec7252a3)
@@ -56,23 +46,15 @@ During the spring and summer of 2021, there were several on-chain projects on Ca
 
 For comparison, this [Hardhat and JavaScript tutorial](https://www.youtube.com/watch?v=9oERTH9Bkw0) covers on-chain NFT metadata in an Ethereum development environment. Ergo uses box registers.
 
-The first Ergo [on-chain NFT](https://ergotokens.org/#/?token=2994d36afcfaf29bb2cfbdcc5280bdd117852ef14044bf9c01b87a83dba8b2c6) was minted on 18/8/2021. You can find the related discussion [here](https://discord.com/channels/668903786361651200/669989266478202917/1010794626338263100). This was achieved by transforming the data into a **Data URI** and encoding it into the `R9` register.
-
-/// admonition | Size Restrictions
-    type: note
-
-There are no size restrictions for a register, only for the entire box itself, which is limited to **4 Kb**.
-///
+An [early example](https://ergotokens.org/#/?token=2994d36afcfaf29bb2cfbdcc5280bdd117852ef14044bf9c01b87a83dba8b2c6) stores a PNG data URI in R9. Its [issuance box](https://api.ergoplatform.com/api/v1/boxes/349b41004f628c2c492f8f2ace52e00ddb19a7084112f9741ec20f6f30281bcc) records creation height 556,786.
 
 ## The Technical Aspects of Regular Ergo NFTs
-
-**What should we know about Ergo NFTs?**
 
 Let's consider an NFT with the ID
 
 [**47394b9319353dee45621c5a8d1ffb00cc21c946913f148df5fa4f721fefa8d0**](https://ergotokens.org/#/?token=47394b9319353dee45621c5a8d1ffb00cc21c946913f148df5fa4f721fefa8d0). The original [Ergo Auction House](ergo-auctions.md) listing used the auction ID `f5c660c3b9b4c2c17b98c094126134d3aacca977efe036dd41ab34b43fcfad71`.
 
-Here's how the NFT's name, description, and URL are stored on each Ergo node, among the [40 GB+](https://explorer.ergoplatform.com/en/charts/blockchain-size) of all blockchain data.
+The [issuance box](https://api.ergoplatform.com/api/v1/boxes/2bd30b37c8491715b7ebab9004ffd76217143abd2651084793be45c2f49ab99f) contains the name in R4, the description in R5 and an external image URL in R9.
 
 - **NFT minting transaction** on Ergo explorer: [Tx](https://explorer.ergoplatform.com/en/transactions/153051163bdaeae8ff31dab0ea15e48bfe97b2f60e57fe30de08d9e102389df9)
 
@@ -85,7 +67,13 @@ Here's how the NFT's name, description, and URL are stored on each Ergo node, am
 - **NFT image URL** stored in register `R9`:
 ![NFT_R9](https://github.com/ergoplatform/ergodocs/assets/99899807/5f5838ca-ae99-43eb-aab4-d2d774c3ff83)
 
->You can convert hex to string [online](https://string-functions.com/hex-string.aspx)
+### Reading the register bytes
 
-This is the underlying structure of the majority of NFTs on all blockchains (Ergo, Cardano, Ethereum, etc). In essence, only the name, description, and image link are stored on the blockchain (other technical parameters depending on the blockchain/NFT standard have been omitted for simplicity).
-The image itself is stored on a third-party storage service (like ipfs, imgbb.com, etc).
+The [serialized byte collection](eip4.md#ergo-tokens-standard) starts with the type byte `0e` and a variable-length byte count. Decode only the payload as UTF-8 for a text register. For example, `0e05746f6b656e` in the first box's R4 has a five-byte payload, `746f6b656e`, which reads `token`.
+
+| Issuance box | R9 prefix in hex | Payload bytes | Payload starts with |
+| --- | --- | ---: | --- |
+| [Embedded PNG](https://api.ergoplatform.com/api/v1/boxes/349b41004f628c2c492f8f2ace52e00ddb19a7084112f9741ec20f6f30281bcc) | `0ede02` | 350 | `data:image/png;base64,` |
+| [External image](https://api.ergoplatform.com/api/v1/boxes/2bd30b37c8491715b7ebab9004ffd76217143abd2651084793be45c2f49ab99f) | `0e30` | 48 | `https://` |
+
+The embedded example stores the image data in the transaction. The external example stores a locator. If its host stops serving the file, the URL alone cannot recover the image.

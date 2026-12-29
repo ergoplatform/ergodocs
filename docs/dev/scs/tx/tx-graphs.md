@@ -10,6 +10,6 @@ Transaction graphs are a powerful conceptual tool for understanding complex bloc
 
 Ergo's eUTXO model inherently supports the formation of transaction graphs. Furthermore, ErgoScript allows contracts to reference each other (e.g., by checking the script hash of an output), enabling the construction of protocols where the graph structure can even involve cycles in these contract references, as illustrated below.
 
-![](../../../assets/img/scs/tx-graph.png)
+![State s1 can repeat or lead to s2. From s2 a path reaches s3 or s4. From s4 the path returns to s1 or goes via s5 to s2.](../../../assets/img/scs/tx-graph.png)
 
 Please see the [Advanced ErgoScript Tutorial](https://old.ergoplatform.com/docs/AdvancedErgoScriptTutorial.pdf) Section 3.3.3.

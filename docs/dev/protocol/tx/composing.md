@@ -10,9 +10,9 @@ An Ergo transaction consumes existing [boxes](box.md) and creates new ones in a 
 
 ### Data Inputs
 
-For example, two payments can read the same oracle price. Each payment includes the oracle box ID in its [data input list](read-only-inputs.md). The [block serializer](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-core/src/main/scala/org/ergoplatform/modifiers/history/BlockTransactions.scala#L142-L159) writes each transaction separately. If the oracle box has already been spent, refresh the reference and review the new price before signing.
+For example, two payments can read the same oracle price. Each payment includes the oracle box ID in its [data input list](read-only-inputs.md). The [block serializer](https://github.com/ergoplatform/ergo/blob/cf631e4c6abc6a50a559964272ee7e603cc2b12b/ergo-core/src/main/scala/org/ergoplatform/modifiers/history/BlockTransactions.scala#L142-L159) writes each transaction separately. If the oracle box has already been spent, refresh the reference and review the new price before signing.
 
-The transaction does not need to satisfy the oracle box's spending script just to read it. The spending scripts can still check the oracle's identity and data. The node [charges validation cost](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-core/src/main/scala/org/ergoplatform/modifiers/mempool/ErgoTransaction.scala#L372-L381) for each data input.
+The transaction does not need to satisfy the oracle box's spending script just to read it. The spending scripts can still check the oracle's identity and data. The node [charges validation cost](https://github.com/ergoplatform/ergo/blob/cf631e4c6abc6a50a559964272ee7e603cc2b12b/ergo-core/src/main/scala/org/ergoplatform/modifiers/mempool/ErgoTransaction.scala#L389-L398) for each data input.
 
 ## Overview
 

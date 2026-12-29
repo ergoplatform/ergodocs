@@ -36,6 +36,9 @@ class PageParser(HTMLParser):
         self.actions: list[str] = []
         self.canonicals: list[str] = []
         self.raw_links: set[str] = set()
+        self.empty_link = False
+        self.table_headings: set[str] = set()
+        self.in_table_cell = False
         self.article_depth = 0
         self.literal_depth = 0
         self.prose: list[str] = []
@@ -52,9 +55,14 @@ class PageParser(HTMLParser):
             self.flush_prose()
         if tag == "article":
             self.article_depth += 1
+        if tag in {"td", "th"}:
+            self.in_table_cell = True
         if tag in LITERAL_TAGS:
             self.literal_depth += 1
         attrs = dict(attrs)
+        if self.article_depth and not self.literal_depth and tag == "a" and "href" in attrs:
+            if not (attrs["href"] or "").strip():
+                self.empty_link = True
         if element_id := attrs.get("id"):
             if element_id in self.ids:
                 self.duplicate_ids.add(element_id)
@@ -74,11 +82,16 @@ class PageParser(HTMLParser):
             self.flush_prose()
         if tag == "article" and self.article_depth:
             self.article_depth -= 1
+        if tag in {"td", "th"}:
+            self.in_table_cell = False
         if tag in LITERAL_TAGS and self.literal_depth:
             self.literal_depth -= 1
 
     def handle_data(self, data):
         if self.article_depth and not self.literal_depth:
+            # Missing a blank line can make Markdown treat the next heading as a row.
+            if self.in_table_cell and re.match(r"^#{2,6}\s+\S", data):
+                self.table_headings.add(data.strip())
             self.prose.append(data)
 
     def close(self):
@@ -151,6 +164,10 @@ def audit(
             issues.extend(page_links(page, parsed, sources))
         for raw_link in parsed.raw_links:
             issues.append(Issue(page, raw_link, "unrendered Markdown link"))
+        if parsed.empty_link:
+            issues.append(Issue(page, 'href=""', "empty article link"))
+        for heading in parsed.table_headings:
+            issues.append(Issue(page, heading, "Markdown heading inside table cell"))
         for element_id in parsed.duplicate_ids:
             issues.append(Issue(page, f"#{element_id}", "duplicate HTML id"))
         for link in sorted(parsed.links):

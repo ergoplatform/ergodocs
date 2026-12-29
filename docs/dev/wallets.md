@@ -14,31 +14,31 @@ owner: docs
 
 # Choosing an Ergo Wallet
 
-A wallet is your essential gateway to the Ergo ecosystem. It allows you to securely store, send, and receive ERG and other [tokens](tokens.md) built on Ergo, as well as interact with [decentralized applications (dApps)](get-started.md). Choosing the right wallet depends on your technical comfort, security needs, and how you plan to use Ergo.
+Start with how you want to sign transactions. A wallet can manage keys on a phone or computer, pass a signing request to another device, or watch addresses without holding the keys.
 
-<!-- Developer Note: This page provides a general overview suitable for all users, despite its location under /dev/. -->
-
-!!! warning "Disclaimer"
-    The wallets listed here are primarily developed and maintained by independent teams within the Ergo community. Always download software from official sources linked here and practice strong security habits (like safeguarding your seed phrase). This information is for guidance only; conduct your own research before entrusting funds to any wallet.
+!!! warning "Protect your recovery phrase"
+    Use the project's official download links and check the publisher. Keep your recovery phrase private. Anyone with the phrase may be able to spend your funds. Never send it to support staff, a website or a chatbot.
 
 ## How to Choose a Wallet?
 
-Consider these common needs:
-
-* ** Mobile Use:** If you need access to your funds primarily on your smartphone (iOS or Android), look at **Mobile Wallets**.
-* ** Desktop Management:** If you prefer managing funds on your computer (Windows, macOS, Linux), check out **Desktop Wallets**.
-* ** dApp Interaction:** If you plan to frequently interact with Ergo dApps directly through your web browser, a **Browser Extension Wallet** is often the most convenient.
-* ** Maximum Security / Long-Term Storage:** For storing significant amounts of ERG or holding funds offline ("cold storage"), consider a **Paper Wallet** or the offline/cold wallet features available in some mobile/desktop wallets.
+* **Mobile payments.** Check whether the app supports your device and the payment method you plan to use.
+* **Browser apps.** A wallet extension can connect directly to a supported dApp. With ErgoPay, you can review a signing request in a separate wallet.
+* **Node access.** A desktop wallet can connect to a local or remote node. The wallet's signing keys and the node's copy of the blockchain serve different purposes.
+* **Offline signing.** Follow the [cold wallet guide](cold-wallet.md) to separate the online transaction builder from the offline signer. Disconnecting a device after using its keys online does not undo prior exposure.
 
 ## Recommended Wallets by Type
 
-Here are popular and well-regarded wallets used by the Ergo community:
+Check the [comparison table](#quick-comparison-table) for platform support. Experimental builds are listed separately from everyday signing options.
 
 ### Mobile Wallets (iOS & Android)
 
 * **[Ergo Mobile Wallet (Terminus on iOS)](https://ergoplatform.org/en/ergo-wallet-app/)**
-  * **Description:** A user-friendly, feature-rich mobile wallet. Supports ERG, tokens, NFTs, creating offline ("cold") wallets, and ErgoPay QR code scanning. A community favorite.
-  * **Best For:** Everyday mobile use, managing diverse assets, easy payments.
+  * Supports ERG, tokens, NFTs, offline signing and ErgoPay QR codes. See the [mobile wallet project](https://github.com/ergoplatform/ergo-wallet-app) for supported modes.
+
+* **[Minotaur Wallet](minotaur.md)**
+  * Supports [multi-signature](multi.md) wallets, ErgoPay and offline signing. The project also publishes desktop builds.
+
+#### Experimental Android wallets
 
 * **[Degen Wallet](https://swap.degens.world/download)**
   * **Description:** Experimental Ergo mobile wallet fork in public testing during 2026, with direct LP swap, dApp integration, webview support, USE mint/swap support, and an active dApps view.
@@ -48,35 +48,20 @@ Here are popular and well-regarded wallets used by the Ergo community:
   * **Description:** Experimental Android wallet with ErgoPay, an EIP-12 dApp browser, UTXO tools, swaps, DeFi integrations, Rosen transfers, stealth addresses, and ZeroJoin mixing.
   * **Best For:** Testing fast-moving wallet and dApp integrations. [Beta 6](https://github.com/arkadianet/Argus/releases/tag/v1.0.0-beta.6) uses the same release-signing key as earlier betas and improves recovery-phrase validation and legacy seed restoration. Release signing does not establish an independent security audit; keep the experimental wallet separate from production funds.
 
-* **[Minotaur Wallet](minotaur.md)**
-  * **Description:** Offers advanced features like [multi-signature](multi.md) capabilities (requiring multiple approvals for transactions).
-  * **Best For:** Users needing shared fund control or enhanced security via multi-sig. May be more complex for beginners. *(Note: Check development status for latest features/stability).*
-
 ### Browser Extension Wallets
 
-* **[Nautilus Wallet](nautilus.md)**
-  * **Description:** A very popular browser extension wallet (similar to MetaMask). Enables seamless connection to Ergo dApps. Manages ERG, tokens, and NFTs. Includes privacy features and transaction optimization.
-  * **Best For:** Users frequently interacting with DeFi, NFT marketplaces, and other web-based Ergo applications.
+* **[Nautilus Wallet](nautilus.md)** connects to supported dApps. The [extension](https://github.com/nautls/nautilus-wallet/blob/v2.2.0/README.md) supports standard, read-only and Ledger wallets.
+* **[SAFEW](safew.md)** is a legacy browser extension. The [published release](https://github.com/ThierryM1212/SAFEW/releases/tag/0.7.2) dates to May 2023. Check maintenance and compatibility before relying on it.
 
 ### Desktop Wallets
 
-* **[Satergo Wallet](satergo.md)**
-  * **Description:** A desktop wallet specifically designed to run alongside a full [Ergo Node](install.md). Provides a user-friendly interface for managing funds while contributing to network decentralization.
-  * **Best For:** Users who want to run their own full node for maximum trust and verification, without needing complex command-line interaction.
-
-* **Node Wallet (Core)**
-  * **Description:** The basic wallet functionality built into the core Ergo reference node software. Accessed via command line or API.
-  * **Best For:** Developers or advanced users comfortable with command-line interfaces who are already running a core node. [Satergo](satergo.md) offers a graphical alternative for node users.
+* **[Satergo Wallet](satergo.md)** lets you run an integrated [Ergo node](install.md) or connect to a remote node. It can also handle ErgoPay requests.
+* **[Minotaur Wallet](minotaur.md)** offers desktop builds for Windows, macOS and Linux.
+* **Node Wallet (Core)** is built into the reference node. Use the local wallet API for integrations. Keep private wallet endpoints off the public internet.
 
 ### Other Wallet Types
 
-* **[SAFEW Wallet](safew.md)**
-  * **Description:** A web-based wallet (accessed via a website, requires careful URL verification). Offers advanced features like ErgoMixer integration (for enhanced privacy) and developer tools.
-  * **Best For:** Experienced users needing specific features like mixing or advanced transaction control.
-
-* **[Ergo Paper Wallet](paper-wallet.md)**
-  * **Description:** A method to generate wallet keys offline and print them on paper (or save securely offline). Provides maximum security from online threats.
-  * **Best For:** Long-term "cold storage" of significant amounts, gifting ERG. Less convenient for frequent use.
+An [Ergo paper wallet](paper-wallet.md) is a physical record of key material. Anyone who copies the secret can use it. Consider how you will protect the backup, restore access and sign a transaction before choosing this approach.
 
 ### Adjacent Developer References
 
@@ -86,52 +71,17 @@ Here are popular and well-regarded wallets used by the Ergo community:
 
 ## Quick Comparison Table
 
-This table provides a simplified overview to help you compare options:
+| Wallet | Platform | Signing or connection options |
+| --- | --- | --- |
+| [Ergo Mobile / Terminus](https://github.com/ergoplatform/ergo-wallet-app) | Android, iOS | ErgoPay, offline signing |
+| [Minotaur](https://github.com/minotaur-ergo/minotaur-wallet/blob/v4.3.0/README.md) | Android, iOS, desktop | Multisig, [ErgoPay and cold signing](https://github.com/minotaur-ergo/minotaur-wallet/releases/tag/v4.3.0) |
+| [Nautilus](nautilus.md) | Browser extension | dApp connector, Ledger signing |
+| [Satergo](satergo.md) | Desktop | Integrated or remote node, [ErgoPay](https://github.com/Satergo/Satergo/tree/v1.9.4/src/main/java/com/satergo/ergopay) |
+| [Node wallet](install.md) | Reference node | Authenticated wallet API |
+| [SAFEW](https://github.com/ThierryM1212/SAFEW/blob/0.7.2/README.md) | Legacy browser extension | Local signing, ErgoPay, Ledger |
 
-| Wallet Type             | Platform(s)        | Ease of Use (Beginner) | Connects to dApps? | Good for Offline/Cold Storage? | Key Feature                                    |
-|-------------------------|--------------------|------------------------|--------------------|--------------------------------|------------------------------------------------|
-| Ergo Mobile / Terminus  | iOS, Android       | High                   | Limited (ErgoPay)  | Yes (via offline mode)         | Convenient mobile use, NFT support             |
-| Degen Wallet            | Android test build | Medium                 | Testing            | No                             | Experimental dApp browser, swap, USE mint      |
-| Argus                   | Android test build | Low                    | Testing            | No                             | Experimental wallet, DeFi, bridge, privacy     |
-| Nautilus                | Browser Extension  | Medium                 | Yes (Directly)     | No                             | Seamless dApp interaction, popular             |
-| Satergo                 | Desktop (Win/Mac/Lin)| Medium                 | No                 | Yes (if PC is offline)         | User-friendly full node wallet                 |
-| SAFEW                   | Web                | Medium-Low             | Yes (Directly)     | No                             | Advanced features, Mixer access                |
-| Minotaur                | Mobile             | Medium-Low             | Limited (ErgoPay)  | Yes (via offline mode)         | Multi-signature security                       |
-| Paper Wallet            | Offline Generation | N/A (Setup is simple)  | No                 | Yes (Primary purpose)          | Maximum security for long-term holding         |
-| Node Wallet (Core)      | Desktop (Win/Mac/Lin)| Low                    | No                 | Yes (if PC is offline)         | Integrated with core node (Advanced users)     |
-
-!!! details "Advanced Feature Comparison (Expand)"
-    The table below provides a more detailed technical comparison based on community contributions. Note: *TBC* means the feature status needs confirmation.
-
-    | Features                     | Satergo   | Nautilus |   Terminus   | Minotaur |  SafeW  | Node Wallet | Paper Wallet |
-    |------------------------------|-----------|----------|--------------|----------|---------|-------------|--------------|
-    | TX history                   | ✅        | ✅       | ✅           | ✅       | ✅      | ✅          | ❌           |
-    | Configure node               | ✅        | ✅       | ✅           | ❌       | ✅      | ✅          | ❌           |
-    | Configure explorer           | ✅        | ✅       | ✅           | ❌       | ✅      | ✅          | ❌           |
-    | View-only wallet             | ❌        | ✅       | ✅           | ✅       | ✅      | ✅          | ❌           |
-    | ErgoPay (EIP-0020)           | ✅        | ❌       | ✅           | ✅       | ✅      | ✅          | ❌           |
-    | Input address selection      | ✅        | ❌       | ✅           | ✅       | *TBC*   | ✅          | ❌           |
-    | Address management           | ✅        | ❌       | ✅           | ✅       | ❌      | ✅          | ❌           |
-    | Chained TXs                  | ❌        | ✅       | ✅           | ❌       | ✅      | ✅          | ❌           |
-    | Many price currencies        | ✅        | ✅       | ✅           | ❌       | ❌      | ❌          | ❌           |
-    | NFT viewing                  | ❌        | ✅       | ✅           | ❌       | *TBC*   | ❌          | ❌           |
-    | Token prices                 | ❌        | ✅       | ✅           | ❌       | ✅      | ❌          | ❌           |
-    | Babel fees                   | ❌        | ✅       | ✅           | ❌       | *TBC*   | ✅          | ❌           |
-    | Independent software         | ✅        | ❌       | ✅           | ✅       | ❌      | ✅          | ✅           |
-    | Website dApps                | ❌        | ✅       | ❌           | ❌       | ✅      | ❌          | ❌           |
-    | Ledger                       | ❌        | ✅       | ❌           | ❌       | ✅      | ❌          | ❌           |
-    | Many price sources           | ✅        | ❌       | ❌           | ❌       | ❌      | ❌          | ❌           |
-    | Mixer integration            | ❌        | ❌       | ❌           | ❌       | ✅      | ❌          | ❌           |
-    | TX history export            | ❌        | ❌       | ❌           | ❌       | ✅      | ❌          | ❌           |
-    | Multi-sig                    | ❌        | ❌       | ❌           | ✅       | ❌      | ✅          | ❌           |
-    | Mnemonic password            | ✅        | ❌       | ❌           | ✅       | ❌      | ✅          | ❌           |
-    | Full node                    | ✅        | ❌       | ❌           | ❌       | ❌      | ✅          | ❌           |
-    | Add address at index         | ✅        | ❌       | ❌           | ❌       | ❌      | ✅          | ❌           |
-    | Anti address reuse           | ❌        | ✅       | ❌           | ❌       | *TBC*   | ❌          | ❌           |
-    | Sending to stealth addresses | ✅        | *TBC*    | *TBC*        | *TBC*    | *TBC*   | ✅          | ❌           |
-
-!!! warning "Funds stuck in Yoroi?"
-    Yoroi wallet no longer supports Ergo. If you have funds in an old Yoroi Ergo wallet and know the password, you might be able to use [this community recovery tool](https://github.com/satsen/yoroi-ergo-wallet-recover) to send funds to a new Ergo wallet. Alternatively, check the [access issues guide](access-issues.md) for other troubleshooting tips.
+!!! warning "Funds in an old Yoroi wallet?"
+    Yoroi no longer supports Ergo. Start with the [access issues guide](access-issues.md). Keep your original wallet data and backups intact. Do not enter a recovery phrase into an online recovery form.
 
 ## Additional Resources
 

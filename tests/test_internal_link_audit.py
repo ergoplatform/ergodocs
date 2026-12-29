@@ -5,6 +5,21 @@ from tools.internal_link_audit import audit, source_buttons
 
 
 class InternalLinkAuditTest(unittest.TestCase):
+    def test_article_placeholders_and_headings_swallowed_by_tables(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = Path(directory)
+            (site / "index.html").write_text(
+                '<a href="">Theme control</a><article><a name="legacy"></a>'
+                '<a href="  ">Unfinished link</a><table>'
+                '<tr><td>## New section</td><td><code>## Example</code></td></tr>'
+                '</table><pre>&lt;a href=""&gt;</pre></article>', encoding="utf-8"
+            )
+            _, issues = audit(site)
+            self.assertCountEqual([issue.reason for issue in issues], [
+                "empty article link", "Markdown heading inside table cell",
+            ])
+            self.assertIn("## New section", [issue.link for issue in issues])
+
     def test_homepage_prefers_index_and_falls_back_to_readme(self):
         for sources, expected in (
             ({"README.md", "index.md"}, "index.md"),

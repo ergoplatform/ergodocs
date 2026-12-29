@@ -3,41 +3,41 @@ tags:
   - Fees
   - Transaction Fees
 owner: docs
-last_reviewed: '2026-12-26'
+last_reviewed: '2026-12-29'
 source_of_truth:
-  - https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/src/main/scala/org/ergoplatform/nodeView/mempool/ErgoMemPool.scala
-  - https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-core/src/main/scala/org/ergoplatform/utils/BoxUtils.scala
-  - https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/src/main/resources/application.conf
+  - https://github.com/ergoplatform/ergo/blob/cf631e4c6abc6a50a559964272ee7e603cc2b12b/src/main/scala/org/ergoplatform/nodeView/mempool/ErgoMemPool.scala
+  - https://github.com/ergoplatform/ergo/blob/cf631e4c6abc6a50a559964272ee7e603cc2b12b/ergo-core/src/main/scala/org/ergoplatform/utils/BoxUtils.scala
+  - https://github.com/ergoplatform/ergo/blob/cf631e4c6abc6a50a559964272ee7e603cc2b12b/src/main/resources/application.conf
 ---
 
 # Transaction Fees in Ergo
 
-To pay a miner, include an explicit fee output in the [transaction](transactions.md). The node [adds the values of all outputs matching the fee script](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/src/main/scala/org/ergoplatform/nodeView/mempool/ErgoMemPool.scala#L365-L370). Simply leaving some input ERG unaccounted for violates value conservation.
+To pay a miner, include an explicit fee output in the [transaction](transactions.md). The node [adds the values of all outputs matching the fee script](https://github.com/ergoplatform/ergo/blob/cf631e4c6abc6a50a559964272ee7e603cc2b12b/src/main/scala/org/ergoplatform/nodeView/mempool/ErgoMemPool.scala#L448-L453). Simply leaving some input ERG unaccounted for violates value conservation.
 
 ## Minimum Values
 
-Three separate settings affect a payment. These values come from the Ergo node v6.0.8 source.
+Three separate settings affect a payment. These values come from the Ergo node v6.0.9 source.
 
 | Setting | Default | Where it applies |
 | --- | --- | --- |
-| [`minValuePerByte`](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-core/src/main/scala/org/ergoplatform/settings/Parameters.scala#L301-L304) | 360 nanoERG per byte | Consensus check on **each** output box, using the current parameter |
-| [`ergo.node.minimalFeeAmount`](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/src/main/resources/application.conf#L84-L94) | 1,000,000 nanoERG (0.001 ERG) | Local mempool admission for the **whole transaction** |
-| [`ergo.wallet.defaultTransactionFee`](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/src/main/resources/application.conf#L324-L329) | 1,000,000 nanoERG (0.001 ERG) | Node wallet default for operations that supply a fee automatically |
+| [`minValuePerByte`](https://github.com/ergoplatform/ergo/blob/cf631e4c6abc6a50a559964272ee7e603cc2b12b/ergo-core/src/main/scala/org/ergoplatform/settings/Parameters.scala#L309-L312) | 360 nanoERG per byte | Consensus check on **each** output box, using the current parameter |
+| [`ergo.node.minimalFeeAmount`](https://github.com/ergoplatform/ergo/blob/cf631e4c6abc6a50a559964272ee7e603cc2b12b/src/main/resources/application.conf#L85-L95) | 1,000,000 nanoERG (0.001 ERG) | Local mempool admission for the **whole transaction** |
+| [`ergo.wallet.defaultTransactionFee`](https://github.com/ergoplatform/ergo/blob/cf631e4c6abc6a50a559964272ee7e603cc2b12b/src/main/resources/application.conf#L325-L330) | 1,000,000 nanoERG (0.001 ERG) | Node wallet default for operations that supply a fee automatically |
 
-For a 200-byte box at 360 nanoERG per byte, the [minimum box value](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-core/src/main/scala/org/ergoplatform/utils/BoxUtils.scala#L38-L42) is 72,000 nanoERG (0.000072 ERG). This amount stays in the box. The [validation rule](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-core/src/main/scala/org/ergoplatform/modifiers/mempool/ErgoTransaction.scala#L165-L176) applies to change and fee boxes too. Larger scripts, tokens or registers can increase the serialized size.
+For a 200-byte box at 360 nanoERG per byte, the [minimum box value](https://github.com/ergoplatform/ergo/blob/cf631e4c6abc6a50a559964272ee7e603cc2b12b/ergo-core/src/main/scala/org/ergoplatform/utils/BoxUtils.scala#L38-L42) is 72,000 nanoERG (0.000072 ERG). This amount stays in the box. The [validation rule](https://github.com/ergoplatform/ergo/blob/cf631e4c6abc6a50a559964272ee7e603cc2b12b/ergo-core/src/main/scala/org/ergoplatform/modifiers/mempool/ErgoTransaction.scala#L172-L192) applies to change and fee boxes too. Larger scripts, tokens or registers can increase the serialized size.
 
-A miner vote can change the [per-byte parameter](governance.md). Consensus sets no minimum transaction fee. Each node operator controls their own [mempool admission threshold](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/src/main/scala/org/ergoplatform/nodeView/mempool/ErgoMemPool.scala#L277-L287). A transaction can satisfy the box rules and still be rejected by a node for paying too little.
+A miner vote can change the [per-byte parameter](governance.md). Consensus sets no minimum transaction fee. Each node operator controls their own [mempool admission threshold](https://github.com/ergoplatform/ergo/blob/cf631e4c6abc6a50a559964272ee7e603cc2b12b/src/main/scala/org/ergoplatform/nodeView/mempool/ErgoMemPool.scala#L360-L370). A transaction can satisfy the box rules and still be rejected by a node for paying too little.
 
 ## Miner Transaction Prioritization
 
-The [node configuration](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/src/main/scala/org/ergoplatform/settings/NodeConfigurationSettings.scala#L108-L115) selects a local sorting policy. With the default `mempoolSorting = "random"`, the node chooses one of the two strategies when it reads the configuration. It then ranks transactions by [fee relative to serialized size or execution cost](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/src/main/scala/org/ergoplatform/nodeView/mempool/ErgoMemPool.scala#L184-L191).
+The [node configuration](https://github.com/ergoplatform/ergo/blob/cf631e4c6abc6a50a559964272ee7e603cc2b12b/src/main/scala/org/ergoplatform/settings/NodeConfigurationSettings.scala#L108-L115) selects a local sorting policy. With the default `mempoolSorting = "random"`, the node chooses one of the two strategies when it reads the configuration. It then ranks transactions by [fee relative to serialized size or execution cost](https://github.com/ergoplatform/ergo/blob/cf631e4c6abc6a50a559964272ee7e603cc2b12b/src/main/scala/org/ergoplatform/nodeView/mempool/ErgoMemPool.scala#L185-L192).
 
 - `bySize` uses fee per byte.
 - `byExecutionCost` uses fee per cost unit, with an estimate when the cost is unavailable.
 
 ## Fee Collection
 
-The [standard fee script](https://github.com/ergoplatform/sigmastate-interpreter/blob/baa6103112a9d600d061497245fc04aeb2191aba/interpreter/shared/src/main/scala/org/ergoplatform/ErgoTreePredef.scala#L49-L69) requires the collecting transaction to create a single reward output for the block's miner, with the current creation height. The [720-block delay](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/src/main/resources/application.conf#L207-L211) applies to spending that reward output. The miner can collect the fees in the block that includes the payment.
+The [standard fee script](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.10/interpreter/shared/src/main/scala/org/ergoplatform/ErgoTreePredef.scala#L49-L69) requires the collecting transaction to create a single reward output for the block's miner, with the current creation height. The [720-block delay](https://github.com/ergoplatform/ergo/blob/cf631e4c6abc6a50a559964272ee7e603cc2b12b/src/main/resources/application.conf#L208-L212) applies to spending that reward output. The miner can collect the fees in the block that includes the payment.
 
 ## Determining Appropriate Fees
 

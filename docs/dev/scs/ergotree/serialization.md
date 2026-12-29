@@ -48,20 +48,19 @@ When the guarding script of a transaction's input box is validated, the `proposi
 
 The serialization procedure is specified in general terms. The serialization format for ErgoTree types (specified by the `SType` class hierarchy) and expression nodes (specified by the `Value` class hierarchy) is defined in [section 5.1](#table-1-serialization-limits) and [Appendix C](#table-2-serialization-formats), respectively.
 
-Table 1 shows the size limits checked during contract deserialization, which are important for resisting malicious script attacks.
+When checking an output, count the serialized bytes of the entire box. The locking script, tokens and registers all share that space.
 
 ### Table 1: Serialization limits
 
-| Constant | Value | Description |
-|---|---|---|
-| VLQ <sub> max </sub> | 10 | Maximum size of VLQ encoded byte sequence (See VLQ formats E.1) |
-| T <sub> max </sub> | 100 | Maximum size of serialized type term (see Type format 5.1) |
-| D <sub> max </sub> | 4Kb | Maximum size of serialized data instance (see Data format 5.2) |
-| C <sub> max </sub> | = T <sub> max </sub> + D <sub> max </sub> | Maximum size of serialized data instance (see Const format 5.3) |
-| Expr <sub> max </sub> | 4Kb | Maximum size of serialized ErgoTree term (see Expr format 5.4) |
-| ErgoTree <sub> max </sub> | 4Kb | Maximum size of serialized ErgoTree contract (see ErgoTree format 5.5) |
+| Check | Limit | What it covers |
+| --- | ---: | --- |
+| Serialized box | 4,096 bytes | The complete box, including its transaction ID and output index |
+| `propositionBytes` | 4,096 bytes | The serialized ErgoTree, which must also fit inside the box |
+| Nested deserialization calls | 110 | The default reader's nesting limit, measured in calls rather than bytes |
 
-All the serialization formats used and defined throughout this section are listed in Table 2, which introduces a name for each format and shows the number of bytes each format may occupy in the byte stream.
+The [node checks the box and proposition sizes](https://github.com/ergoplatform/ergo/blob/v6.0.9/ergo-core/src/main/scala/org/ergoplatform/modifiers/mempool/ErgoTransaction.scala#L171-L194) separately. The [interpreter constants](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.10/core/shared/src/main/scala/sigma/data/SigmaConstants.scala#L24-L45) give the limits. The [default ErgoTree reader](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.10/data/shared/src/main/scala/sigma/serialization/ErgoTreeSerializer.scala#L130-L146) uses the proposition size as its byte limit. The reader also [checks nesting depth](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.10/core/shared/src/main/scala/sigma/serialization/CoreByteReader.scala#L123-L131).
+
+Table 2 uses the [serialization specification's notation](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.10/docs/spec/serialization.tex#L29-L44) for the lengths of individual fields. Those symbolic bounds do not grant extra space in a box.
 
 ### Table 2: Serialization formats
 

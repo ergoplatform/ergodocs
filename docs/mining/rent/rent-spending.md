@@ -21,11 +21,11 @@ The following line of code checks whether the box has been stored for the requir
 context.preHeader.height - context.self.creationHeight >= Constants.StoragePeriod
 ```
 
-**Reference**: [ErgoInterpreter.scala, line 73](https://github.com/ergoplatform/ergo/blob/49b9f0fe7d0eba1a5ff81e524353acdd9a3cc6dd/ergo-wallet/src/main/scala/org/ergoplatform/wallet/interpreter/ErgoInterpreter.scala#L73)
+See the [age check](https://github.com/ergoplatform/ergo/blob/v6.0.9/ergo-wallet/src/main/scala/org/ergoplatform/wallet/interpreter/ErgoInterpreter.scala#L72-L77) in the reference client.
 
 ### Spending Proof for Expired Boxes
 
-An empty proof is one condition for the [rent-specific validation path](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-wallet/src/main/scala/org/ergoplatform/wallet/interpreter/ErgoInterpreter.scala#L72-L87). An owner can continue to spend an eligible unspent box normally under its guarding script.
+An empty proof is one condition for the [rent-specific validation path](https://github.com/ergoplatform/ergo/blob/cf631e4c6abc6a50a559964272ee7e603cc2b12b/ergo-wallet/src/main/scala/org/ergoplatform/wallet/interpreter/ErgoInterpreter.scala#L72-L87). An owner can continue to spend an eligible unspent box normally under its guarding script.
 
 ### Additional Details for Spending an Expired Box
 
@@ -53,11 +53,11 @@ Context extension variable `127` contains a `Short` index into the spending tran
 
 ### Summary
 
-With these changes, expired Ergo boxes can be properly mined and spent under storage rent conditions. While the Ergo node enforces storage rent rules during validation, v6.0.8 provides native mining-time collection, while external custom-candidate services remain an alternative integration.
+A box reaching the rent threshold does not trigger a transaction. A miner must include a claim in a block. The owner can still spend the box normally until it is consumed.
 
 ## Native Node Collection and Validation
 
-[Reference-client v6.0.8](https://github.com/ergoplatform/ergo/releases/tag/v6.0.8) provides a native collection path: enable `ergo.node.mining`, `ergo.node.extraIndex`, and `ergo.node.storageRentCollection`, then wait for the index to catch up. An external custom-candidate service is an optional integration path rather than a requirement for native collection. Mainnet normally filters empty-proof rent claims from the mempool, so native claims go directly into candidate blocks.
+The [v6.0.9 reference client](https://github.com/ergoplatform/ergo/releases/tag/v6.0.9) can build claims locally. Enable `ergo.node.mining`, `ergo.node.extraIndex`, and `ergo.node.storageRentCollection`, then wait for the index to catch up. Mainnet normally filters empty-proof rent claims from the mempool, so native claims go directly into candidate blocks.
 
 From height `1,885,000`, transaction validation requires distinct values for context-extension variable `127` across inputs that carry it. Separate expired boxes must not share one recreation output index. The rent interpreter also checks the recreation's creation height against the spending height; preserving the old creation height is not enough.
 

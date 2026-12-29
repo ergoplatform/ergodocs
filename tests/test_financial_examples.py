@@ -19,6 +19,20 @@ def amounts(section):
             yield tuple(Decimal(cell.strip().strip("$%")) for cell in row.strip("|").split("|"))
 
 
+class WalletChangeExample(unittest.TestCase):
+    def test_change_returns_all_tokens_and_balances_erg(self):
+        guide = page("dev/protocol/tx/model-tx.md")
+        rows = re.findall(r"^\| ([^|]+) \| ([\d.]+) \| ([\d,]+) \|$", guide, re.M)
+        self.assertEqual([name for name, _, _ in rows], [
+            "Spending input", "Recipient output", "Fee output", "Your change output",
+        ])
+        amounts = [Decimal(erg) * ERG for _, erg, _ in rows]
+        self.assertEqual(amounts[:3], [50 * ERG, 31 * ERG, 1_100_000])
+        self.assertEqual(amounts[0], sum(amounts[1:]))
+        self.assertEqual([int(token.replace(",", "")) for _, _, token in rows],
+                         [92_000, 0, 0, 92_000])
+
+
 class RosenLiquidityExample(unittest.TestCase):
     def test_bsc_pair_and_fee_match_the_linked_v3_pool(self):
         # BSC block 141690940. Checked via token0, token1, fee, decimals and

@@ -5,17 +5,21 @@ tags:
   - Asset Trading
   - dApp
 owner: docs
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-29
 source_repos:
   - repo: AcoSmrkas/mewfinance-ui
     branch: master
     paths:
       - README.md
+      - src/lib/components/tokenomics/Tokenomics.svelte
   - repo: AcoSmrkas/mew-smart-contracts
     branch: main
     paths:
       - README.md
       - contracts/fund/pledge.es
+      - contracts/lend/lend.es
+      - contracts/mart/offer.es
+      - contracts/dex/pool-n2t.es
   - repo: AcoSmrkas/mew-prediction
     branch: main
     paths:
@@ -28,15 +32,15 @@ source_of_truth:
   - https://mewfinance.com/
   - https://github.com/AcoSmrkas/mewfinance-ui
   - https://github.com/AcoSmrkas/mew-smart-contracts
+  - https://github.com/AcoSmrkas/mew-sdk
+  - https://dex.mewfinance.com/
 ---
 
 # Mew Finance
 
 ## Overview
 
-Mew Finance is a decentralized finance (DeFi) platform operating on the Ergo Blockchain. Launched in October 2024, it aims to provide a suite of innovative, accessible, secure, and user-centric financial applications. The platform is known for its distinctive visual theme and focus on community engagement.
-
-**Visit the official platform:** [https://mewfinance.com/](https://mewfinance.com/)
+[Mew Finance](https://mewfinance.com/) is a collection of Ergo applications for swaps, lending, token trading and crowdfunding. The apps build transactions for a connected wallet to sign. Check the assets, amounts, fees and destination boxes before signing.
 
 ## Project Profile
 
@@ -44,26 +48,29 @@ Mew Finance is a decentralized finance (DeFi) platform operating on the Ergo Blo
 | --- | --- |
 | Status | Active ecosystem project. |
 | Category | DEX, marketplace, community DeFi tools. |
-| Links | [Website](https://mewfinance.com/), [Telegram](https://t.me/MewFinance), [X](https://x.com/Mew_finance). |
-| Source | Public project site and community links listed below. |
-| Caveats | Financial figures, tier counts, fee addresses, and contract addresses are time-specific; check the live platform and current repository state before interacting with deployed contracts. |
+| Links | [Website](https://mewfinance.com/), [Telegram](https://t.me/MewFinance), [X](https://x.com/Mew_Finance). |
+| Source | [Contract sources and deployment records](https://github.com/AcoSmrkas/mew-smart-contracts). |
+| Caveats | Different versions of the same product can have unspent boxes. Match the box to its contract version before building a transaction. |
 
-## Recent updates
-
-- `Jun 24`: Mew Lock documentation rotated service and DEX fee wallets, plus affected marketplace contract references, after a seed-breach response. Historical contract/index values remain useful for explorers and statistics, but integrations should use current upstream addresses.
-- `Jan 10`: Mew Mart's shopping cart went live with Nautilus and ErgoPay support.
+<a id="future-developments-as-of-early-2025"></a>
 
 ## Products and Services
 
-Mew Finance launched with six core products in Q4 2024:
-
-* **Mew DEX:** A decentralized exchange designed for simple and fast token trading on Ergo.
-* **Mew Mart:** A marketplace for trading various tokens and NFTs within the Ergo ecosystem.
-* **Mew Store:** A marketplace focused on physical assets, including collaborations like the Sigma Shop.
+* **Mew DEX.** [Swap tokens or manage liquidity](https://dex.mewfinance.com/) on Ergo.
+* **Mew Mart.** A listing sets the price for an asset. An [Offer v2](https://github.com/AcoSmrkas/mew-smart-contracts/blob/c0c0155b54b5e8e1ec9d495081fa2a3f9dcf43f1/contracts/mart/offer.es) works in the other direction. The buyer locks ERG or tokens and specifies the exact amount of a token they want to receive.
+* **Mew Lend.** A borrower posts collateral against a loan offer. In [Lend v2](https://github.com/AcoSmrkas/mew-smart-contracts/blob/c0c0155b54b5e8e1ec9d495081fa2a3f9dcf43f1/contracts/lend/lend.es#L38-L52), the repayment window includes the block at `creationHeight + duration`. After that height the lender can [claim the collateral](https://github.com/AcoSmrkas/mew-smart-contracts/blob/c0c0155b54b5e8e1ec9d495081fa2a3f9dcf43f1/contracts/lend/lend.es#L184-L224).
 * **Mew Fund.** All-or-nothing [crowdfunding](#mew-fund-pledges) in ERG or a campaign token.
-* **Mew Tools:** A collection of utilities to assist users with blockchain transactions.
-* **Mew Fun:** A lottery service developed in collaboration with ErgOne, aimed at improving liquidity for both projects.
+* **Mew Lock.** A [time lock](https://github.com/AcoSmrkas/mew-smart-contracts/blob/c0c0155b54b5e8e1ec9d495081fa2a3f9dcf43f1/contracts/mew-lock/lock.es) restricts when the owner can spend the locked assets.
 
+<a id="liquidity"></a>
+
+### Mew DEX liquidity and orders
+
+In [Mew DEX](https://dex.mewfinance.com/), **Zap-In** takes a single asset and swaps part of it to deposit both assets. Check the swap quote as well as the deposit amounts. A full-range pool and a concentrated position expose different choices. For a concentrated position, check the lower and upper price bounds and the assets you may hold if the price leaves that range.
+
+For a [LithosDex V2](lithos.md#lithosdex-v2) order, check which execution mode the quote uses. The protected and public paths have different fees and settlement rules.
+
+<a id="recent-updates"></a>
 
 ## Published Contract Sources
 
@@ -72,6 +79,8 @@ The [smart-contract repository](https://github.com/AcoSmrkas/mew-smart-contracts
 For Mew Fund, [`npm run verify`](https://github.com/AcoSmrkas/mew-smart-contracts/blob/c0c0155b54b5e8e1ec9d495081fa2a3f9dcf43f1/scripts/verify.mjs#L114-L134) compares the compiler and template outputs with the trees and addresses of three example campaigns. To check a particular campaign, use its actual settings.
 
 The repository lists Mew V2 full-range pools for ERG/token and token/token trades. A V2 swap order names a single pool and sets the minimum the trader will accept. MewPayments v2 instead fixes the amount due for each accepted asset. For names, use Registrar V6 and Name Record V3 when checking new registrations, renewal or release after expiry. Older records have separate sources under `legacy/`.
+
+The [Mew SDK](https://github.com/AcoSmrkas/mew-sdk/blob/6fa13db7c7b8b8776990a2398f14a08e58d5c137/README.md#L1-L13) works with boxes, transactions and heights supplied by the caller. Use `@mewfinance/sdk/dex/rules` to inspect Mew V2 pool and order data without loading the wallet transaction builders. Preserve raw amounts as `bigint`.
 
 Existing boxes remain governed by the contract version at their address. Read the matching current or legacy source before relying on fees, cancellation, lending, tier staking, or lock terms. A match between source and address gives no assurance of an independent security audit or future returns.
 
@@ -83,57 +92,18 @@ Each contribution creates a separate box. The [campaign settings](https://github
 - After `_soloEnd` through the end plus 2,160 blocks (`_payoutEnd`), anyone can submit a payout under the same payment rules.
 - After `_payoutEnd`, a backer can reclaim an unspent pledge by satisfying the proposition stored in its `R4`. A refund requires a transaction.
 
-## MEW Tier System
+<a id="mew-tier-system"></a>
 
-Mew Finance utilizes a tiered system to reward user engagement and investment in the platform. Higher tiers offer greater benefits.
+## MEOW Tier System
 
-* **Tiers:** The system consists of Tiers 1 through 6.
-* **Benefits:**
-  * **Revenue Sharing:** Tier 4, 5, and 6 members share 5% of the service fee revenue (from Mart, Store, Tools, Fund).
-  * **DEX Fee Revenue Sharing:** Tier 6 members exclusively share 5% of the DEX fee revenue.
-  * **Zero DEX Fees:** Tier 6 members enjoy zero fees on transactions made through Mew DEX.
-* **MEW Kitty NFTs:** Associated with the tier system, these NFTs provide additional benefits or recognition. As of Q4 2024, 25 out of 50 had been claimed.
-* **Q4 2024 Snapshot:**
-  * Tier 6: 20 members
-  * Tier 5: 3 members
-  * Tier 4: 0 members
-  * Tier 3: 1 member
-  * Tier 2: 3 members
-  * Tier 1: 4 members
-  * Revenue Share Distributed (Q4 2024): 93.48 ERG (equivalent to 8,113.08 MEW) was distributed to eligible Tier 4/5/6 members.
+The [tier page](https://github.com/AcoSmrkas/mewfinance-ui/blob/b2036f184edaa2fb1ffc85c08ae7db36d4dcea14/src/lib/components/tokenomics/Tokenomics.svelte#L164-L177) lists service fee discounts and quarterly rewards. Its [eligibility rules](https://github.com/AcoSmrkas/mewfinance-ui/blob/b2036f184edaa2fb1ffc85c08ae7db36d4dcea14/src/lib/components/tokenomics/Tokenomics.svelte#L37-L45) require an active tier of 4 or higher for the full quarter. For Tier 6, the MEOW Kitty NFT must also stay at the address for the full quarter. The [staking contract](https://github.com/AcoSmrkas/mew-smart-contracts/blob/c0c0155b54b5e8e1ec9d495081fa2a3f9dcf43f1/contracts/meow-staking/stake.es) checks the depositor's signature and token ID. It does not calculate a quarterly payout.
 
-## Liquidity
+<a id="financial-highlights-q4-2024"></a>
 
-* **MEW Token:** As of the end of Q4 2024, the MEW token was reported as the 3rd most liquid asset on the Ergo Blockchain (after RSN and SigUSD), with approximately $200,000 in DEX liquidity.
-* **Liquidity Boosting:** A "Mew Christmas Sale" in Q4 2024 successfully sold 20,000 ERG worth of MEW tokens. All ERG proceeds were used to increase the liquidity of the MEW token.
+Check pool fees separately from platform discounts. For example, a [Mew V2 ERG/token pool](https://github.com/AcoSmrkas/mew-smart-contracts/blob/c0c0155b54b5e8e1ec9d495081fa2a3f9dcf43f1/contracts/dex/pool-n2t.es#L6-L17) with `R4 = 9970` applies a 0.3% liquidity provider fee. A zero service fee does not make that swap free.
 
-## Partnerships
-
-Mew Finance actively collaborates with other projects and initiatives within the Ergo ecosystem:
-
-* **Sigmanauts:** Partnered to launch the "Sigma Shop" on the Mew Store, offering Ergo-based merchandise.
-* **ErgOne:** Collaborated to integrate the Mew Fun lottery, aiming to boost liquidity for both Mew Finance and ErgOne.
-* **Ergosanta:** Mew Finance supported the 2024 Ergosanta community initiative, helping to collect and distribute over $2,000 worth of prizes.
-
-## Future Developments (As of early 2025)
-
-Mew Finance plans to expand its ecosystem with:
-
-* **Mew Lend:** A decentralized platform for borrowing and lending assets securely on the Ergo blockchain.
-* **Offer Functionality in Mew Mart:** An upcoming feature allowing users to make offers on specific assets listed in the marketplace.
-
-## Financial Highlights (Q4 2024)
-
-* **Total Revenue:** 2,289.17 ERG ($3,662.67 USD)
-* **DEX Fees:** 1,633.17 ERG ($2,613.07 USD) - 76.3% of total revenue.
-* **Service Fees (Mart, Store, Tools, Fund):** 656 ERG ($1,049.60 USD, including $150 from token listing fees) - 23.7% of total revenue.
-* **Team Operating Costs:** Reported as 1000 ERG per month during this period.
-
-*Note: Financial figures and tier counts are specific to Q4 2024 as per the source document.*
+<a id="partnerships"></a>
 
 ## Community Links
 
-* **Website:** [https://mewfinance.com/](https://mewfinance.com/)
-* **Telegram:** [https://t.me/MewFinance](https://t.me/MewFinance)
-* **Discord:** [https://discord.gg/KQrCH5UE](https://discord.gg/KQrCH5UE) (Note: Discord invite links can expire)
-* **X (Twitter):** [https://x.com/Mew_finance](https://x.com/Mew_finance)
+The [project's links](https://github.com/AcoSmrkas/mewfinance-ui/blob/b2036f184edaa2fb1ffc85c08ae7db36d4dcea14/src/lib/components/nav/Footer.svelte#L8-L11) include [Telegram](https://t.me/MewFinance), [Ergo Discord](https://discord.com/invite/ergo-platform-668903786361651200) and [X](https://x.com/Mew_Finance).

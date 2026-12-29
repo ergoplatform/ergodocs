@@ -48,7 +48,7 @@ Quick definitions of RosenBridge-specific terms. For deeper context, see: [conce
   - A placeholder term for any external blockchain in the bridge (e.g., Bitcoin, Cardano, Ethereum, BSC, Dogecoin).
 
 - Fees
-  - Bridge fee (greater of $10 or 0.5% initially, adjustable) plus network fees on the involved chains. Displayed in the UI.
+  - The Bridge Fee and the destination Transaction Fee reduce the amount received. The wallet also pays the source network fee. See the [fee breakdown](rosen-faq.md#what-is-the-bridge-fee-structure).
   - [See](fees-and-dust.md)
 
 - Dust (UTXO Dust)

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block footer %}
+  {{ super() }}
+  {% if page %}
+    {% include "partials/chat.html" %}
+  {% endif %}
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  {# Keep the renderer and its integrity hash together when updating a version. #}
+  {% if page and 'class="arithmatex"' in page.content %}
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
+            integrity="sha384-Wuix6BuhrWbjDBs24bXrjf4ZQ5aFeFWBuKkFekO2t8xFU0iNaLQfp2K6/1Nxveei"
+            crossorigin="anonymous"></script>
+  {% endif %}
+  {% if page and 'class="mermaid"' in page.content %}
+    <script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js"
+            integrity="sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2"
+            crossorigin="anonymous"></script>
+  {% endif %}
+{% endblock %}

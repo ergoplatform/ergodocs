@@ -12,7 +12,7 @@ tags:
 
 Different operating systems can be used for mining Ergo. Here are some popular options along with guides on how to set up Ergo mining on them:
 
-- [Hive OS](https://hiveos.farm/)
+- [Hive OS](https://hiveon.com/os/)
   - [Guide: Mining Ergo on HiveOS](https://old.ergoplatform.com/en/blog/2022-03-22-mining-ergo-on-hiveos/)
   - [Guide: Mining Ergo on Windows](https://old.ergoplatform.com/en/blog/2022-03-17-mining-ergo-on-windows/)
 - [Minerstat](https://minerstat.com/)

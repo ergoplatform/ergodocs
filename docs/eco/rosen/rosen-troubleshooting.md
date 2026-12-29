@@ -23,23 +23,10 @@ Useful links:
 
 ## My event looks stuck
 
-Symptoms:
-
-- Event shows “pending,” “detected,” or similar for a long time
-- No “approved” or “signed” state after a reasonable period
-
-Checks:
-
-- Confirmations: Verify your source-chain transaction has enough confirmations. Bridge timing depends on chain policy (e.g., BTC takes longer).
-- Events page: Check https://app.rosen.tech/events for updates and error notes.
-- Congestion: EVM gas spikes or network congestion can delay finality.
-- Large transfers: Very large amounts may require cold hot fund movements by Guards; this can take hours to 1–2 days.
-
-If it remains delayed far beyond normal windows, contact official support channels (Telegram/Discord) with:
-
-- Source/target chains and tx hashes
-- Destination address
-- Time initiated
+1. Check whether the source transaction was submitted and confirmed. Search the [Events page](https://app.rosen.tech/events) using **Source Tx ID**. An event can take a few minutes to appear after confirmation.
+2. Check the [app](https://app.rosen.tech/) for warnings or a pause. Follow official announcements. [Rosen’s FAQ](https://github.com/rosen-bridge/ui/blob/91e68cbf771c7a70d337d9dba8607ddbd5d98b20/apps/rosen/src/app/%28main%29/faqs/config.tsx#L574-L610) explains why an existing transfer may also wait during a pause.
+3. If you see **Payment Sent**, check the payment transaction on the destination explorer. A **Reward Pending** status refers to a different transaction. See [payment and reward statuses](events-and-status.md#status-mapping-in-the-app).
+4. If progress stalls, [open a support ticket](#when-to-escalate) with the original details. **Do not send again.** Resending creates another transfer.
 
 ## “Insufficient ERG” but I have funds
 
@@ -86,16 +73,9 @@ Symptoms:
 
 - Total fees higher than expected
 
-Understand the fee components:
+Check the quote in the [Rosen app](https://app.rosen.tech/). The **Bridge Fee** is the greater of a minimum and a percentage. The **Transaction Fee** covers the destination payment. Both reduce the amount received. Your wallet also pays the source chain's network fee. See [Rosen's fee calculation](https://github.com/rosen-bridge/ui/blob/91e68cbf771c7a70d337d9dba8607ddbd5d98b20/apps/rosen/src/app/%28main%29/faqs/config.tsx#L401-L442).
 
-- Bridge fee: Greater of $10 or 0.5% of transfer value (adjustable by guard set)
-- Network fees: Source/target chain network fees (static on Ergo/Cardano, dynamic on EVMs)
-
-Tips:
-
-- Batch actions (where safe) on EVMs to reduce gas overhead
-- Avoid tiny transfers that are uneconomical after fees
-- See [fees-and-dust.md](fees-and-dust.md)
+Compare the amount you would receive with the amount sent. Check [Min Transfer](rosen-faq.md#are-there-minimums-or-maximums) before submitting a small transfer.
 
 ## Long BTC/UTXO chain delays
 
@@ -113,11 +93,13 @@ If you provided an incorrect destination address or selected the wrong target ch
 - Provide the full details to support immediately; outcomes depend on chain and status
 - Always copy addresses from your wallet; avoid hand-typing
 
-## Event “approved” but no finalization
+<a id="event-approved-but-no-finalization"></a>
+
+## Payment approved but no finalization
 
 Symptoms:
 
-- Approved event box visible but no signed/broadcast transaction yet
+- **Payment Approved** appears, but you cannot yet find a payment transaction on the destination chain.
 
 Checks:
 
@@ -146,7 +128,7 @@ Fix:
 ## Troubleshooting matrix
 
 - Delayed events: Check confirmations → Events page → Chain congestion → Large-value transfers → Support
-- Wallet errors (insufficient ERG): Consolidate UTXOs → Retry
+- Wallet errors (insufficient ERG) → Check whether the source transaction was already sent before building another transaction.
 - Token visibility: Verify Asset List → Add token contract in wallet → Sync wallet
 - EVM approvals: Reset approvals → Use official approval checkers → Confirm correct network/contract
 - Watcher operators: see [watcher setup and FAQ](watcher.md) for logs, volumes, health, `minBoxValue`, and architecture-specific issues.
@@ -158,8 +140,6 @@ Prepare:
 - Source chain tx hash and target chain tx hash (if any)
 - Destination address and asset
 - Event URL from https://app.rosen.tech/events
-- Timestamps and screenshots
+- Time and exact error text. Redact personal information and secrets from screenshots.
 
-Contact:
-
-- Public Telegram/Discord channels listed on the Rosen site or dApp
+Use the project's [official site](https://rosen.tech/) to find the support channel and open a private ticket. Never share a seed phrase, wallet password or signing key.

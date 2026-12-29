@@ -7,7 +7,7 @@ tags:
   - dApp
   - dApp-InDev
 owner: docs
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-29
 source_repos:
   - repo: Lithos-Protocol/Lithos-Client
     branch: master
@@ -53,6 +53,10 @@ The [Lithos Client](https://github.com/Lithos-Protocol/Lithos-Client) requires J
 ### LithosDex V2
 
 [Client 1.1.0](https://github.com/Lithos-Protocol/Lithos-Client/releases/tag/v1.1.0) enables LithosDex V2 on mainnet and testnet. The `/dex/v2` panel supports full-range pools, concentrated liquidity, multi-hop orders, partial fills and time-weighted streams. Orders can cross within a Lithos block before the remaining volume routes through pools.
+
+Compare the [order modes](https://github.com/Lithos-Protocol/Lithos-WebDocs/blob/82062b3784e33f257ab6dea49a67c1a57619e905/docs/lithosdex/orders.mdx#L17-L28) before signing. **Protected** orders settle in a Lithos block and can match opposing orders or use multiple hops. **Public** swaps use a direct V2 pool on the pair and can fill in a regular block. The pool and execution fees differ. Compare the final amounts after fees for the same input.
+
+A [concentrated liquidity position](https://github.com/Lithos-Protocol/Lithos-WebDocs/blob/82062b3784e33f257ab6dea49a67c1a57619e905/docs/lithosdex/liquidity.mdx#L52-L60) provides liquidity only within a chosen price range. Outside that range it holds one asset and stops swapping until the price returns or the owner adjusts the range. In the client, use [Positions](https://github.com/Lithos-Protocol/Lithos-WebDocs/blob/82062b3784e33f257ab6dea49a67c1a57619e905/docs/lithosdex/liquidity.mdx#L84-L91) to manage an existing position or exit.
 
 Market data and V2 quote checks are public. Supply `api_key` for wallet-specific reads such as `GET /dex/v2/orders` and `GET /dex/v2/positions`, for V2 writes and for both wallet consolidation calls, including `POST /wallet/consolidate/check`. Keep the key out of browser code and logs.
 

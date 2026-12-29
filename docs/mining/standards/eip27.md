@@ -16,7 +16,7 @@ The original schedule released 75 ERG per block for roughly the first two years,
 
 EIP-27 used a proposal-specific [miner signal](https://github.com/ergoplatform/eips/blob/master/eip-0027.md#voting-for-the-soft-fork). Lock-in required at least **888 of 1,024 blocks** in a voting epoch to signal an increase to parameter `8` (transaction output cost). This differs from the standard [block-version vote](soft-fork.md#voting-process).
 
-The [mainnet configuration](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/mainnet.conf) defines two heights.
+The [mainnet configuration](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/mainnet.conf) defines two heights.
 
 - **777,217** — Miners started reserving part of the original block reward for re-emission.
 - **2,080,800** — The re-emission contract starts paying 3 ERG per block from that reserve.

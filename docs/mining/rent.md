@@ -21,7 +21,7 @@ Storage rent, also called demurrage, allows an eligible [box](box.md) to be spen
 
 ## Key Features
 
-- The [rent rule](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-wallet/src/main/scala/org/ergoplatform/wallet/interpreter/ErgoInterpreter.scala#L72-L87) applies when the difference between the current block height and the box's declared creation height reaches **1,051,200 blocks**.
+- The [rent rule](https://github.com/ergoplatform/ergo/blob/cf631e4c6abc6a50a559964272ee7e603cc2b12b/ergo-wallet/src/main/scala/org/ergoplatform/wallet/interpreter/ErgoInterpreter.scala#L72-L87) applies when the difference between the current block height and the box's declared creation height reaches **1,051,200 blocks**.
 - Reaching that age makes the box eligible for collection. It does not make the balance disappear automatically.
 - A miner can include a rent collection transaction in a block. The owner can still spend the box normally as long as it remains unspent and the original spending conditions are met.
 

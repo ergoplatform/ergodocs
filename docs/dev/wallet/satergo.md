@@ -2,7 +2,7 @@
 
 ## Overview
 
-Explore the robust capabilities of [Satergo](https://satergo.com/), a comprehensive desktop wallet designed for the Ergo ecosystem, featuring an integrated full node for those who wish to support network decentralization or prefer self-reliance.
+[Satergo](https://satergo.com/) is a desktop wallet for Ergo. It can manage a node on your computer or connect to one running elsewhere.
 
 ## Recent updates
 
@@ -16,7 +16,7 @@ Embark on a visual journey to master Satergo with our in-depth video tutorial, a
 
 ## Empowering Users with Full Node Support
 
-Satergo stands out as the sole wallet in the Ergo ecosystem that offers full node support, enabling users to actively participate in the network or opt for a remote node connection for convenience.
+Choose an [integrated node](https://github.com/Satergo/Satergo/blob/v1.9.4/README.md) to validate the chain locally. The [remote node option](https://github.com/Satergo/Satergo/blob/v1.9.4/src/main/java/com/satergo/controller/RemoteNodeSetupCtrl.java) avoids a local sync but relies on the selected node for chain data.
 
 ## Lightweight and Feature-Rich
 

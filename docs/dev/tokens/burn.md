@@ -9,7 +9,7 @@ source_repos:
 source_of_truth:
   - https://github.com/ThierryM1212/ergo-token-minter/tree/main/src/index.js
   - https://github.com/ergoplatform/ergo-appkit/blob/80fb0e7d3c839450fe40d4c9666ad5ac53ecdc4a/lib-api/src/main/java/org/ergoplatform/appkit/UnsignedTransactionBuilder.java
-  - https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/mining/StorageRentClaimBuilder.scala
+  - https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/mining/StorageRentClaimBuilder.scala
 ---
 
 # Burning a token
@@ -17,7 +17,7 @@ source_of_truth:
 Burning destroys units of an existing token by spending boxes containing those units and returning fewer units in the transaction's outputs. The reduction is irreversible once confirmed. If you only want to hide an unwanted token, check whether your wallet can hide it without a transaction.
 
 !!! warning "Check every output"
-    Verify the token ID and raw amount. Sending tokens to a [script](p2s.md) that always returns false leaves them in a box. It does not burn them in that transaction. The [storage rent rules](rent.md) can later apply even to that box. The [reference client's rent collector](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/mining/StorageRentClaimBuilder.scala#L141-L179) can recreate a box or consume it when it cannot cover rent.
+    Verify the token ID and raw amount. Sending tokens to a [script](p2s.md) that always returns false leaves them in a box. It does not burn them in that transaction. The [storage rent rules](rent.md) can later apply even to that box. The [reference client's rent collector](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/mining/StorageRentClaimBuilder.scala#L141-L179) can recreate a box or consume it when it cannot cover rent.
 
 Wallet interfaces include [TokenJay](https://www.tokenjay.app/app/#burntoken), [Ergo Token Minter / Burner](https://github.com/ThierryM1212/ergo-token-minter) and [SAFEW](https://github.com/ThierryM1212/SAFEW/blob/1fcf4a9e28c3e61ff259d90fcd742770ad288bf6/src/components/SendTransaction.js#L292-L310). Review the complete draft in your wallet before approving it. Never enter a recovery phrase into a token-burning site.
 

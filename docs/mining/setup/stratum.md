@@ -49,7 +49,7 @@ Port `3032` uses variable difficulty. Port `3256` has a fixed difficulty. Tune t
 - Is your [ergo.conf](solo-node.md) configured correctly?
 - Check the configured ports and the pool server logs for connection errors.
 - Join the [🃏│solo-mining](https://discord.gg/ergo-platform-668903786361651200) channel on our Discord for community support.
-- Confirm the reward key with `GET /mining/rewardPublicKey`. For an external miner, the [node](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/mining/ErgoMiner.scala) uses the configured mining public key or asks the wallet for a public key.
+- Confirm the reward key with `GET /mining/rewardPublicKey`. For an external miner, the [node](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/mining/ErgoMiner.scala) uses the configured mining public key or asks the wallet for a public key.
 - Try adjusting difficulty in start.js if you're getting *No new blocks* debug errors.
 - If you get `fatal:unable to connect to github.com`, you need to run `git config --global url.https://github.com/.insteadOf git://github.com/`
 

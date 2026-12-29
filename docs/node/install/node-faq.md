@@ -25,10 +25,9 @@ There is no direct financial incentive to run a node. However, doing so contribu
 
 ### Can nodes be viewed anywhere?
 
-Yes, public nodes can be viewed at [ergonodes](https://ergonodes.net/). However, unless your node is hosted on a publicly accessible web-server, your node should be protected by your router.
+[Ergonodes](https://ergonodes.net/) shows publicly discoverable nodes. A missing listing alone does not tell you whether a node is syncing. Check `GET /peers/connected` and `GET /info` on your own node. The [monitoring guide](monitoring.md) explains what to compare.
 
-- To run a public node, refer to this [nginx.conf](https://github.com/glasgowm148/ergoscripts/blob/main/misc/nginx.config) example.
-- Be cautious when using a [remote node](https://github.com/ergoplatform/ergo/blob/master/src/main/resources/mainnet.conf) as it can be insecure.
+The peer-to-peer service and the REST API are separate. Keep the API private. You do not need to expose wallet endpoints to accept peer connections.
 
 ## Minimum Requirements
 

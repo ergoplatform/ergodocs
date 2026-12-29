@@ -265,7 +265,9 @@ The [ergo-contracts](https://github.com/ergoplatform/ergo-contracts) repository 
 - [Night Owl project and backend](nightowl.md)
 - [HodlCoin contracts](https://github.com/StabilityNexus/hodlCoin-Ergo-Contracts)
 
-### ToDo
+<a id="todo"></a>
+
+### Further Examples
 
 - [single-tx-swap](https://github.com/danieloravec/ergo-token-swap)
 - [Gluon](gluon.md)

@@ -27,7 +27,7 @@ This page provides a collection of resources related to Ergo mining. It includes
 
 - [Ergo Yellow Paper](https://www.docdroid.net/mcoitvK/ergopow-pdf): The Yellow Paper offers a more technical perspective on Ergo, detailing the platform's underlying algorithms and data structures.
 
-- ["Bypassing Non-Outsourceable Proof-of-Work Schemes Using Collateralized Smart Contracts"](https://ia.cr/2020/044): This paper discusses a novel approach to bypassing non-outsourceable proof-of-work schemes using smart contracts.
+- ["Bypassing Non-Outsourceable Proof-of-Work Schemes Using Collateralized Smart Contracts"](https://eprint.iacr.org/2020/044): This paper discusses a novel approach to bypassing non-outsourceable proof-of-work schemes using smart contracts.
 
 ## Code
 

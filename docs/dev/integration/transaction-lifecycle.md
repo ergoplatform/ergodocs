@@ -33,7 +33,7 @@ Validate the destination network and [address type](address.md). A service may r
 
 ### 1.2 Node wallet derivation
 
-[`GET /wallet/deriveNextKey`](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala) derives a new key each time it succeeds. Use your own unlocked node. In an interactive Bash terminal, enter the [API key](swagger.md#accessing-the-api) at the hidden prompt. This example uses [curl 7.55 or newer](https://curl.se/docs/manpage.html#-H) to read the header from standard input.
+[`GET /wallet/deriveNextKey`](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala) derives a new key each time it succeeds. Use your own unlocked node. In an interactive Bash terminal, enter the [API key](swagger.md#accessing-the-api) at the hidden prompt. This example uses [curl 7.55 or newer](https://curl.se/docs/manpage.html#-H) to read the header from standard input.
 
 ```bash
 (
@@ -69,7 +69,7 @@ Use the resulting `bytes` in `inputsRaw`.
 
 ### 2.3 Mempool exclusion
 
-Use [the node's mempool API](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/TransactionsApiRoute.scala) to check candidate inputs. `GET /transactions/unconfirmed/inputs/byBoxId/{boxId}` looks for an unconfirmed spend of one box. `POST /transactions/unconfirmed/byErgoTree` takes a hex-encoded ErgoTree as a JSON string and finds matching transactions. `GET /transactions/unconfirmed` returns a page of results, with `offset` and `limit`.
+Use [the node's mempool API](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/http/api/TransactionsApiRoute.scala) to check candidate inputs. `GET /transactions/unconfirmed/inputs/byBoxId/{boxId}` looks for an unconfirmed spend of one box. `POST /transactions/unconfirmed/byErgoTree` takes a hex-encoded ErgoTree as a JSON string and finds matching transactions. `GET /transactions/unconfirmed` returns a page of results, with `offset` and `limit`.
 
 Reserve selected inputs in your application as well. A mempool lookup cannot prevent two concurrent withdrawals from choosing the same input.
 
@@ -83,7 +83,7 @@ One transaction may pay many users:
 
 ### 2.5 Fee rule
 
-A node checks the [total fee](min-fee.md) for the transaction. It does not charge a separate minimum fee for each input. The [v6.0.8 node configuration](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf) defaults to `ergo.wallet.defaultTransactionFee = 1000000` nanoERGs (0.001 ERG) and `ergo.node.minimalFeeAmount = 1000000` for local mempool admission. Check your node's settings and network conditions. A larger fee cannot make an oversized transaction valid.
+A node checks the [total fee](min-fee.md) for the transaction. It does not charge a separate minimum fee for each input. The [v6.0.9 node configuration](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/application.conf) defaults to `ergo.wallet.defaultTransactionFee = 1000000` nanoERGs (0.001 ERG) and `ergo.node.minimalFeeAmount = 1000000` for local mempool admission. Check your node's settings and network conditions. A larger fee cannot make an oversized transaction valid.
 
 ---
 
@@ -91,21 +91,21 @@ A node checks the [total fee](min-fee.md) for the transaction. It does not charg
 
 ### 3.1 One‑call node workflow
 
-These [wallet routes](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala) require authentication and an unlocked wallet. Both sign **and broadcast**. Skip the separate broadcast step if either succeeds.
+These [wallet routes](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala) require authentication and an unlocked wallet. Both sign **and broadcast**. Skip the separate broadcast step if either succeeds.
 
 | Route | JSON request body |
 | --- | --- |
 | `POST /wallet/payment/send` | An [array of payments](withdraw.md#step-4-making-a-transaction-to-spend-your-reward). The node adds the fee. |
 | `POST /wallet/transaction/send` | An object with `requests`, an explicit `fee` and optional `inputsRaw`. See the [manual input example](dust-collection.md). |
 
-For `/wallet/transaction/send`, `/wallet/transaction/generate` and `/wallet/transaction/generateUnsigned`, omitting `fee` means the [request builder](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/nodeView/wallet/requests/RequestsHolder.scala) adds no fee output. A transaction below the node's minimum fee can be rejected.
+For `/wallet/transaction/send`, `/wallet/transaction/generate` and `/wallet/transaction/generateUnsigned`, omitting `fee` means the [request builder](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/nodeView/wallet/requests/RequestsHolder.scala) adds no fee output. A transaction below the node's minimum fee can be rejected.
 
 Review the inputs, recipient addresses, amounts, tokens, change and fee before authorizing a payment. Use `POST /wallet/transaction/generateUnsigned` to prepare a transaction for inspection without broadcasting it.
 
 ### 3.2 Offline workflow
 
 1. Build the transaction on the online machine and gather the boxes and chain context your signing tool requires. A list of box IDs alone cannot tell an offline signer what those boxes contain.
-2. Transfer the signing request in the format your wallet supports. For example, [AppKit](https://github.com/ergoplatform/ergo-appkit/blob/1163a97d21bf74bde5c341dc6382f7bc000d7368/lib-api/src/main/java/org/ergoplatform/appkit/ErgoProver.java#L79-L81) provides `reduce` and `signReduced`. The [node signing route](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala#L231-L254) accepts serialized spending and data boxes when supplied with the transaction. These formats are different.
+2. Transfer the signing request in the format your wallet supports. For example, [AppKit](https://github.com/ergoplatform/ergo-appkit/blob/1163a97d21bf74bde5c341dc6382f7bc000d7368/lib-api/src/main/java/org/ergoplatform/appkit/ErgoProver.java#L79-L81) provides `reduce` and `signReduced`. The [node signing route](https://github.com/ergoplatform/ergo/blob/cf631e4c6abc6a50a559964272ee7e603cc2b12b/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala#L229-L250) accepts serialized spending and data boxes when supplied with the transaction. These formats are different.
 3. On the offline device, independently check the inputs, destinations, token IDs and quantities, change and total fee against the intended payment. Stop if the device cannot show the details needed to verify it.
 4. Sign with the wallet that satisfies the spending conditions. Keep recovery material and private keys on the offline side. Return only the signed transaction or the wallet's response.
 5. Complete the transaction in the online wallet if needed. Submit it once through a trusted node and monitor its ID. See [cold wallet workflows](cold-wallet.md).

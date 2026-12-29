@@ -25,7 +25,7 @@ A transaction chain representing a multi-stage protocol can be conceptualized as
 
 Represent the execution flow as a sequence of `n` states (S<sub>0</sub>, S<sub>1</sub>, ..., S<sub>n</sub>). Each state corresponds to a UTXO protected by a specific script and containing relevant data. A transaction (Tx<sub>i</sub>) acts as the transition between state S<sub>i-1</sub> and state S<sub>i</sub>, consuming the box representing S<sub>i-1</sub> and creating the box representing S<sub>i</sub>. This forms a directed graph where states are nodes and transactions are edges. For example, a 3-stage contract (like the ICO example) can be visualized as:
 
-![](../../../assets/img/scs/tx-chain.png)
+![State s1 leads to s2, then s3.](../../../assets/img/scs/tx-chain.png)
 
 Each state (box) contains data (in registers) and is protected by script code (propositionBytes).
 

@@ -7,3 +7,84 @@
 .md-header .md-ellipsis {
     font-size: 1.2rem !important;
 }
+
+@media screen and (max-width: 22.5em) {
+    .md-header .md-header__title {
+        margin-inline: .2rem;
+    }
+
+    .md-header .md-ellipsis {
+        font-size: 1rem !important;
+    }
+}
+
+/* The decorative frame competes with article text when the sidebars collapse. */
+@media screen and (min-width: 76.25em) {
+    body {
+        background: var(--md-default-bg-color) url("frame_52.png") no-repeat center right;
+    }
+}
+
+/* Fallback when JavaScript or the Material header is unavailable. */
+.docs-chat-link:not(.md-header__button) {
+    display: block;
+    padding: .6rem;
+    text-align: center;
+    font-size: .8rem;
+}
+
+.docs-chat-link.md-header__button span {
+    display: none;
+}
+
+.docs-chat {
+    width: min(22rem, 94vw);
+    height: min(33rem, 88vh);
+    height: min(33rem, 88dvh);
+    padding: 0;
+    border: 0;
+    border-radius: .5rem;
+    background: var(--md-default-bg-color);
+    color: var(--md-default-fg-color);
+    box-shadow: var(--md-shadow-z3);
+}
+
+.docs-chat[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.docs-chat::backdrop {
+    background: rgb(0 0 0 / 40%);
+}
+
+.docs-chat form {
+    display: flex;
+    align-items: center;
+    padding: .25rem .4rem .25rem .8rem;
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+.docs-chat form span {
+    flex: 1;
+}
+
+.docs-chat .md-icon {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    cursor: pointer;
+}
+
+.docs-chat iframe {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    border: 0;
+}
+
+@media print {
+    .docs-chat-link, .docs-chat[open] { display: none; }
+}

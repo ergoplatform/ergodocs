@@ -30,7 +30,7 @@ Soft forks in the Ergo blockchain allow for backward-compatible protocol updates
 
 ### Voting Process
 
-The [mainnet settings](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf) and [approval check](https://github.com/ergoplatform/ergo/blob/v6.0.8/ergo-core/src/main/scala/org/ergoplatform/settings/VotingSettings.scala) define the standard block-version vote.
+The [mainnet settings](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/application.conf) and [approval check](https://github.com/ergoplatform/ergo/blob/v6.0.9/ergo-core/src/main/scala/org/ergoplatform/settings/VotingSettings.scala) define the standard block-version vote.
 
 1. Voting runs for 32 epochs of 1,024 blocks, a total of 32,768 blocks.
 2. More than 90% of those blocks must signal support. **29,491 signals fail. 29,492 signals pass.** The denominator includes blocks without a signal.
@@ -39,12 +39,12 @@ The [mainnet settings](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main
 
 ### Activation and Implementation
 
-If voting begins at height `H`, the voting window ends just before `H + 32,768`. A successful update takes effect at `H + 65,536`. The [parameter update logic](https://github.com/ergoplatform/ergo/blob/v6.0.8/ergo-core/src/main/scala/org/ergoplatform/settings/Parameters.scala) increments the block version and applies the proposed validation changes at activation.
+If voting begins at height `H`, the voting window ends just before `H + 32,768`. A successful update takes effect at `H + 65,536`. The [parameter update logic](https://github.com/ergoplatform/ergo/blob/v6.0.9/ergo-core/src/main/scala/org/ergoplatform/settings/Parameters.scala) increments the block version and applies the proposed validation changes at activation.
 
 ### Technical Details
 
 - The vote is in the **block header**. The extension at an epoch boundary records the cumulative vote count (parameter `121`) and starting height (`122`). Parameter `123` records the block version.
-- The [candidate generator](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/mining/CandidateGenerator.scala) checks the protocol version, start height, voting window and [miner settings](conf-voting.md) before signaling.
+- The [candidate generator](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/mining/CandidateGenerator.scala) checks the protocol version, start height, voting window and [miner settings](conf-voting.md) before signaling.
 - Some historical changes used their own activation rules. For instance, [EIP-27](eip27.md) used a signal on parameter `8`.
 
 ### Examples

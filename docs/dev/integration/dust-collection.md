@@ -6,9 +6,9 @@ Small deposits can leave a wallet with many low-value unspent boxes. Selecting a
 
 ## Automatic Collection in the Node
 
-The [wallet selector](https://github.com/ergoplatform/ergo/blob/v6.0.8/ergo-wallet/src/main/scala/org/ergoplatform/wallet/boxes/ReplaceCompactCollectBoxSelector.scala) can add small boxes while building a payment. It runs during input selection. Restarting or scanning the wallet alone will never send a consolidation transaction.
+The [wallet selector](https://github.com/ergoplatform/ergo/blob/v6.0.9/ergo-wallet/src/main/scala/org/ergoplatform/wallet/boxes/ReplaceCompactCollectBoxSelector.scala) can add small boxes while building a payment. It runs during input selection. Restarting or scanning the wallet alone will never send a consolidation transaction.
 
-The following [v6.0.8 defaults](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf) are a starting point. Place overrides in `ergo.conf` under `ergo.wallet`. See [wallet input limits](conf-wallet.md#maximum-and-optimal-inputs).
+The following [v6.0.9 defaults](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/application.conf) are a starting point. Place overrides in `ergo.conf` under `ergo.wallet`. See [wallet input limits](conf-wallet.md#maximum-and-optimal-inputs).
 
 ```hocon
 ergo.wallet {
@@ -25,7 +25,7 @@ ergo.wallet {
 | `profile` | The `"exchange"` profile sizes wallet caches and Bloom filters for heavier workloads. |
 | `maxInputs` | Limits the number of inputs the wallet selects. Increasing it cannot bypass validation limits. |
 | `optimalInputs` | The selector can add eligible small boxes up to this target. Set it no higher than `maxInputs`. |
-| `dustLimit` | When set, the [wallet scan](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/nodeView/wallet/WalletScanLogic.scala) skips boxes at or below this value in nanoERGs, including boxes containing tokens. |
+| `dustLimit` | When set, the [wallet scan](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/nodeView/wallet/WalletScanLogic.scala) skips boxes at or below this value in nanoERGs, including boxes containing tokens. |
 | `tokensWhitelist` | Leave this at `null` to disable automatic token burning. **An empty list is destructive.** See [Native assets](#native-assets-tokens). |
 
 ### Fast clean‑up for an existing dusty wallet
@@ -82,4 +82,4 @@ Check the actual outputs of the generated transaction. Use the [signing and broa
 
 ## Native Assets (tokens)
 
-Inventory all input tokens, including NFTs. Keep `tokensWhitelist = null` unless you deliberately intend to destroy assets. With an empty list (`[]`), the [wallet](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/nodeView/wallet/ErgoWalletSupport.scala) targets every input token for burning. With a nonempty list, it targets every unlisted token. A token's display name cannot establish its identity. Compare the token IDs and quantities in the inputs, outputs and change before signing.
+Inventory all input tokens, including NFTs. Keep `tokensWhitelist = null` unless you deliberately intend to destroy assets. With an empty list (`[]`), the [wallet](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/nodeView/wallet/ErgoWalletSupport.scala) targets every input token for burning. With a nonempty list, it targets every unlisted token. A token's display name cannot establish its identity. Compare the token IDs and quantities in the inputs, outputs and change before signing.

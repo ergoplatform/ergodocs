@@ -53,7 +53,7 @@ The integration of data inputs into ErgoScript offers several notable benefits:
 
 ## Working with Data Inputs
 
-Every transaction that uses a data input carries its own [reference](format.md#transaction-serialization) to that box. The node includes each reference in its [validation cost calculation](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-core/src/main/scala/org/ergoplatform/modifiers/mempool/ErgoTransaction.scala#L372-L381).
+Every transaction that uses a data input carries its own [reference](format.md#transaction-serialization) to that box. The node includes each reference in its [validation cost calculation](https://github.com/ergoplatform/ergo/blob/cf631e4c6abc6a50a559964272ee7e603cc2b12b/ergo-core/src/main/scala/org/ergoplatform/modifiers/mempool/ErgoTransaction.scala#L389-L398).
 
 ### Usage in Transactions
 

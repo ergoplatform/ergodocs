@@ -68,7 +68,7 @@ See also:
 
 ```mermaid
 flowchart LR
-  subgraph ChainX [External Chain (e.g., BTC/ADA/EVM)]
+  subgraph ChainX ["External chain (for example, Bitcoin or Cardano)"]
     U[User] -->|Lock tx + metadata| CXMS[Multisig/Threshold Wallet]
   end
 
@@ -81,7 +81,7 @@ flowchart LR
     G1[Guard]:::guard
     G2[Guard]:::guard
     G3[Guard]:::guard
-    MTX[Signed Tx (mint/burn)]
+    MTX["Signed payment transaction"]
   end
 
   classDef watcher fill:#eef,stroke:#336,stroke-width:1px;

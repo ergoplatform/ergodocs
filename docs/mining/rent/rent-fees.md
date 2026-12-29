@@ -14,11 +14,11 @@ source_of_truth:
 
 # Ergo Storage Rent Fees
 
-An unspent box becomes eligible for storage rent when the current height minus its declared creation height reaches [1,051,200 blocks](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-core/src/main/scala/org/ergoplatform/settings/Constants.scala#L26-L37), about four years at two minutes per block. Rent is collected by spending an eligible box. No calendar event deducts a fee from a wallet.
+An unspent box becomes eligible for storage rent when the current height minus its declared creation height reaches [1,051,200 blocks](https://github.com/ergoplatform/ergo/blob/cf631e4c6abc6a50a559964272ee7e603cc2b12b/ergo-core/src/main/scala/org/ergoplatform/settings/Constants.scala#L26-L37), about four years at two minutes per block. Rent is collected by spending an eligible box. No calendar event deducts a fee from a wallet.
 
 ## Key Metrics
 
-The [node's launch parameters](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-core/src/main/scala/org/ergoplatform/settings/Parameters.scala#L296-L304) set the storage fee factor to 1,250,000 nanoERG per serialized byte. Use the actual box size and the network parameter applicable at collection time.
+The [node's launch parameters](https://github.com/ergoplatform/ergo/blob/cf631e4c6abc6a50a559964272ee7e603cc2b12b/ergo-core/src/main/scala/org/ergoplatform/settings/Parameters.scala#L304-L312) set the storage fee factor to 1,250,000 nanoERG per serialized byte. Use the actual box size and the network parameter applicable at collection time.
 
 For example, at the launch value, a **105-byte** box incurs `105 × 1,250,000 = 131,250,000 nanoERG`, or **0.13125 ERG**. This is an illustrative size. Tokens, registers and scripts affect the size of each box.
 
@@ -30,7 +30,7 @@ The [minimum output value](min-fee.md#minimum-values) is a separate rule. The la
 
 ### Estimating rent per block
 
-The node's [FeeSimulator](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/src/test/scala/org/ergoplatform/tools/FeeSimulator.scala#L33-L55) models an illustrative set of 60,000,000 boxes. Suppose each box is 105 bytes, can cover a full period of rent and is collected once, with collection evenly spread over 1,051,200 blocks. The average would be:
+The node's [FeeSimulator](https://github.com/ergoplatform/ergo/blob/cf631e4c6abc6a50a559964272ee7e603cc2b12b/src/test/scala/org/ergoplatform/tools/FeeSimulator.scala#L33-L55) models an illustrative set of 60,000,000 boxes. Suppose each box is 105 bytes, can cover a full period of rent and is collected once, with collection evenly spread over 1,051,200 blocks. The average would be:
 
 ```text
 0.13125 ERG × 60,000,000 / 1,051,200 ≈ 7.49 ERG per block
@@ -42,7 +42,7 @@ See also [A Systematic Approach to Cryptocurrency Fees](https://fc18.ifca.ai/bit
 
 ## Storage Rent Fee Collection
 
-The [v6.0.8 rent check](https://github.com/ergoplatform/ergo/blob/c1a69f65df2228ce26b7d1c2360b472ef79fc55c/ergo-wallet/src/main/scala/org/ergoplatform/wallet/interpreter/ErgoInterpreter.scala#L42-L55) compares the box value with the calculated charge.
+The [v6.0.9 rent check](https://github.com/ergoplatform/ergo/blob/cf631e4c6abc6a50a559964272ee7e603cc2b12b/ergo-wallet/src/main/scala/org/ergoplatform/wallet/interpreter/ErgoInterpreter.scala#L42-L55) compares the box value with the calculated charge.
 
 - If the value **exceeds** the charge, the replacement must have the current height, preserve every register except R0 and R3, and retain at least the original value minus rent. A 1 ERG box in the example must retain at least 0.86875 ERG.
 - If the value is **equal to or below** the charge, rent collection can consume the whole box. [Tokens and NFTs](rent-tokens.md) in it are at risk.

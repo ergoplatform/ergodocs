@@ -77,7 +77,7 @@ Git platforms have different names for contributions:
 * Bitbucket: PR
 
 GitCircles standardizes all of these under one universal term:
-** Change Request** – *any code proposal with discussion, tracked in Git.*
+**Change Request** – *any code proposal with discussion, tracked in Git.*
 
 ---
 
@@ -98,7 +98,7 @@ sequenceDiagram
     end
 ```
 
-** Safety Delay**: There's a 2-week holding period where maintainers can cancel bad payouts by inserting:
+**Safety Delay**: There's a 2-week holding period where maintainers can cancel bad payouts by inserting:
 
 ```markdown
 <!-- STOP -->

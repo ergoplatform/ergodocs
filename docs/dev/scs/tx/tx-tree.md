@@ -12,7 +12,7 @@ Transaction trees are useful for representing complex transaction sequences and 
 
 A transaction tree extends the concept of transaction chains, allowing for conditional logic (`if` statements) within the scripts that determine which branch of the tree is followed. Simple loops can also be implemented where a transaction recreates a box protected by the same script (effectively transitioning back to the same state node). The following figure illustrates a transaction tree structure with branching:
 
-![](../../../assets/img/scs/tx-tree.png)
+![State s1 can repeat or lead to s2. From s2 the path branches to s3 or s4.](../../../assets/img/scs/tx-tree.png)
 
 Conditional branching using an `if` statement within a script is handled conceptually as follows:
 

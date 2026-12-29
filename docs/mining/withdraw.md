@@ -33,7 +33,7 @@ The [reward script](https://github.com/ergoplatform/sigmastate-interpreter/blob/
 
 ### Step 1: Protect the existing wallet
 
-Stopping or restarting a node requires **no deletion**. The [default configuration](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/application.conf) stores the wallet keystore in `.ergo/wallet/keystore` under the node's working directory. Check `ergo.directory` and `ergo.wallet.secretStorage.secretDir` for overrides. Preserve the keystore, configuration and offline recovery backup before changing any node data.
+Stopping or restarting a node requires **no deletion**. The [default configuration](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/application.conf) stores the wallet keystore in `.ergo/wallet/keystore` under the node's working directory. Check `ergo.directory` and `ergo.wallet.secretStorage.secretDir` for overrides. Preserve the keystore, configuration and offline recovery backup before changing any node data.
 
 If the node wallet already controls the mining key, skip restoration and check the wallet's scan height in step 3.
 
@@ -43,7 +43,7 @@ If the node wallet already controls the mining key, skip restoration and check t
 
 Use the [wallet restoration guide](wallet.md) on a trusted local node with an uninitialized wallet. To keep a different wallet intact, use a separate data directory and keystore. Enter the original mnemonic and any original mnemonic passphrase only in the local wallet interface. Never submit them to a public node or explorer.
 
-For direct API integrations, [`POST /wallet/restore`](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala) requires `pass`, `mnemonic` and a Boolean `usePre1627KeyDerivation`. Match the original wallet's derivation mode. The new encryption password (`pass`) and optional original mnemonic passphrase (`mnemonicPass`) serve different purposes. Verify the recovered address against your records before using the wallet.
+For direct API integrations, [`POST /wallet/restore`](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala) requires `pass`, `mnemonic` and a Boolean `usePre1627KeyDerivation`. Match the original wallet's derivation mode. The new encryption password (`pass`) and optional original mnemonic passphrase (`mnemonicPass`) serve different purposes. Verify the recovered address against your records before using the wallet.
 
 ### Step 3: Checking Your Balance
 
@@ -53,7 +53,7 @@ If the wallet missed historical rewards, verify that the node retains the full b
 
 ### Step 4: Making a Transaction to Spend Your Reward
 
-Unlock the wallet locally. Verify the destination, amount and fee before proceeding. [`POST /wallet/payment/send`](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala) signs and broadcasts immediately. It takes a JSON **array** even for a single payment. Replace the placeholder with your verified address. This example sends 0.01 ERG plus a separate transaction fee.
+Unlock the wallet locally. Verify the destination, amount and fee before proceeding. [`POST /wallet/payment/send`](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/scala/org/ergoplatform/http/api/WalletApiRoute.scala) signs and broadcasts immediately. It takes a JSON **array** even for a single payment. Replace the placeholder with your verified address. This example sends 0.01 ERG plus a separate transaction fee.
 
 ```json
 [

@@ -10,7 +10,7 @@ tags:
   - executeFromVar
   - Merkle Proof
 owner: docs
-last_reviewed: 2026-06-08
+last_reviewed: 2026-12-29
 source_repos:
   - repo: ergoplatform/sigmastate-interpreter
     branch: develop
@@ -21,272 +21,125 @@ source_of_truth:
 ---
 # Tutorial: Merkleized Abstract Syntax Trees (MAST) in Ergo
 
-Merkleized Abstract Syntax Trees (MAST) are a technique used in blockchain protocols to improve privacy and efficiency for complex smart contracts with multiple spending conditions. Instead of revealing the entire contract script when spending, MAST allows revealing only the specific condition (script branch) that was actually met and proving its inclusion in the original set of conditions.
+A contract can have several ways to spend the same box. A Merkleized Abstract Syntax Tree (MAST) lets the spender reveal one branch and prove it belongs to the set the creator committed to. The other branches can stay off-chain.
 
 ## Concept
 
-Imagine a contract with several possible ways it can be spent:
+Consider four alternatives, labelled A through D. Alice can sign, Bob can sign, a height condition can be met, or a group can supply multiple signatures. Hash each serialized condition and combine the four hashes in a [Merkle tree](merkle-tree-structures.md). The box must commit to the root and enforce two checks at spending time.
 
-* Condition A: Alice can spend after time T1.
-* Condition B: Bob can spend if he provides a secret value X.
-* Condition C: Alice and Bob can spend together anytime.
+1. The supplied branch belongs to the committed set.
+2. That branch's spending condition is satisfied.
 
-Traditionally, the entire script containing all these conditions would be stored in the box's `propositionBytes`. When spending, the whole script is evaluated, revealing all possible spending paths.
-
-With MAST:
-
-1. Each condition (A, B, C) is treated as a separate script fragment.
-2. These fragments are serialized to their [ErgoTree](ergotree.md) byte representation (`Coll[Byte]`).
-3. Each byte representation is hashed (e.g., using `blake2b256`).
-4. These hashes are arranged as leaves in a [Merkle Tree](merkle-tree-structures.md).
-5. The **Merkle root** of this tree is calculated and stored in the main locking script of the box (often as a constant).
-
-The locking script essentially says: "This box can be spent if you provide:
-
-1. A specific script fragment (`scriptBytes`).
-2. A Merkle proof (`merkleProof`) demonstrating that `blake2b256(scriptBytes)` is a valid leaf within the Merkle tree whose root is `expectedMerkleRoot`.
-3. Data (context variables, signatures, etc.) that satisfies the execution of the provided `scriptBytes`."
+A proof of membership alone would allow anyone who knows a branch and its proof to spend the box.
 
 ## Visual Representation
 
 ```mermaid
 graph TD
-    A[Root Hash] --> B[Hash of (Hash A + Hash B)]
-    A --> C[Hash of (Hash C + Hash D)]
-    B --> D1[Hash A (Alice Spend)]
-    B --> E1[Hash B (Bob Spend)]
-    C --> F1[Hash C (Timelock)]
-    C --> G1[Hash D (Multisig)]
-    
+    A["Root hash"] --> B["Parent of A and B"]
+    A --> C["Parent of C and D"]
+    B --> D1["Hash A (Alice)"]
+    B --> E1["Hash B (Bob)"]
+    C --> F1["Hash C (timelock)"]
+    C --> G1["Hash D (multisig)"]
+
     style D1 fill:#f9f,stroke:#333,stroke-width:2px
     style E1 fill:#bbf,stroke:#333,stroke-width:2px
     style F1 fill:#bfb,stroke:#333,stroke-width:2px
     style G1 fill:#fbf,stroke:#333,stroke-width:2px
 ```
 
-*The Merkle Root (A) commits to all possible spending conditions (leaves).*
+This illustration uses four leaves. The root commits to all four branches.
 
 When spending using Alice's condition (Hash A), only the necessary path needs to be revealed:
 
 ```mermaid
 graph TD
-    A[Root Hash] --> B[Hash of (Hash A + Hash B)]
-    A --> C[Hash C - Provided in Proof]
-    B --> D1[Hash A (Alice Spend)]
-    B --> E1[Hash B - Provided in Proof]
-    
+    A["Root hash"] --> B["Parent of A and B"]
+    A --> C["Parent of C and D (from proof)"]
+    B --> D1["Hash A (Alice)"]
+    B --> E1["Hash B (from proof)"]
+
     style A fill:#afa,stroke:#333,stroke-width:2px
     style B fill:#afa,stroke:#333,stroke-width:2px
     style D1 fill:#afa,stroke:#333,stroke-width:2px
     style C fill:#bbf,stroke:#333,stroke-width:2px
     style E1 fill:#bbf,stroke:#333,stroke-width:2px
 
-    subgraph Revealed On-Chain
+    subgraph Computed ["Alice’s branch and reconstructed path"]
         A
         B
         D1
-        AliceScriptBytes["Alice's Script Bytes (getVar[0])"]
+        AliceScriptBytes["Alice's branch bytes"]
     end
-    subgraph Provided in Proof "(getVar[1])"
+    subgraph Siblings ["Siblings from the proof"]
         C
         E1
-        ProofPositions["Proof Positions (getVar[2])"]
     end
 
     AliceScriptBytes -->|blake2b256| D1
 ```
 
-*Only Alice's script bytes and the sibling hashes (E1, C) needed to reconstruct the root are revealed.*
+For Alice’s branch, the proof supplies hash B and the parent hash of C and D, along with their positions. It does not require the scripts for B, C or D.
 
 ## Benefits
 
-* **Privacy:** Only the executed spending condition is revealed on-chain. Unused conditions remain hidden.
-* **Efficiency:** Smaller on-chain footprint for the main locking script (just the root hash). Validation cost can be lower if the executed branch is simple, though Merkle proof verification adds overhead.
-* **Scalability:** Allows for contracts with a very large number of potential conditions without making the base script excessively large or complex.
+The locking script can stay small as the set grows. A spend still has to carry a branch and a proof, so a small contract with just a few alternatives may be simpler and cheaper to encode directly.
 
 ## Comparison: Traditional vs. MAST Execution
 
-| Aspect           | Traditional Script                     | MAST-based Execution                     |
-| :--------------- | :------------------------------------- | :--------------------------------------- |
-| Privacy          | All conditions visible on-chain        | Only used condition revealed             |
-| Script Size      | Full script stored on-chain            | Only Merkle root stored on-chain         |
-| Execution Cost   | Evaluates potentially complex script   | Verifies proof + Evaluates simple branch |
-| Complexity Limit | Limited by practical script size/cost  | Can support many conditions              |
-| Implementation   | Straightforward ErgoScript             | Requires off-chain prep + proof logic    |
-| Security         | Direct script validation               | Requires proper Merkle proof verification|
+| | Direct contract | MAST |
+|---|---|---|
+| In the box | All conditions | Commitment and verification logic |
+| Required to spend | Data satisfying the contract | Selected branch, membership proof and data satisfying the branch |
+| What others can inspect | All branches | The revealed branch and proof, plus public transaction data |
+| Off-chain preparation | Build the contract | Also retain the branches and enough data to generate proofs |
 
 ## ErgoScript MAST Example (with Proof Verification)
 
-This example demonstrates the core on-chain logic using context variables to receive the script branch and its Merkle proof.
+The [interpreter's ErgoScript example](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.10/sc/shared/src/test/scala/sigmastate/utxo/examples/MASTExampleSpecification.scala#L193-L253) uses a read-only [AVL+ tree](avl.md) with five branches. Its authenticated lookup serves the same purpose as the path in the diagram, but the proof formats differ.
 
-```scala
+Each branch is a Boolean expression comparing a fixed byte string with the value in context variable `23`. The verifier takes the following inputs for the box being spent.
+
+| Location | Type | Contents |
+|---|---|---|
+| `SELF.R4` | `AvlTree` | The committed digest and tree parameters |
+| Context variable `21` | `Coll[Byte]` | Serialized Boolean expression |
+| Context variable `22` | `Coll[Byte]` | AVL+ lookup proof for the hash of that expression |
+| Context variable `23` | `Coll[Byte]` | The bytes the chosen expression checks |
+
+With the test's variable IDs substituted, the spending condition is equivalent to the following.
+
+```ergoscript
 {
-  // Merkle root of all possible spending conditions (calculated off-chain)
-  // This would typically be embedded as a constant in the script
-  val merkleRoot = SELF.R4[Coll[Byte]].get // Example: Get root from R4
-
-  // Context variable 0: The specific spending script bytes being executed
-  val providedScriptBytes = getVar[Coll[Byte]](0).getOrElse(Coll[Byte]()) 
-  
-  // Context variable 1: The Merkle proof (sibling hashes)
-  val merkleProof = getVar[Coll[Coll[Byte]]](1).getOrElse(Coll[Coll[Byte]]()) 
-  
-  // Context variable 2: The positions of sibling hashes (0 for left, 1 for right)
-  val proofPositions = getVar[Coll[Byte]](2).getOrElse(Coll[Byte]())
-
-  // Hash the provided script to get the leaf hash
-  val leafHash = blake2b256(providedScriptBytes)
-  
-  // --- Merkle Proof Verification Logic ---
-  // (Simplified helper function - real implementation might be more complex/optimized)
-  // Assumes 'verifyMerkleProof' takes root, leaf, proof, positions and returns Boolean
-  val proofIsValid = verifyMerkleProof(merkleRoot, leafHash, merkleProof, proofPositions)
-  // --- End Merkle Proof Verification ---
-
-  // If the proof is valid, execute the provided script fragment
-  // The script fragment itself should return SigmaProp
-  val spendingCondition = if (proofIsValid) {
-    executeFromVar[SigmaProp](0) // Execute script from context variable 0
-  } else {
-    sigmaProp(false) // Proof invalid, reject
-  }
-  
-  spendingCondition
-}
-
-// --- Helper Function (Conceptual - Needs careful implementation/testing) ---
-// This function would need to be defined within the script scope or 
-// potentially made available via context extension or future built-ins.
-def verifyMerkleProof(root: Coll[Byte], leaf: Coll[Byte], proof: Coll[Coll[Byte]], positions: Coll[Byte]): Boolean = {
-  // Basic check for consistent proof/position lengths
-  if (proof.size != positions.size) {
-      false
-  } else {
-      // Start with the leaf hash
-      val currentHash = proof.fold(leaf, { (h: Coll[Byte], i: Int) => 
-          val proofElement = proof(i)
-          val position = positions(i)
-          
-          // Combine current hash with proof element based on position
-          if (position == 0) { // proofElement is on the right
-              blake2b256(h ++ proofElement)
-          } else { // proofElement is on the left
-              blake2b256(proofElement ++ h)
-          }
-      })
-      // Check if the calculated root matches the expected root
-      currentHash == root
-  }
+  val branch = getVar[Coll[Byte]](21).get
+  val proof = getVar[Coll[Byte]](22).get
+  val tree = SELF.R4[AvlTree].get
+  val member = tree.get(blake2b256(branch), proof).isDefined
+  val accepted = executeFromVar[Boolean](21)
+  sigmaProp(accepted) && member
 }
 ```
 
-*(Note: The `verifyMerkleProof` function shown is conceptual and simplified. Real-world implementations require careful handling of edge cases and potential optimizations. Currently, complex proof verification directly in ErgoScript can be costly.)*
+Both checks refer to the same bytes at ID `21`. The contract checks membership against the tree in the input box. Substituting a tree supplied by the spender would let them choose the set of allowed branches.
 
 ## Practical Implementation Steps (Off-Chain)
 
-The setup for MAST happens off-chain before creating the box locked by the MAST script.
-
-1. **Define & Compile Conditions:**
-
-    ```scala
-    // Using Ergo's AppKit (Scala Example)
-    import org.ergoplatform.appkit._
-    import scorex.crypto.hash.Blake2b256
-    import scorex.utils.ByteArray
-
-    val alicePk = prover.getP2PKAddress.pubkey // Get Alice's public key
-    val bobPk = ... // Get Bob's public key
-
-    // Define spending conditions as ErgoScript strings
-    val aliceSpendScript = s"{ proveDlog(alicePk) }"
-    val bobSpendScript = s"{ proveDlog(bobPk) }"
-    val timelockScript = s"{ HEIGHT > 100000 }"
-
-    // Compile scripts to ErgoTree bytes using BlockchainContext (ctx)
-    val aliceBytes = ctx.compileContract(ConstantsBuilder.create().item("alicePk", alicePk).build(), aliceSpendScript).getErgoTree.bytes
-    val bobBytes = ctx.compileContract(ConstantsBuilder.create().item("bobPk", bobPk).build(), bobSpendScript).getErgoTree.bytes
-    val timelockBytes = ctx.compileContract(ConstantsBuilder.empty(), timelockScript).getErgoTree.bytes
-    ```
-
-2. **Build Merkle Tree:**
-
-    ```scala
-    // Hash each condition's ErgoTree bytes
-    val hashAlice = Blake2b256.hash(aliceBytes)
-    val hashBob = Blake2b256.hash(bobBytes)
-    val hashTimelock = Blake2b256.hash(timelockBytes)
-
-    // Use a Merkle Tree library (conceptual - replace with actual library usage)
-    // Example: val tree = MerkleTree.build(Seq(hashAlice, hashBob, hashTimelock))
-    // val merkleRoot: Array[Byte] = tree.rootHash 
-    val merkleRoot: Array[Byte] = ??? // Calculate the root hash
-    ```
-
-3. **Create MAST Box:**
-
-    ```scala
-    // Embed the Merkle Root, e.g., in R4
-    val mastContract = ctx.compileContract(ConstantsBuilder.empty(), """
-      {
-        val expectedRoot = SELF.R4[Coll[Byte]].get 
-        // ... rest of MAST verification script from above ... 
-        verifyMerkleProof(expectedRoot, blake2b256(getVar[Coll[Byte]](0).get), getVar[Coll[Coll[Byte]]](1).get, getVar[Coll[Byte]](2).get) &&
-        executeFromVar[SigmaProp](0)
-      }
-    """)
-
-    val boxValue = 1000000L // 0.001 ERG
-    val outBox = txBuilder.outBoxBuilder()
-      .value(boxValue)
-      .contract(mastContract)
-      .registers(ErgoValue.of(merkleRoot)) // Store root in R4
-      .build()
-    ```
-
-4. **Spending Transaction (Off-Chain Prep):**
-
-    ```scala
-    // When spending using Alice's condition:
-    val chosenConditionBytes = aliceBytes
-    // val proof = tree.getProofForLeaf(hashAlice) // Generate Merkle proof (hashes and positions)
-    val proofHashes: Seq[Array[Byte]] = ??? 
-    val proofPositions: Array[Byte] = ??? // 0 for right sibling, 1 for left
-
-    // Prepare context variables
-    val contextVars = Seq(
-        new ContextVar(0.toByte, ErgoValue.of(chosenConditionBytes)),
-        new ContextVar(1.toByte, ErgoValue.of(proofHashes.map(ErgoValue.of).toArray, ErgoType.collType(ErgoType.collType(ErgoType.byteType())))),
-        new ContextVar(2.toByte, ErgoValue.of(proofPositions))
-    )
-
-    // Build the transaction using the MAST box as input and providing contextVars
-    val unsignedTx = txBuilder
-        .boxesToSpend(Seq(mastInputBox))
-        .outputs(...)
-        .fee(...)
-        .withContextVars(contextVars:_*) // Pass context variables
-        .sendChangeTo(...)
-        .build()
-
-    // Sign the transaction (requires Alice's key for the executed script)
-    val signedTx = prover.sign(unsignedTx) 
-    ```
+1. Build each Boolean expression and serialize it with `ValueSerializer.serialize`. Keep the exact bytes. The [interpreter reads an expression](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.10/interpreter/shared/src/main/scala/sigmastate/interpreter/Interpreter.scala#L94-L121), so passing a complete [ErgoTree](ergotree.md) with its header, such as `getErgoTree.bytes`, uses the wrong format.
+2. Insert each serialized expression into the authenticated dictionary under its 32-byte `blake2b256` hash. Finish the insertions and use the resulting digest to construct the read-only `AvlTree` value for R4.
+3. To spend, look up the selected hash on the prover side and generate the proof against the same digest. Put the branch, proof and comparison bytes into that input's context extension.
+4. Prove and verify the transaction. In the [test fixture](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.10/sc/shared/src/test/scala/sigmastate/utxo/examples/MASTExampleSpecification.scala#L226-L253), the interpreter receives the proposition separately. A real box must be locked by the verifier itself.
 
 ## Security Considerations
 
-1. **Merkle Proof Verification:** The on-chain script **must** correctly and completely verify the provided Merkle proof against the expected root hash. The `verifyMerkleProof` example above is simplified; a robust implementation is crucial. Without proper verification, an attacker could provide arbitrary script bytes and bypass the intended logic.
-2. **Script Execution:** Ensure `executeFromVar` is only called *after* the Merkle proof is successfully verified.
-3. **Context Variable Indices:** Use distinct and well-defined indices for context variables (`getVar`, `executeFromVar`) to avoid collisions or unintended data access.
-4. **Gas Costs:** Verifying Merkle proofs on-chain consumes computational resources and increases transaction fees. Optimize proof verification logic or consider patterns where verification is minimized.
-5. **Off-Chain Security:** The process of generating the Merkle tree, calculating the root, and generating proofs for spending must be secure and correct off-chain.
+- The example deliberately reveals a value. Context extensions travel with the transaction, and the selected expression contains the value it expects. Never put private keys or reusable secrets there.
+- Match the serialized result type to `executeFromVar[T]`. The example uses `Boolean`. A branch returning `SigmaProp` needs a [matching expression and type](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.10/sc/shared/src/test/scala/sigmastate/utxo/BasicOpsSpecification.scala#L3852-L3861).
+- The interpreter [substitutes deserialized expressions before evaluation](https://github.com/ergoplatform/sigmastate-interpreter/blob/v6.0.10/interpreter/shared/src/main/scala/sigmastate/interpreter/Interpreter.scala#L145-L158). Do not rely on the order of an `&&` expression to guard malformed bytes. Check validation cost and transaction size using realistic proofs.
+- Test the failure cases too. Change the proof, choose a branch outside the tree or supply a value that fails the selected expression. None should authorize a spend.
 
 ## Merkleized Finite State Machines (MFSMs)
 
-The MAST concept can be combined with [Finite State Machines (FSMs)](fsm-example.md) for complex multi-stage contracts:
-
-1. **State Transitions as Branches:** Each possible state transition logic in an FSM can be represented as a separate script branch in a Merkle tree.
-2. **Implementation Pattern:** The main contract box stores the current FSM state identifier (e.g., in R4) and the Merkle root of all possible state *transition scripts*. To transition, the spender provides the specific transition script bytes and its Merkle proof via context variables. The main script verifies the proof and then uses `executeFromVar` to run the transition script, which validates the state change (e.g., checks `INPUTS(0).R4` vs `OUTPUTS(0).R4`).
-3. **Benefits:** Allows complex FSMs without revealing all possible states and transitions on-chain, enhancing privacy and potentially reducing on-chain script size.
+A [finite state machine](fsm-example.md) can commit to a set of allowed transitions in the same way. If R4 holds the tree, use a different register for the current state. Each transition must constrain the successor box, including its state, locking script and any commitment that should persist. Membership by itself says nothing about the successor.
 
 ## Resources & Examples
 
@@ -294,8 +147,6 @@ The MAST concept can be combined with [Finite State Machines (FSMs)](fsm-example
   * [`MASTExampleSpecification.scala`](https://github.com/ergoplatform/sigmastate-interpreter/blob/develop/sc/shared/src/test/scala/sigmastate/utxo/examples/MASTExampleSpecification.scala): Provides Scala code demonstrating MAST concepts in a testing context.
 * **Related Primitives:**
   * [Context Extension (`getVar`, `executeFromVar`)](lang-spec.md#PredefinedFunctions)
-  * [Register Execution (`executeFromSelfReg`)](lang-spec.md#box-type)
+  * [Register Execution (`executeFromSelfReg`)](lang-spec.md#PredefinedFunctions)
 * **Conceptual Docs:**
   * [Merkle Trees](merkle-tree-structures.md)
-
-Implementing MAST securely requires careful design of both the on-chain verification script and the off-chain preparation steps (tree generation, proof creation).

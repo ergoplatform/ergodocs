@@ -91,16 +91,16 @@ source_of_truth:
 # Rosen Bridge
 
 [Rosen Bridge](https://rosen.tech) is an open-source cross-chain bridge centered on Ergo. It lets users move supported assets between Ergo and other chains while keeping bridge consensus and auditability on Ergo.
-/// details | Latest Developments
+/// details | Check your route before sending
      {type: tip, open: true}
-Bridges live between: ADA, BSC, BTC, ETH, DOGE, join the [Rosen Telegram chat](https://t.me/rosenbridge_erg) to keep up to date.
+Choose the source chain and then the target chain in the [Rosen app](https://app.rosen.tech/). The token list depends on the [selected route](https://github.com/rosen-bridge/ui/blob/91e68cbf771c7a70d337d9dba8607ddbd5d98b20/apps/rosen/src/app/%28main%29/faqs/config.tsx#L54-L60). Check any warning banner before sending. If you already sent a transfer, [track it by its source transaction ID](events-and-status.md).
 ///
 
 ## Project Profile
 
 | Field | Details |
 | --- | --- |
-| Status | Active bridge infrastructure. |
+| Status | Check the [bridge app](https://app.rosen.tech/) for route availability and the [Events page](https://app.rosen.tech/events) for individual transfers. |
 | Category | Cross-chain bridge, infrastructure, interoperability. |
 | Links | [Website](https://rosen.tech), [GitHub organization](https://github.com/rosen-bridge), [Telegram](https://t.me/rosenbridge_erg). |
 | Source | Rosen watcher, guard-service, UI/service, SDK, and supporting package repositories listed in page metadata. |
@@ -217,17 +217,17 @@ One of the unique aspects of this bridge is that it eliminates the need for depl
 
 /// details | What is the bridge fee structure?
      {type: info, open: false}
-Initially, it's the greater of $10 or 0.5% of the transaction value, plus network fees, adjustable by the guard set. The fee is collected in the transferred token on Ergo. Network fees vary: static for Ergo and Cardano, dynamic for EVM-based networks.
+Check the quote in the [Rosen app](https://app.rosen.tech/). The **Bridge Fee** is the greater of a minimum and a percentage. The **Transaction Fee** covers the destination payment. Both reduce the amount received. Your wallet also pays the source chain's network fee. See [Rosen's fee calculation](https://github.com/rosen-bridge/ui/blob/91e68cbf771c7a70d337d9dba8607ddbd5d98b20/apps/rosen/src/app/%28main%29/faqs/config.tsx#L401-L442).
 ///
 
 /// details | Why is the fee so high?
      {type: info, open: false}
-Each event has to be reported on by 60%+1 of Watchers, and they need to be incentivised to do so. It also prevents all their permits being exhausted by low-value transactions.
+The bridge fee supports Watchers, Guards and the bridge. A fixed minimum can make the fee a large share of a small transfer. Check the amount you would receive before confirming.
 ///
 
 /// details | Is there a maximum amount for a single transaction on Rosen Bridge?
      {type: info, open: false}
-No fixed maximum, but large transfers may take longer, from hours to 1-2 days, due to manual guard intervention for fund transfers from cold to hot wallets.
+Rosen's [FAQ](https://github.com/rosen-bridge/ui/blob/91e68cbf771c7a70d337d9dba8607ddbd5d98b20/apps/rosen/src/app/%28main%29/faqs/config.tsx#L68-L70) lists no fixed maximum. Allow for fees and check the app's current limits. Large transfers can take longer if funds must move from offline storage.
 ///
 
 /// details | How is ADA managed within the system for transactions to Cardano?
@@ -241,15 +241,13 @@ Network fees in the transaction token on Ergo are sent to a dedicated address fo
 Projects pay a listing fee to the Rosen Fund, with potential discounts for open-source projects. This involves minting wrapped tokens and updating the token map. Fees are distributed to watchers and guards.
 ///
 
-/// details | What are the next chains to be added following ADA?
+/// details | How do I check a proposed integration?
      {type: info, open: false}
-The roadmap includes BTC, BSC (EVM-chains), and Dogecoin in the midterm. Code refactoring aims to facilitate adding new chains, with initial chains being the most challenging.
+See [integration proposals](#integration-proposals) for work under review. A code change alone does not mean the app offers transfers.
 ///
 
-/// details | What is the size and composition of the team?
+/// details | Who works on the bridge?
      {type: info, open: false}
 
-The team includes 8 developers, with some frontend and UI tasks outsourced. Additionally, 2-3 developers have worked part-time over the past year, supported by several advisors.
-
-For more information, please see the [Team](rosen-team.md) section.
+See the [team overview](rosen-team.md) and [Rosen repositories](https://github.com/rosen-bridge) for contributors and project roles.
 ///

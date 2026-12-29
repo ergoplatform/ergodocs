@@ -56,9 +56,13 @@ The [upstream migration](https://github.com/rosen-bridge/operation/blob/82f0da2d
 3. Restore into a fresh database compatible with the target image. Check for errors and compare the schema, migration records and recent data with the original.
 4. Confirm the target database and credentials before starting the guard. Check service health and retain the original backup for rollback. Keep only one active instance of the signing service.
 
+<a id="reference-client-608"></a>
+
 ## Reference Client 6.0.9
 
 The [v6.0.9 LevelDB release](https://github.com/ergoplatform/ergo/releases/tag/v6.0.9) includes extra-index recovery fixes. After upgrading, monitor [indexed height](indexed-node.md). Indexed reads may return `503` during recovery. Check `Retry-After` and the logs before deciding to rebuild the index.
+
+At [height 1,948,240](https://github.com/ergoplatform/ergo/blob/v6.0.9/ergo-core/src/main/scala/org/ergoplatform/settings/ValidationRules.scala#L271-L276), the reference client begins rejecting transactions that create outputs it cannot read back from the UTXO set. Check [output validation](validation.md#stateful-checks) when testing a transaction builder against this release.
 
 Before starting a Digest node, check that `ergo.node.utxo.utxoBootstrap` is `false`. Version 6.0.9 rejects UTXO snapshot bootstrap in Digest mode. Keep your original data directory available until the replacement has synced.
 

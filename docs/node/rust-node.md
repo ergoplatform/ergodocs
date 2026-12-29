@@ -99,6 +99,8 @@ Related Rust-node references include [Luivatra/ergo-rust-node](https://github.co
 
 SANTA uses `ergo-core` 6.0.8 for its JVM reference calculations. The [selection tests](https://github.com/mwaddip/santa/blob/6ee9d4ea5fb4bf16d7b3fe35ff0dc4a5a1031f36/oracle/selection.json) cover the `scripts` scope key, which can change the set of vectors a runner selects. Record the reference version, test tier and runner revision when comparing results. [hexless](https://github.com/mwaddip/hexless) uses JVM serializers to build and inspect transactions and other binary fixtures.
 
+When comparing arkadianet results, record the [Vixen runner manifest](https://github.com/mwaddip/santa-vixen/blob/01df0919838602234242c3b0f179d001e11483d1/runner.json) and revision. The [adapter fixes](https://github.com/mwaddip/santa-vixen/pull/1) affect how the runner passes script cost limits, serializes `SELF` and reads ErgoTrees and transactions. Reproduce a discrepancy with the same adapter before attributing it to a node implementation.
+
 SANTA's [`pr-check` templates](https://github.com/mwaddip/santa/tree/main/pr-check) replace the retired `santa-pr` action and local command. Configure `RUNNER_DIR`, `LABEL` and `SANTA_REF` for the implementation under test. Compare results for the same reference and test tier. Passing those vectors alone cannot establish full-node consensus compatibility.
 
 Recent release highlights:

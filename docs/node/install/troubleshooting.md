@@ -186,7 +186,7 @@ If you encounter problems with a public node or explorer (e.g., incorrect data, 
 
 1. **Try Alternatives:** The simplest first step is to switch your wallet or application to use a different public node/explorer from the lists above or other known community resources. The issue might be specific to the service you were initially using.
 2. **Check Service Status:**
-    - For nodes listed on [ergonodes.net](https://ergonodes.net/list), check their reported status (height, sync status).
+    - Compare the node’s `GET /info` heights with a second source. For your own node, use [local peer and sync checks](monitoring.md) even if a public directory is unavailable.
     - Check the explorer website itself for any status banners or announcements.
     - Look in community channels (Discord, Telegram) for recent reports about the specific service.
 3. **Identify the Operator (If Possible):** Some public services are run by known community projects or individuals. If you can identify the operator, check their specific project channels (Discord, Telegram, GitHub) for status updates or to report issues.

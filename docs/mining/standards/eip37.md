@@ -19,9 +19,9 @@ Bitcoin uses a relatively simple adjustment algorithm, but it can struggle with 
 
 ## Key Proposed Changes
 
-The [mainnet profile](https://github.com/ergoplatform/ergo/blob/v6.0.8/src/main/resources/mainnet.conf) sets the difficulty epoch to 128 blocks. The separate [voting epoch](voting.md) remains 1,024 blocks.
+The [mainnet profile](https://github.com/ergoplatform/ergo/blob/v6.0.9/src/main/resources/mainnet.conf) sets the difficulty epoch to 128 blocks. The separate [voting epoch](voting.md) remains 1,024 blocks.
 
-The [reference implementation](https://github.com/ergoplatform/ergo/blob/v6.0.8/ergo-core/src/main/scala/org/ergoplatform/mining/difficulty/DifficultyAdjustment.scala) calculates a predictive estimate over eight difficulty epochs and a Bitcoin-style estimate for the latest epoch. It constrains the predictive estimate to between half and one and a half times the previous difficulty, averages it with the Bitcoin-style estimate, then applies the same bounds to the result before encoding it.
+The [reference implementation](https://github.com/ergoplatform/ergo/blob/v6.0.9/ergo-core/src/main/scala/org/ergoplatform/mining/difficulty/DifficultyAdjustment.scala) calculates a predictive estimate over eight difficulty epochs and a Bitcoin-style estimate for the latest epoch. It constrains the predictive estimate to between half and one and a half times the previous difficulty, averages it with the Bitcoin-style estimate, then applies the same bounds to the result before encoding it.
 
 ## Simulation Results
 
