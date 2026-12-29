@@ -10,10 +10,13 @@ on:
       - "tools/**"
       - "tests/**"
       - "requirements.txt"
-      - ".github/actions/test-docs/**"
-      - ".github/workflows/ci.yml"
-      - ".github/workflows/docs-quality.yml"
+      - ".github/actions/**"
+      - ".github/workflows/**"
   workflow_dispatch:
+
+concurrency:
+  group: docs-quality-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -25,6 +28,7 @@ jobs:
   build:
     name: Build and audit docs
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
@@ -46,19 +50,7 @@ jobs:
           python: python
 
       - name: Build site
-        run: mkdocs build --site-dir site_ci
+        run: mkdocs build --strict --site-dir site_ci
 
       - name: Audit rendered internal links
         run: python tools/internal_link_audit.py --site-dir site_ci --docs-dir docs --strict
-
-      - name: Audit navigation
-        run: python tools/nav_audit.py --strict
-
-      - name: Audit documentation structure
-        run: python tools/structure_audit.py --strict
-
-      - name: Validate source watch metadata
-        run: python tools/source_watch.py --strict
-
-      - name: Check source watch inventory
-        run: python tools/source_watch_inventory.py --check

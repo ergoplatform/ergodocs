@@ -132,11 +132,15 @@ def source_buttons(page: str, sources: set[str]) -> list[str]:
     ]
 
 
+def expected_canonical(page: str) -> str:
+    return "https://docs.ergoplatform.com/" + quote(page.removesuffix("index.html"))
+
+
 def page_links(page: str, parsed: PageParser, sources: set[str]) -> list[Issue]:
     if posixpath.basename(page) != "index.html":
         return []
     issues = []
-    canonical = "https://docs.ergoplatform.com/" + quote(page.removesuffix("index.html"))
+    canonical = expected_canonical(page)
     if parsed.canonicals != [canonical]:
         issues.append(Issue(page, canonical, "missing or incorrect canonical URL"))
     expected = source_buttons(page, sources)

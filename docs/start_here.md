@@ -83,11 +83,11 @@ Use `tools/source_watch.py mark-reviewed docs/path/page.md` only after checking 
 
 - `.github/workflows/docs-quality.yml`: PR workflow for docs/tooling changes. It installs dependencies, builds MkDocs, runs nav audit, and validates Source Watch metadata.
 - `.github/workflows/source-watch.yml`: weekly/manual workflow that runs GitHub Source Watch, uploads reports, and can create/update GitHub issues for changed watched source.
-- `.github/workflows/weekly-discord-docs.yml`: Friday `Weekly Docs Review` workflow. It can run `full`, `discord-only`, or `source-only`; `full` combines Discord lead reports with an independent scan of all source-linked docs repositories.
+- `.github/workflows/weekly-discord-docs.yml` runs Weekly Docs Review on Fridays. Use `dry_run` to preview both inputs without changing issues. `discord-report` always produces a read-only digest. See [review modes](automation.md#weekly-docs-review).
 - `.github/workflows/external-link-audit.yml`: weekly external-link scan with advisory pull-request runs, uploaded reports, and one deduplicated issue for actionable failures.
-- `.github/workflows/ai-docs-draft-prs.yml`: manual GitHub Models workflow that turns Source Watch candidates into draft PRs for human review.
+- `.github/workflows/ai-docs-draft-prs.yml` runs manually and defaults to a preview. It supports OpenAI, OpenRouter and GitHub Models for drafts that require human review.
 - `.github/workflows/ci.yml` builds and checks the site on a Linux runner. A separate job publishes the static files and verifies the public site.
-- `.github/workflows/ci-debug.yml`: manual/push diagnostic workflow for checking GitHub Actions trigger context.
+- Run `.github/workflows/ci-debug.yml` manually to check the GitHub Actions context and checkout permissions.
 
 Issue and PR templates:
 

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -284,12 +285,21 @@ class BranchSafetyTests(unittest.TestCase):
         self.assertEqual(result["action"], "created-issue")
 
     def test_existing_issue_lookup_parses_json_in_python(self) -> None:
+        issue = {
+            "number": 1, "title": "Docs review needed: index.md", "html_url": "https://example.com/1",
+            "body": ai_prs.issue_body("docs/new/index.md", {}),
+            "labels": [{"name": "automated"}, {"name": "needs-human-review"}],
+        }
+        other = {**issue, "number": 2, "html_url": "https://example.com/2",
+                 "body": ai_prs.issue_body("docs/other/index.md", {})}
+        manual = {**issue, "number": 3, "html_url": "https://example.com/3", "labels": []}
         with patch.object(
             ai_prs,
             "run",
-            return_value=_completed('[{"title":"Other","url":"https://example.com/0"},{"title":"Docs review needed: example.md","url":"https://example.com/1"}]'),
+            return_value=_completed(json.dumps([other, manual, issue])),
         ) as mocked:
-            url = ai_prs.existing_issue_url("Docs review needed: example.md")
+            url = ai_prs.existing_issue_url("docs/new/index.md")
+            self.assertEqual(ai_prs.existing_issue_url("docs/unseen/index.md"), "")
         self.assertEqual(url, "https://example.com/1")
         self.assertNotIn("--jq", mocked.call_args.args[0])
 

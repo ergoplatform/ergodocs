@@ -12,6 +12,10 @@ on:
       after:
         description: "Override start date, YYYY-MM-DD"
         required: false
+      dry_run:
+        description: "Preview reports without changing issues or labels"
+        type: boolean
+        default: false
       mode:
         description: "Review mode (discord-report skips all issue and label changes)"
         required: false
@@ -38,23 +42,22 @@ jobs:
       issues: write
 
     env:
-      GITHUB_TOKEN: ${{ github.token }}
-      GH_TOKEN: ${{ github.token }}
       GENERAL_CHANNEL: "668903786902847502"
       DEVELOPMENT_CHANNEL: "669989266478202917"
       REPORT_DIR: "weekly-discord-docs"
       SCAN_DAYS: ${{ github.event.inputs.days || '7' }}
       SCAN_AFTER: ${{ github.event.inputs.after || '' }}
       REVIEW_MODE: ${{ github.event.inputs.mode || 'full' }}
+      PREVIEW: ${{ (inputs.dry_run || inputs.mode == 'discord-report') && 'true' || 'false' }}
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.11"
           cache: "pip"
@@ -78,7 +81,7 @@ jobs:
             date -u -d "$SCAN_AFTER" +%F >/dev/null
             AFTER="$SCAN_AFTER"
           else
-            [[ "$SCAN_DAYS" =~ ^[0-9]+$ ]]
+            [[ "$SCAN_DAYS" =~ ^[1-9][0-9]*$ ]]
             AFTER="$(date -u -d "$SCAN_DAYS days ago" +%F)"
           fi
 
@@ -86,6 +89,10 @@ jobs:
           BEFORE="$TODAY"
           if [ "$REVIEW_MODE" = "discord-report" ]; then
             BEFORE="$(date -u +%FT%TZ)"
+          fi
+          if [[ "$AFTER" > "$TODAY" || ( "$AFTER" = "$TODAY" && "$REVIEW_MODE" != "discord-report" ) ]]; then
+            echo "::error::The review start must precede the end of the scan window."
+            exit 1
           fi
           mkdir -p "$REPORT_DIR"
 
@@ -95,16 +102,10 @@ jobs:
             echo "issue_date=$TODAY"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Ensure issue labels
-        if: env.REVIEW_MODE != 'discord-report'
-        run: |
-          gh label create docs --color 0e8a16 --description "Documentation work" || true
-          gh label create source-watch --color 1d76db --description "Source Watch review lead" || true
-          gh label create automated --color bfdadc --description "Created or updated by automation" || true
-          gh label create weekly-review --color c5def5 --description "Weekly documentation review" || true
-
       - name: Install DiscordChatExporter
         if: env.REVIEW_MODE != 'source-only'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/discordchatexporter
           gh release download 2.48 \
@@ -128,141 +129,53 @@ jobs:
             exit 1
           fi
 
-          for CHANNEL in "general:$GENERAL_CHANNEL" "development:$DEVELOPMENT_CHANNEL"; do
-            NAME="${CHANNEL%%:*}"
-            ID="${CHANNEL##*:}"
-            EXPORT_PATH="$(python tools/discord_dev_digest/discord_dev_digest.py export \
+          for ID in "$GENERAL_CHANNEL" "$DEVELOPMENT_CHANNEL"; do
+            python tools/discord_dev_digest/discord_dev_digest.py export \
               --channel "$ID" \
               --after "${{ steps.window.outputs.after }}" \
               --before "${{ steps.window.outputs.before }}" \
               --exporter /tmp/discordchatexporter/DiscordChatExporter.Cli \
-              --output-dir "$REPORT_DIR")"
-            for PROFILE in docs ecosystem github-links; do
-              python tools/discord_dev_digest/discord_dev_digest.py analyze \
-                --channel "$ID" \
-                --after "${{ steps.window.outputs.after }}" \
-                --before "${{ steps.window.outputs.before }}" \
-                --profile "$PROFILE" \
-                --input "$EXPORT_PATH" \
-                --output-dir "$REPORT_DIR"
-            done
-            printf "%s %s\n" "$NAME" "$ID" >> "$REPORT_DIR/channels.txt"
+              --output-dir "$RUNNER_TEMP/discord-exports"
           done
 
-      - name: Summarize Discord leads
-        id: discord_summary
+      - name: Analyze Discord leads
         if: env.REVIEW_MODE != 'source-only'
+        env:
+          AFTER: ${{ steps.window.outputs.after }}
+          BEFORE: ${{ steps.window.outputs.before }}
         run: |
-          python - <<'PY' > "$REPORT_DIR/discord-summary.env"
-          import re
-          from pathlib import Path
+          for ID in "$GENERAL_CHANNEL" "$DEVELOPMENT_CHANNEL"; do
+            EXPORT_PATH="$RUNNER_TEMP/discord-exports/$ID-after-$AFTER.txt"
+            for PROFILE in docs ecosystem github-links; do
+              python tools/discord_dev_digest/discord_dev_digest.py analyze \
+                --channel "$ID" --after "$AFTER" --before "$BEFORE" \
+                --profile "$PROFILE" --input "$EXPORT_PATH" --require-complete-export \
+                --repo-summary "$REPORT_DIR/$ID-repos.json" \
+                --output-dir "$REPORT_DIR"
+            done
+          done
 
-          report_dir = Path("weekly-discord-docs")
-          reports = sorted(report_dir.glob("*-github-links-report.md"))
-          missing = {}
-          for report in reports:
-              channel = report.name.replace("-github-links-report.md", "")
-              in_missing = False
-              for line in report.read_text(encoding="utf-8").splitlines():
-                  if line.startswith("## Not Mentioned In Docs"):
-                      in_missing = True
-                      continue
-                  if in_missing and line.startswith("## "):
-                      in_missing = False
-                  if not in_missing:
-                      continue
-                  match = re.match(r"- \*\*([^*]+)\*\* \(([^)]+)\)", line)
-                  if match:
-                      repo = match.group(1)
-                      missing.setdefault(repo, []).append((channel, match.group(2)))
-
-          summary = report_dir / "discord-leads-summary.md"
-          with summary.open("w", encoding="utf-8") as fh:
-              fh.write("## Discord Leads Needing Triage\n\n")
-              if not reports:
-                  fh.write("Discord lead reports were not generated for this mode.\n")
-              elif not missing:
-                  fh.write("No GitHub repositories from Discord were missing from docs.\n")
-              else:
-                  fh.write("These are leads only. Verify against upstream sources before editing docs.\n\n")
-                  items = sorted(missing.items())
-                  for repo, seen in items[:20]:
-                      reports_text = ", ".join(f"{channel}: {count}" for channel, count in seen)
-                      fh.write(f"- `{repo}` ({reports_text})\n")
-                  if len(missing) > 20:
-                      fh.write(f"- ...and {len(missing) - 20} more. See artifacts.\n")
-
-          print(f"lead_count={len(missing)}")
-          PY
-          cat "$REPORT_DIR/discord-summary.env" >> "$GITHUB_OUTPUT"
-
-      - name: Prepare empty Discord summary
-        id: discord_summary_empty
-        if: env.REVIEW_MODE == 'source-only'
+      - name: Ensure issue labels
+        if: env.PREVIEW != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          echo "lead_count=0" >> "$GITHUB_OUTPUT"
-          {
-            echo "## Discord Leads Needing Triage"
-            echo
-            echo "Discord scan skipped in source-only mode."
-          } > "$REPORT_DIR/discord-leads-summary.md"
-
-      - name: Open or update tracking issue
-        id: tracking_issue
-        if: env.REVIEW_MODE != 'discord-report'
-        run: |
-          TITLE="Weekly Docs Review: ${{ steps.window.outputs.issue_date }}"
-          RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-
-          {
-            echo "Weekly documentation review package."
-            echo
-            echo "Window: ${{ steps.window.outputs.after }} to ${{ steps.window.outputs.before }} UTC"
-            echo "Mode: \`$REVIEW_MODE\`"
-            echo
-            echo "This workflow has two independent inputs:"
-            echo "- Discord discussion leads: exported from general and development channels when mode is \`full\` or \`discord-only\`."
-            echo "- Full watched-source scan: every docs page with \`source_repos\` metadata is scanned when mode is \`full\` or \`source-only\`. This is not limited to repositories mentioned on Discord."
-            echo
-            echo "New repositories found only in Discord are listed here for manual triage. They do not create per-page Source Watch issues until a docs page is mapped to the repo with \`source_repos\` metadata."
-            echo
-            echo "Reports are attached to the workflow artifact:"
-            echo "$RUN_URL"
-            echo
-            cat "$REPORT_DIR/discord-leads-summary.md"
-            echo
-            echo "Maintainer workflow:"
-            echo "1. Read the docs, ecosystem, GitHub-links, and Source Watch reports that exist for this mode."
-            echo "2. Treat Discord as leads only."
-            echo "3. Verify claims against repositories, releases, issues, EIPs, or maintainer sources."
-            echo "4. Update docs naturally. Do not mention the scan or chat export in public docs."
-            echo "5. Run source_watch, nav_audit, structure_audit, git diff --check, and mkdocs build."
-            echo "6. Open a PR with source links and verification notes."
-          } > "$REPORT_DIR/issue-body.md"
-
-          gh issue list --state open --limit 100 --json number,title \
-            --jq ".[] | select((.title | startswith(\"Weekly Docs Review:\") or startswith(\"Weekly Discord docs leads:\")) and .title != \"$TITLE\") | .number" \
-            | while read -r OLD_ISSUE; do
-                [ -n "$OLD_ISSUE" ] || continue
-                gh issue close "$OLD_ISSUE" --comment "Closing because a newer weekly docs review run superseded this tracking issue: $RUN_URL"
-              done
-
-          ISSUE_NUMBER="$(gh issue list --state open --search "$TITLE in:title" --json number,title --jq ".[] | select(.title == \"$TITLE\") | .number" | head -n 1)"
-
-          if [ -n "$ISSUE_NUMBER" ]; then
-            gh issue edit "$ISSUE_NUMBER" --body-file "$REPORT_DIR/issue-body.md" --add-label docs --add-label automated --add-label weekly-review
-          else
-            ISSUE_URL="$(gh issue create --title "$TITLE" --body-file "$REPORT_DIR/issue-body.md" --label docs --label automated --label weekly-review)"
-            ISSUE_NUMBER="${ISSUE_URL##*/}"
-          fi
-
-          echo "issue_number=$ISSUE_NUMBER" >> "$GITHUB_OUTPUT"
+          labels=$(gh api --paginate "repos/$GITHUB_REPOSITORY/labels?per_page=100" --jq '.[].name')
+          ensure_label() {
+            grep -Fxq "$1" <<< "$labels" || gh label create "$1" --color "$2" --description "$3"
+          }
+          ensure_label docs 0e8a16 "Documentation work"
+          ensure_label source-watch 1d76db "Source Watch review lead"
+          ensure_label automated bfdadc "Created or updated by automation"
+          ensure_label weekly-review c5def5 "Weekly documentation review"
 
       - name: Scan all watched source repos
         if: env.REVIEW_MODE == 'full' || env.REVIEW_MODE == 'source-only'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           python tools/source_watch.py scan \
-            --github \
+            --github --strict \
             --since "${{ steps.window.outputs.after }}" \
             --watch-mode narrow \
             --release-owner ergoplatform \
@@ -272,14 +185,14 @@ jobs:
             --output "$REPORT_DIR/source-watch.json" \
             --no-fail-on-changes
 
-      - name: Prepare empty source summary
-        if: env.REVIEW_MODE == 'discord-only' || env.REVIEW_MODE == 'discord-report'
-        run: |
-          echo '{"issues":[], "coverage":{"gaps":[]}}' > "$REPORT_DIR/per-page-issues.json"
-
       - name: Open per-page source review issues
         if: env.REVIEW_MODE == 'full' || env.REVIEW_MODE == 'source-only'
+        id: page_review
+        env:
+          GITHUB_TOKEN: ${{ env.PREVIEW != 'true' && github.token || '' }}
         run: |
+          options=()
+          if [[ "$PREVIEW" == true ]]; then options+=(--dry-run); fi
           RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           python tools/weekly_docs_prs.py \
             --report "$REPORT_DIR/source-watch.json" \
@@ -289,137 +202,38 @@ jobs:
             --label docs \
             --label source-watch \
             --label automated \
-            --close-stale \
-            --output "$REPORT_DIR/per-page-issues.json"
-          cat "$REPORT_DIR/per-page-issues.json"
+            --close-stale --require-complete \
+            --output "$REPORT_DIR/per-page-issues.json" "${options[@]}"
 
-      - name: Summarize issue actions
-        id: issue_summary
+      - name: Summarize results and reconcile tracking issues
+        # An incomplete page scan can still have a useful summary.
+        if: >-
+          (!cancelled()) && steps.window.outcome == 'success' &&
+          (success() || steps.page_review.outcome == 'failure')
+        env:
+          GITHUB_TOKEN: ${{ env.PREVIEW != 'true' && github.token || '' }}
         run: |
-          python - <<'PY' > "$REPORT_DIR/issue-summary.env"
-          import json
-          from pathlib import Path
+          options=()
+          if [[ "$PREVIEW" == true ]]; then options+=(--dry-run); fi
+          python tools/weekly_review.py \
+            --report-dir "$REPORT_DIR" --mode "$REVIEW_MODE" \
+            --channel "$GENERAL_CHANNEL" --channel "$DEVELOPMENT_CHANNEL" \
+            --after "${{ steps.window.outputs.after }}" \
+            --before "${{ steps.window.outputs.before }}" \
+            --date "${{ steps.window.outputs.issue_date }}" "${options[@]}"
 
-          path = Path("weekly-discord-docs/per-page-issues.json")
-          data = json.loads(path.read_text(encoding="utf-8"))
-          issues = data.get("issues", [])
-          counts = {
-              "created": 0,
-              "updated": 0,
-              "error": 0,
-              "skipped_reviewed": 0,
-              "skipped_low_only": 0,
-              "skipped_not_actionable": 0,
-              "skipped_covered": 0,
-              "skipped_open_pr_only": 0,
-              "closed_stale": 0,
-              "coverage_gaps": len(data.get("coverage", {}).get("gaps", ["unverified-scan"])),
-              "filtered_pages": len(data.get("coverage", {}).get("filtered", [])),
-              "dry_run": 0,
-          }
-          for item in issues:
-              action = item.get("action", "")
-              if action == "created":
-                  counts["created"] += 1
-              elif action == "updated":
-                  counts["updated"] += 1
-              elif action == "error":
-                  counts["error"] += 1
-              elif action == "skipped-reviewed":
-                  counts["skipped_reviewed"] += 1
-              elif action == "skipped-low-only":
-                  counts["skipped_low_only"] += 1
-              elif action == "skipped-not-actionable":
-                  counts["skipped_not_actionable"] += 1
-              elif action == "skipped-covered":
-                  counts["skipped_covered"] += 1
-              elif action == "skipped-open-pr-only":
-                  counts["skipped_open_pr_only"] += 1
-              elif action == "closed-stale":
-                  counts["closed_stale"] += 1
-              elif action == "dry-run":
-                  counts["dry_run"] += 1
-          counts["total"] = len(issues)
-          counts["actionable"] = counts["created"] + counts["updated"] + counts["error"]
-          for key, value in counts.items():
-              print(f"{key}={value}")
-          PY
-
-          cat "$REPORT_DIR/issue-summary.env" >> "$GITHUB_OUTPUT"
-
-      - name: Close tracking issue when no review is needed
-        if: env.REVIEW_MODE == 'full' || env.REVIEW_MODE == 'source-only'
-        run: |
-          ISSUE_NUMBER="${{ steps.tracking_issue.outputs.issue_number }}"
-          RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          DISCORD_LEADS="${{ steps.discord_summary.outputs.lead_count || steps.discord_summary_empty.outputs.lead_count || '0' }}"
-
-          if [ "${{ steps.issue_summary.outputs.coverage_gaps }}" != "0" ]; then
-            echo "Keeping the tracking issue open because Source Watch has incomplete checks."
-          elif [ "${{ steps.issue_summary.outputs.actionable }}" = "0" ] && [ "$DISCORD_LEADS" = "0" ]; then
-            {
-              echo "Automated review completed."
-              echo
-              echo "No per-page documentation review issues were needed."
-              echo
-              echo "Summary:"
-              echo "- Candidates checked: ${{ steps.issue_summary.outputs.total }}"
-              echo "- Skipped as already reviewed: ${{ steps.issue_summary.outputs.skipped_reviewed }}"
-              echo "- Skipped as low-signal: ${{ steps.issue_summary.outputs.skipped_low_only }}"
-              echo "- Skipped as not documentation-relevant: ${{ steps.issue_summary.outputs.skipped_not_actionable }}"
-              echo "- Skipped as already covered in page text: ${{ steps.issue_summary.outputs.skipped_covered }}"
-              echo "- Skipped as open-PR-only: ${{ steps.issue_summary.outputs.skipped_open_pr_only }}"
-              echo "- Closed stale page issues: ${{ steps.issue_summary.outputs.closed_stale }}"
-              echo "- Actionable page issues: ${{ steps.issue_summary.outputs.actionable }}"
-              echo "- Discord repositories needing triage: $DISCORD_LEADS"
-              echo
-              echo "Workflow run: $RUN_URL"
-            } > "$REPORT_DIR/no-action-comment.md"
-            gh issue comment "$ISSUE_NUMBER" --body-file "$REPORT_DIR/no-action-comment.md"
-            gh issue close "$ISSUE_NUMBER"
-          elif [ "${{ steps.issue_summary.outputs.actionable }}" = "0" ]; then
-            {
-              echo "Automated review completed, but Discord produced repository leads that need maintainer triage."
-              echo
-              echo "- Actionable Source Watch page issues: 0"
-              echo "- Discord repositories needing triage: $DISCORD_LEADS"
-              echo
-              echo "Workflow run: $RUN_URL"
-            } > "$REPORT_DIR/discord-action-comment.md"
-            gh issue comment "$ISSUE_NUMBER" --body-file "$REPORT_DIR/discord-action-comment.md"
-            echo "Keeping tracking issue #$ISSUE_NUMBER open because Discord has $DISCORD_LEADS repository lead(s)."
-          else
-            echo "Keeping tracking issue #$ISSUE_NUMBER open because ${{ steps.issue_summary.outputs.actionable }} actionable page issue(s) were created, updated, or errored."
-          fi
-
-      - name: Write GitHub Actions summary
-        if: always()
-        run: |
-          {
-            echo "## Weekly Docs Review"
-            echo
-            echo "- Mode: \`$REVIEW_MODE\`"
-            echo "- Window: \`${{ steps.window.outputs.after }}\` to \`${{ steps.window.outputs.before }}\` UTC"
-            echo "- Discord repositories needing triage: \`${{ steps.discord_summary.outputs.lead_count || steps.discord_summary_empty.outputs.lead_count || '0' }}\`"
-            echo "- Full watched-source scan: $([ -f "$REPORT_DIR/source-watch.json" ] && echo "completed" || echo "skipped")"
-            echo "- Candidate page results: \`${{ steps.issue_summary.outputs.total || '0' }}\`"
-            echo "- Skipped already reviewed: \`${{ steps.issue_summary.outputs.skipped_reviewed || '0' }}\`"
-            echo "- Skipped low-signal: \`${{ steps.issue_summary.outputs.skipped_low_only || '0' }}\`"
-            echo "- Skipped not documentation-relevant: \`${{ steps.issue_summary.outputs.skipped_not_actionable || '0' }}\`"
-            echo "- Skipped already covered: \`${{ steps.issue_summary.outputs.skipped_covered || '0' }}\`"
-            echo "- Skipped open-PR-only: \`${{ steps.issue_summary.outputs.skipped_open_pr_only || '0' }}\`"
-            echo "- Closed stale page issues: \`${{ steps.issue_summary.outputs.closed_stale || '0' }}\`"
-            echo "- Pages protected from closure by scan filters: ${{ steps.issue_summary.outputs.filtered_pages || '0' }}"
-            echo "- Incomplete Source Watch checks: ${{ steps.issue_summary.outputs.coverage_gaps || '0' }}"
-            echo "- Issues created: \`${{ steps.issue_summary.outputs.created || '0' }}\`"
-            echo "- Issues updated: \`${{ steps.issue_summary.outputs.updated || '0' }}\`"
-            echo "- Errors: \`${{ steps.issue_summary.outputs.error || '0' }}\`"
-            echo "- Tracking issue: #${{ steps.tracking_issue.outputs.issue_number || 'not-created' }}"
-          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Report incomplete run
+        if: failure()
+        run: echo "The weekly review did not finish cleanly. Check the failed step and available reports." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload reports
-        uses: actions/upload-artifact@v7
+        if: always() && steps.window.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: weekly-docs-review-${{ steps.window.outputs.issue_date }}
-          path: weekly-discord-docs/
-          retention-days: ${{ env.REVIEW_MODE == 'discord-report' && 1 || 0 }}
+          path: |
+            weekly-discord-docs/*.md
+            weekly-discord-docs/*.json
+          if-no-files-found: warn
+          overwrite: true
+          retention-days: ${{ env.PREVIEW == 'true' && 1 || 7 }}

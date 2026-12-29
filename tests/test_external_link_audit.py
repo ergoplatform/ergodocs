@@ -14,6 +14,39 @@ import external_link_audit as audit  # noqa: E402
 
 
 class ExternalLinkCollectionTests(unittest.TestCase):
+    def test_exact_canonical_is_local_but_ordinary_links_and_mismatches_still_get_http(self):
+        with tempfile.TemporaryDirectory() as directory:
+            docs, site = Path(directory) / "docs", Path(directory) / "site"
+            docs.mkdir()
+            (docs / "Guide.md").touch()
+            (site / "Guide").mkdir(parents=True)
+            page = site / "Guide/index.html"
+            correct = "https://docs.ergoplatform.com/Guide/"
+            wrong = "https://docs.ergoplatform.com/guide/"
+            page.write_text(f'<link rel="canonical" href="{correct}"><link rel="canonical" href="{wrong}">')
+            self.assertEqual(set(audit.collect_urls(site)[0]), {correct, wrong})
+            found, excluded, _ = audit.collect_urls(site, docs=docs)
+            self.assertEqual(set(found), {wrong})
+            self.assertEqual(excluded[0]["url"], correct)
+            page.write_text(page.read_text() + f'<a href="{correct}">Ordinary link</a>')
+            self.assertEqual(set(audit.collect_urls(site, docs=docs)[0]), {correct, wrong})
+
+    def test_parses_external_attributes_and_decodes_entities_once(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = Path(directory)
+            (site / "index.html").write_text("""
+                <script src="https://cdn.test/a.js">const text = '<a href="https://fake.test">';</script>
+                <img src="//cdn.test/a.png"/>
+                <iframe src="https://host.test/demo"></iframe>
+                <link rel="stylesheet" href="https://cdn.test/a.css">
+                <a href="https://host.test/swap?base=one&amp;quote=two#part">Dexy query</a>
+                <!-- <img src="https://fake.test/"> -->
+            """)
+            self.assertEqual(set(audit.collect_urls(site)[0]), {
+                "https://cdn.test/a.js", "https://cdn.test/a.png", "https://host.test/demo",
+                "https://cdn.test/a.css", "https://host.test/swap?base=one&quote=two",
+            })
+
     def test_only_locally_matched_source_buttons_skip_http(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             docs, site = Path(directory) / "docs", Path(directory) / "site"
@@ -95,6 +128,43 @@ class ExternalLinkCollectionTests(unittest.TestCase):
 
 
 class ExternalLinkClassificationTests(unittest.TestCase):
+    def test_rate_limits_pause_the_host_then_defer_without_faking_http_results(self):
+        calls = []
+
+        def check(url, *_args):
+            calls.append(url)
+            if url.startswith("https://busy.example"):
+                return {"status": 429, "retry_after": "4"}
+            return {"status": 200}
+
+        urls = [f"https://busy.example/{i}" for i in range(3)] + ["https://other.example/"]
+        limited = set()
+        options = dict(workers=4, connect_timeout=1, read_timeout=1, browser_headers=False,
+                       check_fn=check, progress_every=0, limited=limited)
+        with patch.object(audit.time, "sleep") as pause:
+            batch = audit.run_check_batch(urls, **options)
+            retry = audit.run_check_batch([urls[0]], **options)
+        pause.assert_called_once_with(4)
+        self.assertEqual(limited, {"busy.example"})
+        self.assertEqual([url for url in calls if "busy.example" in url], urls[:2])
+        self.assertEqual(batch[urls[-1]]["status"], 200)
+        for result in (batch[urls[2]], retry[urls[0]]):
+            self.assertIsNone(result["status"])
+            self.assertFalse(audit.needs_retry(result))
+            self.assertEqual(audit.classify_attempt(result), ("warning", "Deferred after host rate limit"))
+
+    def test_long_or_unrecognized_rate_limits_do_not_block_other_sites(self):
+        urls = ["https://busy.example/a", "https://busy.example/b"]
+        for value in ("3600", "Wed, 29 Dec 2027 12:00:00 GMT", "9" * 5000):
+            with self.subTest(value=value[:24]), patch.object(audit.time, "sleep") as pause:
+                batch = audit.run_check_batch(
+                    urls, workers=2, connect_timeout=1, read_timeout=1, browser_headers=False,
+                    check_fn=lambda *_: {"status": 429, "retry_after": value}, progress_every=0,
+                )
+                pause.assert_not_called()
+                self.assertEqual(batch[urls[0]]["status"], 429)
+                self.assertEqual(batch[urls[1]]["error"], "rate-limited")
+
     def test_retries_and_classifies_final_results(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             site = Path(directory)
@@ -187,7 +257,7 @@ class ExternalLinkClassificationTests(unittest.TestCase):
 
 class ExternalLinkReportTests(unittest.TestCase):
     def sample_report(self, actionable: int = 1) -> dict:
-        items = []
+        items = [{"url": "https://valid.example", "outcome": "ok"}]
         if actionable:
             items.append(
                 {
@@ -203,7 +273,7 @@ class ExternalLinkReportTests(unittest.TestCase):
             "unique_external_urls": len(items),
             "checked_urls": len(items),
             "excluded_urls": 0,
-            "summary": {"ok": 0, "warning": 0, "actionable": actionable},
+            "summary": {"ok": 1, "warning": 0, "actionable": actionable},
             "results": items,
             "excluded": [],
         }
@@ -231,13 +301,17 @@ class ExternalLinkReportTests(unittest.TestCase):
                 "comments_url": "https://api.github.test/issues/11/comments",
             },
         ]
+        for item in existing:
+            item["labels"] = [{"name": label} for label in (*audit.ISSUE_LABELS, "maintainer")]
+            item["body"] = audit.ISSUE_INTRO
+        existing.append({**existing[0], "number": 12, "url": "manual", "body": "A user report"})
 
         def fake_request(
             method: str, url: str, _token: str, payload: dict | None = None
         ):
             calls.append((method, url, payload))
             if method == "GET":
-                return {"items": existing}
+                return existing
             if method == "PATCH" and url.endswith("/10"):
                 return existing[0]
             return {}
@@ -249,6 +323,8 @@ class ExternalLinkReportTests(unittest.TestCase):
 
         self.assertEqual(result["action"], "updated")
         self.assertEqual(result["closed_duplicates"], 1)
+        self.assertFalse(any(url == "manual" for _, url, _ in calls))
+        self.assertFalse(any("labels" in data for method, _, data in calls if method == "PATCH"))
         self.assertTrue(
             any(
                 method == "PATCH"
@@ -258,9 +334,29 @@ class ExternalLinkReportTests(unittest.TestCase):
             )
         )
 
+    def test_warned_link_only_keeps_a_previously_reported_failure_open(self):
+        report = self.sample_report()
+        original = audit.issue_body(report, "")
+        report["results"][-1].update(outcome="warning", reason="HTTP 429")
+        report["summary"].update(actionable=0, warning=1)
+        with patch.object(audit, "find_open_issues", return_value=[]), \
+                patch.object(audit, "github_request") as request:
+            self.assertEqual(audit.sync_issue(report, "org/repo", "token", "")["action"], "clean")
+            request.assert_not_called()
+        issue = {"url": "issue/10", "body": original}
+        with patch.object(audit, "find_open_issues", return_value=[issue]), \
+                patch.object(audit, "github_request", return_value=issue) as request:
+            for _ in range(2):
+                self.assertEqual(audit.sync_issue(report, "org/repo", "token", "")["action"], "updated")
+                issue["body"] = request.call_args.args[3]["body"]
+                self.assertIn("Previously reported links", issue["body"])
+                self.assertIn("HTTP 429", issue["body"])
+
     def test_sync_issue_closes_existing_when_clean(self) -> None:
         issue = {
             "number": 10,
+            "labels": [{"name": label} for label in audit.ISSUE_LABELS],
+            "body": audit.ISSUE_INTRO,
             "title": audit.ISSUE_TITLE,
             "url": "https://api.github.test/issues/10",
             "html_url": "https://github.test/issues/10",
@@ -271,7 +367,7 @@ class ExternalLinkReportTests(unittest.TestCase):
             method: str, url: str, _token: str, payload: dict | None = None
         ):
             if method == "GET":
-                return {"items": [issue]}
+                return [issue]
             return {}
 
         with patch.object(audit, "github_request", side_effect=fake_request) as request:
@@ -281,6 +377,20 @@ class ExternalLinkReportTests(unittest.TestCase):
 
         self.assertEqual(result["action"], "closed")
         request.assert_any_call("PATCH", issue["url"], "token", {"state": "closed"})
+
+    def test_empty_inconsistent_or_incomplete_audit_cannot_close_issues(self):
+        valid = self.sample_report()
+        for change in (
+            {"html_pages": 0}, {"checked_urls": 3}, {"results": []},
+            {"excluded_urls": 1}, {"excluded": [{}]}, {"unique_external_urls": 3},
+            {"summary": {"ok": 2, "actionable": 0, "warning": 0}},
+            {"results": [valid["results"][0]] * 2}, {"results": [{"outcome": "unknown"}]},
+            {"checked_urls": 0, "results": [], "summary": {"ok": 0, "warning": 0, "actionable": 0}},
+        ):
+            with self.subTest(change=change), patch.object(audit, "github_request") as api:
+                with self.assertRaises(ValueError):
+                    audit.sync_issue({**valid, **change}, "org/repo", "token", "")
+                api.assert_not_called()
 
 
 if __name__ == "__main__":

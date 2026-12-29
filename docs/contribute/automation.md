@@ -29,16 +29,17 @@ Automation does not replace human review. It narrows the review queue, catches s
 
 ## Pull Request Checks
 
-Pull requests that touch docs or tooling run the docs quality workflow. The workflow installs dependencies, builds the site, checks navigation, and validates Source Watch metadata.
+Pull requests that touch docs, tooling, actions or workflows run Docs quality. The checks include regression tests, navigation, section structure, Source Watch metadata and inventory, a strict build and an audit of rendered internal links.
 
-Before opening a pull request, contributors should run the same checks locally:
+Run the local checks and the [regression tests](start_here.md#documentation-regression-tests) before opening a pull request.
 
 ```bash
 .venv/bin/python tools/source_watch.py scan --strict
+.venv/bin/python tools/source_watch_inventory.py --check
 .venv/bin/python tools/nav_audit.py --strict
 .venv/bin/python tools/structure_audit.py --strict
 git diff --check
-.venv/bin/mkdocs build --site-dir /tmp/ergodocs-site-check
+.venv/bin/mkdocs build --strict --site-dir /tmp/ergodocs-site-check
 ```
 
 If a page was checked against upstream source behavior, update its `last_reviewed` field. Do not update `last_reviewed` for cosmetic edits alone.
@@ -65,25 +66,25 @@ The generated [Watched Repositories](source-watch-inventory.md) page is built fr
 
 ## Weekly Docs Review
 
-The scheduled `Weekly Docs Review` workflow has two independent inputs:
+Every Friday, `Weekly Docs Review` checks two inputs independently.
 
-- Discord discussion leads: it exports the recent general and development chat windows, then generates docs, ecosystem, and GitHub-links reports.
-- Watched source changes: it scans normal `source_repos` refs for upstream GitHub commits and core/protocol releases in the same time window, even if those repositories were not mentioned on Discord that week. Broad inventory-only refs stay visible in the watched-repository inventory but are excluded from the weekly hot path unless the workflow is run explicitly for them.
+- The Discord digest scans general and development for documentation leads, ecosystem updates and GitHub links. It compares the full repository owner and name with the docs.
+- Source Watch checks paths in the `narrow` watch mode and eligible release watches for `ergoplatform` and `ScorexFoundation`. A repository does not have to appear in the chat to be checked.
 
-The workflow combines those reports into a weekly review package, then opens GitHub issues only when the shared candidate layer finds a page-specific source change that is not already obvious in the page text. These issues are leads, not automatic change requests.
+The weekly tracker flags repositories that the digest could not find in the docs. Only page-specific source changes can trigger a separate page issue.
 
 Monday's `Source Watch` run scans all configured watch modes with each page's own review window. It saves the full report and uses the same candidate filter for issues. Only the weekly review closes stale issues automatically.
 
 The candidate filter checks each change against the page’s review date and text. A reviewed release or a topic already covered on the page cannot hide another matching change. The newest remaining change supplies the suggested issue title.
 
-Choose a mode for manual `Weekly Docs Review` runs.
+To preview either workflow without changing GitHub issues or labels, select `dry_run` in **Run workflow**. Weekly Docs Review has four modes.
 
-- `full`: export Discord leads and scan all watched source repos.
-- `discord-only`: export Discord leads without running Source Watch.
-- `discord-report`: export general and development leads through the current UTC time. This mode skips all issue and label changes and keeps reports for one day.
-- `source-only`: scan all watched source repos without exporting Discord.
+- `full` runs both checks.
+- `discord-only` collects Discord leads and uses a separate tracker.
+- `discord-report` always runs read-only and includes messages through the current UTC time.
+- `source-only` checks watched sources and uses a separate tracker.
 
-Each run writes a GitHub Actions summary with candidate counts, skipped pages, created or updated issues, errors, and the tracking issue number. Reports and the per-page issue summary are uploaded as workflow artifacts.
+The Actions summary links to the run and any tracker. Raw chat exports stay on the runner. Report artifacts can contain message excerpts and expire after one day for previews or seven days for ordinary weekly runs.
 
 Runs use the shared `docs-source-watch` concurrency group so weekly review and AI draft-PR scans do not run broad Source Watch queries at the same time. The job has a 20-minute timeout to avoid stalled API or export operations running indefinitely.
 
@@ -98,7 +99,7 @@ Discord and chat exports are treated as pointers only. Public documentation shou
 
 Tracking issues are labelled `docs`, `automated`, and `weekly-review`. Per-page source-review issues are labelled `docs`, `source-watch`, and `automated`. They are created only when source changes look documentation-relevant for the page, and their titles describe the likely missing feature, behavior, option, or endpoint rather than simply naming the page. Release events use a stricter match than path commits so broad SDK or node releases do not fan out across every page that watches the same repository.
 
-If every candidate page is already reviewed, low-signal, already covered, or not documentation-relevant, the workflow comments on the weekly tracking issue and closes it automatically. The tracking issue stays open only when there is an actionable page-review issue, a script error, or follow-up that needs maintainer attention. New weekly runs also close older open weekly tracking issues as superseded, and close stale per-page `source-watch` issues that no longer appear actionable.
+A tracker stays open for page reviews, unlisted repositories or incomplete checks. Only a successful `full` run can supersede older trackers. A page issue can close automatically only if its page was fully checked, earlier leads fall within the scan window or have been reviewed, and no actionable change remains. A matching title alone is insufficient.
 
 ## AI-Assisted Draft PRs
 
@@ -119,6 +120,8 @@ For best results, configure a `DOCS_BOT_TOKEN` repository secret from a bot acco
 Use this workflow as a drafting assistant, not as an authority. Reviewers must verify source links, technical claims, examples, parameters, and page tone before merging.
 
 ## Deployment Checks
+
+Pushes to `main` skip deployment when every change is confined to `README.md`, `AGENTS.md` or the GitHub issue and pull request templates. Maintainers can still deploy manually from `main`. The checkout debug workflow runs only on request.
 
 The main-branch workflow uses Python 3.12 on Linux. The [regression tests](start_here.md#documentation-regression-tests), strict build and rendered link audit must pass before a separate job publishes the static files. Only committed files reach the runner, and paths are case-sensitive.
 

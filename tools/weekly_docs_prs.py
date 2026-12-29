@@ -4,17 +4,25 @@
 from __future__ import annotations
 
 import argparse
+from datetime import date
 import json
 import os
 from pathlib import Path
 import re
 import sys
 from typing import Any
-from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-import docs_update_candidates as candidates
+if __package__:
+    from . import docs_update_candidates as candidates
+    from .review_issues import labels_of, managed, open_issues
+else:
+    import docs_update_candidates as candidates
+    from review_issues import labels_of, managed, open_issues
+
+
+ISSUE_INTRO = "Automated documentation update lead."
 
 
 def github_request(method: str, url: str, token: str, payload: dict[str, Any] | None = None) -> Any:
@@ -73,7 +81,7 @@ def body_for_candidate(candidate: candidates.Candidate, report: dict[str, Any], 
     page = candidate.page
 
     lines = [
-        "Automated documentation update lead.",
+        ISSUE_INTRO,
         "",
         f"Likely update: add or adjust documentation for **{candidate.subject}**.",
         "Please verify the source links, then update the page if the feature or behavior is not already covered.",
@@ -105,7 +113,7 @@ def body_for_candidate(candidate: candidates.Candidate, report: dict[str, Any], 
 
     lines.extend(["Likely relevant source changes:", ""])
     for change in changes:
-        author = safe_login(str(change.get("author_login", ""))) or str(change.get("author_login", "") or "unknown")
+        author = safe_login(str(change.get("author_login") or "")) or "unknown"
         paths = ", ".join(f"`{path}`" for path in change.get("paths", [])) or f"`{change.get('path', '')}`"
         lines.append(
             f"- `{change.get('repo', '')}` {change.get('date', '')} `{change.get('sha', '')}` "
@@ -135,28 +143,62 @@ def body_for_candidate(candidate: candidates.Candidate, report: dict[str, Any], 
     return "\n".join(lines) + "\n"
 
 
-def find_issue(repo: str, title: str, token: str) -> dict[str, Any] | None:
-    query = urlencode({"state": "open", "per_page": 100})
-    issues = github_get(f"https://api.github.com/repos/{repo}/issues?{query}", token)
-    for issue in issues:
-        if issue.get("title") == title and "pull_request" not in issue:
-            return issue
-    return None
-
-
 def source_watch_issues(repo: str, token: str) -> list[dict[str, Any]]:
-    query = urlencode({"state": "open", "labels": "source-watch", "per_page": 100})
-    issues = github_get(f"https://api.github.com/repos/{repo}/issues?{query}", token)
-    return [issue for issue in issues if "pull_request" not in issue]
+    return open_issues(repo, lambda url: github_get(url, token), "source-watch")
 
 
-def create_or_update_issue(repo: str, title: str, body: str, labels: list[str], token: str, dry_run: bool) -> dict[str, str]:
+def issue_page(issue: dict[str, Any]) -> str:
+    """Match the generated page identity even when the suggested subject changes."""
+    if not managed(issue, "source-watch", ISSUE_INTRO):
+        return ""
+    title = issue.get("title", "")
+    page = title.rpartition(": ")[2]
+    if not title.startswith(("Docs review needed: ", "Add info on ")) or not page.startswith("docs/"):
+        return ""
+    return page if f"Page: `{page}`" in issue["body"].splitlines() else ""
+
+
+def covers_previous_leads(issue: dict[str, Any], page: dict[str, Any]) -> bool:
+    """A rolling window cannot retire evidence older than the window unless reviewed."""
+    since = max((source.get("since") or "" for source in page["sources"]), default="")
+    reviewed = candidates.reviewed_date(page)
+    through = reviewed.date().isoformat() if reviewed else ""
+    if since <= through:
+        return True
+    lines = issue["body"].splitlines()
+    try:
+        start = lines.index("Likely relevant source changes:") + 1
+    except ValueError:
+        return False
+    found = False
+    for line in lines[start:]:
+        if line in ("Source of truth:", "Before closing:"):
+            break
+        if not line.strip() or line.startswith("  "):
+            continue
+        match = re.match(r"^- `[^`]+` (\d{4}-\d\d-\d\d)(?=T|\s|$)", line)
+        if not match or through < match[1] < since:
+            return False
+        try:
+            date.fromisoformat(match[1])
+        except ValueError:
+            return False
+        found = True
+    return found
+
+
+def create_or_update_issue(
+    repo: str, title: str, body: str, labels: list[str], token: str, dry_run: bool,
+    existing: dict[str, Any] | None = None,
+) -> dict[str, str]:
     if dry_run:
         return {"title": title, "action": "dry-run", "url": ""}
 
-    existing = find_issue(repo, title, token)
     if existing:
-        issue = github_request("PATCH", existing["url"], token, {"body": body, "labels": labels})
+        updates = {"title": title, "body": body}
+        if set(labels) - labels_of(existing):
+            updates["labels"] = sorted(labels_of(existing).union(labels))
+        issue = github_request("PATCH", existing["url"], token, updates)
         return {"title": title, "action": "updated", "url": issue.get("html_url", "")}
 
     issue = github_request("POST", f"https://api.github.com/repos/{repo}/issues", token, {"title": title, "body": body, "labels": labels})
@@ -202,20 +244,16 @@ def closure_coverage(report: dict[str, Any]) -> tuple[set[str], list[str]]:
 
 
 def close_stale_issues(
-    repo: str, active_titles: set[str], token: str, dry_run: bool, *, eligible_pages: set[str]
+    issues: list[dict], active_pages: set[str], token: str, eligible_pages: dict[str, dict],
 ) -> list[dict[str, str]]:
     results: list[dict[str, str]] = []
-    for issue in source_watch_issues(repo, token):
-        title = str(issue.get("title", ""))
-        if title in active_titles:
+    for issue in issues:
+        page = issue_page(issue)
+        if not page or page in active_pages or page not in eligible_pages:
             continue
-        if not title.startswith(("Docs review needed: ", "Add info on ")):
-            continue
-        labels = {item.get("name") for item in issue.get("labels", []) if isinstance(item, dict)}
-        if "automated" not in labels or title.rpartition(": ")[2] not in eligible_pages:
-            continue
-        if dry_run:
-            results.append({"title": title, "action": "dry-run-close-stale", "url": str(issue.get("html_url", ""))})
+        title = issue["title"]
+        if not covers_previous_leads(issue, eligible_pages[page]):
+            results.append({"title": title, "action": "retained", "url": issue.get("html_url", "")})
             continue
         comment_url = str(issue.get("comments_url", ""))
         issue_url = str(issue.get("url", ""))
@@ -243,6 +281,7 @@ def main() -> int:
     parser.add_argument("--include-covered", action="store_true", help="Open issues even when the page text already appears to mention the subject.")
     parser.add_argument("--include-open-prs", action="store_true", help="Treat open pull requests as candidate evidence. Use only for explicit roadmap/latest-work reviews.")
     parser.add_argument("--close-stale", action="store_true", help="Close old source-watch issues not present in the current candidate set.")
+    parser.add_argument("--require-complete", action="store_true", help="Return failure after writing the summary if source checks are incomplete.")
     parser.add_argument("--output", type=Path, help="Write JSON issue action summary to this path.")
     parser.add_argument("--label", action="append", help="Label to apply to created or updated issues. Repeatable.")
     parser.add_argument("--dry-run", action="store_true", help="Print planned issue actions without writing.")
@@ -272,22 +311,43 @@ def main() -> int:
     )
 
     results: list[dict[str, str]] = [*skipped]
-    active_titles = {candidate.title for candidate in built}
+    eligible, gaps = closure_coverage(report)
+    active_pages = {candidate.page_path for candidate in built}
+    issues = []
+    if not args.dry_run and (built or (args.close_stale and eligible)):
+        try:
+            issues = source_watch_issues(args.repo, token or "")
+        except (OSError, ValueError) as exc:
+            message = format_http_error(exc) if isinstance(exc, HTTPError) else str(exc)
+            results.append({"title": "read open source-watch issues", "action": "error", "url": message})
+    by_page = {}
+    for issue in issues:
+        page = issue_page(issue)
+        if page:
+            by_page.setdefault(page, issue)
+    lookup_failed = any(item["action"] == "error" for item in results)
     for candidate in built:
+        if lookup_failed:
+            break
+        existing = by_page.get(candidate.page_path)
+        if existing and (candidate.page_path not in eligible or not covers_previous_leads(existing, candidate.page)):
+            results.append({"title": existing["title"], "action": "retained", "url": existing.get("html_url", "")})
+            continue
         body = body_for_candidate(candidate, report, args.artifact_url, window)
         try:
-            results.append(create_or_update_issue(args.repo, candidate.title, body, labels, token or "", args.dry_run))
-        except HTTPError as exc:
-            results.append({"title": candidate.title, "action": "error", "url": format_http_error(exc)})
+            results.append(create_or_update_issue(args.repo, candidate.title, body, labels, token or "", args.dry_run, existing))
+        except (OSError, ValueError) as exc:
+            message = format_http_error(exc) if isinstance(exc, HTTPError) else str(exc)
+            results.append({"title": candidate.title, "action": "error", "url": message})
 
-    eligible, gaps = closure_coverage(report)
     if args.close_stale:
         if args.dry_run or not eligible or any(result["action"] == "error" for result in results):
             results.append({"title": "close stale source-watch issues", "action": "skipped-stale-check", "url": ""})
         else:
             try:
-                results.extend(close_stale_issues(args.repo, active_titles, token or "", False, eligible_pages=eligible))
-            except (HTTPError, URLError, TimeoutError) as exc:
+                checked = {page["page"]: page for page in report["pages"] if page["page"] in eligible}
+                results.extend(close_stale_issues(issues, active_pages, token or "", checked))
+            except (OSError, ValueError) as exc:
                 message = format_http_error(exc) if isinstance(exc, HTTPError) else str(exc)
                 results.append({"title": "close stale source-watch issues", "action": "error", "url": message})
 
@@ -305,7 +365,7 @@ def main() -> int:
     if args.output:
         args.output.write_text(output + "\n", encoding="utf-8")
     print(output)
-    return 1 if any(result["action"] == "error" for result in results) else 0
+    return int(any(result["action"] == "error" for result in results) or bool(args.require_complete and gaps))
 
 
 if __name__ == "__main__":

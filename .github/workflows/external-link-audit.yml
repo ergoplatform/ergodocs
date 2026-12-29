@@ -12,14 +12,20 @@ on:
       - "tools/hooks.py"
       - "tools/external_link_audit.py"
       - "tools/internal_link_audit.py"
+      - "tools/review_issues.py"
       - "tests/test_external_link_audit.py"
       - "requirements.txt"
       - ".github/workflows/external-link-audit.yml"
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Check links without updating the audit issue"
+        type: boolean
+        default: false
 
 concurrency:
-  group: external-link-audit-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'scheduled' }}
-  cancel-in-progress: true
+  group: external-link-audit-${{ github.event.pull_request.number || (inputs.dry_run && 'preview') || 'scheduled' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
@@ -36,10 +42,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.11"
           cache: "pip"
@@ -59,32 +67,37 @@ jobs:
           python tools/external_link_audit.py scan site_external_links --docs-dir docs \
             --json-report "$REPORT_DIR/report.json" \
             --markdown-report "$REPORT_DIR/report.md"
+          python tools/external_link_audit.py sync-issue --dry-run --report "$REPORT_DIR/report.json"
           cat "$REPORT_DIR/report.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload reports
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: external-link-audit-${{ github.run_id }}
           path: external-link-audit/
           if-no-files-found: warn
           retention-days: 14
+          overwrite: true
 
   sync-issue:
     name: Maintain actionable-failures issue
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && !inputs.dry_run
     needs: audit
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       issues: write
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.11"
           cache: "pip"
@@ -93,7 +106,7 @@ jobs:
         run: python -m pip install -r requirements.txt
 
       - name: Download audit report
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: external-link-audit-${{ github.run_id }}
           path: external-link-audit

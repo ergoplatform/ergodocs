@@ -7,6 +7,7 @@ import argparse
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
+import json
 import os
 from pathlib import Path
 import re
@@ -29,8 +30,8 @@ DEFAULT_EXPORTER = (
 )
 
 MESSAGE_RE = re.compile(r"^\[(?P<date>\d{2}/\d{2}/\d{4}) (?P<time>\d{2}:\d{2})\] (?P<author>.+)$")
-URL_RE = re.compile(r"https?://[^\s<>)\]}\"']+")
-GITHUB_RE = re.compile(r"https?://(?:www\.)?github\.com/([^/\s#?]+)/([^/\s#?]+)")
+URL_RE = re.compile(r"https?://[^\s<>)\]}\"'`]+", re.I)
+GITHUB_RE = re.compile(r"https?://(?:www\.)?github\.com/([a-z0-9-]+)/([a-z0-9_.-]+)(?=[/#?]|$)", re.I | re.ASCII)
 
 TOPIC_PATTERNS: dict[str, tuple[list[str], list[str]]] = {
     "sidechains": (
@@ -210,13 +211,24 @@ def run_export(args: argparse.Namespace, output_path: Path) -> None:
         raise SystemExit(f"Discord export failed ({result.returncode})\n{stdout}\n{stderr}")
 
 
-def parse_plaintext(path: Path) -> list[Message]:
+def parse_plaintext(path: Path, *, require_complete: bool = False) -> list[Message]:
     messages: list[Message] = []
     current_author = ""
     current_time = ""
     current_lines: list[str] = []
 
-    for line in path.read_text(encoding="utf-8", errors="ignore").splitlines():
+    lines = path.read_text(encoding="utf-8-sig", errors="replace").rstrip().splitlines()
+    # DiscordChatExporter appends a message count between two separator lines.
+    # Count headers before filtering empty messages and embeds. A truncated file
+    # or changed timestamp format must not look like a week without activity.
+    footer = re.fullmatch(r"Exported ([\d,]+) message\(s\)", lines[-2]) if len(lines) >= 3 else None
+    if footer and re.fullmatch("=+", lines[-1]) and lines[-3] == lines[-1]:
+        lines = lines[:-3]
+        if require_complete and sum(bool(MESSAGE_RE.match(line)) for line in lines) != int(footer[1].replace(",", "")):
+            raise ValueError("Discord export message count does not match the parsed headers")
+    elif require_complete:
+        raise ValueError("Missing Discord export footer")
+    for line in lines:
         match = MESSAGE_RE.match(line)
         if match:
             if current_time and current_lines:
@@ -268,8 +280,10 @@ def normalize_github_repo(url: str) -> str | None:
     if not match:
         return None
     owner = match.group(1).strip()
-    repo = match.group(2).strip().removesuffix(".git")
-    if not owner or not repo or repo.lower() in {"issues", "pull", "pulls", "tree", "blob"}:
+    repo = re.sub(r"\.git$", "", match.group(2), flags=re.I)
+    if owner.lower() in {"orgs", "users", "topics", "settings", "features", "marketplace"}:
+        return None
+    if not repo or repo.lower() in {"issues", "pull", "pulls", "tree", "blob"}:
         return None
     return f"{owner}/{repo}"
 
@@ -301,14 +315,16 @@ def github_repos(messages: Iterable[Message]) -> list[dict[str, object]]:
                 continue
             owner, name = repo.lower().split("/", 1)
             slug = slugify(name)
-            documented = (
-                repo.lower() in docs_text
-                or f"github.com/{repo.lower()}" in docs_text
-                or name in docs_text
-                or slug in docs_text
-            )
+            key = repo.lower()
+            # "sdk" or "owner/sdk-next" does not establish coverage of owner/sdk.
+            if key not in repos:
+                documented = key in docs_text and bool(re.search(
+                    rf"(?<![\w.-]){re.escape(key)}(?:\.git)?(?![\w-]|\.[\w.-])", docs_text
+                ))
+            else:
+                documented = repos[key]["documented"]
             record = repos.setdefault(
-                repo,
+                key,
                 {
                     "repo": repo,
                     "count": 0,
@@ -576,6 +592,14 @@ def write_github_links_report(messages: list[Message], args: argparse.Namespace,
     repos = github_repos(messages)
     missing = [item for item in repos if not item["documented"]]
     present = [item for item in repos if item["documented"]]
+    # The weekly tracker reads structured counts, never free-form message excerpts.
+    if args.repo_summary:
+        args.repo_summary.parent.mkdir(parents=True, exist_ok=True)
+        args.repo_summary.write_text(json.dumps({
+            "channel": args.channel,
+            "messages": len(messages),
+            "missing": {item["repo"]: item["count"] for item in missing},
+        }, indent=2) + "\n", encoding="utf-8")
 
     lines = [
         "# Discord GitHub Link Audit",
@@ -652,7 +676,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--channel", default=DEFAULT_CHANNEL, help="Discord channel ID to export.")
     parser.add_argument("--days", type=int, default=31, help="Days back to scan when --after is omitted.")
     parser.add_argument("--after", help="Start date, YYYY-MM-DD. Defaults to today minus --days.")
-    parser.add_argument("--before", help="Optional end date, YYYY-MM-DD.")
+    parser.add_argument("--before", help="Optional end date or UTC timestamp.")
+    parser.add_argument("--repo-summary", type=Path, help="Write missing repository counts for the github-links profile.")
+    parser.add_argument("--require-complete-export", action="store_true", help="Require matching export and parsed message counts.")
     parser.add_argument("--token-env", default="DISCORD_TOKEN", help="Environment variable containing Discord token.")
     parser.add_argument("--exporter", default=DEFAULT_EXPORTER.as_posix(), help="Path to DiscordChatExporter.Cli.")
     parser.add_argument("--input", type=Path, help="Existing PlainText export to analyze.")
@@ -686,7 +712,7 @@ def main() -> int:
     if not export_path.exists():
         raise SystemExit(f"Export file not found: {export_path}")
 
-    messages = parse_plaintext(export_path)
+    messages = parse_plaintext(export_path, require_complete=args.require_complete_export)
     write_report(messages, args, export_path, report_path)
     print(report_path)
     return 0

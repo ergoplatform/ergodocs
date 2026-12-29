@@ -173,6 +173,10 @@ docs_env/*
 memory-bank/
 tools/state/
 tools/discord_dev_digest/state/
+/weekly-discord-docs/
+/external-link-audit/
+/ai-docs-draft-prs/
+/per-page-issues.json
 /node_modules
 .tmp_*/
 .cache/

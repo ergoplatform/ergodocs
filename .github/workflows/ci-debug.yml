@@ -1,9 +1,6 @@
 name: CI Trigger Debug
 
 on:
-  push:
-    branches:
-      - '**'
   workflow_dispatch:
 
 permissions:
@@ -13,6 +10,7 @@ jobs:
   debug:
     name: Debug event and environment
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Print GitHub context
         run: |
@@ -22,6 +20,6 @@ jobs:
           echo "Repo:  $GITHUB_REPOSITORY"
           echo "Actor: $GITHUB_ACTOR"
       - name: Checkout to confirm permissions
-        uses: actions/checkout@v7
-      - name: Done
-        run: echo "CI triggered successfully on this push."
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false

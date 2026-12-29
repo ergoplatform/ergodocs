@@ -149,13 +149,13 @@ ErgoDocs uses GitHub Actions for:
 
 - pull-request builds and audits
 - weekly Source Watch scans
-- weekly docs review packages combining Discord leads and a full watched-source scan
+- weekly reviews combining Discord leads with watched paths and selected releases
 - optional AI-assisted draft PR creation from Source Watch candidates
 - main-branch deployment to the live site
 
-The weekly docs workflow does two separate checks: it exports recent Discord discussion for review leads, and it scans all source-linked docs repositories for watched changes even when those repos were not mentioned in Discord that week. Manual runs can use `full`, `discord-only`, or `source-only` mode. The workflow labels tracking and per-page issues, writes a run summary, closes stale weekly tracking issues, and opens per-page review issues only when a source-linked page may need attention. If everything is already reviewed or low-signal, it comments on the tracking issue and closes it automatically.
+Use **Run workflow** with `dry_run` selected in Source Watch or Weekly Docs Review to preview candidates without changing issues or labels. Weekly Docs Review checks Discord and upstream repositories independently. Choose `full` for both, `source-only` or `discord-only` for one input, or `discord-report` for a read-only Discord digest through the current time. The run summary links to the reports and any tracking issue.
 
-The AI draft PR workflow is manual. It uses GitHub Models to propose draft documentation PRs from Source Watch candidates, labels them for human review, and never auto-merges. Configure `DOCS_BOT_TOKEN` if those generated PRs should trigger normal pull request workflows.
+AI Docs Draft PRs runs manually and defaults to a dry run. It supports OpenAI, OpenRouter and GitHub Models. Publishing creates drafts for human review and never auto-merges them. Configure `DOCS_BOT_TOKEN` if those generated PRs should trigger normal pull request workflows.
 
 Read the full overview in [Documentation Automation](docs/contribute/automation.md).
 
@@ -176,7 +176,7 @@ Use pull requests for documentation and tooling changes. If you are unsure where
 
 ## Deployment
 
-Pull requests touching docs or tooling run the docs quality workflow. Main branch deploys through [Deploy and verify live site](https://github.com/ergoplatform/ergodocs/actions/workflows/ci.yml).
+Pull requests touching docs, tooling or workflows run Docs quality. Pushes to `main` run [Deploy and verify live site](https://github.com/ergoplatform/ergodocs/actions/workflows/ci.yml) unless every change is confined to the root README, agent instructions or GitHub issue and PR templates. Manual deployment remains available on `main`.
 
 The Linux build job runs the [regression tests](docs/start_here.md#documentation-regression-tests), including all four Fleet tutorials, then builds with strict MkDocs checks and audits internal links. A separate job publishes the generated site. A final job compares changed pages, code examples, the search index and the sitemap with the build. File paths are case-sensitive and new pages must be committed.
 

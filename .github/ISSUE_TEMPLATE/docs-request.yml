@@ -4,6 +4,10 @@ title: "[Docs]: "
 labels:
   - documentation
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for missing or incorrect documentation. Please read the [volunteer contribution policy](https://github.com/ergoplatform/ergodocs#contributing) before proposing work.
   - type: textarea
     id: change
     attributes:

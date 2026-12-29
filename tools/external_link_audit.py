@@ -7,7 +7,7 @@ import argparse
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
-import html
+from html.parser import HTMLParser
 import ipaddress
 import json
 import os
@@ -17,18 +17,20 @@ import threading
 import time
 from typing import Any, Callable
 from urllib.error import HTTPError
-from urllib.parse import urlencode, urldefrag, urlparse
+from urllib.parse import urldefrag, urlparse
 from urllib.request import Request, urlopen
 
 import requests
-from bs4 import BeautifulSoup
 
 if __package__:
-    from .internal_link_audit import markdown_sources, source_buttons
+    from .internal_link_audit import expected_canonical, markdown_sources, source_buttons
+    from .review_issues import managed, open_issues
 else:
-    from internal_link_audit import markdown_sources, source_buttons
+    from internal_link_audit import expected_canonical, markdown_sources, source_buttons
+    from review_issues import managed, open_issues
 
 ISSUE_TITLE = "External link audit: actionable failures"
+ISSUE_INTRO = "Automated external-link audit found failures that remained actionable after validation and applicable retries."
 ISSUE_LABELS = {
     "docs": ("0e8a16", "Documentation work"),
     "automated": ("bfdadc", "Created or updated by automation"),
@@ -110,6 +112,23 @@ def exclusion_reason(url: str, *, preconnect: bool = False) -> str | None:
     return None
 
 
+class ExternalReferences(HTMLParser):
+    """Collect URL attributes without constructing a DOM for the entire page."""
+
+    attributes = {"a": "href", "img": "src", "script": "src", "link": "href", "iframe": "src"}
+
+    def __init__(self):
+        super().__init__()
+        self.links: list[tuple[str, str, dict]] = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.attributes:
+            values = dict(attrs)
+            raw = (values.get(self.attributes[tag]) or "").strip()
+            if raw.lower().startswith(("http://", "https://", "//")):
+                self.links.append((tag, raw, values))
+
+
 def collect_urls(site: Path, *, docs: Path | None = None) -> tuple[dict[str, list[str]], list[dict[str, Any]], int]:
     if not site.is_dir():
         raise ValueError(f"Site directory not found: {site}")
@@ -121,50 +140,31 @@ def collect_urls(site: Path, *, docs: Path | None = None) -> tuple[dict[str, lis
     if not pages:
         raise ValueError(f"No HTML files found under: {site}")
 
-    attrs = (
-        ("a", "href"),
-        ("img", "src"),
-        ("script", "src"),
-        ("link", "href"),
-        ("iframe", "src"),
-    )
     for page in pages:
-        soup = BeautifulSoup(
-            page.read_text(encoding="utf-8", errors="ignore"), "html.parser"
-        )
+        parsed = ExternalReferences()
+        parsed.feed(page.read_text(encoding="utf-8", errors="ignore"))
+        parsed.close()
         source = page.relative_to(site).as_posix()
         buttons = source_buttons(source, sources)
-        for tag_name, attr in attrs:
-            for tag in soup.find_all(tag_name):
-                raw = tag.get(attr)
-                if not raw:
-                    continue
-                url = html.unescape(str(raw).strip())
-                # The published site uses HTTPS, including scheme-relative URLs.
-                if url.startswith("//"):
-                    url = "https:" + url
-                if not url.lower().startswith(("http://", "https://")):
-                    continue
-                scheme, rest = url.split(":", 1)
-                url = scheme.lower() + ":" + rest
-                try:
-                    url = urldefrag(url)[0]
-                except ValueError:
-                    url = url.split("#", 1)[0]
-                rel = tag.get("rel") or []
-                if isinstance(rel, str):
-                    rel = rel.split()
-                reason = exclusion_reason(
-                    url,
-                    preconnect=tag_name == "link"
-                    and "preconnect" in {str(value).lower() for value in rel},
-                )
-                if tag_name == "a" and url in buttons and "md-content__button" in (tag.get("class") or []):
-                    reason = "source button checked against local Markdown"
-                if reason:
-                    excluded[(url, reason)].add(source)
-                else:
-                    found[url].add(source)
+        for tag, raw, attrs in parsed.links:
+            # HTMLParser has already decoded attribute entities.
+            url = "https:" + raw if raw.startswith("//") else raw
+            scheme, rest = url.split(":", 1)
+            url = scheme.lower() + ":" + rest
+            try:
+                url = urldefrag(url)[0]
+            except ValueError:
+                url = url.split("#", 1)[0]
+            rel = (attrs.get("rel") or "").lower().split()
+            reason = exclusion_reason(url, preconnect=tag == "link" and "preconnect" in rel)
+            if tag == "a" and raw in buttons and "md-content__button" in (attrs.get("class") or "").split():
+                reason = "source button checked against local Markdown"
+            elif buttons and tag == "link" and "canonical" in rel and raw == expected_canonical(source):
+                reason = "canonical URL checked against local page"
+            if reason:
+                excluded[(url, reason)].add(source)
+            else:
+                found[url].add(source)
 
     excluded_rows = [
         {"url": url, "reason": reason, "pages": sorted(source_pages)}
@@ -215,6 +215,7 @@ def check_url(
                 "status": response.status_code,
                 "final_url": response.url,
                 "error": None,
+                **({"retry_after": response.headers.get("Retry-After")} if response.status_code == 429 else {}),
             }
     except requests.exceptions.SSLError as exc:
         kind = "ssl"
@@ -241,7 +242,7 @@ def check_url(
 
 
 def needs_retry(attempt: dict[str, Any]) -> bool:
-    if attempt.get("error") == "invalid-url":
+    if attempt.get("error") in {"invalid-url", "rate-limited"}:
         return False
     status = attempt.get("status")
     return (
@@ -275,6 +276,8 @@ def homepage_redirect(url: str, final_url: str | None) -> bool:
 def classify_attempt(attempt: dict[str, Any], *, url: str = "") -> tuple[str, str]:
     status = attempt.get("status")
     error = attempt.get("error")
+    if error == "rate-limited":
+        return "warning", "Deferred after host rate limit"
     if isinstance(status, int) and status < 400:
         if homepage_redirect(url, attempt.get("final_url")):
             return "warning", f"HTTP {status} redirected to the homepage of {parsed_host(attempt['final_url'])}"
@@ -300,28 +303,56 @@ def run_check_batch(
     browser_headers: bool,
     check_fn: CheckFunction,
     progress_every: int,
+    limited: set[str] | None = None,
 ) -> dict[str, dict[str, Any]]:
-    checked: dict[str, dict[str, Any]] = {}
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = {
-            pool.submit(
-                check_fn, url, connect_timeout, read_timeout, browser_headers
-            ): url
-            for url in urls
-        }
-        for index, future in enumerate(as_completed(futures), 1):
-            url = futures[future]
+    # The sorted input can contain thousands of consecutive GitHub links.
+    # Run different hosts in parallel, never a burst against a single host.
+    groups = defaultdict(list)
+    for url in urls:
+        groups[parsed_host(url)].append(url)
+    if limited is None:
+        limited = set()
+
+    def check_host(links: list[str], blocked: bool) -> tuple[dict, bool]:
+        results = {}
+        paused = False
+        for index, url in enumerate(links):
+            if blocked:
+                results[url] = {"status": None, "final_url": None, "error": "rate-limited"}
+                continue
             try:
-                checked[url] = future.result()
+                results[url] = check_fn(url, connect_timeout, read_timeout, browser_headers)
             except Exception as exc:
-                checked[url] = {
+                results[url] = {
                     "status": None,
                     "final_url": None,
                     "error": "request",
                     "detail": str(exc)[:500],
                 }
-            if progress_every and index % progress_every == 0:
-                print(f"checked {index}/{len(urls)}", file=sys.stderr, flush=True)
+            if results[url].get("status") == 429:
+                delay = str(results[url].get("retry_after") or "60").strip()
+                # Wait at most once per host. Defer long or ambiguous deadlines
+                # instead of requesting another URL before the server allows it.
+                if paused or index + 1 == len(links) or len(delay) > 2 or not delay.isdecimal() or int(delay) > 60:
+                    blocked = True
+                else:
+                    time.sleep(max(1, int(delay)))
+                    paused = True
+        return results, blocked
+
+    checked: dict[str, dict[str, Any]] = {}
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = {
+            pool.submit(check_host, links, host in limited): host
+            for host, links in sorted(groups.items(), key=lambda pair: -len(pair[1]))
+        }
+        for future in as_completed(futures):
+            results, blocked = future.result()
+            if blocked:
+                limited.add(futures[future])
+            checked.update(results)
+            if progress_every and len(checked) % progress_every < len(results):
+                print(f"processed {len(checked)}/{len(urls)}", file=sys.stderr, flush=True)
     return checked
 
 
@@ -344,6 +375,7 @@ def audit_site(
     urls = sorted(sources)
     attempts: dict[str, list[dict[str, Any]]] = {url: [] for url in urls}
     pending = urls
+    limited: set[str] = set()
 
     for round_index in range(retries + 1):
         if not pending:
@@ -360,6 +392,7 @@ def audit_site(
             browser_headers=round_index > 0,
             check_fn=check_fn,
             progress_every=progress_every,
+            limited=limited,
         )
         for url, attempt in batch.items():
             attempts[url].append({"attempt": round_index + 1, **attempt})
@@ -439,8 +472,9 @@ def render_markdown(report: dict[str, Any]) -> str:
         "",
         f"- Rendered HTML pages: {report['html_pages']}",
         f"- Unique external URLs: {report['unique_external_urls']}",
-        f"- Checked: {report['checked_urls']}",
-        f"- Excluded examples, local links and verified source buttons: {report['excluded_urls']}",
+        f"- URLs processed: {report['checked_urls']}",
+        f"- Deferred after host rate limits: {sum(item.get('error') == 'rate-limited' for item in warnings)}",
+        f"- Excluded examples, local links and verified page metadata: {report['excluded_urls']}",
         f"- Passed: {summary['ok']}",
         f"- Warnings: {summary['warning']}",
         f"- Actionable: {summary['actionable']}",
@@ -463,10 +497,10 @@ def render_markdown(report: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def issue_body(report: dict[str, Any], run_url: str) -> str:
+def issue_body(report: dict[str, Any], run_url: str, pending: list[dict] | None = None) -> str:
     actionable = [item for item in report["results"] if item["outcome"] == "actionable"]
     lines = [
-        "Automated external-link audit found failures that remained actionable after validation and applicable retries.",
+        ISSUE_INTRO,
         "",
         f"Generated: `{report['generated']}`",
         f"Actionable failures: {len(actionable)}",
@@ -474,12 +508,16 @@ def issue_body(report: dict[str, Any], run_url: str) -> str:
     ]
     if run_url:
         lines.extend([f"Workflow report: {run_url}"])
-    lines.extend(["", *result_table(actionable, limit=25), ""])
+    if actionable:
+        lines.extend(["", *result_table(actionable, limit=25), ""])
+    if pending:
+        lines.extend(["", "### Previously reported links awaiting a definitive recheck", "",
+                      *result_table(pending, limit=25), ""])
     lines.extend(
         [
             "Fix or replace each URL in its listed source page. Warnings remain in the uploaded JSON and Markdown reports for later rechecks.",
             "",
-            "This issue is updated in place and closes automatically when no actionable failures remain.",
+            "This issue closes when no actionable failures or pending rechecks remain.",
         ]
     )
     return "\n".join(lines) + "\n"
@@ -515,27 +553,45 @@ def ensure_labels(repo: str, token: str) -> None:
         except HTTPError as exc:
             if exc.code != 422:
                 raise
+            errors = json.loads(exc.read()).get("errors", [])
+            if not errors or not all(isinstance(error, dict) and error.get("code") == "already_exists" for error in errors):
+                raise
 
 
 def find_open_issues(repo: str, token: str) -> list[dict[str, Any]]:
-    query = urlencode(
-        {
-            "q": f'repo:{repo} is:issue is:open in:title "{ISSUE_TITLE}"',
-            "per_page": 100,
-        }
-    )
-    result = github_request(
-        "GET", f"https://api.github.com/search/issues?{query}", token
-    )
-    issues = result.get("items", [])
-    return sorted(
-        [
-            issue
-            for issue in issues
-            if issue.get("title") == ISSUE_TITLE and "pull_request" not in issue
-        ],
-        key=lambda issue: int(issue.get("number", 0)),
-    )
+    issues = open_issues(repo, lambda url: github_request("GET", url, token), "link-check")
+    return [
+        issue for issue in issues
+        if issue.get("title") == ISSUE_TITLE and managed(issue, "link-check", ISSUE_INTRO)
+    ]
+
+
+def validate_issue_report(report: dict[str, Any]) -> None:
+    """Do not mistake missing results or an empty build for a clean audit."""
+    if (not isinstance(report, dict) or not isinstance(report.get("results"), list)
+            or not isinstance(report.get("excluded"), list)):
+        raise ValueError("Missing external link results")
+    counts = {"ok": 0, "warning": 0, "actionable": 0}
+    seen = set()
+    for item in report["results"]:
+        if not isinstance(item, dict) or item.get("outcome") not in counts:
+            raise ValueError("Invalid external link result")
+        url = item.get("url")
+        if not isinstance(url, str) or not url or url in seen:
+            raise ValueError("Missing or repeated external URL")
+        seen.add(url)
+        counts[item["outcome"]] += 1
+    excluded = report["excluded"]
+    if any(not isinstance(item, dict) or not isinstance(item.get("url"), str) or not item["url"] for item in excluded):
+        raise ValueError("Invalid excluded URL")
+    if (
+        type(report.get("html_pages")) is not int or report["html_pages"] < 1
+        or not seen or len(seen) != report.get("checked_urls")
+        or len(excluded) != report.get("excluded_urls")
+        or len(seen | {item["url"] for item in excluded}) != report.get("unique_external_urls")
+        or counts != report.get("summary")
+    ):
+        raise ValueError("Empty or incomplete external link report")
 
 
 def close_issue(issue: dict[str, Any], token: str, comment: str) -> None:
@@ -548,16 +604,25 @@ def close_issue(issue: dict[str, Any], token: str, comment: str) -> None:
 def sync_issue(
     report: dict[str, Any], repo: str, token: str, run_url: str, dry_run: bool = False
 ) -> dict[str, Any]:
-    actionable = int(report.get("summary", {}).get("actionable", 0))
+    validate_issue_report(report)
+    actionable = report["summary"]["actionable"]
     if dry_run:
         return {
             "title": ISSUE_TITLE,
-            "action": "dry-run-update" if actionable else "dry-run-close",
+            "action": "dry-run-update" if actionable else "dry-run-no-actionable",
             "url": "",
         }
 
     existing = find_open_issues(repo, token)
-    if not actionable:
+    # A 404 followed by a rate limit or timeout is not proof of a fix. Only
+    # carry over warnings for URLs already listed in a managed issue table.
+    previous = {line.split("` | ", 1)[0] for issue in existing
+                for line in issue["body"].splitlines() if line.startswith("| `")}
+    pending = [
+        item for item in report["results"] if item["outcome"] == "warning"
+        and f"| `{markdown_cell(item['url'])}" in previous
+    ]
+    if not actionable and not pending:
         for issue in existing:
             close_issue(
                 issue,
@@ -571,20 +636,19 @@ def sync_issue(
             "closed_duplicates": max(0, len(existing) - 1),
         }
 
-    ensure_labels(repo, token)
-    body = issue_body(report, run_url)
-    labels = list(ISSUE_LABELS)
+    body = issue_body(report, run_url, pending)
     if existing:
         issue = github_request(
-            "PATCH", str(existing[0]["url"]), token, {"body": body, "labels": labels}
+            "PATCH", str(existing[0]["url"]), token, {"body": body}
         )
         action = "updated"
     else:
+        ensure_labels(repo, token)
         issue = github_request(
             "POST",
             f"https://api.github.com/repos/{repo}/issues",
             token,
-            {"title": ISSUE_TITLE, "body": body, "labels": labels},
+            {"title": ISSUE_TITLE, "body": body, "labels": list(ISSUE_LABELS)},
         )
         action = "created"
 

@@ -104,11 +104,13 @@ Build and scan locally:
   --markdown-report /tmp/external-link-audit.md
 ```
 
-With `--docs-dir docs` the audit checks generated edit and source links against local Markdown paths before making network requests. It flags redirects from an article to a homepage or from one site's root to another's for manual review, even when the destination returns HTTP 200. Check that the new site still belongs to the project.
+With `--docs-dir docs` the audit checks generated edit and source links against local Markdown paths. It also skips HTTP requests for exact canonical tags on matched pages. Ordinary links to the same URL still get checked. The audit flags redirects from an article to a homepage or from one site's root to another's for manual review, even when the destination returns HTTP 200. Check that the new site still belongs to the project.
 
-Confirmed `404`, `410`, malformed URL, DNS, TLS, and redirect failures are actionable after retry. Access controls, rate limits, server errors, ordinary connection errors, and timeouts remain warnings for rechecking.
+Confirmed `404`, `410`, malformed URL, DNS, TLS, and redirect failures are actionable after retry. Access controls, rate limits, server errors, ordinary connection errors and timeouts are warnings. If a previously reported link now produces a warning, its recheck stays open.
 
-The weekly `.github/workflows/external-link-audit.yml` run uploads both reports and creates or updates one `External link audit: actionable failures` issue. It closes that issue after a clean scan. Pull-request runs are advisory and do not write issues.
+The audit checks different hosts in parallel and sends one request at a time to each host. After a `429` response it can pause for up to a minute. A repeated rate limit or a longer wait defers the remaining links for that host. The report lists deferred checks as warnings.
+
+The weekly `.github/workflows/external-link-audit.yml` run uploads both reports and maintains one `External link audit: actionable failures` issue. A complete report with no actionable failures or pending rechecks closes the generated issue. A missing, empty or inconsistent report fails validation. Pull request runs are advisory. Select `dry_run` when starting a manual audit to validate reports without changing issues.
 
 ### `tools/discord_dev_digest/discord_dev_digest.py`
 
@@ -148,7 +150,7 @@ Find ecosystem project leads from the past few months:
 .venv/bin/python tools/discord_dev_digest/discord_dev_digest.py scan --days 120 --profile ecosystem
 ```
 
-Audit all GitHub repositories linked in a Discord export and compare them with docs text:
+Compare the full owner and name of each GitHub repository linked in an export with the docs. Add `--repo-summary FILE` to save counts for unlisted repositories without message text.
 
 ```bash
 .venv/bin/python tools/discord_dev_digest/discord_dev_digest.py analyze --profile github-links --input tools/discord_dev_digest/state/669989266478202917-after-2026-01-27.txt

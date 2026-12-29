@@ -172,30 +172,33 @@ CI checks the generated page with:
 
 `.github/workflows/weekly-discord-docs.yml` is named `Weekly Docs Review` in GitHub Actions. It runs every Friday at 09:00 UTC and can also be started manually.
 
-The workflow performs two separate weekly checks:
+The scheduled run checks two sources independently.
 
 - It exports the previous week of Discord messages from the general and development channels, then generates docs, ecosystem, and GitHub-links lead reports.
-- It runs Source Watch across every page with `source_repos` metadata for the same date window. This full watched-repo scan is not limited to repositories mentioned on Discord that week.
+- Source Watch checks `narrow` references from the start date through scan time. Release watches are limited to `ergoplatform` and `ScorexFoundation`. Monday’s Source Watch run covers all watch modes using each page’s configured window.
 
-Discord-only repositories are tracking-issue leads, not per-page issues. A new repo mentioned in chat will not be scanned by Source Watch until a relevant docs page adds that repo to `source_repos`.
+A repository linked in chat can appear on the tracker even when no page watches it. Verify the repository first. Add it to `source_repos` only if changes should regularly trigger a page review.
 
-Manual mode options:
+Select `dry_run` to preview the results without creating labels or changing issues. The manual modes control which sources the workflow checks.
 
-- `full`: export Discord leads and scan all watched source repos.
-- `discord-only`: export Discord leads only.
-- `source-only`: scan all watched source repos only.
+- `full` runs both checks.
+- `discord-only` collects Discord leads.
+- `source-only` runs Source Watch.
+- `discord-report` collects Discord leads through the current UTC time and always skips issue and label changes.
 
-The workflow uploads reports, per-page issue results, and summaries as artifacts. It also writes a GitHub Actions run summary with the mode, window, skipped-page counts, created or updated issue counts, errors, and tracking issue number.
+Read the Actions summary first, then download the reports if needed. Preview artifacts expire after one day and ordinary weekly artifacts after seven days. Raw Discord exports stay on the runner. Treat report excerpts as chat content.
 
-It opens or updates a dated GitHub tracking issue labelled `docs`, `automated`, and `weekly-review`. Before opening the current tracking issue, it closes older open weekly tracking issues as superseded.
+If the Discord step reports a missing footer or a count mismatch, check the download and timestamp format. The digest counts message headers before filtering embeds and compares that count with the exporter’s total.
+
+`tools/weekly_review.py` maintains a dated tracker labelled `docs`, `automated` and `weekly-review`. Single-source runs have separate trackers. Only a completed full review supersedes older trackers, after the new tracker has been saved.
 
 The workflow uses the shared `docs-source-watch` concurrency group and a 20-minute timeout. If a weekly review or AI draft-PR scan is already active, another broad source-watch run waits instead of starting a duplicate review.
 
 It also runs `tools/docs_update_candidates.py` through `tools/weekly_docs_prs.py`. The shared candidate layer is page-aware: it filters Source Watch changes against the page path and current page text before opening issues. It skips pages whose `last_reviewed` date is on or after the latest matching source change, skips pages where every matching source change is low severity, skips broad repository activity that does not map clearly to the page, and skips candidates that already appear to be covered in the page text. Release candidates are intentionally stricter than commit candidates: a release only opens a page issue when the page identity or `source_of_truth` release links show that the page is about that repository/release, not merely because the page watches that repository for source-path drift. Issue titles describe the likely missing feature or behavior, for example `Add info on optional minerPk override...`, rather than only naming the page.
 
-The weekly issue step also closes stale open `source-watch` issues when the latest candidate pass no longer marks them actionable.
+Check `coverage.gaps` in `per-page-issues.json` if a scan fails. With `--require-complete`, an unverified scan or failed lookup returns an error. The `filtered` list records deliberate exclusions. Neither a failed check nor a filtered reference authorizes closing that page’s issue.
 
-If all per-page candidates are skipped, the workflow comments on the weekly tracking issue and closes it as up to date. If at least one per-page issue is created, updated, or errors, the tracking issue remains open so maintainers can follow up.
+A generated issue follows its page when the suggested title changes. The weekly scan keeps earlier evidence if a shorter window misses unreviewed changes. The tracker stays open for outstanding page reviews, unlisted GitHub repositories or incomplete checks.
 
 Use those reports as leads only:
 
@@ -205,7 +208,7 @@ Use those reports as leads only:
 4. Run the normal validation commands.
 5. Open a PR with source links and verification notes.
 
-The workflow requires the `DISCORD_TOKEN` repository secret. It downloads DiscordChatExporter during the run and uses GitHub's built-in `GITHUB_TOKEN` to create the tracking issue.
+Only the export step needs `DISCORD_TOKEN`. The workflow verifies the DiscordChatExporter download before use. Source Watch uses the built-in `GITHUB_TOKEN`. A `source-only` run works without Discord access.
 
 ## GitHub Deploy Notes
 

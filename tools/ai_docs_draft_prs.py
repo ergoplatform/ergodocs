@@ -18,6 +18,7 @@ from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 import docs_update_candidates as candidates
+from review_issues import managed, open_issues
 from ai_docs_execution import (
     Budget,
     Checkpoint,
@@ -550,6 +551,9 @@ def slug_for_page(page_path: str) -> str:
     return slug[:60] or "page"
 
 
+REVIEW_INTRO = "Automated documentation addition, please highlight any errors."
+
+
 def pr_body(page_path: str, result: dict[str, Any]) -> str:
     links = result.get("_evidence_links", [])
     evidence = (
@@ -558,7 +562,7 @@ def pr_body(page_path: str, result: dict[str, Any]) -> str:
         else "- No direct source links captured."
     )
     return (
-        "Automated documentation addition, please highlight any errors.\n\n"
+        f"{REVIEW_INTRO}\n\n"
         "Human review required before merge.\n\n"
         f"Page: `{page_path}`\n"
         f"Model: `{result.get('_model', 'unknown')}`\n"
@@ -595,38 +599,31 @@ def edit_existing_pr(pr_url: str, body: str, labels: list[str]) -> None:
     run(command)
 
 
-def existing_issue_url(title: str) -> str:
-    output = run(
-        [
-            "gh",
-            "issue",
-            "list",
-            "--state",
-            "open",
-            "--search",
-            title,
-            "--json",
-            "url,title",
-        ]
-    ).stdout
+def existing_issue_url(page_path: str) -> str:
+    def get(url: str) -> list[dict]:
+        return json.loads(run(["gh", "api", url.removeprefix("https://api.github.com/")]).stdout)
+
+    # Older titles used only the basename, which is shared by many index.md pages.
+    titles = {f"Docs review needed: {name}" for name in (page_path, Path(page_path).name)}
     try:
-        issues = json.loads(output)
-    except json.JSONDecodeError:
+        issues = open_issues("{owner}/{repo}", get, "needs-human-review")
+    except ValueError:
         raise RepositoryIntegrityError("Cannot verify existing review issues") from None
-    return next(
-        (str(issue.get("url", "")) for issue in issues if issue.get("title") == title),
-        "",
-    )
+    for issue in issues:
+        if (issue.get("title") in titles and managed(issue, "needs-human-review", REVIEW_INTRO)
+                and f"Page: `{page_path}`" in issue["body"].splitlines()):
+            return issue["html_url"]
+    return ""
 
 
 def create_or_update_issue(
     page_path: str, result: dict[str, Any], labels: list[str], dry_run: bool
 ) -> dict[str, str]:
-    title = f"Docs review needed: {Path(page_path).name}"
+    title = f"Docs review needed: {page_path}"
     if dry_run:
         return {"page": page_path, "action": "dry-run-issue", "url": ""}
     body = issue_body(page_path, result)
-    issue = existing_issue_url(title)
+    issue = existing_issue_url(page_path)
     if issue:
         command = ["gh", "issue", "edit", issue, "--body", body]
         for label in labels:
@@ -919,6 +916,7 @@ def configuration_fingerprint(
     implementation = [
         content_hash(Path(__file__).read_text(encoding="utf-8")),
         content_hash((ROOT / "tools/ai_docs_execution.py").read_text(encoding="utf-8")),
+        content_hash((ROOT / "tools/review_issues.py").read_text(encoding="utf-8")),
         content_hash(
             (ROOT / "tools/docs_update_candidates.py").read_text(encoding="utf-8")
         ),

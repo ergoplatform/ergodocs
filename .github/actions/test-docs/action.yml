@@ -7,6 +7,17 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Audit navigation, structure and source metadata
+      shell: bash
+      env:
+        DOCS_PYTHON: ${{ inputs.python }}
+      run: |
+        set -euo pipefail
+        "$DOCS_PYTHON" tools/nav_audit.py --strict
+        "$DOCS_PYTHON" tools/structure_audit.py --strict
+        "$DOCS_PYTHON" tools/source_watch.py scan --strict > "$RUNNER_TEMP/source-watch-metadata.md"
+        "$DOCS_PYTHON" tools/source_watch_inventory.py --check
+
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version: "24"

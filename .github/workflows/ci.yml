@@ -3,6 +3,11 @@ name: Deploy and verify live site
 on:
   push:
     branches: [ main ]
+    paths-ignore:
+      - "README.md"
+      - "AGENTS.md"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/pull_request_template.md"
   workflow_dispatch:
 
 permissions:
@@ -16,6 +21,7 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -53,6 +59,7 @@ jobs:
     needs: build
     name: Deploy and verify live site
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       SSH_USER: root
       SSH_HOST: 213.239.193.208

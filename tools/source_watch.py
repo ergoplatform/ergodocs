@@ -21,6 +21,11 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
+if __package__:
+    from .review_issues import labels_of, open_issues
+else:
+    from review_issues import labels_of, open_issues
+
 try:
     import yaml
 except ModuleNotFoundError:
@@ -232,19 +237,22 @@ def github_json(url: str, token: str | None) -> Any:
     return github_request("GET", url, token)
 
 
-def github_paginated(url: str, token: str | None, limit: int = 300) -> list[Any]:
+def github_paginated(url: str, token: str | None, limit: int = 3000) -> list[Any]:
     results: list[Any] = []
     separator = "&" if "?" in url else "?"
     page = 1
-    while len(results) < limit:
+    while True:
         data = github_json(f"{url}{separator}page={page}", token)
-        if not isinstance(data, list) or not data:
-            break
+        if not isinstance(data, list) or not all(isinstance(item, dict) for item in data):
+            raise URLError("Unexpected GitHub list response")
+        # A truncated history must never count as a completed check. An exact
+        # multiple of 100 needs one more request to distinguish it from a cap.
+        if len(results) + len(data) > limit:
+            raise URLError(f"GitHub result limit exceeded ({limit})")
         results.extend(data)
         if len(data) < 100:
-            break
+            return results
         page += 1
-    return results[:limit]
 
 
 def format_http_error(exc: HTTPError) -> str:
@@ -275,7 +283,7 @@ def github_commits(ref: SourceRef, path: str, token: str | None) -> list[dict[st
             {
                 "sha": str(item.get("sha", ""))[:12],
                 "date": str(commit.get("committer", {}).get("date", "")),
-                "message": str(commit.get("message", "")).splitlines()[0],
+                "message": (str(commit.get("message") or "").splitlines() or [""])[0],
                 "url": str(item.get("html_url", "")),
                 "author_login": str(author.get("login", "")),
             }
@@ -785,18 +793,27 @@ def pr_comment(report: dict[str, Any]) -> str:
 
 def create_or_update_issues(report: dict[str, Any], issue_repo: str, token: str | None, dry_run: bool) -> list[dict[str, Any]]:
     results: list[dict[str, Any]] = []
+    index = None
+    marker = "Source Watch generated this issue from watched repository changes."
+    labels = ["docs", "source-watch", "automated"]
     for page in report["pages"]:
         if not page["changes"]:
             continue
         title = f"Docs source changed: {page['page']}"
         body = pr_comment({"pages": [page]})
-        body += "\n\nSource Watch generated this issue from watched repository changes.\n"
+        body += f"\n\n{marker}\n"
         if dry_run:
             results.append({"title": title, "action": "dry-run"})
             continue
-        query = urlencode({"state": "open", "per_page": 100})
-        issues = github_json(f"https://api.github.com/repos/{quote(issue_repo)}/issues?{query}", token)
-        existing = next((issue for issue in issues if issue.get("title") == title), None)
+        if index is None:
+            issues = open_issues(issue_repo, lambda url: github_json(url, token))
+            index = {
+                issue["title"]: issue for issue in issues
+                if (issue.get("body") or "").rstrip().endswith(marker)
+                and ({"source-watch", "automated"} <= labels_of(issue)
+                     or (issue.get("user") or {}).get("login") == "github-actions[bot]")
+            }
+        existing = index.get(title)
         if existing:
             github_request("PATCH", existing["url"], token, {"body": body})
             results.append({"title": title, "action": "updated", "url": existing.get("html_url")})
@@ -805,7 +822,7 @@ def create_or_update_issues(report: dict[str, Any], issue_repo: str, token: str 
                 "POST",
                 f"https://api.github.com/repos/{quote(issue_repo)}/issues",
                 token,
-                {"title": title, "body": body},
+                {"title": title, "body": body, "labels": labels},
             )
             results.append({"title": title, "action": "created", "url": issue.get("html_url")})
     return results
@@ -895,8 +912,8 @@ def scan_command(args: argparse.Namespace) -> int:
         else:
             try:
                 report["issue_results"] = create_or_update_issues(report, args.issue_repo, os.environ.get("GITHUB_TOKEN"), args.dry_run)
-            except HTTPError as exc:
-                report["issue_results"] = [{"error": format_http_error(exc)}]
+            except (OSError, ValueError) as exc:
+                report["issue_results"] = [{"error": format_http_error(exc) if isinstance(exc, HTTPError) else str(exc)}]
                 code = 1
     write_output(report, args)
     return code
