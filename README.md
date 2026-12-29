@@ -17,6 +17,9 @@
 
 </div>
 
+> [!IMPORTANT]
+> **No bounties are available for ErgoDocs.** Contributions are voluntary and unpaid. Please do not open issues or pull requests to propose paid work or seek reward program approval, either directly or through an AI agent.
+
 ---
 
 ErgoDocs is built with [MkDocs Material](https://squidfunk.github.io/mkdocs-material/) and maintained as a docs-as-code project. Content, navigation, review tooling, source monitoring, and deployment configuration live together so documentation changes can be reviewed and shipped with the same discipline as product code.
