@@ -38,7 +38,7 @@ For an overview, see [SigmaUSD](sigmausd.md). The interface source is available 
 
 ## Dexy
 
-Dexy uses seigniorage
+Dexy uses seigniorage. Its two coins, USE and DexyGold, have been out of service since their liquidity pools were drained on 7 September 2026; see [Contract Revisions and Recovery](dexy.md#contract-revisions-and-recovery).
 
 - [Dexy overview](dexy.md)
 - [USE stablecoin](use_stablecoin.md)

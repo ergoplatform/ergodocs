@@ -39,6 +39,7 @@ The README reports seven confirmed mainnet payment paths across direct client br
 
 ## Caveats
 
+- USE has been out of service since its liquidity pool was drained on 7 September 2026. Read the notice on the [USE page](use_stablecoin.md) before you build a payment flow on it.
 - The project is an example implementation, not a ratified Ergo payment standard.
 - `ergo:mainnet` is used as a convention between client and facilitator, not a finalized CAIP-2 namespace.
 - Mempool acceptance is not finality. The repository recommends confirmed settlement for resources with economic value.

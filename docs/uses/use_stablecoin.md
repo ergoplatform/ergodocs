@@ -13,8 +13,13 @@ source_repos:
       - README.md
 source_of_truth:
   - https://github.com/cannonQ/ergo-use-x402
+  - https://ergoforum.org/t/use-dexygold-lp-hack-postmortem/5362
+  - https://github.com/kushti/dexy-stable/pull/12
 ---
 # USE (USD stablecoin)
+
+!!! warning "USE is out of service"
+    The liquidity pool that kept USE near one US dollar was [drained on 7 September 2026](https://ergoforum.org/t/use-dexygold-lp-hack-postmortem/5362). It lost 284,695 ERG and 74,519 USE in [one transaction](https://explorer.ergoplatform.com/en/transactions/5371373d346aade57f684ead23f386e3441ffb2cb7a860babe96e3c5048b2725) and held 0.0014 ERG when it was checked on 30 December 2026. Do not mint USE or accept it as a payment until a relaunch is announced. The corrected contracts are an [open proposal](https://github.com/kushti/dexy-stable/pull/12); see [Contract Revisions and Recovery](dexy.md#contract-revisions-and-recovery). The rest of this page describes the design and the state before the incident.
 
 Centralized USD-pegged stablecoins anchor most on-chain liquidity and activity. Their design brings censorship and regulatory risk. Refusing to interoperate isolates Ergo in a niche and reduces utility for regular users. This page lays out the case for a cost-efficient USD stablecoin for the Ergo ecosystem (USE), the core design, initial parameters and a practical roadmap for launch and operations.
 
