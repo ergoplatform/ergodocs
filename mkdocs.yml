@@ -1078,6 +1078,7 @@ nav:
           - contribute/devs.md
           - GitCircles: gitcircles.md
           - Technical Guidelines: contribute/technical-guidelines.md
+          - Report a Security Problem: contribute/report-security.md
           - Roles: contribute/roles.md
       - Documentation:
           - nav/participate/documentation/index.md

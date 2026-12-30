@@ -48,3 +48,4 @@ Use this checklist before holding funds, connecting to dApps, signing messages, 
 | Need hardware-wallet flow | [Ledger](ledger.md) |
 | Need to verify a signed message | [Message Signing](message-signing.md) |
 | Need bridge help | [Rosen Troubleshooting](rosen-troubleshooting.md) |
+| Found a security bug in the software | [Report a Security Problem](report-security.md) |
