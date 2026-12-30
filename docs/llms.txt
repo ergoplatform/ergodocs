@@ -1,0 +1,69 @@
+# Ergo
+
+> Ergo is a proof-of-work blockchain with an extended UTXO model, native tokens and ErgoScript contracts. Its coin is ERG. This file is a map of the official documentation for AI agents and other tools that read or build Ergo transactions.
+
+What differs from account-based chains:
+
+- Amounts are integers in nanoERG: 1 ERG is 1,000,000,000 nanoERG.
+- An address has no balance field. It owns boxes (unspent outputs). A transaction spends whole boxes and creates new ones, so change needs an output of its own.
+- The miner fee is an output as well. It is not the difference between inputs and outputs. With default settings a node accepts transactions with a fee of at least 0.001 ERG.
+- Every output needs ERG, also one that carries tokens: at least 360 nanoERG per byte of the box, unless miners have voted for another value.
+- A new token gets the ID of the first input box of the transaction that mints it, so a transaction can mint only one.
+- A contract decides whether a box can be spent. It cannot start a transaction or call another contract.
+- Blocks come every two minutes on average. A transaction in the mempool is not confirmed and can still be dropped.
+- Mainnet and testnet are separate networks with different addresses. Develop on testnet, where ERG has no value.
+
+Never put a recovery phrase or a node API key into a prompt, a log or source code. Build the transaction, show the outputs and the fee, and let the user's own wallet sign it.
+
+The Markdown source of a page is `https://raw.githubusercontent.com/ergoplatform/ergodocs/main/docs/<path>.md`, where `<path>` is the path of the page without the last slash.
+
+## Start
+
+- [Developer guide](https://docs.ergoplatform.com/dev/get-started/): entry points by task
+- [Starter tutorial](https://docs.ergoplatform.com/dev/stack/basics/): address, payment and signing with AppKit, Fleet and Ergpy
+- [Transaction lifecycle](https://docs.ergoplatform.com/dev/integration/transaction-lifecycle/): from the address to the confirmation
+- [Integration guide](https://docs.ergoplatform.com/dev/integration/guide/): for exchanges and payment services
+
+## Read the chain
+
+- [Node API](https://docs.ergoplatform.com/node/swagger/openapi/): all routes of a node; [openapi.yaml](https://github.com/ergoplatform/ergo/blob/master/src/main/resources/api/openapi.yaml)
+- [Indexed node API](https://docs.ergoplatform.com/node/indexed-node/): boxes, balances and history by address, token or contract
+- [Explorer APIs](https://docs.ergoplatform.com/dev/tutorials/blockchain-indexing/explorer-apis/): public servers, no node needed
+
+## Build and sign transactions
+
+- [Transaction fees and minimum values](https://docs.ergoplatform.com/dev/protocol/tx/min-fee/)
+- [Composing transactions](https://docs.ergoplatform.com/dev/protocol/tx/composing/): inputs, outputs and data inputs
+- [Fleet](https://docs.ergoplatform.com/dev/stack/fleet/): TypeScript and JavaScript; [recipes](https://docs.ergoplatform.com/dev/tutorials/fleet-sdk-recipes/)
+- [AppKit](https://docs.ergoplatform.com/dev/stack/appkit/): Java, Kotlin and Scala
+- [ergo-lib-python](https://docs.ergoplatform.com/dev/stack/ergo-lib-python/): Python
+- [sigma-rust](https://docs.ergoplatform.com/dev/stack/sigma-rust/): Rust, also the base of the WASM, Python, C and Java bindings
+- [All libraries](https://docs.ergoplatform.com/dev/libraries/)
+
+## Wallets and payments
+
+- [Address types](https://docs.ergoplatform.com/dev/wallet/address/address_types/) and [address validation](https://docs.ergoplatform.com/dev/wallet/address/address_validation/)
+- [ErgoPay](https://docs.ergoplatform.com/dev/wallet/payments/ergopay/ergo-pay/): signing request to a wallet by link or QR code
+- [dApp connector](https://docs.ergoplatform.com/dev/wallet/payments/dApp/): signing request to a browser wallet
+- [Babel fees](https://docs.ergoplatform.com/dev/protocol/tx/babel-fees/): pay the fee with a token
+
+## Contracts and tokens
+
+- [ErgoScript](https://docs.ergoplatform.com/dev/scs/ergoscript/) and its [key concepts](https://docs.ergoplatform.com/dev/scs/ergoscript/ergoscript-key-concepts/)
+- [Boxes](https://docs.ergoplatform.com/dev/data-model/box/) and [registers](https://docs.ergoplatform.com/dev/data-model/box/registers/)
+- [First contract: a savings box](https://docs.ergoplatform.com/dev/tutorials/height-locked-savings-box/)
+- [Test contracts with MockChain](https://docs.ergoplatform.com/dev/tutorials/mockchain-contract-testing/): without a network
+- [Contracts library](https://docs.ergoplatform.com/dev/contracts/contracts-library/)
+- [Token standard EIP-4](https://docs.ergoplatform.com/dev/tokens/standards/eip4/)
+
+## Networks and nodes
+
+- [Testnet resources](https://docs.ergoplatform.com/node/testnet/testnet-resources/): faucet, explorer, ports
+- [Mine your own chain](https://docs.ergoplatform.com/node/testnet/mine-your-own-chain/): private network for tests
+- [Install a node](https://docs.ergoplatform.com/node/install/)
+
+## Optional
+
+- [Glossary](https://docs.ergoplatform.com/glossary/)
+- [Troubleshooting](https://docs.ergoplatform.com/support-troubleshooting/)
+- [Ergo Improvement Proposals](https://github.com/ergoplatform/eips)
