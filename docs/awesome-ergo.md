@@ -205,7 +205,7 @@
 - **[Ergo Playgrounds](https://github.com/ergoplatform/ergo-playgrounds)** – Scala-based contract/off-chain testing. [`Scala`]
 - [ErgoScript Compiler (Rust)](https://github.com/ergoplatform/sigma-rust/tree/develop/ergoscript-compiler) – Rust implementation. [`Rust`]
 - [ErgoScript Compiler (Scala)](https://github.com/ergoplatform/ergoscript-compiler) – Scala CLI tool. [`Scala`]
-- [ErgoScala Compiler](https://github.com/ergoplatform/ergoscala-compiler) – compile subset of Scala to ErgoScript. [`Scala`] *(Needs link update if available)*
+- [ErgoScala Compiler](https://github.com/ergoplatform/ergo-scala-compiler) – compile subset of Scala to ErgoScript. [`Scala`]
 - [ErgoScript CLI Compiler](https://github.com/ergoplatform/ergoscript-compiler) – CLI tool to compile ErgoScript to address. [`Scala`] *(Duplicate link? Check source)*
 - [VSCode ErgoScript Language Support](https://github.com/GuapSwap/vscode-ergoscript-language-support) – syntax highlighting source. [`JS/TS`]
 - [FlowcardLib](https://github.com/ldgaetano/flowcardLib) – library of contract templates. [`ErgoScript`]
@@ -298,7 +298,7 @@
 - [Ergonnection](https://github.com/Satergo/Ergonnection) – P2P networking library. [`Java`]
 - [General API Docs](https://api.ergoplatform.com/api/v1/docs/) – overview of Node/Explorer APIs.
   - [Node API Specification (OpenAPI)](https://github.com/ergoplatform/ergo/blob/master/src/main/resources/api/openapi.yaml)
-  - [Explorer API v1 Specification (OpenAPI)](https://github.com/ergoplatform/explorer-backend/blob/master/modules/explorer-api/src/main/resources/openapi.yaml)
+  - [Explorer API v1 Specification (OpenAPI)](https://api.ergoplatform.com/api/v1/docs/openapi)
 - [Ergo Blockchain Scanner (Aragogi)](https://github.com/aragogi/scanner) – alternative scanner implementation. [`Scala`]
 
 ### 🧪 Testing & Debugging <a id="testing--debugging"></a>
@@ -660,13 +660,13 @@
 
 ### 📄 Papers & Specifications <a id="papers--specifications"></a>
 
-- **[Ergo Whitepaper](https://ergoplatform.org/en/documents/)** – foundational design document.
+- **[Ergo Whitepaper](https://old.ergoplatform.com/docs/whitepaper.pdf)** – foundational design document.
 - [ErgoScript Whitepaper](https://old.ergoplatform.com/docs/ErgoScript.pdf) – detailed language paper.
 - [Autolykos PoW Algorithm](https://ergoplatform.org/docs/ErgoPow.pdf) – PoW algorithm paper.
 - [Non-Interactive Proofs of Proof-of-Work](https://eprint.iacr.org/2017/963) – research paper.
-- [Storage Rent Paper](https://ergoplatform.org/docs/StorageRent.pdf) – storage rent mechanism paper.
-- [Sigma protocols Paper](https://ergoplatform.org/docs/ergoscript.pdf) – covered in ErgoScript Whitepaper.
-- [ErgoTree Specification](https://raw.githubusercontent.com/ScorexFoundation/sigmastate-interpreter/master/docs/spec/ergotree.pdf) – formal spec.
+- [Storage Rent Paper](https://fc18.ifca.ai/bitcoin/papers/bitcoin18-final18.pdf) – storage rent mechanism paper.
+- [Sigma protocols Paper](https://old.ergoplatform.com/docs/ErgoScript.pdf) – covered in ErgoScript Whitepaper.
+- [ErgoTree Specification](https://old.ergoplatform.com/docs/ErgoTree.pdf) – formal spec.
 - [ErgoScript Language Specification](https://github.com/ScorexFoundation/sigmastate-interpreter/blob/develop/docs/LangSpec.md) – syntax & semantics spec.
 - [Sigma Language DSL Documentation](https://github.com/ScorexFoundation/sigmastate-interpreter/blob/develop/docs/sigma-dsl.md) – Sigma protocol language features.
 - [Know Your Assumptions (KYA)](https://github.com/kushti/kya) – protocol assumption analysis framework. [PDF](https://github.com/kushti/kya/blob/master/kya.pdf)
@@ -674,8 +674,8 @@
   - [ChainCash Server Docs](https://github.com/BetterMoneyLabs/chaincash/blob/master/docs/server.md)
 - [High Level Design Patterns In Extended UTXO Systems](https://github.com/Emurgo/Emurgo-Research/blob/master/smart-contracts/High%20Level%20Design%20Patterns%20In%20Extended%20UTXO%20Systems.md) – eUTXO dApp patterns research.
 - [Ergo Scala Style Guide](https://github.com/ergoplatform/ergo-scala-style-guide) – style guide for Scala contributions.
-- [Ergo Social Contract](https://ergoplatform.org/en/blog/2022-04-26-the-ergo-manifesto-revised-edition/) – guiding principles & manifesto.
-- [On Contractual Money](https://ergoplatform.org/docs/AdvancedErgoFeatures.pdf) – advanced features paper.
+- [Ergo Social Contract](https://ergoplatform.org/en/blog/2021-04-26-the-ergo-manifesto/) – guiding principles & manifesto.
+- [On Contractual Money](https://easychair.org/publications/preprint/NZcf) – advanced features paper.
 - [ErgoScript Compiler Documentation](https://github.com/ScorexFoundation/sigmastate-interpreter/blob/develop/docs/ergoscript-compiler.md) – compiler internals.
 - [ErgoScript Performance & Style Guide](https://github.com/ScorexFoundation/sigmastate-interpreter/blob/develop/docs/perf-style-guide.md) – efficiency tips.
 - [Ergo Platform Improvement Proposals (EIPs)](https://github.com/ergoplatform/eips) – EIPs repository.

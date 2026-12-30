@@ -32,7 +32,7 @@ source_of_truth:
   - https://github.com/ergoplatform/sigmastate-interpreter/releases/tag/v6.0.5
   - https://github.com/ScorexFoundation/sigmastate-interpreter/tree/develop/docs/ergoscript-compiler.md
   - https://github.com/ScorexFoundation/sigmastate-interpreter/tree/develop/interpreter/shared/src/main/scala/org/ergoplatform/SigmaPropProver.scala
-  - https://github.com/ScorexFoundation/sigmastate-interpreter/tree/develop/parsers/shared/src/main/scala/sigmastate/lang/Lexer.scala
+  - https://github.com/ergoplatform/sigmastate-interpreter/tree/develop/parsers/shared/src/main/scala/sigmastate/lang/parsers/Basic.scala
   - https://github.com/ScorexFoundation/sigmastate-interpreter/tree/develop/parsers/shared/src/main/scala/sigmastate/lang/SigmaParser.scala
   - https://github.com/ScorexFoundation/sigmastate-interpreter/tree/develop/sc/shared/src/main/scala/sigma/compiler/ir/ProgramGraphs.scala
   - https://github.com/ScorexFoundation/sigmastate-interpreter/tree/develop/sc/shared/src/main/scala/sigma/compiler/ir/TypeDescs.scala
