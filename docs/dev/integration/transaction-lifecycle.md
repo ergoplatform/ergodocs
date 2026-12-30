@@ -128,7 +128,30 @@ curl --fail --show-error http://127.0.0.1:9053/transactions \
 
 * `HEAD /transactions/unconfirmed/{txId}` checks whether **this node** has the transaction in its mempool. `GET /transactions/unconfirmed/byTransactionId/{txId}` returns its details. A missing entry can mean inclusion, eviction or that the node never received it.
 * Verify inclusion using [`GET /api/v1/transactions/{txId}`](https://api.ergoplatform.com/api/v1/docs/openapi) on the explorer and check `numConfirmations`, or use [`GET /blockchain/transaction/byId/{txId}`](indexed-node.md) on a synchronized indexed node. Verify the expected outputs and amounts as well.
-* Set a confirmation policy appropriate to your service. Keep tracking inclusion across reorganizations. Check the original transaction and its inputs before retrying a timed-out withdrawal.
+* Decide [how many blocks to wait](#43-how-long-to-wait). Keep tracking inclusion across reorganizations. Check the original transaction and its inputs before retrying a timed-out withdrawal.
+
+### 4.3 How long to wait
+
+A transaction in the mempool is not a payment. Another transaction that spends the same box can replace it, if it pays a higher fee for its size or cost.
+
+A transaction in a block can also disappear, if miners build a longer chain without this block. The more blocks follow, the more mining this takes. For the scale: from 23 to 30 December 2026 (blocks 1,944,353 to 1,949,392), all miners together earned about 2,160 ERG per day. At the price of 30 December (0.152 USD) this is 0.46 USD per block, and about 14 USD for 30 blocks. Two pools found 64% of the blocks. This is not the cost of an attack, but it shows that no number of blocks alone makes a large payment safe.
+
+A starting point for shops and services that have no rule of their own yet:
+
+| What you can lose at once | Wait at least |
+| ------------------------- | ------------- |
+| Below 20 USD, for example a purchase in a shop | 1 to 3 blocks |
+| Below 1,000 USD | 30 blocks (about 1 hour) |
+| 1,000 to 10,000 USD | 200 blocks (about 7 hours) |
+| Above 10,000 USD | 200 blocks and a check by a person |
+
+* **Do not deliver more than you can afford to lose.** The table is for the usual case: a short reorganization, without an attacker who controls much of the mining power.
+* **Add up** everything that one customer paid within the waiting time. Otherwise a large payment can be split into small ones.
+* **Count blocks, not minutes.** A block comes every two minutes on average, but one gap in about 150 is longer than ten minutes. The block of the payment itself does not count: wait until `numConfirmations` shows the number from the table on an indexed node, or one more on the explorer.
+* **Check again** that the transaction is in the best chain, immediately before you deliver or pay out.
+* **Why 200:** with the default `keepVersions = 200`, a running node [refuses a header](https://github.com/ergoplatform/ergo/blob/cf631e4c6abc6a50a559964272ee7e603cc2b12b/src/main/scala/org/ergoplatform/nodeView/history/storage/modifierprocessors/HeadersProcessor.scala#L432) whose parent is 200 or more blocks below its best full block. This stops a chain that was kept hidden for that long. It does not stop a competing chain whose headers arrive while it grows, and a node that starts later can still follow the hidden one.
+
+These limits are a proposal, not a calculation. Look at them again when the price or the block reward changes.
 
 ---
 

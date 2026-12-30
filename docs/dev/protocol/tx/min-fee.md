@@ -47,7 +47,7 @@ Use your wallet's fee estimate and the target node's policy. Some [wallet API me
 
 ## Confirmation Levels and Security
 
-Mempool acceptance does not guarantee inclusion. After inclusion, track the transaction on the best chain and apply a confirmation policy appropriate to the payment.
+Mempool acceptance does not guarantee inclusion. After inclusion, track the transaction on the best chain. [How long to wait](transaction-lifecycle.md#43-how-long-to-wait) depends on the value of the payment.
 
 ## Related
 
