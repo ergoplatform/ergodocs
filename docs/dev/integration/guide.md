@@ -106,7 +106,7 @@ Ergo deliberately keeps hard‑fork risk low by pushing complexity to the applic
 
 ### 4.2 51 %‑Attack Resistance
 
-Ergo’s ASIC‑resistant **Autolykos** PoW requires large memory and favours off‑exchange solo mining, making hashrate capture expensive. Diversified pools (see [pools.md](pools.md)) further dilute control.
+Ergo’s ASIC‑resistant **Autolykos** PoW requires large memory and can be mined with ordinary graphics cards. This does not make an attack impossible: in the last week of December 2026, all miners together earned about 330 USD per day, and two [pools](pools.md) found 64% of the blocks. Do not rely on the number of blocks alone for a large payment. See [how long to wait](transaction-lifecycle.md#43-how-long-to-wait).
 
 ### 4.3 Storage Rent
 
