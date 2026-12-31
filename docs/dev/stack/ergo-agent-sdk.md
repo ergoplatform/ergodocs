@@ -27,24 +27,26 @@ source_of_truth:
 
 ## What it can do
 
-| Task | Version 0.3.1 |
+| Task | Version 0.3.2 |
 | --- | --- |
 | Read balances, boxes, and waiting transactions | Yes |
 | Read the ERG price and an estimate for a Spectrum swap | Yes, for information only |
 | Read the state of SigmaUSD and Rosen | Yes |
-| Send ERG and tokens, mint a token | Yes, your own node signs |
+| Check whether a transaction is in a block and its confirmations | Yes |
+| Send ERG and tokens (including consecutive payments within one block), mint a token | Yes, your own node signs |
 | Swap on Spectrum, mint or redeem SigmaUSD, use the Rosen bridge | No, these calls stop with an error |
 
-Install it with `pip install "ergo-agent-sdk>=0.3.1"`. The [README of 0.3.1](https://github.com/a-shannon/ergo-agent-sdk/blob/v0.3.1/README.md) has examples for reading and for sending.
+Install it with `pip install "ergo-agent-sdk>=0.3.2"`. The [README](https://github.com/a-shannon/ergo-agent-sdk/blob/main/README.md) has examples for reading, sending, persistent limits, and checking confirmations.
 
 ## Before an agent pays
 
 - Give the agent its own wallet with a small amount, and try everything on testnet first.
-- Set the limits in `SafetyConfig`: ERG for each payment and for each day, actions for each hour, and the list of receivers. The limits count ERG, not tokens and not the miner fee. Daily and hourly counters live in memory per instance and reset when the process restarts.
+- Set the limits in `SafetyConfig`: ERG for each payment and for each day, actions for each hour, the list of receivers, and `state_file` so counters persist across restarts and are shared across processes. Without `state_file`, counters reset when the process restarts. The limits count ERG, not tokens and not the miner fee.
+- A payment counts against the limits before broadcast. If the node response is lost, `send_funds` raises `SubmissionUnknown` with the `tx_id`; check `get_transaction_status` before retrying.
 - Only calls through `ErgoToolkit` are checked. A transaction that you build with `TransactionBuilder` has no limits.
 - Let a person confirm large payments.
 - Do not put a seed phrase or the API key of a node into a prompt.
-- Balances and boxes are read from the public mainnet explorer by default, which sees your addresses; pass `explorer_url` on `ErgoNode` to use a testnet or private explorer.
+- Balances and boxes are read from the public mainnet explorer by default, which sees your addresses; pass `explorer_url` on `ErgoNode` to use a testnet or private explorer. Your node signs, submits, and is queried for its own pending transactions when building consecutive payments.
 
 ## Links
 
