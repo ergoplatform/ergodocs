@@ -35,16 +35,16 @@ source_of_truth:
 | Send ERG and tokens, mint a token | Yes, your own node signs |
 | Swap on Spectrum, mint or redeem SigmaUSD, use the Rosen bridge | No, these calls stop with an error |
 
-Install it with `pip install "ergo-agent-sdk>=0.3.1"`. The [README](https://github.com/a-shannon/ergo-agent-sdk#readme) has examples for reading and for sending.
+Install it with `pip install "ergo-agent-sdk>=0.3.1"`. The [README of 0.3.1](https://github.com/a-shannon/ergo-agent-sdk/blob/v0.3.1/README.md) has examples for reading and for sending.
 
 ## Before an agent pays
 
 - Give the agent its own wallet with a small amount, and try everything on testnet first.
-- Set the limits in `SafetyConfig`: ERG for each payment and for each day, actions for each hour, and the list of receivers. The limits count ERG, not tokens and not the miner fee.
+- Set the limits in `SafetyConfig`: ERG for each payment and for each day, actions for each hour, and the list of receivers. The limits count ERG, not tokens and not the miner fee. Daily and hourly counters live in memory per instance and reset when the process restarts.
 - Only calls through `ErgoToolkit` are checked. A transaction that you build with `TransactionBuilder` has no limits.
 - Let a person confirm large payments.
 - Do not put a seed phrase or the API key of a node into a prompt.
-- Balances and boxes are read from a public explorer, which sees your addresses.
+- Balances and boxes are read from the public mainnet explorer by default, which sees your addresses; pass `explorer_url` on `ErgoNode` to use a testnet or private explorer.
 
 ## Links
 
